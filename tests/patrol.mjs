@@ -81,7 +81,16 @@ test('dispatch stays in navigable water beside a seawall and at the map limits',
 test('submerging deploys a diver who closes in, then hands off to the boat',()=>{
  const {p,alert,tick,patrol,markers,ui}=fixture()
  alert();tick(.78)
- p.y=-2.3;tick(.45)
+ p.y=-2.3;tick(.25)
+ const launch=patrol.boat.position,diver=patrol.diver.position
+ assert.equal(launch.x,diver.x)
+ assert.equal(launch.z,diver.z)
+ assert.ok(diver.y<launch.y)
+ const firstDepth=diver.y
+ tick(.2)
+ assert.ok(diver.y<firstDepth)
+ assert.equal(launch.x,diver.x)
+ assert.equal(launch.z,diver.z)
  assert.ok(patrol.diver.visible&&markers.diver.visible)
  assert.equal(patrol.focus,patrol.diver)
  const d=patrol.diver.position.distanceTo(p)

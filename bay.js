@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2
 import {outerBay,bells,zones} from './islands.js?v=12'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js'
 import {waterfront} from './waterfront.js'
-import {harbor,surfboard} from './harbor.js?v=12'
+import {harbor,surfboard} from './harbor.js?v=13'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js'
 import {Surfaces,skin} from './contacts.js'
@@ -1281,7 +1281,7 @@ function dismount(){
 function boardRide(){
  stopSprint()
  if(riding){dismount();return}
- riding=true;floating=false;showPose=0;rideHeading=yaw;vel.set(0,0,0)
+ riding=true;floating=false;roll=0;showPose=0;rideHeading=yaw;vel.set(0,0,0)
  pos.copy(board.root.position);pos.y=0
  const prize=progress.has('board')?3:15
  mischief(prize,'board')
@@ -1293,8 +1293,7 @@ function boardPose(){
  if(riding){
   b.position.copy(pos)
   rideHeading=yaw
-  otter.position.y+=.204
-  otter.rotation.x=.005
+  pos.y=0;vel.y=0
   for(const {limb,d,back} of limbs){
    limb.rotation.x=back?-.031:.03
    limb.rotation.y=d*(back?.12:.27)
@@ -1302,7 +1301,39 @@ function boardPose(){
  }
  b.position.y=wave(b.position.x,b.position.z)+.041
  b.rotation.set(.025*sin(time*3),rideHeading,.041*sin(time*2),'YXZ')
+ if(riding)seatRider(b)
  board.icon(b.position.x,b.position.z,!riding)
+}
+// The otter rests on the deck in board space. Solve the combined hull
+// horizontally, then apply the same wave, pitch and roll to both meshes.
+function seatRider(b){
+ otter.quaternion.copy(b.quaternion)
+ otter.position.set(0,.286,0).applyQuaternion(b.quaternion).add(b.position)
+}
+function clearBoard(){
+ const b=board.root,p=V()
+ for(let pass=0;pass<5;pass++){
+  let moved=false
+  for(const offset of [-.79,-.39,0,.39,.79]){
+   const r=abs(offset)>.7?.252:.36
+   p.set(pos.x+offset*sin(yaw),.055,pos.z+offset*cos(yaw))
+   const hit=contact(p,r)
+   if(!hit)continue
+   let x=p.x-hit.point.x,z=p.z-hit.point.z
+   if(hit.kind==='hull'&&hit.range<0){x=-x;z=-z}
+   const d=hypot(x,z)
+   if(d<.00001)continue
+   const push=(r-hit.range+.002)/d
+   pos.x+=x*push;pos.z+=z*push
+   const into=min(0,(vel.x*x+vel.z*z)/(d*d))
+   vel.x-=x*into;vel.z-=z*into;moved=true
+  }
+  if(!moved)break
+  resolve(pos,1.04)
+ }
+ pos.y=vel.y=0
+ b.position.set(pos.x,wave(pos.x,pos.z)+.041,pos.z)
+ seatRider(b);leadSkin.refresh()
 }
 function plead(){
  if(dialog.open||sequence||!patrol.heat)return
@@ -1778,7 +1809,7 @@ function update(dt,pose=true){
  if(dashing)vel.copy(input).lerp(dashVelocity,kick)
  else vel.lerp(input,1-exp(-dt*(sprinting?10:6)))
  const priorX=pos.x,priorY=pos.y,priorZ=pos.z
- pos.addScaledVector(vel,dt);resolve(pos,.84)
+ pos.addScaledVector(vel,dt);resolve(pos,riding?1.04:.84)
  if(pos.y==0&&vel.y>0||vel.y<0&&pos.y<=floor(pos.x,pos.z)+.4601)vel.y=0
  speed=hypot(vel.x,vel.z)/3.2
  let steer=0
@@ -1836,10 +1867,13 @@ function update(dt,pose=true){
  charm()
  brace()
  if(pose)bendSpine(swim*(.013*drive*sin(beat-.24)-.046*bank),.035*hind)
- const startPose=otter.position.clone()
- leadSkin.clear([],contact,max(.056,startPose.y))
- pos.add(otter.position.clone().sub(startPose))
- pos.y=min(0,pos.y)
+ if(riding)clearBoard()
+ else{
+  const startPose=otter.position.clone()
+  leadSkin.clear([],contact,max(.056,startPose.y))
+  pos.add(otter.position.clone().sub(startPose))
+  pos.y=min(0,pos.y)
+ }
  const advance=hypot(pos.x-priorX,pos.y-priorY,pos.z-priorZ)/max(.0001,dt)
  surf.move(pos,yaw,dt,time,min(advance,vel.length()),kick,riding)
  if((priorY<-.16)!==(pos.y<-.16)&&abs(vel.y)>1.1)surf.impulse(pos,vel,time,false)
@@ -1903,7 +1937,7 @@ function update(dt,pose=true){
  uniforms.wet.value=+under;uniforms.clock.value=time
  $('light').style.opacity=under?clamp(.74+.04*(-cam.position.y)):0
  if(under)$('light').style.setProperty('--sun',(42+sin(orbit+.4)*33+sin(time*.5)*4)+'%')
- sound.setWater(under)
+ sound.setWater(!riding&&pos.y<-.16)
  opportunities()
  $('dial').style.transform='rotate('+orbit+'rad)'
  companions(dt,curl,pose)

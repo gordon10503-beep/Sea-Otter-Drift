@@ -86,20 +86,19 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
   }
   return true
  }
+ // Start directly under the keel. In shallows wait for clearance rather
+ // than searching for a convenient spot beside the swimmer.
+ let descent=0
  function deploy(boat,target){
-  const direction=atan2(target.x-boat.x,target.z-boat.z)
-  for(let radius of [1.16,.26,1.9,2.5]){
-   for(let i=0;i<12;i++){
-    const a=direction+i*2.4
-    point.set(boat.x+radius*sin(a),-1.02,boat.z+radius*cos(a))
-    if(!clear(point,.68))continue
-    p.copy(point);yaw=atan2(p.x-target.x,p.z-target.z);pitch=-.38
-    root.visible=true;breath=0;stuck=0
-    sound.bubble();sound.bubble(.145)
-    return true
-   }
-  }
-  return false
+  if(root.visible)return false
+  point.set(boat.x,-.72,boat.z)
+  if(!clear(point,.47)||point.distanceToSquared(target)<.83**2)return false
+  p.copy(point);yaw=atan2(p.x-target.x,p.z-target.z);pitch=0
+  root.rotation.set(pitch,yaw,0,'YXZ')
+  root.visible=true;breath=Infinity;stuck=0;descent=.62
+  icon(p.x,p.z,true,yaw)
+  sound.bubble();sound.bubble(.145)
+  return true
  }
  function leave(){
   if(root.visible)icon(p.x,p.z,false)
@@ -111,7 +110,14 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
   const dist=p.distanceTo(target)
   const pace=(1.92+.31*level)*min(1,max(0,(dist-1.35)*1.6))
   let turn=heading,lift=tilt,moving=false
-  if(tracking&&pace>.02){
+  if(descent>0){
+   descent=max(0,descent-dt)
+   const depth=max(-1.55,floor(p.x,p.z)+.46)
+   point.copy(p);point.y=max(depth,p.y-1.45*dt)
+   if(clear(point,.39))p.copy(point)
+   lift=-.24;moving=true
+   if(!descent)breath=t+.2
+  }else if(tracking&&pace>.02){
    // Probe the mask and trailing fins separately to fit under the keel.
    for(let [side,slope] of [[0,0],[0,-.68],[0,.78],[.64,0],[-.64,0],[1.19,-.39],[-1.19,-.39],[1.65,0],[-1.65,0],[0,1.4]]){
     let a=heading+side,b=max(-1.15,min(1.15,tilt+slope))
@@ -149,5 +155,5 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
   const width=along>.39?.176:.283,gap=q.distanceTo(near)-width
   if(gap<r)return {point:near.lerp(q,min(.998,width/(width+gap||1))),kind:'patrol',range:gap}
  }
- return {root,deploy,swim,leave,line,touch,lens,aim,mouth,get stuck(){return stuck}}
+ return {root,deploy,swim,leave,line,touch,lens,aim,mouth,get stuck(){return stuck},get entering(){return descent>0&&root.visible}}
 }

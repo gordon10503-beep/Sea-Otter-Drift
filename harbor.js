@@ -1,4 +1,4 @@
-import {rescueSwimmer} from './rescue.js'
+import {rescueSwimmer} from './rescue.js?v=13'
 import {Vector3} from './three.js'
 const V=(...v)=>new Vector3(...v)
 const {sin,cos,PI,atan2,min,max,abs,hypot}=Math
@@ -300,6 +300,7 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
     below+=dt
     if(!diver.visible&&below>.24&&range<10.5&&(inSight||range<4.4)){
      if(swimmer.deploy(b,p)){
+      pace=0
       nearTime=0;breath=0;below=0;dispatches++
       notify('Diver in pursuit! Hide in kelp or dash away.',2.1)
      }
@@ -335,7 +336,7 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
     if(hidden>3.35)finish(t,'escape')
     else if(nearTime>(diver.visible?5:8-heat))finish(t,'caught')
     else{
-     if(berth){
+     if(berth||swimmer.entering){
       pace=0
       const turn=atan2(b.x-p.x,b.z-p.z)-boat.rotation.y
       boat.rotation.y+=atan2(sin(turn),cos(turn))*clamp(dt*5)
