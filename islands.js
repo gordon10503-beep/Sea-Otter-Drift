@@ -6,6 +6,7 @@ export const outerIsles=[
 ]
 export const bells=[[-45.7,-18],[54,-15],[33,48],[-31,50],[4,-59]]
 export const zones=[
+ [23,-16.4,5.47,'Canal Bridge'],[11.65,-15.35,8.9,'Fish Market'],[31,-15.8,8.1,'Rescue Station'],
  [-52,-20,20,'Gull Village'],[54,-22,20,'Sun Arch'],[36,49,23,'Coral Lagoon'],
  [-36,52,19,'Wreck Reef'],[4,-60,16,'Bell Point']
 ]

@@ -2,8 +2,9 @@ import * as sound from './sound.js'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
-import {outerIsles,outerBay,bells,zones} from './islands.js'
-import {harbor,surfboard} from './harbor.js'
+import {outerIsles,outerBay,bells,zones} from './islands.js?v=11'
+import {waterfront} from './waterfront.js'
+import {harbor,surfboard} from './harbor.js?v=11'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js'
 import {Surfaces,skin} from './contacts.js'
@@ -29,7 +30,8 @@ onresize=resize;resize()
 const reflectedCam=new T.PerspectiveCamera(),flipY=new T.Matrix4().makeScale(1,-1,1)
 const targetRT=gl?new T.WebGLRenderTarget(1,1):null
 const undercoat=growUndercoat(),ripples=waveField()
-const uniforms={pile:{value:undercoat.texture},slopeMap:{value:ripples.texture},mirror:{value:0},reflection:{value:null},screenSize:{value:new T.Vector2()},wet:{value:0},clock:{value:0}}
+const uniforms={pile:{value:undercoat.texture},slopeMap:{value:ripples.texture},mirror:{value:0},reflection:{value:null},screenSize:{value:new T.Vector2()},wet:{value:0},clock:{value:0},
+ lamp:{value:V()},lampDir:{value:V()},lit:{value:0}}
 function material(water=false,fur=false){
  return new T.ShaderMaterial({defines:fur?{FUR:1}:{},side:T.DoubleSide,uniforms,vertexColors:true,transparent:water,depthWrite:!water,
  vertexShader:`varying vec3 col,wp;varying float d;
@@ -58,6 +60,7 @@ function material(water=false,fur=false){
  #endif
  wp=(modelMatrix*vec4(localPos,1.)).xyz;col=color;vec4 p=viewMatrix*vec4(wp,1.);d=-p.z;gl_Position=projectionMatrix*p;}`,
  fragmentShader:`varying vec3 col,wp;varying float d;uniform float wet,clock,mirror;uniform sampler2D reflection,slopeMap;uniform vec2 screenSize;
+ uniform vec3 lamp,lampDir;uniform float lit;
  #ifdef FUR
  varying vec3 hair;
  varying vec4 furLight;
@@ -153,6 +156,13 @@ function material(water=false,fur=false){
   vec2 shafts=wp.xz+wp.y*vec2(.37,.19);
   float beam=noise(shafts*.39+clock*.05)*.7+noise(shafts*1.12-clock*.074)*.3;
   c+=vec3(.14,.29,.25)*pow(smoothstep(.35,.89,beam),3.)*(1.-fog)*.49;
+  if(lit>.5){
+   vec3 q=wp-lamp;
+   float r=length(q),spot=smoothstep(.855,.97,dot(q,lampDir)/max(r,.001));
+   vec3 edge=cameraPosition-lamp+ray*clamp(dot(lamp-cameraPosition,ray),.0,length(wp-cameraPosition));
+   float glow=exp(-5.*length(edge));
+   c+=vec3(.96,1.,.76)*(.66*spot*exp(-r*.35)+.78*glow);
+  }
  }else c=mix(c,vec3(.79,.91,.97),fog);
  gl_FragColor=vec4(c,a);
  }`})
@@ -476,6 +486,7 @@ for(let x=-50;x<50;x+=10)for(let z=-50;z<50;z+=10){
  s.mesh().userData.bottom=true
 }
 outerBay({Shape,coast,floor,tint,pine,beam,hoop,T})
+const port=waterfront({Shape,group,scene,coast,tint,beam,hoop,T})
 for(const [a,b] of bells)$('land').innerHTML+='<path transform="translate('+a+' '+b+')" fill="#ff5d36" stroke="#ffdf85" stroke-width=".46" d="M0-2 1.6 1.6H-1.6Z"/>'
 const kelp=[],fish=[]
 for(let i=0;i<52;i++){
@@ -627,6 +638,11 @@ function ocean(){
  if(gl)f*=.24
  let shade=1-.61*clamp((2.7-abs(Z+13+(X+7.6)*.17))*.8)*clamp(7.6-abs(X+7.6))
  if(X<2.5&&X>-24.8)shade*=1-.48*clamp(2.32-abs(Z-deck))
+ if(X>2&&X<38&&Z<-10&&Z>-24){
+  const edge=min(abs(X-12)-8,abs(X-31)-5)
+  shade*=1-.54*clamp((1.6-max(edge,abs(Z+17)-5))*.69)
+  if(X>19&&X<27)shade*=1-.41*clamp(1.44-abs(Z+13.31))
+ }
  for(let animal of family){
  let b=animal.body,dx=X-b.x,dz=Z-b.z
  if(dx*dx+dz*dz>1.3||b.y<-.36)continue
@@ -887,7 +903,7 @@ bind(canvas,e=>{
 },e=>touches.delete(e.pointerId))
 canvas.onwheel=e=>{e.preventDefault();changeZoom(clamp(e.deltaY*.0016,-.42,.42))}
 $('focus').onclick=()=>{manual=false;showPose=0;faceUntil=0;orbit=yaw;pitch=.27;aimZoom=2.93;hint()}
-$('chart').onclick=()=>{clearControls();dialog.showModal();hint()}
+$('chart').onclick=()=>{clearControls();setP('radio',patrol.heat?'Face the pursuer':'Prank call the patrol · +5');dialog.showModal();hint()}
 $('close').onclick=()=>dialog.close()
 $('score').onclick=$('chart').onclick
 onkeydown=e=>{if(!dialog.open){if(!e.repeat&&e.key.toLowerCase()==='c')summon();if(!e.repeat&&e.key.toLowerCase()==='p')plead();if(!e.repeat&&e.key.toLowerCase()==='f')perform();if(!e.repeat&&e.key.toLowerCase()==='k')knockAnywhere();if(e.key==='Shift'&&!e.repeat)boost();if(e.key===' '&&!e.repeat){e.preventDefault();rest()}keys[e.key.toLowerCase()]=true;hint()}}
@@ -1165,7 +1181,7 @@ const voices={
  water:['Water','SPLOSH!','The sea knocks back.'],
  bubble:['Bubbles','BLOOP!','One very startled bubble.'],
  otter:['Otter','BOOP!','You have been squeaked at.'],
- office:['Ticket office','THUNK!','One ticket to the kelp forest.'],
+ office:['Harbour walls','THUNK!','That was fresh paint!'],
  wood:['Pier','TOK TOK!','Nobody’s home.'],
  tire:['Tyre','BOING!','Return to sender.'],
  ladder:['Ladder','DING!','Going up?'],
@@ -1181,6 +1197,7 @@ const voices={
 const jobs=[
  ['board','Take the orange powerboard'],
  ['paint','Scratch the ferry and crack a wall'],
+ ['canal','Slip under Canal Bridge during a chase'],
  ['bells','Ring the five outer buoys'],
  ['cute','Get forgiven by the patrol'],
  ['escape','Lose the patrol']
@@ -1209,7 +1226,7 @@ function mapMarker(id){
   let dx=x-pos.x,dz=z-pos.z,range=hypot(dx,dz)
   for(const el of [big,small]){
    // Pin a distant patrol to the rim while preserving its true position on the chart.
-   const pin=id==='patrol'&&el===small&&range>14
+   const pin=id!=='board'&&el===small&&range>14
    const px=pin?pos.x+14*dx/range:x,pz=pin?pos.z+14*dz/range:z
    const turn=pin?atan2(dx,-dz):-heading
    el.setAttribute('transform','translate('+px+' '+pz+') rotate('+(turn*180/PI)+')')
@@ -1218,10 +1235,58 @@ function mapMarker(id){
  }
 }
 const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker})
-bindAction('watch',()=>{
- if(!patrol.heat||dialog.open)return
- faceUntil=time+.72;showPose=0;hint()
-})
+let canalEntry=0
+function crossCanal(){
+ if(progress.has('canal'))return
+ const z=pos.z+13.31
+ if(!patrol.heat||abs(pos.x-23)>=3||abs(z)>3.6){canalEntry=0;return}
+ if(abs(z)<1.05)return
+ if(canalEntry&&canalEntry*z<0){
+  mischief(20,'canal');sound.collect()
+  notice('Slipped under the bridge!  +20',2.5)
+ }
+ canalEntry=Math.sign(z)
+}
+function lookAtPatrol(){
+ if(dialog.open)return
+ faceUntil=time+.84;showPose=0;hint()
+}
+bindAction('watch',lookAtPatrol)
+bindAction('signal',lookAtPatrol)
+$('radio').onclick=()=>{
+ dialog.close()
+ if(!patrol.heat){
+  mischief(5,'radio');patrol.alert(1,pos,time,orbit)
+  notice('Prank call! Patrol responding.  +5',1.85)
+ }
+ lookAtPatrol()
+}
+let lastSignal=0
+function pursuitHUD(){
+ const dive=patrol.diver.visible,unit=patrol.focus
+ uniforms.lit.value=+dive
+ if(dive){
+  uniforms.lamp.value.copy(patrol.swimmer.lens)
+  uniforms.lampDir.value.copy(patrol.swimmer.aim)
+ }
+ const el=$('signal')
+ if(!patrol.heat){el.hidden=true;return}
+ const world=unit.position.clone();world.y+=dive?.39:1.89
+ const local=world.clone().applyMatrix4(cam.matrixWorldInverse)
+ const projected=world.project(cam)
+ const onScreen=local.z<-.05&&abs(projected.x)<.88&&abs(projected.y)<.81
+ const x=onScreen?projected.x:(local.x<0?-.88:.88)
+ const y=onScreen?projected.y:clamp(local.y/max(1,abs(local.z)),-.12,.38)
+ el.hidden=false
+ el.style.left=(50+x*50)+'%'
+ el.style.top=(50-y*50)+'%'
+ el.setAttribute('data-at',onScreen?'target':x<0?'left':'right')
+ el.setAttribute('data-dive',String(dive))
+ if(patrol.dispatches!==lastSignal){
+  lastSignal=patrol.dispatches
+  if(!onScreen&&sequence?.type==='tap'&&!manual)lookAtPatrol()
+ }
+}
 const board=surfboard({Shape,group,scene,marker:mapMarker})
 let riding=false,boardReady=0,rideHeading=0
 function dismount(){
@@ -1262,7 +1327,7 @@ function boardPose(){
 }
 function plead(){
  if(dialog.open||sequence||!patrol.heat)return
- if(pos.y<-.11){notice('Surface so the patrol can see you.');return}
+ if(pos.y<=-.12){notice('Surface so the patrol can see you.');return}
  if(!patrol.canPlead){
   notice(patrol.boat.position.distanceTo(pos)>10.5?'Let the patrol come within 10 m.':'Swim into view so the captain can see you.')
   return
@@ -1408,6 +1473,7 @@ function answer(q){
  if(q.plant)q.plant.userData.patAt=time
  if(q.school)q.school.userData.patAt=time
  if(q.item)q.item.patAt=time
+ if(kind==='wood'||kind==='office'||kind==='hull'||kind==='tire')port.startle(q.point,time)
  if(first){soundsFound.add(kind);journal()}
  const naughty={hull:25,office:18,wood:8,ladder:8,tire:6,fish:5,patrol:20,otter:4,bell:12,wreck:9,kelp:3}[kind]
  if(naughty){
@@ -1418,7 +1484,7 @@ function answer(q){
   }
   bonus=first?naughty:max(2,Math.ceil(naughty/4))
   mischief(bonus,event)
-  if(['hull','office','wood','ladder','tire','patrol','bell'].includes(kind))patrol.alert(kind==='patrol'?2:1,pos,time,orbit)
+  patrol.alert(kind==='patrol'?2:1,pos,time,orbit)
   if(kind==='hull')score()
  }else if(bonus)score(bonus)
  if(first)notice(voices[kind][2]+'  +'+bonus+(naughty?'':' collection'),1.76)
@@ -1632,6 +1698,7 @@ function showBurst(){
 // Schools swerve around the swimmers as individual fish, even when the
 // centre of the whole school is some distance away.
 function wildlife(){
+ port.update(time,pos,callTime)
  for(let item of picks)if(item.patAt){
   let t=time-item.patAt
   item.model.rotation.z=.43*sin(t*24)*exp(-4*t)
@@ -1676,11 +1743,15 @@ function wildlife(){
  })
 }
 function update(dt,pose=true){
- if(faceUntil>time&&patrol.heat){
-  const b=patrol.boat.position,turn=atan2(pos.x-b.x,pos.z-b.z)-orbit
+ if(faceUntil>time){
+  const b=patrol.focus.position,range=hypot(pos.x-b.x,pos.z-b.z)
+  // A slight three-quarter view keeps the mask visible past the otter.
+  const side=patrol.diver.visible?.74*clamp((4-range)/2.7):0
+  const turn=atan2(pos.x-b.x,pos.z-b.z)+side-orbit
   let k=reduceMotion?.matches?1:1-exp(-dt*7.8)
   orbit+=atan2(sin(turn),cos(turn))*k
-  pitch=mix(pitch,pos.y<-.5?-.21:.175,k)
+  const tilt=pos.y<-.5?clamp(.29+atan2(pos.y-b.y,range)*.34,.08,.6)-(!manual?.21:0):.175
+  pitch=mix(pitch,tilt,k)
  }
  const zoomDir=zoomPress+(keys['-']?1:0)-(keys['+']||keys['=']?1:0)
  if(zoomDir)changeZoom(dt*zoomDir*1.33)
@@ -1691,6 +1762,7 @@ function update(dt,pose=true){
  const input=sequence?V():movement()
  if(riding&&input.y<0)dismount()
  patrol.tick(dt,time,pos,orbit,sequence?.type==='cute')
+ crossCanal()
  if(sequence||patrol.slow(time))stopSprint()
  const age=time-dashAt,dashing=sprinting&&age<dashDuration
  if(sprinting){
@@ -1846,6 +1918,7 @@ function update(dt,pose=true){
   cam.fov=baseFov+lensKick;cam.updateProjectionMatrix()
  }
  cam.lookAt(target);cam.updateMatrixWorld()
+ if(pose)pursuitHUD()
  under=cam.position.y<0
  uniforms.wet.value=+under;uniforms.clock.value=time
  $('light').style.opacity=under?clamp(.74+.04*(-cam.position.y)):0
@@ -1900,7 +1973,7 @@ function weather(){
  }}
 }
 // Reuse a pool of small, camera-facing bubble rims and highlights.
-let bubbles=[],nextBubble=0,breathAt=0
+let bubbles=[],nextBubble=0,breathAt=0,regulatorAt=0
 const rim=new Shape()
 rim.grid(16,1,(u,v)=>{
  let a=u*tau,r=.91+.09*v
@@ -1914,6 +1987,14 @@ for(let i=0;i<24;i++){
 }
 function exhale(dt){
  const diving=pos.y<-.45
+ if(patrol.diver.visible&&time>regulatorAt){
+  regulatorAt=time+1.18
+  for(let i=0;i<7;i++){
+   const b=bubbles[nextBubble++%bubbles.length]
+   b.birth=time+.038*i;b.size=.013+rand()*.032
+   b.m.position.copy(patrol.swimmer.mouth).x+=rand()*.11-.055
+  }
+ }
  if(diving&&time>breathAt){
   breathAt=time+1.4+rand()*1.8
   sound.bubble()

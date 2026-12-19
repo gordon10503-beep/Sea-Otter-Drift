@@ -124,6 +124,18 @@ dialog details[open] summary{margin-bottom:9px}
 @media(min-width:750px){#notice{top:var(--top)}}
 @media(max-width:380px){#focus{right:95px;top:0}#location{max-width:29vw}#sound{left:calc(5% + 130px)}}
 @media(max-height:580px){#zoom{top:calc(var(--top) + 78px);gap:4px}#zoom button{width:32px;height:32px}#notice{top:var(--top);max-width:38vw}#plead{left:calc(6% + 108px);bottom:calc(var(--foot) + 69px);width:103px;height:38px}#watch{top:calc(var(--top) + 103px)}#hint,#do{bottom:calc(var(--foot) + 5px)}}
+#watch[data-level="0"] i{display:none}
+#watch[data-level="0"]{background:#0a4058c9}
+#watch:not([data-level="0"]){background:#7e2736ed;border-color:#ffb9ae}
+#watch[data-diver=true]{background:#774218ef;border-color:#ffdf82}
+#watch[data-diver=true] #bearing{fill:#ffb637}
+#signal{position:fixed;transform:translate(-50%,-50%);width:39px;height:39px;border:0;box-shadow:none;background:none;backdrop-filter:none}
+#signal:before{content:"";width:16px;height:16px;border:2px solid white;border-radius:50%;background:#ed433f;box-shadow:0 1px 6px #042f49,0 0 0 5px #ed433f47}
+#signal:after{content:"";position:absolute;top:28px;border:6px solid transparent;border-top-color:white}
+#signal[data-at=left]{rotate:90deg;transform-origin:0 0}
+#signal[data-at=right]{rotate:-90deg;transform-origin:0 0}
+#signal[data-dive=true]:before{background:#ffb42d;box-shadow:0 1px 6px #042f49,0 0 0 5px #ffb42d4d}
+#radio{position:static;width:100%;height:40px;display:flex;justify-content:center;gap:9px;background:#ffcb72;color:#123044;font-weight:800;border:0;border-radius:13px;margin:6px 0 10px}
 </style>
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
 <div id="pop" aria-hidden="true"></div>
@@ -131,6 +143,7 @@ dialog details[open] summary{margin-bottom:9px}
 <nav><button id="focus" aria-label="Look forward" title="Look forward"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button><button id="chart" aria-label="Bay map"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg></button></nav>
 <button id="score" aria-label="Naughtiness and collection"><svg viewBox="0 0 24 24"><path d="M8 20 2 11Q0 7 5 7Q4 3 9 4Q12 0 15 4Q20 3 19 7Q24 7 22 11L16 20Z"/><path d="m5 7 5 11M9 4l2 14M15 4l-2 14m6-11-5 11M7 21h10"/></svg><span><small>Naughtiness</small><b id="pts">0</b></span></button>
 <button id="watch" title="Look at patrol" hidden><svg id="bearing" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 21 21 12 16 3 21Z"/></svg><i></i><i></i><i></i><span id="watchText"></span></button>
+<button id="signal" hidden aria-label="Face the pursuer"></button>
 <div id="zoom"><button id="farther" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="closer" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
 <button id="plead" aria-label="Plead for forgiveness 賣萌" hidden><svg viewBox="0 0 24 24"><path d="M12 21C8 17 2 13 2 8A5 5 0 0 1 12 7A5 5 0 0 1 22 8C22 13 16 17 12 21Z"/></svg>Plead</button>
 <div id="love" hidden aria-hidden="true"><b>♥</b> <b>♥</b> <b>♥</b></div>
@@ -140,23 +153,31 @@ dialog details[open] summary{margin-bottom:9px}
 <div id="hint">Hold Dive to find the urchin just below you</div>
 <button id="do" hidden></button><div id="notice" role="status"></div>
 <dialog><button id="close" aria-label="Close map">✕</button><h2>Bay map</h2><div id="totalN"></div><div id="tally"></div>
+<button id="radio">Prank call the patrol · +5</button>
 <svg id="baymap" viewBox="-86 -89 172 173" style="font-size:5.6px">
 <circle r="80" fill="#207589" stroke="#97dedf" stroke-width=".4"/><circle r="44" fill="none" stroke="#baffff55" stroke-width=".3" stroke-dasharray="1 2"/>
 <text y="-82">N</text><g id="land"></g>
 <path fill="#d7ad73" d="M-25 -10H2v3h-27z"/><path fill="#ff9461" stroke="#fff1bd" stroke-width=".38" d="M-10.4-7.6H-6V-5h-4.4z"/><text x="-14" y="-1">Ferry Pier</text><path d="M-16 -15h16l-2 4h-13z" fill="white"/><text x="-11" y="-18">Ferry Cove</text>
 <text x="20" y="4">Kelp Forest</text><text x="-4.15" y="-29">Beacon Isle</text><text x="-18" y="23">Pebble Beach</text><text x="9" y="34">Blue Channel</text>
+<path fill="#e0bd8a" d="M4 -22h16v10H4Z M26 -22h10v10H26Z"/>
+<path fill="#2d7079" d="M4.5 -21.5H20v6H4.5Z"/><path fill="#eb5844" d="M26.4 -21.5h9v6h-9Z M18 -14h10v1.7H18Z"/>
+<path fill="#fff9e5" d="M33 -20.8h1v1.4h1.3v1H34v1.5h-1v-1.5h-1.3v-1H33Z"/>
+<text x="15" y="-7">Fish Market</text><text x="35" y="-24.5">Rescue Station</text>
 <path fill="#fa8e57" d="M-53-29h5v14h-5z"/><path fill="#d6bb8d" d="M48-25h12v4H48z"/>
 <text x="-51" y="-10">Gull Village</text><text x="52" y="-9">Sun Arch</text>
 <text x="33" y="40">Coral Lagoon</text><text x="-33" y="45">Wreck Reef</text><text x="3" y="-52">Bell Point</text>
 <path id="patrol" class="patrol" fill="#ff4c57" stroke="white" stroke-width=".5" d="M0-2.6 2.2 2h-4.4Z" style="display:none"/>
+<path id="diver" class="diver" fill="#ffbd3e" stroke="#fff" stroke-width=".48" d="M0-2.35 1.86 0 0 2.35 -1.86 0Z" style="display:none"/>
 <path id="board" class="board" fill="#ff882e" stroke="#fff1cd" stroke-width=".43" d="M-1.1-1.7q1.1-1.5 2.2 0v3.6h-2.2z" style="display:none"/>
 <path id="you" fill="#ff9664" stroke="white" stroke-width=".6" d="M0-4 2.5 2 0 1-2.5 2Z"/></svg>
-<p id="legend">Gold dots follow you. Mint dots roam freely. The orange board is yours to borrow. The red boat is the harbour patrol.</p>
+<p id="legend">Swim east from the pier to the Fish Market. The red footbridge leads to the Rescue Station. Try calling to the people on shore.</p>
+<p>Gold dots follow you. Mint dots roam freely. The red triangle tracks the patrol and the gold diamond tracks its diver.</p>
 <details open><summary>Mischief list</summary><ul id="jobs"></ul></details>
 <details><summary>Patrol &amp; forgiveness</summary>
-<p>Take the powerboard, ring a buoy or knock on the pier to draw the patrol. The shell counts your Naughtiness. Red bars show the alert level. Tap the patrol distance to turn the camera toward the boat.</p>
-<p>Surface within 10 m and tap <b>Plead ♡</b> to charm the captain. You can also dive below 1.3 m for four seconds or hide in kelp. Getting caught disables Dash for six seconds. Your points are safe.</p>
-<p>The ticket office is orange. Knock on its wall or the ferry’s side to leave a mark. Another hit in the same spot deepens it.</p></details>
+<p>The launch patrols Ferry Cove. A prank call, borrowing the powerboard or a naughty knock starts a chase. Tap the distance or the coloured marker to face your pursuer.</p>
+<p>Dive during a chase and a rescue swimmer follows you. Stay hidden in kelp, put a reef between you or dash out of range until the countdown ends.</p>
+<p>To charm the captain, surface in clear view within 10 m and tap <b>Plead ♡</b>. Getting caught disables Dash for six seconds. Your points are safe.</p>
+<p>Knock on the ferry, ticket office or market seawall to leave a mark. Another hit in the same spot deepens it.</p></details>
 <details><summary>Sounds &amp; foraging</summary>
 <p><b id="knockCount"></b>Knock to hear local sounds. Boop an otter three times for a chorus.</p>
 <div id="sounds"></div>
@@ -165,6 +186,6 @@ dialog details[open] summary{margin-bottom:9px}
 <p>Tap <b>Dash</b> or press <b>Shift</b> for a burst of speed. Keep steering to swim at twice your usual speed. Let go to slow down. Dash again when the white ring clears.</p>
 <p>Drag to orbit. Pinch, scroll or use + and − to zoom. Swim up to the orange board to ride it. Jump off or dive to leave it behind.</p>
 <p>Use WASD to swim, Q/E for depth, Space to float, C to call, F to interact, K to knock and P to plead.</p></details>
-<button id="repair" hidden>Repair the pier and ferry</button></dialog>
-<script type=module src="./bay.js"></script>
+<button id="repair" hidden>Repair the harbour and ferry</button></dialog>
+<script type=module src="./bay.js?v=11"></script>
 </html>
