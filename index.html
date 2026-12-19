@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#1a8399;color:white;font:600 14px system-ui,sans-serif;overflow:hidden;--glass:#092d426b;--rim:1px solid #fff8;--top:max(20px,env(safe-area-inset-top));--foot:max(26px,env(safe-area-inset-bottom))}
+canvas,#light{position:fixed;inset:0;width:100%;height:100%}
+#light{pointer-events:none;opacity:0;transition:opacity .36s ease;background:
+ radial-gradient(ellipse at var(--sun,32%) -20%,#aaffef48 0%,transparent 57%),
+ linear-gradient(180deg,#1adac31c,transparent 42%,#00133238 100%)}
+#light:before{content:"";position:absolute;inset:-15%;background:repeating-linear-gradient(113deg,transparent 0%,#93ffff05 4%,#bfffff17 5.5%,transparent 7%,transparent 10%,#bfffff0d 11%,transparent 16%);mask-image:linear-gradient(#000,transparent 92%);animation:shift 10s ease-in-out infinite alternate}
+@keyframes shift{to{transform:translateX(6%) skew(-3deg)}}
+header{position:fixed;left:5%;top:var(--top);display:flex;align-items:center;gap:12px;text-shadow:0 1px 5px #0529379c;pointer-events:none}
+#location{font-weight:750;font-size:19px;letter-spacing:-.5px}
+#depth{font-size:12px;letter-spacing:.6px;margin-top:2px}
+button,#dial,#pad{border:var(--rim);background:var(--glass);backdrop-filter:blur(9px);color:white;border-radius:50%;display:grid;place-items:center;padding:0;box-shadow:0 3px 16px #04283d21}
+button{cursor:pointer;width:46px;height:46px}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button:active,.held{background:#d4ffff80}
+#dial{width:50px;height:50px;font:800 10px system-ui;position:relative}
+#dial b{position:absolute;top:1px}
+#dial i{border:solid transparent;border-width:0 5px 15px;border-bottom-color:#ff8665;position:absolute;top:12px}
+#dial i:after{content:"";position:absolute;left:-5px;top:15px;border:solid transparent;border-width:12px 5px 0;border-top-color:white}
+nav{position:fixed;top:var(--top);right:5%;display:flex;gap:9px}
+#pad{position:fixed;width:118px;height:118px;bottom:var(--foot);left:6%;background:#092e4433;backdrop-filter:none;cursor:move}
+#pad:before{content:"";position:absolute;inset:10px;border-radius:50%;border:2px dashed #ffffff44}
+#knob{height:50px;width:50px;border:1px solid white;background:radial-gradient(circle at 40% 30%,#ffffffe0,#cbf5ff88);border-radius:50%;box-shadow:0 3px 12px #0a33485c}
+aside{position:fixed;right:6%;bottom:var(--foot);display:flex;gap:12px;align-items:end}
+aside button{width:64px;height:64px;font:650 12px system-ui;align-content:center;gap:1px}
+#up{margin-bottom:38px}
+#hint{position:fixed;bottom:calc(var(--foot) + 145px);left:50%;transform:translateX(-50%);padding:9px 17px;border-radius:30px;background:#08324680;font-size:13px;white-space:nowrap;pointer-events:none;transition:opacity .55s}
+dialog{width:min(90%,396px);background:#103b50ee;backdrop-filter:blur(16px);border:var(--rim);border-radius:24px;color:white;padding:22px}
+dialog::backdrop{background:#082f4450}
+dialog button{position:absolute;right:14px;top:14px;width:34px;height:34px}
+dialog svg{width:100%;height:auto;font-size:11px;stroke:none;fill:white;text-anchor:middle}
+h2{margin:0;font-size:21px}p{line-height:1.65;font-size:13px;font-weight:500;margin:0}
+@media(max-height:540px){#hint{bottom:12px}#pad{height:96px;width:96px}aside button{width:53px;height:53px}}
+@media(max-width:365px){aside{gap:4px}aside button{width:56px;height:56px}#location{font-size:16px}}
+#chart{width:clamp(84px,24vw,120px);height:auto;aspect-ratio:1;overflow:hidden;background:#123d50d6;border:2px solid #def6ffc9}
+#fast{position:fixed;bottom:calc(var(--foot) + 83px);right:calc(6% + 74px)}
+#fast{background:#09354ec2;--charge:1turn;font-weight:750;transition:background .16s,box-shadow .16s}
+#fast:after{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(transparent var(--charge),#e3fffc 0);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));pointer-events:none}
+#fast[data-mode=burst]{background:#e9fff9;color:#0b5667;box-shadow:0 0 22px #adfff9}
+#fast[data-mode=fast]{background:#ffcb68;color:#103547}
+#fast[data-mode=locked]{background:#143443a6;color:#c5d5da}
+#fast:active{box-shadow:inset 0 0 0 3px #fff9}
+#hint{bottom:calc(var(--foot) + 158px)}
+@media(max-width:359px){#focus{position:absolute;top:96px;right:0}}
+@media(max-height:540px){#hint{bottom:12px}#fast{bottom:calc(var(--foot) + 63px);right:calc(6% + 64px)}#chart{width:78px}}
+
+[hidden]{display:none!important}
+button{font:inherit}
+#score,#sound{position:fixed;top:calc(var(--top) + 60px);height:37px}
+#score{left:5%;width:auto;min-width:82px;border-radius:24px;padding:0 13px 0 10px;display:flex;gap:7px;font-weight:800;font-variant-numeric:tabular-nums}
+#score svg{color:#ffda83;fill:#facc65;stroke:#a95f27;stroke-width:1.1}
+#score small{font-size:11px;font-weight:650;opacity:.85}
+#sound{width:37px;left:calc(5% + 124px)}
+#sound svg{width:19px}
+#call{position:fixed;bottom:calc(var(--foot) + 115px);right:6%}
+#call[aria-pressed=true]{background:#096960c4;border-color:#9affde}
+#hint,#do,#notice{position:fixed;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:1.3}
+#hint,#do{bottom:calc(var(--foot) + 193px)}
+#hint{background:#052a40a6;font-size:12px}
+#do{width:auto;min-width:142px;padding:0 18px;display:flex;gap:9px;color:#133041;background:linear-gradient(#ffe4a4,#ffbf5a);border:1px solid #fff3cf;border-radius:24px;font-size:14px;font-weight:800;box-shadow:0 3px 0 #a96926,0 6px 16px #001b3570}
+#do:active{transform:translate(-50%,2px)}
+#notice{top:calc(var(--top) + 116px);font-size:13px;font-weight:680;color:#fff9db;pointer-events:none;background:#062e43d9;border:1px solid #fff4;border-radius:26px;padding:9px 17px;transition:opacity .18s;opacity:0}
+#tally{font-size:13px;color:#ffe4a4;padding:6px 0}
+dialog{max-height:89dvh;overflow:auto;touch-action:pan-y}
+dialog *{touch-action:pan-y}
+dialog p+p{margin-top:9px}
+@media(min-width:700px){#hint,#do{bottom:calc(var(--foot) + 26px)}#notice{top:var(--top)}}
+@media(max-height:580px){#hint,#do{bottom:calc(var(--foot) + 5px)}#call{bottom:calc(var(--foot) + 100px)}#notice{top:calc(var(--top) + 40px)}#hint{font-size:11px;padding:6px}#chart{width:72px}}
+@media(max-width:380px){#focus{position:absolute;top:92px;right:0}#notice{top:calc(var(--top) + 146px)}#hint{font-size:11px}#location{font-size:16px}}
+#knock{position:fixed;bottom:calc(var(--foot) + 161px);right:calc(6% + 74px);color:#173648;background:linear-gradient(#fff0bc,#ffc662);border-color:#fff4d1;box-shadow:0 3px 0 #bd762c,0 5px 14px #04283d35;font-weight:800}
+#knock svg{width:26px;height:26px;stroke-width:1.8}
+#knock:active{background:#ffb941;box-shadow:0 1px 0 #a9651b;transform:translateY(2px)}
+#pop{position:fixed;pointer-events:none;opacity:0;color:#fff1ad;white-space:nowrap;font:italic 1000 clamp(20px,5.7vw,34px)/1.1 system-ui;letter-spacing:-.035em;-webkit-text-stroke:4px #0c3246;paint-order:stroke fill;text-shadow:0 3px 0 #09293c;filter:drop-shadow(0 2px 1px #0b34485c)}
+#notice{max-width:93vw;white-space:normal;width:max-content}
+#hint,#do{bottom:calc(var(--foot) + 243px)}
+#sounds{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 12px}
+#sounds span{font-size:11px;border:1px solid #b5e3f557;border-radius:15px;padding:3px 8px;color:#c0e0e8}
+#sounds .heard{background:#ffda83;color:#103648;border-color:transparent}
+#repair{position:static;width:100%;height:39px;border-radius:15px;margin:12px 0 0;font-size:13px;color:#ffedcf}
+#knockCount{color:#ffdd8f;float:right}
+@media(min-width:700px){#hint,#do{bottom:calc(var(--foot) + 26px)}}
+@media(max-height:580px){#hint,#do{bottom:calc(var(--foot) + 5px)}#knock{bottom:calc(var(--foot) + 126px);right:calc(6% + 64px);height:53px;width:53px}#knock svg{width:21px;height:21px}#notice{top:calc(var(--top) + 80px)}}
+@media(max-width:540px) and (max-height:580px){#hint,#do{bottom:calc(var(--foot) + 196px)}}
+#score{height:41px;min-width:124px;gap:8px;padding:0 13px 0 10px;background:#083149cc}
+#score span{display:grid;text-align:left}
+#score small{font-weight:700;font-size:10px;line-height:12px;letter-spacing:.15px;color:#ffeaba}
+#score b{font-size:16px;line-height:17px}
+#sound{left:calc(5% + 134px);top:calc(var(--top) + 62px)}
+#watch{position:fixed;left:5%;top:calc(var(--top) + 108px);display:flex;align-items:center;gap:5px;color:#fff;font-size:11px;padding:7px 10px;background:#142e44dc;border:1px solid #f5f5f585;border-radius:24px;pointer-events:none}
+#watch i{display:block;width:7px;height:10px;transform:skew(-14deg);background:#efffff44;border-radius:1px}
+#watch i:first-of-type,#watch[data-level="2"] i:nth-of-type(2),#watch[data-level="3"] i{background:#ff7351;box-shadow:0 0 6px #ff8c61}
+#watchText{margin-left:3px}
+#watch{height:36px;width:auto;border-radius:19px;pointer-events:auto;font-size:12px;font-weight:700;background:#113447db}
+#watch:active{background:#24596e}
+#bearing{width:18px;height:18px;fill:#ff7568;stroke:white;stroke-width:1.5}
+#plead[data-ready=no]{filter:saturate(.35);opacity:.84}
+#plead[data-ready=yes]{box-shadow:0 3px 0 #bb5076,0 0 16px #ffc8d9ae}
+#zoom{position:fixed;right:5%;top:calc(var(--top) + clamp(84px,24vw,120px) + 9px);display:flex;gap:7px}
+#zoom button{height:38px;width:38px;background:#093347a8}
+#zoom button:active{background:#64d2e4a1}
+#plead{position:fixed;left:6%;bottom:calc(var(--foot) + 132px);border-radius:26px;width:119px;height:45px;border:1px solid #ffeff2;background:linear-gradient(#ffe3df,#ffadb9);color:#522b40;font-weight:800;box-shadow:0 3px 0 #b45566;display:flex;justify-content:center;gap:6px}
+#plead svg{width:20px;fill:#e65870;stroke:#b6435c}
+#love{pointer-events:none;position:fixed;color:#ff738b;font-size:30px;filter:drop-shadow(0 2px 3px #9c3d51a6);-webkit-text-stroke:1.5px #fff;transform:translate(-50%,-155%)}
+#love b{display:inline-block;animation:love .92s ease-in-out infinite alternate}
+#love b:first-child,#love b:last-child{font-size:20px;animation-delay:-.45s}
+#love.sent b{color:#ffb9c9}
+@keyframes love{from{transform:scale(.7) translateY(6px)}to{transform:scale(1.22) translateY(-15px)}}
+dialog{width:min(93%,454px);background:#093547f7;padding:19px 20px 25px;overscroll-behavior:contain}
+dialog h2{font-size:20px}dialog #totalN{font-size:15px;color:#ffdb88;padding-top:10px}
+#tally{font-size:12px;color:#c3e3f0}
+#baymap{display:block;width:100%;margin:3px auto 6px}
+#baymap text{paint-order:stroke;stroke:#103044;stroke-linejoin:round;stroke-width:1.35;fill:white}
+dialog details{border-top:1px solid #acd9db4d;margin-top:12px;padding-top:11px}
+dialog summary{font-weight:750;font-size:14px;cursor:pointer;list-style-position:inside}
+dialog details[open] summary{margin-bottom:9px}
+#jobs{margin:4px 0 0;padding:0;list-style:none;font-size:12px;font-weight:600;line-height:1.9}
+#jobs li:before{content:'○';color:#b0ccdf;padding-right:8px}
+#jobs .done{color:#92f5c2}#jobs .done:before{content:'✓';color:inherit}
+#legend{color:#d0eaf1;font-size:12px}
+#location{max-width:33vw;font-size:clamp(15px,4.7vw,19px);line-height:1.1}
+#notice{top:calc(var(--top) + 150px)}
+@media(min-width:750px){#notice{top:var(--top)}}
+@media(max-width:380px){#focus{right:95px;top:0}#location{max-width:29vw}#sound{left:calc(5% + 130px)}}
+@media(max-height:580px){#zoom{top:calc(var(--top) + 78px);gap:4px}#zoom button{width:32px;height:32px}#notice{top:var(--top);max-width:38vw}#plead{left:calc(6% + 108px);bottom:calc(var(--foot) + 69px);width:103px;height:38px}#watch{top:calc(var(--top) + 103px)}#hint,#do{bottom:calc(var(--foot) + 5px)}}
+</style>
+<canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
+<div id="pop" aria-hidden="true"></div>
+<header><div id="dial"><b>N</b><i></i></div><div><div id="location">Ferry Cove</div><div id="depth">Surface</div></div></header>
+<nav><button id="focus" aria-label="Look forward" title="Look forward"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button><button id="chart" aria-label="Bay map"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg></button></nav>
+<button id="score" aria-label="Naughtiness and collection"><svg viewBox="0 0 24 24"><path d="M8 20 2 11Q0 7 5 7Q4 3 9 4Q12 0 15 4Q20 3 19 7Q24 7 22 11L16 20Z"/><path d="m5 7 5 11M9 4l2 14M15 4l-2 14m6-11-5 11M7 21h10"/></svg><span><small>Naughtiness</small><b id="pts">0</b></span></button>
+<button id="watch" title="Look at patrol" hidden><svg id="bearing" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 21 21 12 16 3 21Z"/></svg><i></i><i></i><i></i><span id="watchText"></span></button>
+<div id="zoom"><button id="farther" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="closer" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
+<button id="plead" aria-label="Plead for forgiveness 賣萌" hidden><svg viewBox="0 0 24 24"><path d="M12 21C8 17 2 13 2 8A5 5 0 0 1 12 7A5 5 0 0 1 22 8C22 13 16 17 12 21Z"/></svg>Plead</button>
+<div id="love" hidden aria-hidden="true"><b>♥</b> <b>♥</b> <b>♥</b></div>
+<button id="sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path id="quiet" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<div id="pad"><div id="knob"></div></div>
+<aside><button id="knock" title="Knock on something nearby (K)" aria-label="Knock on something nearby"><svg viewBox="0 0 24 24"><path d="M4 17h16M3 21h18M6 12l3-6q1-2 4-1l4 2q2 1 1 4l-2 3H8q-2 0-2-2Z" fill="#ad652a" fill-opacity=".22"/><path d="m9 10 2-2m9 5 2-1M3 12l-2-1m3-3L2 6m18 0 2-2"/></svg>Knock</button><button id="call" aria-pressed="false" title="Call the otters"><svg viewBox="0 0 24 24"><path d="M3 10q0-5 5-3m8 0q5-2 5 3"/><ellipse cx="12" cy="13.5" rx="9" ry="7.5"/><path d="M8 12h.2M16 12h.2M11 15h2l-1 1Z M5 15l-4-1m4 3-4 1m18-3 4-1m-4 3 4 1"/></svg><span id="callText">Call</span></button><button id="fast" aria-label="Dash and keep swimming faster" title="Dash (Shift)"><svg viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-14 7 7-7 7"/></svg><span id="rate">Dash</span></button><button id="down"><svg viewBox="0 0 24 24"><path d="M2 4q3-3 6 0t6 0t7 0M12 8v13m-6-6 6 6 6-6"/></svg>Dive</button><button id="up"><svg viewBox="0 0 24 24"><path d="M2 20q3-3 6 0t6 0t7 0M12 16V3M6 9l6-6 6 6"/></svg>Float</button></aside>
+<div id="hint">Hold Dive to find the urchin just below you</div>
+<button id="do" hidden></button><div id="notice" role="status"></div>
+<dialog><button id="close" aria-label="Close map">✕</button><h2>Bay map</h2><div id="totalN"></div><div id="tally"></div>
+<svg id="baymap" viewBox="-86 -89 172 173" style="font-size:5.6px">
+<circle r="80" fill="#207589" stroke="#97dedf" stroke-width=".4"/><circle r="44" fill="none" stroke="#baffff55" stroke-width=".3" stroke-dasharray="1 2"/>
+<text y="-82">N</text><g id="land"></g>
+<path fill="#d7ad73" d="M-25 -10H2v3h-27z"/><path fill="#ff9461" stroke="#fff1bd" stroke-width=".38" d="M-10.4-7.6H-6V-5h-4.4z"/><text x="-14" y="-1">Ferry Pier</text><path d="M-16 -15h16l-2 4h-13z" fill="white"/><text x="-11" y="-18">Ferry Cove</text>
+<text x="20" y="4">Kelp Forest</text><text x="-4.15" y="-29">Beacon Isle</text><text x="-18" y="23">Pebble Beach</text><text x="9" y="34">Blue Channel</text>
+<path fill="#fa8e57" d="M-53-29h5v14h-5z"/><path fill="#d6bb8d" d="M48-25h12v4H48z"/>
+<text x="-51" y="-10">Gull Village</text><text x="52" y="-9">Sun Arch</text>
+<text x="33" y="40">Coral Lagoon</text><text x="-33" y="45">Wreck Reef</text><text x="3" y="-52">Bell Point</text>
+<path id="patrol" class="patrol" fill="#ff4c57" stroke="white" stroke-width=".5" d="M0-2.6 2.2 2h-4.4Z" style="display:none"/>
+<path id="board" class="board" fill="#ff882e" stroke="#fff1cd" stroke-width=".43" d="M-1.1-1.7q1.1-1.5 2.2 0v3.6h-2.2z" style="display:none"/>
+<path id="you" fill="#ff9664" stroke="white" stroke-width=".6" d="M0-4 2.5 2 0 1-2.5 2Z"/></svg>
+<p id="legend">Gold dots follow you. Mint dots roam freely. The orange board is yours to borrow. The red boat is the harbour patrol.</p>
+<details open><summary>Mischief list</summary><ul id="jobs"></ul></details>
+<details><summary>Patrol &amp; forgiveness</summary>
+<p>Take the powerboard, ring a buoy or knock on the pier to draw the patrol. The shell counts your Naughtiness. Red bars show the alert level. Tap the patrol distance to turn the camera toward the boat.</p>
+<p>Surface within 10 m and tap <b>Plead ♡</b> to charm the captain. You can also dive below 1.3 m for four seconds or hide in kelp. Getting caught disables Dash for six seconds. Your points are safe.</p>
+<p>The ticket office is orange. Knock on its wall or the ferry’s side to leave a mark. Another hit in the same spot deepens it.</p></details>
+<details><summary>Sounds &amp; foraging</summary>
+<p><b id="knockCount"></b>Knock to hear local sounds. Boop an otter three times for a chorus.</p>
+<div id="sounds"></div>
+<p>Swim over an orange shell for 15 collection points. Gather a purple urchin for 10 and crack it at the surface for 40. Collection points are separate from Naughtiness.</p></details>
+<details><summary>Controls</summary>
+<p>Tap <b>Dash</b> or press <b>Shift</b> for a burst of speed. Keep steering to swim at twice your usual speed. Let go to slow down. Dash again when the white ring clears.</p>
+<p>Drag to orbit. Pinch, scroll or use + and − to zoom. Swim up to the orange board to ride it. Jump off or dive to leave it behind.</p>
+<p>Use WASD to swim, Q/E for depth, Space to float, C to call, F to interact, K to knock and P to plead.</p></details>
+<button id="repair" hidden>Repair the pier and ferry</button></dialog>
+<script type=module src="./bay.js"></script>
+</html>

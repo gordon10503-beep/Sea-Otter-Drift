@@ -1,0 +1,304 @@
+import {Vector3} from './three.js'
+const V=(...v)=>new Vector3(...v)
+const {sin,cos,PI,atan2,min,max,abs,hypot}=Math
+const clamp=x=>max(0,min(1,x))
+
+// The launch draws more water than an otter. Test the full turning radius
+// along each leg, including the hull of the moving ferry.
+function waterways(coast,ferryContact,floor){
+ const test=V(),cells=new Map()
+ function open(x,z,pad=0){
+  if(x*x+z*z>78.55**2||floor(x,z)>-1.02)return false
+  test.set(x,0,z)
+  return !coast.nearest(test,1.4+pad)&&!ferryContact(test,1.43+pad)
+ }
+ function line(a,b,sight=false){
+  const dx=b.x-a.x,dz=b.z-a.z
+  const n=Math.ceil(hypot(dx,dz)/(sight?.28:.56))
+  for(let i=1;i<=n;i++){
+   const t=i/n,x=a.x+dx*t,z=a.z+dz*t
+   // Pad by the chord error so a sampled leg cannot graze a reef between tests.
+   if(!sight){if(!open(x,z,.035))return false}
+   else if(i<n){
+    test.set(x,.77-.56*t,z)
+    if(coast.nearest(test,.155)||ferryContact(test,.155))return false
+   }
+  }
+  return true
+ }
+ function approach(a,p){
+  const dx=p.x-a.x,dz=p.z-a.z,d=hypot(dx,dz)
+  const f=clamp(1-2.62/max(d,.01))
+  return V(a.x+dx*f,0,a.z+dz*f)
+ }
+ function spawn(p,angle){
+  let fallback,score=Infinity
+  for(let radius of [10.8,7.4,5,13.8]){
+   // Prefer an unobstructed approach in the camera's field of view. Search
+   // both sides of the player at a pier, including along the shoreline.
+   for(let i=0;i<32;i++){
+    const turn=(i%2?-1:1)*(.117+.196*(i>>1)),a=angle+turn
+    const q=V(p.x-radius*sin(a),0,p.z-radius*cos(a))
+    if(!open(q.x,q.z))continue
+    let visible=line(q,p,true)
+    if(visible&&line(q,approach(q,p)))return q
+    let cost=(visible?0:24)+radius*.43+abs(turn)
+    if(cost<score){score=cost;fallback=q}
+   }
+  }
+  return fallback
+ }
+ // Search only if a direct intercept is blocked. Cache static navigability
+ // at 1 m spacing, then validate the exact shortcuts against today's ferry.
+ const steps=[[0,1],[1,0],[0,-1],[-1,0],[1,1],[-1,1],[-1,-1],[1,-1]]
+ function cell(x,z){
+  let key=x*256+z
+  if(abs(x+7.6)<10&&abs(z+13)<6)return open(x,z)
+  if(!cells.has(key))cells.set(key,open(x,z))
+  return cells.get(key)
+ }
+ function plot(a,p){
+  const goal=approach(a,p)
+  if(line(a,p,true)&&line(a,goal))return [goal]
+  const start={x:Math.round(a.x),z:Math.round(a.z),parent:null}
+  let best=null,cost=Infinity
+  const queue=[start],seen=new Set([start.x*256+start.z])
+  for(let i=0;i<queue.length&&i<2200;i++){
+   const q=queue[i],d=hypot(p.x-q.x,p.z-q.z)
+   if(i&&d<cost){
+    const value=d+(line(q,p,true)?0:14)
+    if(value<cost){best=q;cost=value}
+    if(cost<3.35)break
+   }
+   for(const [dx,dz] of steps){
+    const x=q.x+dx,z=q.z+dz,key=x*256+z
+    if(seen.has(key)||!cell(x,z))continue
+    if(dx&&dz&&(!cell(x,q.z)||!cell(q.x,z)))continue
+    if(i===0&&!line(a,{x,z}))continue
+    seen.add(key);queue.push({x,z,parent:q})
+   }
+  }
+  let route=[]
+  for(let q=best;q?.parent;q=q.parent)route.push(V(q.x,0,q.z))
+  // Remove grid turns where a straight segment of open water connects them.
+  const path=[]
+  let prev=a
+  for(let i=0;i<route.length;){
+   let j=i
+   while(j<route.length&&!line(prev,route[j]))j++
+   if(j===route.length)break
+   prev=route[j];path.push(prev);i=j+1
+  }
+  return path
+ }
+ return {open,spawn,line,plot,approach}
+}
+
+// The launch stays on the surface. It remembers the last place it saw
+// the player, so a deep swimmer can slip past underneath.
+export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify,award,marker}){
+ const boat=group(scene),red=0xe73929,blue=0x165481,cream=0xf7f3e6,black=0x132e40
+ boat.visible=false
+ let s=new Shape()
+ s.grid(36,8,(u,v,i,j)=>{
+  const a=2*PI*u,r=[0,.64,.95,1,1,.994,.99,.97,0][j]
+  const high=[-.29,-.29,.046,.143,.157,.269,.286,.384,.39][j]
+  const c=[black,black,blue,blue,red,red,cream,cream,cream][j]
+  const shade=.88+.09*v-.115*sin(a)
+  return [r*.56*sin(a)*(1+.15*cos(a)),high+max(0,-cos(a))**3*r*v*.13,1.27*r*cos(a),
+   [(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255]]
+ })
+ s.box(0,.64,.09,.845,.54,1.23,cream)
+ for(let d of [-1,1]){
+  s.box(d*.429,.744,.09,.024,.28,1.12,0x285772)
+  s.box(d*.45,.49,.11,.022,.121,.8,blue)
+  s.box(d*.45,.736,.08,.03,.32,.055,cream)
+  s.box(d*.448,.832,.09,.021,.026,1.067,0x679faf)
+  s.box(d*.488,.957,-.45,.047,.05,.082,d<0?red:0x45e5be)
+  s.ball(d*.519,.298,.095,.054,.054,.694,black)
+  s.box(d*.492,.555,.081,.02,.08,.27,cream)
+  for(let j=0;j<5;j++)s.box(d*.514,.57,.36+j*.044,.022,.052,.019,black)
+  // Two arcs of guardrail wrap around the raised bow.
+  for(let j=0;j<6;j++){
+   const a=(j+.5)*.216
+   s.box(d*.431*sin(a),.618,-1.068*cos(a),.241,.022,.023,0xc4dbd9,-d*atan2(1.068*sin(a),.431*cos(a)))
+   if(!(j%2))s.pole(d*.431*sin(a),.516,-1.068*cos(a),.014,.204,cream,undefined,6)
+  }
+ }
+ s.box(0,.746,-.542,.788,.25,.049,0x285772)
+ s.box(0,.74,-.576,.036,.28,.032,cream)
+ s.box(0,.832,-.569,.784,.032,.012,0x8cbdc6)
+ s.box(0,.65,-.565,.784,.042,.012,0x173b50)
+ s.box(0,.888,-.579,.868,.042,.078,cream)
+ for(let d of [-1,1])s.box(.2*d,.747,-.58,.015,.18,.018,black,0,-.43)
+ s.pole(-.374,1.287,.46,.011,.611,black,undefined,6)
+ s.pole(-.374,1.129,.46,.031,.216,cream,undefined,6)
+ s.ball(.13,1.068,-.346,.124,.091,.106,cream)
+ s.box(0,.95,.08,.99,.093,1.42,blue)
+ s.box(0,1.06,.2,.58,.117,.19,black)
+ s.box(0,.28,1.25,.44,.65,.273,black)
+ s.pole(.26,1.323,.58,.016,.7,cream)
+ s.box(.114,1.55,.58,.284,.174,.02,red)
+ s.mesh(boat)
+ const lights=[0xff3521,0x51d7ff].map((c,i)=>{
+  const lamp=group(boat,(i-.5)*.317,1.143,.2)
+  let f=new Shape();f.ball(0,0,0,.143,.103,.091,c)
+  f.box(0,.025,-.089,.143,.04,.014,0xfff7df)
+  f.box(0,.025,.089,.143,.04,.014,0xfff7df)
+  f.mesh(lamp);return lamp
+ })
+ const icon=marker('patrol'),water=waterways(coast,ferryContact,floor)
+ const trail=V(),target=V()
+ let heat=0,last=-100,hidden=0,nearTime=0,retire=0,linger=0,lock=false,text=''
+ let route=[],planAt=0,seenAt=0,inSight=false,stalled=0,nearest=Infinity,wash=0
+ const dist=p=>hypot(p.x-boat.position.x,p.z-boat.position.z)
+ function arrive(p,angle){
+  const q=water.spawn(p,angle)
+  if(!q)return false
+  boat.position.copy(q);boat.position.y=wave(q.x,q.z)
+  boat.rotation.y=atan2(q.x-p.x,q.z-p.z)
+  boat.visible=true
+  route=[];planAt=seenAt=0;nearest=Infinity;stalled=0
+  icon(q.x,q.z,true,boat.rotation.y)
+  return true
+ }
+ function alert(n,p,t,angle){
+  // Re-use a departing boat if the otter knocks it again.
+  if(!boat.visible||dist(p)>21){
+   if(!arrive(p,angle)&&!boat.visible)return
+  }
+  if(!heat){sound.whistle(false);nearTime=0;stalled=0;nearest=Infinity}
+  heat=min(3,heat+n);last=t;hidden=0;retire=0;seenAt=planAt=0
+  trail.copy(p)
+ }
+ function finish(t,reason){
+  if(!heat)return
+  heat=0;nearTime=0;hidden=0;retire=t+5;lock=false
+  route=[];stalled=0
+  $('watch').hidden=$('plead').hidden=true
+  if(reason==='cute'){
+   notify('Forgiven! The patrol wants a photo.  +15',2.6)
+   award(15,'cute');sound.whistle(true)
+   $('love').classList.add('sent')
+  }else if(reason==='escape'){
+   notify('Lost the patrol!  +10',2.3);award(10,'escape')
+  }else{
+   notify('A warning! No dash for 6 seconds.',2.55)
+   sound.whistle(false);linger=t+6
+  }
+ }
+ function steer(dt,next,rate){
+  const b=boat.position,dx=next.x-b.x,dz=next.z-b.z,d=hypot(dx,dz)
+  if(d<.001)return true
+  const k=min(1,rate*dt/d),x=b.x+dx*k,z=b.z+dz*k
+  if(!water.open(x,z))return false
+  b.x=x;b.z=z
+  const turn=atan2(-dx,-dz)-boat.rotation.y
+  boat.rotation.y+=atan2(sin(turn),cos(turn))*clamp(dt*7)
+  return true
+ }
+ function chase(dt,t){
+  const b=boat.position
+  if(t>=planAt||hypot(trail.x-target.x,trail.z-target.z)>1.24){
+   route=water.plot(b,trail)
+   target.copy(trail)
+   planAt=t+(route.length>1?.96:.48)
+  }
+  const next=route[0]
+  if(!next)return
+  const d=hypot(next.x-b.x,next.z-b.z)
+  const rate=(2.57+heat*.86)*(route.length>1?1:clamp(d*1.62))
+  if(!steer(dt,next,rate)){route=[];planAt=t+.08}
+  else if(d<.16)route.shift()
+ }
+ function tick(dt,t,p,angle,pleading){
+  const b=boat.position
+  if(!boat.visible){
+   if(!heat)return
+   if(!arrive(p,angle)){finish(t,'escape');return}
+  }
+  const oldX=b.x,oldZ=b.z
+  if(heat){
+   const range=dist(p)
+   const unseen=p.y<-1.26||p.y<-.47&&hypot(p.x-16,p.z-1)<10||range>24
+   if(!unseen)trail.copy(p)
+   hidden=unseen?hidden+dt:max(0,hidden-dt*1.7)
+   if(t>=seenAt){inSight=water.line(b,p,true);seenAt=t+.13}
+   lock=inSight&&range<=10.5&&p.y>-.115
+   if(!pleading){
+    // A launch alongside the pier can hail an otter under the deck from
+    // its nearest safe berth. It still needs a clear sight line.
+    const berth=range<5.55&&abs(p.z+8.2)<2.1&&p.x<3&&p.x>-25&&inSight
+    const inReach=range<3.75||berth
+    nearTime=inReach&&!unseen&&inSight?nearTime+dt:max(0,nearTime-dt*2)
+    if(hidden>3.35)finish(t,'escape')
+    else if(nearTime>8-heat)finish(t,'caught')
+    else{
+     if(range<nearest-.45||inSight||unseen){nearest=range;stalled=0}
+     else stalled+=dt
+     // A truly cut-off boat can be relieved outside the player's sight.
+     // Never teleport a visible pursuer, or defeat a successful escape.
+     if(stalled>4.6&&!unseen&&t-last>4.6){
+      if(arrive(p,angle))nearTime=0
+      stalled=0
+     }
+     if(berth){
+      const turn=atan2(b.x-p.x,b.z-p.z)-boat.rotation.y
+      boat.rotation.y+=atan2(sin(turn),cos(turn))*clamp(dt*5)
+     }else chase(dt,t)
+    }
+   }else chase(dt,t)
+   if(heat){
+    const msg=hidden>.16?'Hiding · '+Math.ceil(3.35-hidden)+' s':nearTime>.5?'Spotted · '+Math.ceil(8-heat-nearTime)+' s':'Patrol · '+Math.round(dist(p))+' m'
+    if(msg!==text){text=msg;$('watchText').textContent=msg}
+    const bearing=angle-atan2(p.x-b.x,p.z-b.z)
+    $('bearing').style.transform='rotate('+bearing+'rad)'
+    $('watch').hidden=false
+    $('plead').hidden=pleading
+    $('plead').setAttribute('data-ready',lock?'yes':'no')
+    $('watch').setAttribute('data-level',String(heat))
+   }
+  }else if(retire){
+   if(t>retire)boat.visible=false
+   else{
+    const a=atan2(b.x-p.x,b.z-p.z)
+    for(let turn of [0,.67,-.67,1.32,-1.32,1.83,-1.83]){
+     const out=V(b.x+sin(a+turn),0,b.z+cos(a+turn))
+     if(steer(dt,out,4.4))break
+    }
+   }
+  }
+  wash+=(clamp(hypot(b.x-oldX,b.z-oldZ)/max(.0001,dt*3.4))-wash)*clamp(dt*4)
+  boat.rotation.order='YXZ'
+  boat.rotation.x=.016*sin(t*1.63)+.022*wash
+  boat.rotation.z=.032*sin(t*2.3)
+  b.y=wave(b.x,b.z)
+  lights.forEach((m,i)=>m.scale.setScalar(heat?.97+.19*sin(t*8+i*PI):.71))
+  icon(b.x,b.z,boat.visible,boat.rotation.y)
+ }
+ function touch(p,r){
+  if(!boat.visible||abs(p.y)>.48+r||dist(p)>1.42+r)return
+  const q=boat.position.clone(),axis=V(sin(boat.rotation.y),0,cos(boat.rotation.y))
+  q.addScaledVector(axis,min(.73,max(-.72,axis.dot(p.clone().sub(q)))))
+  const gap=p.distanceTo(q)-.56
+  if(gap<r)return {point:q.lerp(p,min(.995,.56/(.56+gap||1))),kind:'patrol',range:gap}
+ }
+ return {boat,tick,alert,touch,finish,get heat(){return heat},get wash(){return wash},get canPlead(){return lock&&heat>0},slow:t=>t<linger}
+}
+
+export function surfboard({Shape,group,scene,marker}){
+ const root=group(scene,1.75,0,5.84),icon=marker('board')
+ const s=new Shape()
+ s.grid(38,5,(u,v,i,j)=>{
+  const a=u*PI*2,r=[0,.91,1,.99,.91,0][j],z=cos(a)*.987*r
+  return [sin(a)*.328*r,[-.071,-.069,-.038,.014,.036,.039][j]+.063*max(0,-z)**4,z,[0xc72e1b,0xc72e1b,0xffca60,0xfa4723,0xff682d,0xff5d32][j]]
+ })
+ s.box(0,.046,0,.453,.019,1.31,0x274557)
+ for(let i=-5;i<=5;i++)s.box(0,.058,i*.11,.407,.01,.024,0x446679)
+ for(let d of [-1,1]){
+  s.box(.255*d,.05,.15,.039,.022,.66,0xffdd87)
+  s.ball(.129*d,-.10,.737,.05,.128,.136,0x173b50)
+ }
+ s.mesh(root)
+ return {root,icon}
+}
