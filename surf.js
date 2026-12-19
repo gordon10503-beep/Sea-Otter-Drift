@@ -104,6 +104,7 @@ export function makeSurf(scene,solid,wave,grid,base){
     const broken=.68+.32*sin(q.seed+dx*26+dz*18+w*7)
     const foam=crest*broken*.75
     xyz[k+1]+=.028*crest-.009*power*max(0,1-abs(offset+.89)*2)
+    if(attributes.seaInfo)attributes.seaInfo.array[k/3*2+1]+=foam
     col[k]+=(.91-col[k])*foam
     col[k+1]+=(1-col[k+1])*foam
     col[k+2]+=(.99-col[k+2])*foam
@@ -147,7 +148,7 @@ export function makeSurf(scene,solid,wave,grid,base){
    geometry.boundingSphere=null
   }
  }
- return {impulse,move,draw,wakes}
+ return {impulse,move,draw,wakes,first}
 }
 
 // A repeating patch of short waves. Red and green encode the slope. Trace a
@@ -166,7 +167,9 @@ export function waveField(){
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   let i=4*id(x,y)
   const dx=height[id(x+1,y)]-height[id(x-1,y)],dy=height[id(x,y+1)]-height[id(x,y-1)]
-  texels[i]=127+dx*86;texels[i+1]=127+dy*86;texels[i+3]=255
+  texels[i]=255*clip(.5+dx*.338)
+  texels[i+1]=255*clip(.5+dy*.338)
+  texels[i+3]=255*clip(.5+height[id(x,y)]*.202)
   for(let j=0;j<2;j++)for(let k=0;k<2;k++){
    const px=x+j*.5+6.1*dx,py=y+k*.5+6.1*dy
    const u=Math.floor(px),v=Math.floor(py),a=px-u,b=py-v

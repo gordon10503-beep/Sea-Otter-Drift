@@ -11,7 +11,7 @@ import {waterfront,moorings} from './waterfront.js?v=23'
 import {harbor,surfboard} from './harbor.js?v=23'
 import {oldHarbour} from './secrets.js'
 import {makeMarks} from './marks.js'
-import {makeSurf,waveField} from './surf.js'
+import {makeSurf,waveField} from './surf.js?v=26'
 import {Surfaces,skin} from './contacts.js?v=21'
 const V=(...a)=>new T.Vector3(...a),clamp=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,k)=>a+(b-a)*k
 let seed=3432
@@ -23,8 +23,19 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(52,1,.035,323)
 cam.layers.enable(1)
 let W,H,frame,zbuf,time=0,under=false,lensKick=0,baseFov=51
 const reduceMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+let renderScale=1,frames=0,elapsed=0,quick=0
+function balanceFrameTime(dt){
+ if(!gl||dt<=0||dt>=.2)return
+ frames++;elapsed+=dt
+ if(elapsed<1.8)return
+ const mean=elapsed/frames
+ frames=elapsed=0
+ quick=mean<.019?quick+1:0
+ const next=mean>.037?max(.67,renderScale-.165):quick>=4?min(1,renderScale+.165):renderScale
+ if(next!==renderScale){renderScale=next;quick=0;resize()}
+}
 function resize(){
- let r=gl?min(1.8,1500/max(innerWidth,innerHeight)):min(1,680/max(innerWidth,innerHeight))
+ let r=gl?renderScale*min(1.8,1500/max(innerWidth,innerHeight)):min(1,680/max(innerWidth,innerHeight))
  W=Math.floor(innerWidth*r);H=Math.floor(innerHeight*r)
  if(gpu)gpu.setSize(W,H,false)
  else{canvas.width=W;canvas.height=H;frame=cpu.createImageData(W,H);zbuf=new Float32Array(W*H)}
@@ -41,6 +52,7 @@ const uniforms={reliefMap:{value:grainMap.texture},pile:{value:undercoat.texture
 function material(water=false,fur=false,land=false){
  return new T.ShaderMaterial({defines:fur?{FUR:1}:land?{COAST:1}:{},side:T.DoubleSide,uniforms,vertexColors:true,transparent:water,depthWrite:!water,
  vertexShader:`varying vec3 col,wp;varying float d;
+ ${water?'attribute vec2 seaInfo;varying vec2 waterData;':''}
  #ifdef FUR
  attribute vec3 strand,coatNormal;
  varying vec3 hair;
@@ -49,6 +61,7 @@ function material(water=false,fur=false,land=false){
  #endif
  void main(){
  vec3 localPos=position;
+ ${water?'waterData=seaInfo;':''}
  #ifdef FUR
  hair=strand;
  vec3 normalW=normalize(mat3(modelMatrix)*coatNormal);
@@ -66,6 +79,7 @@ function material(water=false,fur=false,land=false){
  #endif
  wp=(modelMatrix*vec4(localPos,1.)).xyz;col=color;vec4 p=viewMatrix*vec4(wp,1.);d=-p.z;gl_Position=projectionMatrix*p;}`,
  fragmentShader:`varying vec3 col,wp;varying float d;uniform float wet,clock,mirror;uniform sampler2D reflection,slopeMap;uniform vec2 screenSize;
+ ${water?'varying vec2 waterData;':''}
  uniform vec3 lamp,lampDir;uniform float lit;
  #ifdef COAST
  uniform sampler2D reliefMap;
@@ -105,41 +119,55 @@ function material(water=false,fur=false,land=false){
  c+=vec3(.064,.085,.11)*rim*skyLight;
  #endif
  ${water?`
- vec2 p=wp.xz;vec2 v=vec2(clock*.45,clock*.23);
- float swell=noise(p*.47-v*.41);
- float lines=noise(p*vec2(1.75,4.6)+v+1.1*swell);
- float chop=noise(p*2.2+v*.81);
- float f=noise(p*vec2(3.,9.)+v+chop)*.57+noise(p*vec2(7.,24.)-v)*.3+.13*noise(p*39.+v);
+ // Three bands of wind ripples, transported in different directions.
+ // The broad slope comes from the displaced mesh, including boat wakes.
+ vec2 p=wp.xz,wind=vec2(.035,.017)*clock;
+ vec4 drift=texture2D(slopeMap,p*vec2(.061,.103)+wind*.41);
+ vec2 field=(drift.rg-.5)*.048;
+ vec4 chop=texture2D(slopeMap,p*vec2(.203,.323)-wind+field);
+ vec4 grain=texture2D(slopeMap,p.yx*vec2(.58,.91)+wind.yx*1.72+(chop.gr-.5)*.043);
+ vec2 wrinkle=(drift.rg-.5)*.32+(chop.rg-.5)*.30+(grain.gr-.5)*.16;
+ vec3 geometryNormal=normalize(cross(dFdx(wp),dFdy(wp)));
+ if(geometryNormal.y<0.)geometryNormal=-geometryNormal;
+ vec3 n=normalize(vec3(wrinkle.x,1.,wrinkle.y)+.46*geometryNormal);
  vec3 eye=normalize(cameraPosition-wp);
- float r=abs(eye.y);
- vec2 surface=texture2D(slopeMap,p*vec2(.44,.71)+v*.138).rg-.5;
- surface+=.59*(texture2D(slopeMap,p.yx*vec2(.83,1.37)-v*.173).gr-.5);
- vec2 ripple=vec2(chop-.5,f-.5)*.72+.26*vec2(swell-.5,lines-.5)+surface*.63;
- vec3 n=normalize(vec3(.34*ripple.x+.045*cos(2.3*p.x+clock),1.,.39*ripple.y+.061*cos(p.y*4.-clock)));
- float fresnel=.035+.61*pow(1.-clamp(abs(dot(n,eye)),0.,1.),4.1);
- float shore=clamp(col.g-col.b+.052,.0,.3)*3.;
- float froth=smoothstep(.71,1.03,col.g)*smoothstep(.13,.49,col.r);
- float frothBreak=smoothstep(.23,.69,f+.38*surface.x);
- vec3 foam=vec3(.91,1.,.985)*froth*frothBreak;
- vec2 uv=gl_FragCoord.xy/screenSize+ripple*vec2(.036,.097)*(.45+.55*smoothstep(.45,5.,d));
- vec4 reflected=texture2D(reflection,clamp(uv,.002,.998));
- vec3 sky=mix(vec3(.23,.58,.81),vec3(.8,.92,.98),pow(1.-r,4.));
+ float cosine=clamp(abs(dot(n,eye)),.0,1.);
+ float grazing=1.-cosine;
+ float fr=.022+.978*grazing*grazing*grazing*grazing*grazing;
+ float deep=smoothstep(.04,7.6,waterData.x);
+ float light=dot(vec3(drift.a,chop.a,grain.a)-.5,vec3(.67,.38,.19));
+ float foamy=smoothstep(.038,.41,waterData.y*(.53+.96*grain.a+.55*chop.b));
+ float crest=smoothstep(.69,.94,drift.a*.49+chop.a*.31+grain.a*.2);
+ float roughness=.034+.12*abs(chop.a-.5)+.17*foamy;
+ vec2 uv=gl_FragCoord.xy/screenSize;
+ uv+=(wrinkle+.18*geometryNormal.xz)*vec2(.058,.169)*(.4+.6*smoothstep(.25,5.,d));
+ vec4 reflected=texture2D(reflection,clamp(uv,.003,.997));
+ vec3 sky=mix(vec3(.24,.54,.73),vec3(.74,.87,.91),pow(1.-abs(eye.y),3.));
  vec3 image=mix(sky,reflected.rgb,reflected.a);
- c+=vec3(.074,.129,.162)*(f-.49)+vec3(.051,.099,.094)*(lines-.5);
- c+=vec3(.06,.135,.11)*(swell-.5)*(.64+shore);
- c=mix(c,vec3(.82,.977,.972),foam.g*.84);
- c=mix(c,image,clamp(.058+fresnel*.62,.05,.5)*(1.-.67*foam.g));
- float glow=max(0.,dot(reflect(-eye,n),normalize(vec3(-.45,.46,-.89))));
- float flash=pow(glow,483.)*.127+pow(glow,40.)*.012+.018*smoothstep(.81,.99,f);
- c+=vec3(1.,.97,.84)*flash;
- a=clamp(.267+fresnel*.92+flash+.038*d+.2*foam.g,.29,1.);
+ // Longer paths absorb more red. At a grazing angle even clear turquoise
+ // shallows give way to a hazy reflection, with limited direct glare.
+ float path=max(0.,waterData.x)/(.26+.74*cosine);
+ vec3 transmission=exp(-vec3(.39,.12,.075)*min(18.,path));
+ c*=.88+.12*transmission;
+ c+=vec3(.084,.159,.151)*light+vec3(.012,.028,.036)*crest;
+ c+=vec3(.047,.106,.079)*(chop.b+grain.b)*(1.-deep);
+ float gloss=clamp(.054+fr*.63+reflected.a*.118-roughness*.51,.045,.60);
+ c=mix(c,image,gloss);
+ vec3 sun=normalize(vec3(-.45,.46,-.89));
+ float align=max(0.,dot(reflect(-eye,n),sun));
+ float sparkle=pow(align,328.)*(.043+.065*grain.a)+.013*pow(align,38.);
+ c+=vec3(1.,.94,.78)*sparkle;
+ c=mix(c,vec3(.806,.963,.94),foamy*(.48+.31*grain.a));
+ a=clamp(.207+.66*fr+.083*deep+.038*d+.55*foamy,.24,.997);
  if(wet>.5){
-  float windowLight=smoothstep(.59,.734,abs(dot(eye,n)));
-  float sunbeam=pow(max(0.,dot(-eye+n*-.008,normalize(vec3(-.29,.808,-.54)))),26.);
-  vec3 scatter=mix(vec3(.012,.18,.265),vec3(.036,.48,.53),.36+.63*r);
-  c=mix(scatter,vec3(.69,.93,.91),windowLight*(.50+.54*f));
-  c+=vec3(.58,.55,.41)*sunbeam*(lines+.55*surface.x)+vec3(.12,.20,.18)*(swell-.42);
-  a=.97;
+  // Total internal reflection outside the underwater window.
+  float windowLight=smoothstep(.63,.707,cosine);
+  float beam=pow(max(0.,dot(-eye,normalize(vec3(-.29,.808,-.54)))),34.);
+  vec3 scatter=mix(vec3(.01,.17,.235),vec3(.064,.524,.57),abs(eye.y));
+  c=mix(scatter,vec3(.69,.93,.91),windowLight*(.69+.25*drift.a));
+  c+=vec3(.46,.56,.42)*beam*(chop.a+.36*grain.b)+vec3(.185,.24,.213)*light;
+  c=mix(c,vec3(.67,.91,.915),foamy*.46);
+  a=.965;
  }`:`
  if(wp.y<-.02){
  float y=min(1.,-wp.y*1.8);
@@ -660,13 +688,19 @@ s=new Shape()
 const N=gl?150:96
 s.grid(N,N,(u,v)=>{let f=t=>t*(4.64+14*t*t+153*t**6);return [f(2*u-1),0,f(2*v-1),0]})
 let water=s.mesh(scene,liquid),wa=water.geometry.attributes,base=wa.position.array.slice()
+const seaInfo=new Float32Array(wa.position.count*2)
+water.geometry.setAttribute('seaInfo',new T.BufferAttribute(seaInfo,2).setUsage(T.DynamicDrawUsage))
+wa.position.setUsage(T.DynamicDrawUsage);wa.color.setUsage(T.DynamicDrawUsage)
 const radii=Float32Array.from({length:base.length/3},(_,j)=>hypot(base[3*j],base[3*j+2]))
 const surf=makeSurf(scene,solid,wave,N,base)
+const seabedTiles=[]
 scene.traverse(m=>{
  if(!m.isMesh)return
  if(m.userData.relief||m.userData.bottom)m.material=landscape
  if(m.userData.bottom){
   nature.shade(m)
+  m.geometry.computeBoundingSphere()
+  seabedTiles.push(m)
   m.geometry.computeBoundingBox()
   m.userData.top=m.geometry.boundingBox.max.y
  }
@@ -674,7 +708,6 @@ scene.traverse(m=>{
 })
 water.frustumCulled=false
 function ocean(){
- const localSwimmers=family.filter(o=>o.root.visible&&o.body.y>-.36)
  let p=wa.position.array,c=wa.color.array
  for(let i=0;i<p.length;i+=3){
  let X=p[i]=base[i]+pos.x,Z=p[i+2]=base[i+2]+pos.z
@@ -688,14 +721,6 @@ function ocean(){
   const edge=min(abs(X-12)-8,abs(X-31)-5)
   shade*=1-.54*clamp((1.6-max(edge,abs(Z+17)-5))*.69)
   if(X>19&&X<27)shade*=1-.41*clamp(1.44-abs(Z+13.31))
- }
- for(let animal of localSwimmers){
- let b=animal.body,dx=X-b.x,dz=Z-b.z
- if(dx*dx+dz*dz>1.3||b.y<-.36)continue
- let ax=dx*cos(animal.angle)-dz*sin(animal.angle),az=dx*sin(animal.angle)+dz*cos(animal.angle)
- let rr=hypot(ax*1.82,az*.74),k=clamp(1+b.y*3)
- shade*=1-.44*k*clamp(1-rr*2)
- p[i+1]+=.011*k*sin(28*rr-time*4)*exp(-2*rr)
  }
  if(burst?.kind==='water'&&r<1.9){
   const radius=hypot(X-burst.point.x,Z-burst.point.z)
@@ -745,23 +770,47 @@ function ocean(){
   f+=wash*(.31+.13*sin(back*28-time*12));p[i+1]+=.037*wash
  }
  if(abs(X-officeX)<2.56&&abs(Z-officeZ)<1.81)shade*=.63
- const chop=w*.69+.024*current+.009*ripple
- c[i]=(.016+.029*shoal+.23*sand+.04*l+chop*.37)*shade+f*.87
- c[i+1]=(.369+.321*shoal+.092*sand-.102*l+chop+.043*canopy)*shade+f
- c[i+2]=(.511+.164*shoal-.031*sand-.081*l+chop-.145*canopy)*shade+f
+ const j=i/3*2
+ seaInfo[j]=depth
+ seaInfo[j+1]=f
+ const chop=w*.54+.021*current+.009*ripple
+ c[i]=(.017+.046*shoal+.26*sand+.045*l+chop*.38)*shade+f*.81
+ c[i+1]=(.388+.337*shoal+.093*sand-.107*l+chop+.043*canopy)*shade+f
+ c[i+2]=(.525+.161*shoal-.026*sand-.076*l+chop-.142*canopy)*shade+f
  if(beacon){
   c[i]+=.37*beacon*(.5+.5*sin(time*8))
   c[i+2]+=.28*beacon*(.5-.5*sin(time*8))
  }
  }
+ // Touch only the short patch of water occupied by each swimmer.
+ for(const o of family){
+  if(!o.root.visible||o.body.y<-.36)continue
+  const x=o.body.x-pos.x,z=o.body.z-pos.z,s=sin(o.angle),co=cos(o.angle)
+  const left=surf.first(x-1.15),right=surf.first(x+1.15),end=surf.first(z+1.15)
+  const height=clamp(1+o.body.y*3)
+  for(let v=surf.first(z-1.15);v<end;v++)for(let u=left;u<right;u++){
+   const i=(v*(N+1)+u)*3,dx=base[i]-x,dz=base[i+2]-z
+   if(dx*dx+dz*dz>1.3)continue
+   const rr=sqrt(((dx*co-dz*s)*1.82)**2+((dx*s+dz*co)*.74)**2)
+   const tint=1-.44*height*clamp(1-rr*2)
+   c[i]*=tint;c[i+1]*=tint;c[i+2]*=tint
+   p[i+1]+=.011*height*sin(28*rr-time*4)*exp(-2*rr)
+  }
+ }
  surf.wakes(pos,time,wa)
- wa.position.needsUpdate=wa.color.needsUpdate=true
+ wa.seaInfo.needsUpdate=wa.position.needsUpdate=wa.color.needsUpdate=true
 }
 // Portable software path for webviews without WebGL. Reuse the scene graph and indexed mesh data.
 const vp=new T.Matrix4(),mv=new T.Matrix4(),fr=new T.Frustum()
 let tmp=new Float32Array(270000)
 function hardware(){
- if(!under){
+ for(const tile of seabedTiles){
+  // Deep sand is fully hidden by water and haze well before the horizon.
+  const reach=under?47:tile.userData.top< -1.75?26:Infinity
+  const sphere=tile.geometry.boundingSphere
+  tile.visible=sphere.center.distanceToSquared(cam.position)<(reach+sphere.radius)**2
+ }
+ if(refreshMirror()){
  // Mirror the world across sea level. The mirrored pass only contains objects above water.
  let w=Math.ceil(W*.41),h=Math.ceil(H*.41)
  targetRT.setSize(w,h)
@@ -778,10 +827,18 @@ function hardware(){
  gpu.render(scene,cam)
 }
 let mirrorPix,mirrorPass=false
-const winds=new Float32Array(65536)
-for(let y=0;y<256;y++)for(let x=0;x<256;x++){
- let u=tau*x/256,v=tau*y/256
- winds[x+256*y]=.45*sin(u*2+v*7+sin(3*u-v)*3)+.31*cos(u*5-v*19+sin(4*u+3*v)*2)+.19*sin(u*11+v*31)+.11*cos(u*23-v*63)
+// Reuse a reflection briefly while the lens is still. As soon as the
+// camera moves, turns or zooms, reproject it in the same frame.
+let reflectedAt=-1,mirrorWidth=0,mirrorHeight=0,mirrorFov=0
+const mirrorPos=V(),mirrorDir=new T.Quaternion()
+function refreshMirror(){
+ if(under){reflectedAt=-1;return false}
+ if(time-reflectedAt<(gl?.032:.14)&&W===mirrorWidth&&H===mirrorHeight&&
+    abs(cam.fov-mirrorFov)<.15&&cam.position.distanceToSquared(mirrorPos)<.0016&&
+    abs(mirrorDir.dot(cam.quaternion))>.999985)return false
+ mirrorWidth=W;mirrorHeight=H;mirrorFov=cam.fov;reflectedAt=time
+ mirrorPos.copy(cam.position);mirrorDir.copy(cam.quaternion)
+ return true
 }
 const floorCoord=v=>Math.floor(v*512)&511
 function software(){
@@ -792,6 +849,10 @@ function software(){
  function draw(obj){
  if(!obj.isMesh||!obj.visible||obj!==water&&!fr.intersectsObject(obj))return
  if(mirrorPass&&obj.userData.fine)return
+ if(mirrorPass&&obj.userData.island){
+  const sphere=obj.geometry.boundingSphere
+  if(sphere&&sphere.center.distanceToSquared(cam.position)>(45+sphere.radius+obj.position.length())**2)return
+ }
  if(!under&&(obj.userData.top< -1.75||obj.userData.submerged&&cam.position.y<1.24&&bottomDepth(obj.position.x,obj.position.z)>3.6))return
  const g=obj.geometry,U=g.attributes.strand?.array,P=g.attributes.position.array,C=g.attributes.color.array,I=g.index.array,sea=obj===water
  if(under&&obj!==water&&g.boundingSphere&&g.boundingSphere.center.clone().applyMatrix4(obj.matrixWorld).distanceTo(cam.position)>28+g.boundingSphere.radius)return
@@ -866,7 +927,11 @@ function software(){
  let alpha=sea&&zbuf[j]&&!under?.39+.61*clamp((1/zbuf[j]-1/iz)*.69):1
  zbuf[j]=iz
  let q=j*4
- for(let l=0;l<3;l++)pix[q+l]=mix(pix[q+l],w*T[a+3+l]+u*T[b+3+l]+v*T[c+3+l],alpha)
+ if(alpha===1){
+  pix[q]=w*T[a+3]+u*T[b+3]+v*T[c+3]
+  pix[q+1]=w*T[a+4]+u*T[b+4]+v*T[c+4]
+  pix[q+2]=w*T[a+5]+u*T[b+5]+v*T[c+5]
+ }else for(let l=0;l<3;l++)pix[q+l]=mix(pix[q+l],w*T[a+3+l]+u*T[b+3+l]+v*T[c+3+l],alpha)
  if(relief&&iz>.045){
   const X=(P[a/2]+P[a/2+1]*.37)*w+(P[b/2]+P[b/2+1]*.37)*u+(P[c/2]+P[c/2+1]*.37)*v
   const Z=(P[a/2+2]+P[a/2+1]*1.12)*w+(P[b/2+2]+P[b/2+1]*1.12)*u+(P[c/2+2]+P[c/2+1]*1.12)*v
@@ -879,17 +944,32 @@ function software(){
  let f=1+(undercoat.texels[((floorCoord(ty))<<9)+floorCoord(tx)]-131)*.00235
  pix[q]*=f;pix[q+1]*=f;pix[q+2]*=f
  }
- if(sea&&!under){
- let wave=winds[((x+time*18)&255)+256*((y*1.55+time*28)&255)]*.71+winds[((x-time*22)&255)+256*((y*2.3+time*11)&255)]*.39
- let xx=clamp(Math.round(x+wave*W*.009),0,W-1),yy=clamp(Math.round(y+wave*H*.031),0,H-1),n=(yy*W+xx)*4
- let strength=(.045+.299*clamp(1-iz*1.52))*alpha
- let flash=wave*6+max(0,wave-.76)*37
- for(let l=0;l<3;l++)pix[q+l]=mix(pix[q+l],mirrorPix[n+3]?mirrorPix[n+l]:118+52*l,strength)+flash
+ if(sea){
+  // Perspective-correct world samples keep the ripples fixed to the sea
+  // when the camera orbits or the otter swims across the bay.
+  const u0=w*T[a+2]/iz,u1=u*T[b+2]/iz,u2=1-u0-u1
+  const X=P[a/2]*u0+P[b/2]*u1+P[c/2]*u2,Z=P[a/2+2]*u0+P[b/2+2]*u1+P[c/2+2]*u2
+  const k=4*(((X*43-time*8.96+8192)&255)+(((Z*68-time*4.35+8192)&255)<<8))
+  const k2=4*(((Z*103+time*6.3+16384)&255)+(((X*150+time*11+24576)&255)<<8))
+  const slope=ripples.texels
+  const gloss=clamp(iz*7)
+  const wave=((slope[k+3]-128)*.005+(slope[k2+3]-128)*.002*gloss)*gloss
+  const fleck=wave*(under?34:12)+max(0,wave-.45)*14
+  if(!under){
+   const xx=clamp(Math.round(x+(slope[k]-128)*W*.00015*gloss),0,W-1)
+   const yy=clamp(Math.round(y+((slope[k+1]-128)*.00046+wave*.013)*H*gloss),0,H-1)
+   const n=(yy*W+xx)*4
+   const edge=1-clamp(cam.position.y*iz)
+   const strength=(.048+.249*edge**4+(mirrorPix[n+3]?.109:0))*alpha
+   for(let l=0;l<3;l++)pix[q+l]=mix(pix[q+l],mirrorPix[n+3]?mirrorPix[n+l]:117+48*l,strength)+fleck
+  }else{
+   pix[q]+=fleck;pix[q+1]+=fleck;pix[q+2]+=fleck*.87
+  }
  }
  pix[q+3]=255
  }}}
  }
- if(!under){
+ if(refreshMirror()){
  mirrorPass=true
  cam.matrixWorldInverse.multiply(flipY)
  fr.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
@@ -2414,6 +2494,7 @@ function exhale(dt){
 function animate(ms){
  let dt=min(.21,(ms-last)*.001);last=ms
  if(!dialog.open){
+ balanceFrameTime(dt)
  // Keep the controls responsive at lower frame rates without tunnelling through supports.
  const bursting=sprinting&&time-dashAt<dashDuration
  let count=max(1,Math.ceil(dt/(bursting?.008:riding?.012:.019)))
