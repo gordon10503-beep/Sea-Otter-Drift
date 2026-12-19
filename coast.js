@@ -35,9 +35,21 @@ export function shore(isle,x,z){
  const j=(atan2(z,x)/turn+1)%1*divisions,k=j|0
  return blend(curve[k],curve[k+1],j-k)
 }
+// Each terrain sample needs only the islands whose shelf reaches its cell.
+const shelves=new Map()
+for(const isle of isles){
+ const [x,z,r]=isle,R=r+16
+ for(let i=Math.floor((x-R)/16);i<=(x+R)/16;i++)for(let j=Math.floor((z-R)/16);j<=(z+R)/16;j++){
+  const key=i*256+j
+  if(!shelves.has(key))shelves.set(key,[])
+  shelves.get(key).push(isle)
+ }
+}
 export function groundHeight(x,z,depth){
+ const nearby=shelves.get(Math.floor(x/16)*256+Math.floor(z/16))
+ if(!nearby)return depth
  let y=depth
- for(const isle of isles){
+ for(const isle of nearby){
   const [a,b,r,h,kind]=isle,X=x-a,Z=z-b
   if(X*X+Z*Z>(r+16)**2)continue
   const l=Math.sqrt(X*X+Z*Z),d=shore(isle,X,Z)-l
@@ -151,7 +163,7 @@ export function coastModels({Shape,coast,floor,tint,beam,gl}){
  }
  function grove(isle,index){
   const [a,b,r,,kind]=isle,rand=rng(10473+index*32323)
-  const fine=new Shape(),far=new Shape(),stones=new Shape(),bank=new Shape()
+  const details=[],far=new Shape(),stones=new Shape(),bank=new Shape()
   const beach=kind==='beach'||kind==='lagoon',trees=[]
   const pos=(angle,t)=>{
    const u=cos(angle),v=sin(angle),dist=shore(isle,u,v)*t
@@ -165,7 +177,7 @@ export function coastModels({Shape,coast,floor,tint,beam,gl}){
    const h=(1.54+rand()*3.5)*(kind==='beacon'?.77:beach?.84:1)*(.87+.25*(1-t))
    const tree=rand()<(beach?.63:kind==='crag'?.11:.27)?windPine:fir
    const seed=(rand()*4294967296)>>>0
-   tree(fine,x,y-.14,z,h,rng(seed),true);tree(far,x,y-.14,z,h,rng(seed),false)
+   details.push(g=>tree(g,x,y-.14,z,h,rng(seed),true));tree(far,x,y-.14,z,h,rng(seed),false)
    trees.push([x,z])
    shadows.push([x+.122*h,z+.069*h,.332*h,.22])
    if(kind==='beach'&&h>2.3){
@@ -173,7 +185,9 @@ export function coastModels({Shape,coast,floor,tint,beam,gl}){
      const X=x+cos(u*9+k*2.37),Z=z+sin(u*9+k*2.37)
      const Y=floor(X,Z)
      if(Y<.77)continue
-     fir(fine,X,Y-.09,Z,h*.43,rand,true);fir(far,X,Y-.09,Z,h*.43,rand,false)
+     const samples=[rand(),rand(),rand(),rand()]
+     details.push(g=>{let k=0;fir(g,X,Y-.09,Z,h*.43,()=>samples[k++],true)})
+     fir(far,X,Y-.09,Z,h*.43,rand,false)
     }
    }
   }
@@ -208,20 +222,26 @@ export function coastModels({Shape,coast,floor,tint,beam,gl}){
   }
   coast.add(stones,'rock')
   const blocks=stones.mesh();blocks.userData.island=blocks.userData.relief=true
-  if(fine.i.length){
-   const near=fine.mesh(),low=far.mesh()
-   near.userData.island=low.userData.island=true
-   const under=bank.mesh()
-   near.userData.relief=under.userData.relief=true
-   stands.push({a,b,r,near,low,under})
+  if(details.length){
+   const low=far.mesh(),under=bank.mesh()
+   low.userData.island=under.userData.relief=true
+   stands.push({a,b,r,low,under,details})
   }
  }
  function detail(p){
-  for(const {a,b,r,near,low,under} of stands){
-   const d=hypot(p.x-a,p.z-b)-r
-   near.visible=d<(gl?39:23)
-   low.visible=!near.visible
-   under.visible=d<(gl?41:29)
+  for(const stand of stands){
+   const {a,b,r,low,under}=stand,d=hypot(p.x-a,p.z-b)-r
+   const close=d<(gl?32:19)
+   if(close&&!stand.near){
+    const fine=new Shape()
+    for(const add of stand.details)add(fine)
+    stand.details=null
+    const near=stand.near=fine.mesh(undefined,under.material)
+    near.userData.island=near.userData.relief=true
+   }
+   if(stand.near)stand.near.visible=close
+   low.visible=!close
+   under.visible=d<(gl?35:24)
   }
  }
  // Bake contact shade once, using the same coordinates on both sides

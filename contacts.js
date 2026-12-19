@@ -3,59 +3,83 @@
 import {Vector3,Triangle} from './three.js'
 const {floor,min,max}=Math
 const cell=x=>floor(x/1.5)
-const point=new Vector3(), center=new Vector3()
+const point=new Vector3(),probe=new Triangle()
+function triangle(batch,i,out){
+ const {positions,indices}=batch
+ out.a.fromArray(positions,indices[i]*3)
+ out.b.fromArray(positions,indices[i+1]*3)
+ out.c.fromArray(positions,indices[i+2]*3)
+ return out
+}
+// One indexed vertex buffer per object. A cell indexes runs of triangle IDs,
+// so even a large reef needs no persistent Triangle or Vector3 per face.
 export class Surfaces{
  constructor(){
   this.grid=new Map()
   this.serial=0
  }
  add(s,kind,start=0,limit=s.i.length,x=0,y=0,z=0){
-  const vert=j=>new Vector3().fromArray(s.p,s.i[j]*3).add(center)
-  center.set(x,y,z)
-  for(let j=start;j<limit;j+=3){
-   const a=vert(j),b=vert(j+1),c=vert(j+2)
-   const tri=new Triangle(a,b,c)
-   const part={tri,kind,x0:min(a.x,b.x,c.x),x1:max(a.x,b.x,c.x),
-    y0:min(a.y,b.y,c.y),y1:max(a.y,b.y,c.y),z0:min(a.z,b.z,c.z),z1:max(a.z,b.z,c.z),serial:0}
-   for(let i=cell(part.x0);i<=cell(part.x1);i++)for(let k=cell(part.z0);k<=cell(part.z1);k++){
-    let key=1024*i+k,list=this.grid.get(key)
+  if(start===limit)return
+  const positions=new Float32Array(s.p),indices=new Uint32Array(s.i.slice(start,limit))
+  if(x||y||z)for(let j=0;j<positions.length;j+=3){
+   positions[j]+=x;positions[j+1]+=y;positions[j+2]+=z
+  }
+  const bounds=new Float32Array(indices.length*2)
+  const batch={positions,indices,bounds,kind,seen:new Uint32Array(indices.length/3),active:true}
+  const p=positions
+  for(let i=0;i<indices.length;i+=3){
+   const j=i*2,a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3
+   const x0=bounds[j]=min(p[a],p[b],p[c]),x1=bounds[j+1]=max(p[a],p[b],p[c])
+   const y0=bounds[j+2]=min(p[a+1],p[b+1],p[c+1]),y1=bounds[j+3]=max(p[a+1],p[b+1],p[c+1])
+   const z0=bounds[j+4]=min(p[a+2],p[b+2],p[c+2]),z1=bounds[j+5]=max(p[a+2],p[b+2],p[c+2])
+   for(let u=cell(x0);u<=cell(x1);u++)for(let v=cell(z0);v<=cell(z1);v++){
+    const key=1024*u+v
+    let list=this.grid.get(key)
     if(!list)this.grid.set(key,list=[])
-    list.push(part)
+    let entry=list[list.length-1]
+    if(entry?.batch!==batch){
+     entry={batch,ids:[],low:y0,high:y1}
+     list.push(entry)
+    }
+    entry.ids.push(i)
+    entry.low=min(entry.low,y0);entry.high=max(entry.high,y1)
    }
   }
+  return batch
  }
- // Decals use the very same triangles the player can touch.
  patch(p,r,kind){
   const nearby=new Set()
-  for(let i=cell(p.x-r);i<=cell(p.x+r);i++)for(let k=cell(p.z-r);k<=cell(p.z+r);k++){
-   for(let face of this.grid.get(1024*i+k)??[]){
-    if(face.kind!==kind||p.y-r>face.y1||p.y+r<face.y0||nearby.has(face.tri))continue
-    if(face.tri.closestPointToPoint(p,point).distanceToSquared(p)<r*r)nearby.add(face.tri)
-   }
-  }
+  this.nearest(p,r,kind,nearby)
   return nearby
  }
- nearest(p,range,kind){
+ nearest(p,range,kind,patch){
   const serial=++this.serial
-  const {x,y,z}=p, endX=cell(x+range),endZ=cell(z+range)
-  let distance=range*range,hit,spot
-  for(let i=cell(x-range);i<=endX;i++)for(let k=cell(z-range);k<=endZ;k++){
-   const list=this.grid.get(1024*i+k)
+  const {x,y,z}=p,x0=cell(x-range),z0=cell(z-range),x1=cell(x+range),z1=cell(z+range)
+  let distance=range*range,hit,where,spot
+  for(let u=x0;u<=x1;u++)for(let v=z0;v<=z1;v++){
+   const list=this.grid.get(1024*u+v)
    if(!list)continue
-   for(let face of list){
-    if(face.serial===serial||kind&&face.kind!==kind||y-range>face.y1||y+range<face.y0||
-      x-range>face.x1||x+range<face.x0||z-range>face.z1||z+range<face.z0)continue
-    face.serial=serial
-    face.tri.closestPointToPoint(p,point)
-    const d=point.distanceToSquared(p)
-    if(d<distance){
-     hit=face;distance=d;range=Math.sqrt(d)
+   for(const entry of list){
+    if(y-range>entry.high||y+range<entry.low)continue
+    const batch=entry.batch
+    if(!batch.active||kind&&batch.kind!==kind)continue
+    const B=batch.bounds,seen=batch.seen,ids=entry.ids
+    for(let q=0;q<ids.length;q++){
+     const i=ids[q],j=i*2,k=i/3
+     if(seen[k]===serial||y-range>B[j+3]||y+range<B[j+2]||
+        x-range>B[j+1]||x+range<B[j]||z-range>B[j+5]||z+range<B[j+4])continue
+     seen[k]=serial
+     triangle(batch,i,probe).closestPointToPoint(p,point)
+     const d=point.distanceToSquared(p)
+     if(!(d<distance))continue
+     if(patch){patch.add(probe.clone());continue}
+     hit=batch;where=i;distance=d;range=Math.sqrt(d)
      if(!spot)spot=new Vector3()
      spot.copy(point)
     }
    }
   }
-  if(hit)return {kind:hit.kind,range,point:spot,face:hit}
+  if(hit)return {kind:hit.kind,point:spot,range,face:{tri:triangle(hit,where,new Triangle()),batch:hit}}
  }
 }
 

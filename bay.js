@@ -5,12 +5,12 @@ import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
 import {outerBay,bells,zones} from './islands.js?v=12'
-import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js'
+import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=18'
 import {waterfront,moorings} from './waterfront.js?v=16'
 import {harbor,surfboard} from './harbor.js?v=17'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js'
-import {Surfaces,skin} from './contacts.js'
+import {Surfaces,skin} from './contacts.js?v=18'
 const V=(...a)=>new T.Vector3(...a),clamp=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,k)=>a+(b-a)*k
 let seed=3432
 const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
@@ -183,11 +183,17 @@ function material(water=false,fur=false,land=false){
  }`})
 }
 const landscape=material(false,false,true),solid=material(),liquid=material(true),coat=material(false,true)
-const rgb=h=>Array.isArray(h)?h:[(h>>16)/255,((h>>8)&255)/255,(h&255)/255],tint=(a,k)=>rgb(a).map(v=>v*k)
+const rgb=h=>Array.isArray(h)?h:[(h>>16)/255,((h>>8)&255)/255,(h&255)/255]
+function tint(a,k){
+ if(Array.isArray(a))return [a[0]*k,a[1]*k,a[2]*k]
+ return [(a>>16)/255*k,((a>>8)&255)/255*k,(a&255)/255*k]
+}
+const sphereCache=[],poleCache=new Map(),unitBox=new T.BoxGeometry()
+const rotation=new T.Matrix4(),euler=new T.Euler()
 const group=(parent=scene,x=0,y=0,z=0)=>{let g=new T.Group();parent.add(g);g.position.set(x,y,z);return g}
 class Shape{
  constructor(){this.p=[];this.c=[];this.i=[]}
- v(x,y,z,color){this.p.push(x,y,z);this.c.push(...rgb(color));return this.p.length/3-1}
+ v(x,y,z,color){this.p.push(x,y,z);if(Array.isArray(color))this.c.push(color[0],color[1],color[2]);else this.c.push((color>>16)/255,((color>>8)&255)/255,(color&255)/255);return this.p.length/3-1}
  tri(a,b,c,color){let i=this.v(...a,color);this.v(...b,color);this.v(...c,color);this.i.push(i,i+1,i+2)}
  grid(nx,ny,fn){
  let i=this.p.length/3
@@ -195,15 +201,34 @@ class Shape{
  this.v(...fn(k/nx,j/ny,k,j))
  if(j*k)this.i.push(i-nx-2,i-nx-1,i,i-nx-2,i,i-1)
  }}
- geom(g,x,y,z,color,rx=0,ry=0,rz=0){
- g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz)
- let {position:p,normal:n}=g.attributes,b=this.p.length/3
- for(let i=0;i<p.count;i++)this.v(x+p.getX(i),y+p.getY(i),z+p.getZ(i),tint(color,.77+.32*n.getY(i)-.16*n.getX(i)+.09*n.getZ(i)))
- for(let i of g.index.array)this.i.push(b+i)
+ // Reuse the tessellation of repeated fittings. Transform vertices on
+ // insertion without cloning, walking and rotating each Three.js primitive.
+ geom(g,x,y,z,color,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){
+  const p=g.attributes.position.array,n=g.attributes.normal.array,b=this.p.length/3
+  const m=rotation.makeRotationFromEuler(euler.set(rx,ry,rz,'ZYX')).elements
+  const [red,green,blue]=rgb(color)
+  const ax=-.16*m[0]+.32*m[1]+.09*m[2],ay=-.16*m[4]+.32*m[5]+.09*m[6],az=-.16*m[8]+.32*m[9]+.09*m[10]
+  for(let i=0;i<p.length;i+=3){
+   const u=p[i]*sx,v=p[i+1]*sy,w=p[i+2]*sz
+   const dx=n[i]/sx,dy=n[i+1]/sy,dz=n[i+2]/sz
+   const shade=.77+(ax*dx+ay*dy+az*dz)/sqrt(dx*dx+dy*dy+dz*dz||1)
+   this.p.push(x+m[0]*u+m[4]*v+m[8]*w,y+m[1]*u+m[5]*v+m[9]*w,z+m[2]*u+m[6]*v+m[10]*w)
+   this.c.push(red*shade,green*shade,blue*shade)
+  }
+  const idx=g.index.array
+  for(let i=0;i<idx.length;i++)this.i.push(b+idx[i])
  }
- ball(x,y,z,w,h,l,color,rx=0,ry=0,rz=0,n=10){this.geom(new T.SphereGeometry(1,n,max(5,n>>1)).scale(w,h,l),x,y,z,color,rx,ry,rz)}
- box(x,y,z,w,h,l,color,ry=0,rz=0){this.geom(new T.BoxGeometry(w,h,l),x,y,z,color,0,ry,rz)}
- pole(x,y,z,r,h,color,top=r,n=10){this.geom(new T.CylinderGeometry(top,r,h,n),x,y,z,color)}
+ ball(x,y,z,w,h,l,color,rx=0,ry=0,rz=0,n=10){
+  const g=sphereCache[n]??=new T.SphereGeometry(1,n,max(5,n>>1))
+  this.geom(g,x,y,z,color,rx,ry,rz,w,h,l)
+ }
+ box(x,y,z,w,h,l,color,ry=0,rz=0){this.geom(unitBox,x,y,z,color,0,ry,rz,w,h,l)}
+ pole(x,y,z,r,h,color,top=r,n=10){
+  const key=n+':'+top/r
+  let g=poleCache.get(key)
+  if(!g){g=new T.CylinderGeometry(top/r,1,1,n);poleCache.set(key,g)}
+  this.geom(g,x,y,z,color,0,0,0,r,h,r)
+ }
  mesh(parent=scene,mat=solid){
  let g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));g.setIndex(this.i)
@@ -257,9 +282,12 @@ s.mesh(ferry);ferry.rotation.y=.17
 const pier=group(),posts=[],deck=-8.2,wood=0x966548,iron=0x314450,paint=0xe8e9d7
 function beam(g,a,b,r,col){
  let from=V(...a),delta=V(...b).sub(from),mid=from.addScaledVector(delta,.5)
- let geo=new T.CylinderGeometry(r,r,delta.length(),7)
- geo.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),delta.normalize()))
- g.geom(geo,mid.x,mid.y,mid.z,col)
+ const length=delta.length()
+ if(!length)return
+ const turn=euler.setFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),delta.normalize()),'ZYX')
+ const cylinder=poleCache.get('7:1')??new T.CylinderGeometry(1,1,1,7)
+ poleCache.set('7:1',cylinder)
+ g.geom(cylinder,mid.x,mid.y,mid.z,col,turn.x,turn.y,turn.z,r,length,r)
 }
 function hoop(g,x,y,z,r,col){
  g.geom(new T.TorusGeometry(r,.24*r,7,22),x,y,z,col)
@@ -613,6 +641,7 @@ s=new Shape()
 const N=gl?150:96
 s.grid(N,N,(u,v)=>{let f=t=>t*(4.64+14*t*t+153*t**6);return [f(2*u-1),0,f(2*v-1),0]})
 let water=s.mesh(scene,liquid),wa=water.geometry.attributes,base=wa.position.array.slice()
+const radii=Float32Array.from({length:base.length/3},(_,j)=>hypot(base[3*j],base[3*j+2]))
 const surf=makeSurf(scene,solid,wave,N,base)
 scene.traverse(m=>{
  if(!m.isMesh)return
@@ -630,7 +659,7 @@ function ocean(){
  let p=wa.position.array,c=wa.color.array
  for(let i=0;i<p.length;i+=3){
  let X=p[i]=base[i]+pos.x,Z=p[i+2]=base[i+2]+pos.z
- let y=p[i+1]=wave(X,Z),r=hypot(base[i],base[i+2])
+ let y=p[i+1]=wave(X,Z),r=radii[i/3]
  let w=y*1.22+.028*sin(17*X+25*Z+time*3),l=clamp(r/24)
  let f=clamp((w-.085)*18)*.045,beacon=0
  if(gl)f*=.24
@@ -715,7 +744,7 @@ let tmp=new Float32Array(270000)
 function hardware(){
  if(!under){
  // Mirror the world across sea level. The mirrored pass only contains objects above water.
- let w=Math.ceil(W*.52),h=Math.ceil(H*.52)
+ let w=Math.ceil(W*.41),h=Math.ceil(H*.41)
  targetRT.setSize(w,h)
  reflectedCam.matrixWorldAutoUpdate=false
  reflectedCam.projectionMatrix.copy(cam.projectionMatrix)
@@ -845,7 +874,7 @@ function software(){
  mirrorPass=true
  cam.matrixWorldInverse.multiply(flipY)
  fr.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
- pier.traverse(draw);ferry.traverse(draw);for(let cutter of cutters)cutter.boat.traverseVisible(draw);for(let craft of boards)craft.root.traverseVisible(draw);otter.traverseVisible(draw);for(let friend of family)friend.root.traverseVisible(draw)
+ pier.traverse(draw);ferry.traverse(draw);for(let cutter of cutters)cutter.boat.traverseVisible(draw);for(let craft of boards)craft.root.traverseVisible(draw);otter.traverseVisible(draw);for(let friend of family){friend.root.traverseVisible(draw);draw(friend.distant)}
  for(let m of scene.children)if(m.userData.island)draw(m)
  mirrorPass=false
  cam.matrixWorldInverse.multiply(flipY)
@@ -969,6 +998,38 @@ function resolve(p,pad){
 const leadSkin=skin(otter,false,head),bendSpine=bindSpine(otter,head,tail,limbs)
 // Home waters, adult/pup scale. The first pup starts as a companion.
 const callRadius=10
+// The skeleton stays live at every distance. Only allocate deforming fur
+// buffers for animals the camera has actually seen up close.
+const coats=new Map()
+function dress(m,pup,local){
+ const key=[m.userData.fur,pup,local].join('/')
+ if(!coats.has(key)){
+  companionCoat(m,pup,gl,local)
+  coats.set(key,m.geometry)
+ }
+ const src=coats.get(key)
+ if(m.userData.fur==='face'){m.geometry=src;return}
+ const g=new T.BufferGeometry()
+ g.setIndex(src.index)
+ for(const [k,v] of Object.entries(src.attributes))g.setAttribute(k,k==='position'?v.clone():v)
+ m.geometry=g
+}
+function silhouette(pup){
+ const g=new Shape(),back=pup?0x403c3c:0x554e4c,cap=pup?0x837970:0xc3b6a3
+ g.ball(0,-.031,.04,.18,.169,.531,back,0,0,0,9)
+ g.ball(0,.06,-.279,.148,.14,.217,cap,.36,0,0,7)
+ g.ball(0,.11,-.462,.169,.145,.182,cap,0,0,0,9)
+ g.ball(0,.074,-.6,.114,.077,.096,pup?0xb7aa98:0xdfd4bf,0,0,0,7)
+ g.ball(0,.095,-.69,.042,.031,.027,0x211e20,0,0,0,5)
+ g.ball(0,-.056,.65,.059,.055,.25,back,0,0,0,6)
+ for(let d of [-1,1]){
+  g.ball(d*.092,.137,-.601,.024,.023,.021,0x1c191a,0,0,0,5)
+  g.ball(d*.148,.171,-.421,.028,.03,.02,back,0,0,0,5)
+  g.ball(d*.113,-.062,.476,.057,.036,.171,back,0,d*.22,0,6)
+ }
+ return g.mesh(new T.Group())
+}
+const models=[silhouette(false),silhouette(true)]
 const family=[
  [-2.85,5.68,.49],[-1.49,4.78,.91],[-.85,4.28,.60],
  [-43,-22,.97],[-43.8,-21,.57],[50,-17,.9],[13,4,.58],
@@ -987,9 +1048,14 @@ const family=[
  }
  root.position.set(x,0,z)
  scene.add(root)
- for(let m of dst)if(m.userData.fur)companionCoat(m,pup,gl,i>=3)
+ const distant=models[+pup].clone()
+ distant.scale.copy(root.scale);distant.visible=root.visible=false;scene.add(distant)
+ function prepare(){
+  for(const m of dst)if(m.userData.fur)dress(m,pup,i>=3)
+  return bindSpine(root,bone(head),bone(tail),feet)
+ }
  const feet=limbs.map(l=>({...l,limb:bone(l.limb)}))
- return {home:V(x,0,z),pup,following:i===0,reply:-10,spine:bindSpine(root,bone(head),bone(tail),feet),skin:skin(root,pup,bone(head)),root,side,body:root.position,head:bone(head),chin:bone(chin),tail:bone(tail),eyes:eyes.map(bone),feet,angle:side*.35+PI,phase:i*2,rest:0}
+ return {home:V(x,0,z),pup,following:i===0,reply:-10,prepare,distant,skin:skin(root,pup,bone(head)),root,side,body:root.position,head:bone(head),chin:bone(chin),tail:bone(tail),eyes:eyes.map(bone),feet,angle:side*.35+PI,phase:i*2,rest:0}
 })
 let travel=0,bank=0
 const dashDuration=.30,dashCooldown=.68,dashVelocity=V()
@@ -1108,8 +1174,11 @@ function companions(dt,curl,pose){
   const p=o.body,side=o.side,sway=time*.46+i*2.2
   const follows=o.following
   const far=p.distanceToSquared(pos)
-  o.root.visible=far<31**2
-  if(!o.root.visible&&!follows)return
+  const active=far<31**2
+  o.root.visible=active&&(far<2.4**2||p.distanceToSquared(cam.position)<(gl?8:5.1)**2)
+  o.distant.visible=active&&!o.root.visible
+  if(!active&&!follows)return
+  if(o.root.visible&&!o.spine)o.spine=o.prepare()
   let dest=familyGoal(o,i,curl)
   // Nearby swimmers tread water while watching the stone. Avoid rushing
   // into the space the shoulders occupied before the player reared up.
@@ -1153,8 +1222,12 @@ function companions(dt,curl,pose){
    for(let e of o.eyes)e.scale.y*=clamp(reaction*6,.05,1)
    for(let {limb,d,back} of o.feet)if(!back)limb.rotation.y+=wiggle*d*1.1
   }else o.head.rotation.z=0
-  if(pose&&far<12**2)o.spine(.019*rate*kick,.021*rate*cos(o.phase-.15))
+  if(pose&&o.root.visible)o.spine(.019*rate*kick,.021*rate*cos(o.phase-.15))
   o.skin.clear(placed,contact,.057)
+  if(o.distant.visible){
+   o.distant.position.copy(p)
+   o.distant.quaternion.copy(o.root.quaternion)
+  }
   placed.push(o.skin)
  })
  if(pose)atlas.update(time,orbit)
@@ -1906,6 +1979,7 @@ function wildlife(){
   g.rotation.z=.065*sin(time*.87+i*.25)+.29*sin(t*13)*exp(-t*2.3)-dx*bend
   g.rotation.x=.037*cos(time+i)+dz*bend
  })
+ const swimmers=[leadSkin,...family.filter(o=>o.root.visible||o.distant.visible).map(o=>o.skin)]
  fish.forEach((f,i)=>{
   let a=time*.35+i*1.05,t=time-(f.userData.patAt??-20)
   f.position.set((i%2?14:1)+5*sin(a),-2-i*.65,-4+5*cos(a))
@@ -1920,7 +1994,7 @@ function wildlife(){
     let dart=2.2*sin(t*PI*.5)**.61*exp(-t*.68)
     point.addScaledVector(V(cos(j*7),.35*sin(j*1.8),sin(j*7)),dart)
    }
-   for(let body of [leadSkin,...family.map(o=>o.skin)])if(point.distanceToSquared(body.root.position)<2.25){
+   for(let body of swimmers)if(point.distanceToSquared(body.root.position)<2.25){
     for(let b of body.beads){
      let d=point.distanceTo(b.p),radius=b.r+.32
      if(d<radius)point.add(away.subVectors(point,b.p).setLength(radius-d))
