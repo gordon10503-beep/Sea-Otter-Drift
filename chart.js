@@ -16,6 +16,7 @@ const art={
  bell:['Bell buoy','#ffd050',ink,'<path d="M-6 3Q-4 1-4-2A4 4 0 0 1 -1-6V-7H1V-6A4 4 0 0 1 4-2Q4 1 6 3V4H-6ZM-2 5H2A2 2 0 0 1-2 5"/>'],
  shell:['Shell','#ffad81',ink,'<path d="M-2 6Q-7 1-7-2Q-7-5-4-5Q-2-8 0-6Q2-8 4-5Q7-5 7-2L2 6Z"/><path d="M0 4V-4M-1 4-4-3M1 4 4-3" stroke="#ffad81" stroke-width="1.2" fill="none"/>'],
  urchin:['Urchin','#d7a8ff','#412258','<path d="M0-8 2-4 6-6 5-2 8 0 5 2 6 6 2 5 0 8-2 5-6 6-5 2-8 0-5-2-6-6-2-4Z"/><circle r="1.7" fill="#f6dfff"/>'],
+ stone:['Stone','#5de0ed',ink,'<path d="M-7 2-4-4 2-6 7-1 5 5-4 6Z"/><path d="M-4 0-2-3 2-4" fill="none" stroke="white" stroke-width="1.4"/>'],
  goal:['Waypoint','#fffcec','#0675bb','<path d="M-5 7V-7H-3Q1-4 6-6V1Q2 4-3 1V7Z"/>']
 }
 function badge(k){
@@ -77,7 +78,7 @@ function fit(x,y,r,boxes,mini){
 }
 export function makeChart({$,pos,picks,family,notice}){
  const coast=coastline(),map=$('baymap'),radar=$('chart'),dialog=document.querySelector('dialog')
- const mobile={patrol:{name:'Patrol boat'},diver:{name:'Diver'},board:{name:'Powerboard'}}
+ const mobile={stone:{name:'Stone'},patrol:{name:'Patrol boat'},diver:{name:'Diver'},board:{name:'Powerboard'}}
  for(const [id,o] of Object.entries(mobile))Object.assign(o,{kind:id,id,x:0,z:0,active:false})
  const crew=family.map((o,i)=>({id:'crew'+i,body:o.body,active:true}))
  const buoys=bells.map(([x,z],i)=>({x,z,kind:'bell',id:'bell'+i,name:'Bell buoy '+(i+1)}))
@@ -108,7 +109,7 @@ export function makeChart({$,pos,picks,family,notice}){
   })
  }
  function targets(mini){
-  const list=[mobile.diver,mobile.patrol,mobile.board].filter(o=>o.active)
+  const list=[mobile.diver,mobile.patrol,mobile.stone,mobile.board].filter(o=>o.active)
   const familiar=crew.slice().sort((a,b)=>range(a)-range(b))
   // Draw a single paw for a family swimming together, and another for wanderers.
   for(const o of familiar)if(!list.some(q=>q.kind===o.kind&&hypot(q.x-o.x,q.z-o.z)<(mini?4.3:8/2**step)))list.push(o)
@@ -129,7 +130,7 @@ export function makeChart({$,pos,picks,family,notice}){
   last=time;view=-orbit*180/PI;animals(called)
   if(track){
    if(track.active===false||track.item?.until)track=null
-   else if(range(track)<(track.kind==='place'?2.9:.93)){
+   else if(track.kind!=='stone'&&range(track)<(track.kind==='place'?2.9:.93)){
     notice('Reached '+track.name,1.5);track=null
    }
    label()
@@ -146,7 +147,7 @@ export function makeChart({$,pos,picks,family,notice}){
   for(const o of new Set(items)){
    const pin=o===track,kind=pin&&o.kind==='place'?'goal':o.kind
    const d=range(o),r=pin?10:kind==='patrol'||kind==='diver'?10:kind==='board'||kind==='bell'?8.6:7.65
-   if(d>13.6&&!pin&&kind!=='patrol'&&kind!=='diver')continue
+   if(d>13.6&&!pin&&kind!=='patrol'&&kind!=='diver'&&kind!=='stone')continue
    const k=min(s,(64-r)/max(.001,d)),x=68+(o.x-pos.x)*k,y=68+(o.z-pos.z)*k
    let slot
    if(kind==='patrol'){
@@ -274,5 +275,5 @@ export function makeChart({$,pos,picks,family,notice}){
  function open(){
   dialog.scrollTop=0;step=0;drag=null;redraw()
  }
- return {update,open,marker}
+ return {update,open,marker,follow(id){track=all[id]??null;last=-10;label()}}
 }

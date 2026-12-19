@@ -25,7 +25,7 @@ Open [localhost on port 8000](http://localhost:8000/) in a browser. The game use
 | Call or release the family | Call or Roam | C |
 | Use your stone | Knock | K |
 | Gather, crack or ride | Tap the action prompt | F |
-| Charm the patrol (賣萌) | Plead | P |
+| Charm the patrol or offer a shell | Plead (賣萌) or 收買 | P |
 | Face the patrol | Tap Patrol or the chase marker | Click Patrol or the chase marker |
 
 Dash gives you a short burst, then double swimming speed while you keep steering. Release the stick to slow down. You can dash again when the white ring clears.
@@ -41,7 +41,8 @@ Tap the minimap to open **Places** or **Forage**. Select a name or symbol to tra
 - Hit the orange ticket office or ferry with your stone. Repeated knocks deepen the mark. Open the map to repair the damage.
 - Swim to the orange powerboard or ring the five red bell buoys. The shell counter tracks Naughtiness. Foraging has its own collection score.
 - Tap the patrol distance to turn toward the boat. Get within 10 m at the surface and use Plead when the captain can see you. A successful plea clears the alert and earns 15 points.
-- Dive during a chase and a rescue diver will follow you. The gold diving mask tracks the diver. Hide in kelp, swim behind a reef or dash out of range until the countdown runs out. Surface to face the boat again.
+- Dive during a chase and a rescue diver will follow you. The gold diving mask tracks the diver. Hide in kelp, swim behind a reef or dash out of range until the countdown runs out. Within 5 m of the diver, offer a shell with 收買 for forgiveness. Each scallop refills one gift, up to three. Surface to face the boat again.
+- Getting caught costs your stone. Dive to the turquoise marker to find a replacement. The chance of a fit increases from 1/3 to 2/3, then to 100%. Dash and Knock return as soon as you find a fit.
 
 Scores, challenge progress and impact marks are stored locally in the browser.
 
@@ -51,6 +52,6 @@ Scores, challenge progress and impact marks are stored locally in the browser.
 
 Three.js r170 is bundled in `three.js` under the [MIT license](three-LICENSE.txt). The game uses WebGL 2 where available and includes a lower-detail software renderer.
 
-## Patrol tests
+## Game tests
 
-With Node.js 22.7 or newer, run `node --test tests/patrol.mjs` from the repository root. The tests cover routine patrols, repeat alerts, continuous movement around obstacles, distance-based pursuit speed, the diver, forgiveness and kelp escapes. They run without a browser or graphics hardware.
+With Node.js 22.7 or newer, run `node --test tests/*.mjs` from the repository root. The tests cover routine patrols, repeat alerts, continuous movement around obstacles, distance-based pursuit speed, the diver, forgiveness kelp escapes, shell gifts and stone recovery. They run without a browser or graphics hardware.

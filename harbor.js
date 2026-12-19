@@ -109,7 +109,7 @@ function waterways(coast,ferryContact,floor){
 
 // The launch stays on the surface. It remembers the last place it saw
 // the player, so a deep swimmer can slip past underneath.
-export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify,award,marker}){
+export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify,award,marker,onCaught=()=>{}}){
  const boat=group(scene),red=0xe73929,blue=0x165481,cream=0xf7f3e6,black=0x132e40
  boat.visible=true
  let s=new Shape()
@@ -193,14 +193,17 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
   route=[];stalled=0;pace=0;engaged=false;swimmer.leave()
   nextHome=0;returnPath=[];retire=t+2.2
   $('plead').hidden=true
-  if(reason==='cute'){
+  if(reason==='gift'){
+   notify('The diver accepts! All forgiven.  +15',2.6)
+   award(15,'gift');sound.collect()
+  }else if(reason==='cute'){
    notify('Forgiven! The patrol wants a photo.  +15',2.6)
    award(15,'cute');sound.whistle(true)
    $('love').classList.add('sent')
   }else if(reason==='escape'){
    notify('Lost the patrol!  +10',2.3);award(10,'escape')
   }else{
-   notify('A warning! No dash for 6 seconds.',2.55)
+   onCaught()
    sound.whistle(false);linger=t+6
   }
  }
@@ -365,7 +368,7 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
   const gap=p.distanceTo(q)-.56
   if(gap<r)return {point:q.lerp(p,min(.995,.56/(.56+gap||1))),kind:'patrol',range:gap}
  }
- return {boat,diver,swimmer,tick,alert,touch,finish,get focus(){return diver.visible?diver:boat},get dispatches(){return dispatches},get heat(){return heat},get wash(){return wash},get boost(){return clamp((pace-5)/12)},get canPlead(){return lock&&heat>0},slow:t=>t<linger}
+ return {boat,diver,swimmer,tick,alert,touch,finish,get focus(){return diver.visible?diver:boat},get dispatches(){return dispatches},get heat(){return heat},get wash(){return wash},get boost(){return clamp((pace-5)/12)},canGift(p){return heat>0&&p.y<-.45&&diver.visible&&!swimmer.entering&&diver.position.distanceTo(p)<=5&&swimmer.line(p)},get canPlead(){return lock&&heat>0},slow:t=>t<linger}
 }
 
 export function surfboard({Shape,group,scene,marker}){

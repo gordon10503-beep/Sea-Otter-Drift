@@ -1,4 +1,5 @@
-import {makeChart} from './chart.js'
+import {makeChart} from './chart.js?v=14'
+import {restore,inspect,spend,findBed,odds} from './recovery.js'
 import * as sound from './sound.js'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js'
@@ -6,7 +7,7 @@ const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2
 import {outerBay,bells,zones} from './islands.js?v=12'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js'
 import {waterfront} from './waterfront.js'
-import {harbor,surfboard} from './harbor.js?v=13'
+import {harbor,surfboard} from './harbor.js?v=14'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js'
 import {Surfaces,skin} from './contacts.js'
@@ -1001,7 +1002,7 @@ function stopSprint(){
  if(time-dashAt<dashDuration)vel.set(0,0,0)
 }
 function boost(){
- if(dialog.open||sequence||patrol.slow(time)||time-dashAt<dashCooldown)return
+ if(dialog.open||sequence||gear.missing||time-dashAt<dashCooldown)return
  // Snapshot the live stick direction, even if this tap falls between two frames.
  const input=movement()
  if(input.y>0&&pos.y>=-.01)input.y=0
@@ -1016,7 +1017,7 @@ function boost(){
 let lastMode=''
 function dashIndicator(){
  const age=time-dashAt
- const mode=patrol.slow(time)?'Wait':sprinting?(age<dashDuration?'Dash!':riding?'Fast':'2×'):'Dash'
+ const mode=gear.missing?'Wait':sprinting?(age<dashDuration?'Dash!':riding?'Fast':'2×'):'Dash'
  if(lastMode!==mode){
   lastMode=mode
   $('fast').setAttribute('data-mode',mode==='Wait'?'locked':mode==='Dash!'?'burst':sprinting?'fast':'ready')
@@ -1146,6 +1147,14 @@ try{
   stats.holding=saved.holding===true
  }
 }catch{}
+let gear
+try{gear=restore(JSON.parse(localStorage.getItem('otter-gear-v1')),stats.shells)}catch{gear=restore(null,stats.shells)}
+function saveGear(){
+ try{localStorage.setItem('otter-gear-v1',JSON.stringify(gear))}catch{}
+ setP('pouch',gear.missing?'No stone  ·  Search '+(gear.trial+1)+'/3':'Stone equipped')
+ setP('reserve',gear.gifts+'/3 shell gifts')
+ $('fast').disabled=$('knock').disabled=gear.missing
+}
 let hornPaid=false,nextHorn=0,lastWash=0,action='',nearby=null,showUntil=0,sequence=null,guide=true
 const setP=(id,str)=>{if($(id).textContent!==str)$(id).textContent=str}
 function score(n=0){
@@ -1191,7 +1200,8 @@ const jobs=[
  ['canal','Slip under Canal Bridge during a chase'],
  ['bells','Ring the five outer buoys'],
  ['cute','Get forgiven by the patrol'],
- ['escape','Lose the patrol']
+ ['escape','Lose the patrol'],
+ ['gift','Offer a shell to a diver']
 ]
 const progress=new Set()
 try{
@@ -1213,7 +1223,58 @@ function mischief(n=0,event){
 mischief()
 const atlas=makeChart({$,pos,picks,family,notice})
 const mapMarker=atlas.marker
-const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker})
+const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker,onCaught:confiscate})
+const stoneMark=mapMarker('stone'),replacement=group(scene)
+{
+ const g=new Shape()
+ g.ball(0,.11,0,.235,.143,.181,0x455562,.1,.24,-.08,18)
+ g.ball(-.049,.189,.009,.14,.067,.124,0x829998,.09,.21,.18,12)
+ for(let j=0;j<28;j++){
+  const a=j*tau/28
+  g.ball(.41*cos(a),.061,.41*sin(a),.038,.024,.038,0x80faff,0,0,0,5)
+ }
+ g.mesh(replacement)
+}
+const glint=new Shape()
+glint.tri([-.105,.08,0],[.105,.08,0],[0,-.035,0],0xffdc73)
+glint.tri([0,.16,0],[.105,.08,0],[-.105,.08,0],0xfff5bf)
+const spark=glint.mesh(replacement),gift=peach.mesh(scene)
+gift.visible=false;replacement.visible=false
+function newStone(){
+ const bed=findBed(pos,gear.trial,floor,(x,y,z)=>{
+  for(let h=y+1.04;h<1.1;h+=.66){
+   const q=V(x,h,z)
+   if(coast.nearest(q,.78)||ferryContact(q,.78))return false
+  }
+  return true
+ })
+ replacement.position.copy(bed);replacement.visible=true
+ stoneMark(bed.x,bed.z,true);atlas.follow('stone')
+ saveGear()
+}
+function confiscate(){
+ stopSprint();dismount()
+ sequence=null;hold(0)
+ gear.missing=true;gear.trial=0
+ newStone()
+ notice('Caught! Dash and Knock locked. Dive to the turquoise stone.',4)
+}
+function inReach(){
+ return gear.missing&&pos.y<-.48&&replacement.position.distanceTo(pos)<1.65
+}
+function tryStone(){
+ if(!inReach())return
+ if(inspect(gear)){
+  replacement.visible=false;stoneMark(0,0,false);saveGear()
+  sound.collect();notice('Perfect fit! Dash and Knock restored.',2.65)
+ }else{
+  newStone();sound.bubble()
+  notice((gear.trial===1?'Too crumbly!':'Too slippery!')+' Try the next stone · '+chance(),2.6)
+ }
+}
+const chance=()=>gear.trial===2?'100%':(100*odds(gear.trial)).toFixed(1)+'%'
+if(gear.missing)newStone()
+else saveGear()
 let canalEntry=0
 function crossCanal(){
  if(progress.has('canal'))return
@@ -1337,6 +1398,15 @@ function clearBoard(){
 }
 function plead(){
  if(dialog.open||sequence||!patrol.heat)return
+ if(pos.y<-.45&&patrol.diver.visible){
+  if(!gear.gifts){notice('Gather an orange shell on the seabed first.');return}
+  if(!patrol.canGift(pos)){notice('Swim into view within 5 m of the diver.');return}
+  if(!spend(gear))return
+  saveGear();stopSprint()
+  gift.visible=true
+  sequence={type:'gift',t:0,from:pos.clone(),to:patrol.diver.position.clone()}
+  sound.bubble();vel.set(0,0,0);hint();return
+ }
  if(pos.y<=-.12){notice('Surface so the patrol can see you.');return}
  if(!patrol.canPlead){
   notice(patrol.boat.position.distanceTo(pos)>10.5?'Let the patrol come within 10 m.':'Swim into view so the captain can see you.')
@@ -1443,7 +1513,7 @@ function beginTap(hit){
  hint()
 }
 function knockAnywhere(){
- if(dialog.open||sequence)return
+ if(dialog.open||sequence||gear.missing)return
  if(riding)dismount()
  beginTap(chooseTap())
 }
@@ -1451,7 +1521,9 @@ bindAction('knock',knockAnywhere)
 function perform(){
  if(dialog.open||sequence)return
  hint()
- if(action==='board'){boardRide()}else if(action==='pick'&&nearby){
+ if(action==='stone')tryStone()
+ else if(gear.missing&&action!=='pick'&&action!=='board')return
+ else if(action==='board'){boardRide()}else if(action==='pick'&&nearby){
   take(nearby,76)
   stats.holding=true;score(10)
   sound.collect();notice('Urchin collected  +10   ·   Rise to crack it',2.7)
@@ -1515,7 +1587,14 @@ const pulse=(t,onset,width)=>exp(-(((t-onset)/width)**2))
 function tickActivity(dt){
  if(!sequence)return
  const q=sequence;q.t+=dt
- if(q.type==='cute'){
+ if(q.type==='gift'){
+  const u=ease(q.t/.78)
+  gift.position.copy(q.from).lerp(q.to,u)
+  gift.position.y+=.22*sin(PI*u)
+  gift.rotation.set(.46+u*3,time*2,0)
+  gift.scale.setScalar(.85+.32*sin(PI*u))
+  if(u===1){gift.visible=false;sequence=null;patrol.finish(time,'gift')}
+ }else if(q.type==='cute'){
   if(q.t>1.58&&!q.forgiven){
    q.forgiven=true;patrol.finish(time,'cute')
   }
@@ -1641,16 +1720,24 @@ function opportunities(){
   if(item.type){
    if(!stats.holding&&range<closest&&pos.y<-.28){nearby=item;closest=range}
   }else if(range<.89&&pos.y<-.45&&!sequence){
-   take(item,62);stats.shells++;score(15);sound.collect()
-   notice('Scallop shell   +15')
+   take(item,62);stats.shells++;gear.gifts=min(3,gear.gifts+1);saveGear();score(15);sound.collect()
+   notice('Scallop +15 · Shell gifts '+gear.gifts+'/3')
   }
  }
  let hull=pos.y>-.8&&ferryContact(pos,1.54)
- action=sequence?'':riding||time>boardReady&&pos.y>-.14&&pos.distanceTo(board.root.position)<1.59?'board':nearby?'pick':stats.holding&&pos.y>=-.1?'crack':hull?'hull':''
+ if(gear.missing){
+  spark.position.y=.61+.071*sin(4*time)
+  spark.quaternion.copy(cam.quaternion)
+ }
+ action=sequence?'':inReach()?'stone':riding||time>boardReady&&pos.y>-.14&&pos.distanceTo(board.root.position)<1.59?'board':nearby?'pick':gear.missing?'':stats.holding&&pos.y>=-.1?'crack':hull?'hull':''
  $('do').hidden=!action
- if(action)setP('do',action==='board'?riding?'Jump off':'Ride powerboard':action==='pick'?'Gather urchin   +10':action==='crack'?'Crack urchin   +40':hornPaid?'Knock on ferry   +7':'Knock on ferry   +25')
+ if(action)setP('do',action==='stone'?'Test stone · '+chance():action==='board'?riding?'Jump off':'Ride powerboard':action==='pick'?'Gather urchin   +10':action==='crack'?'Crack urchin   +40':hornPaid?'Knock on ferry   +7':'Knock on ferry   +25')
  if(action||sequence)$('hint').style.opacity=0
- else if(stats.holding&&pos.y<-.1){
+ else if(gear.missing){
+  const depth=-replacement.position.y
+  setP('hint','Find a stone · '+depth.toFixed(1)+' m deep · '+chance())
+  $('hint').style.opacity='1'
+ }else if(stats.holding&&pos.y<-.1){
   setP('hint','Urchin in paw   ·   Hold Rise to surface')
   $('hint').style.opacity='1'
  }else if(guide&&time<13){
@@ -1772,9 +1859,22 @@ function update(dt,pose=true){
  toFerry.copy(ferry.matrixWorld).invert()
  const input=sequence?V():movement()
  if(riding&&input.y<0)dismount()
- patrol.tick(dt,time,pos,orbit,sequence?.type==='cute')
+ const offering=sequence?.type==='gift'
+ if(!offering)patrol.tick(dt,time,pos,orbit,sequence?.type==='cute')
+ const barter=patrol.diver.visible&&pos.y<-.45
+ const pardon=$('plead')
+ if(barter){
+  pardon.hidden=!!sequence
+  pardon.setAttribute('data-ready',gear.gifts&&patrol.canGift(pos)?'yes':'no')
+ }
+ const caption=barter?'收買 · '+gear.gifts+'/3':'Plead'
+ if($('pardonText').textContent!==caption){
+  setP('pardonText',caption)
+  pardon.setAttribute('aria-label',barter?'Offer one shell to the diver 收買':'Plead for forgiveness 賣萌')
+  pardon.setAttribute('data-gift',String(barter))
+ }
  crossCanal()
- if(sequence||patrol.slow(time))stopSprint()
+ if(sequence||gear.missing)stopSprint()
  const age=time-dashAt,dashing=sprinting&&age<dashDuration
  if(sprinting){
   // Allow a brief pass through centre when reversing with a thumb or changing keys.

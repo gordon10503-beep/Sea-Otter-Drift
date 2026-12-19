@@ -204,6 +204,9 @@ dialog summary{font-size:15px}
  #destination{top:calc(var(--top) + 140px)}
  #zoom{top:calc(var(--top) + 96px)}
 }
+#pack{display:flex;justify-content:space-between;gap:5px;font-size:13px;color:#9deedb;margin:3px 0 9px}
+#knock:disabled,#fast:disabled{background:#213d4cbf;color:#c3d4db;box-shadow:none;cursor:default;border-style:dashed}
+#plead[data-gift=true]{background:linear-gradient(#fff1bb,#ffd086);color:#502d18;box-shadow:0 3px 0 #ad6631}
 </style>
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
 <div id="pop" aria-hidden="true"></div>
@@ -213,7 +216,7 @@ dialog summary{font-size:15px}
 <button id="watch" title="Look at patrol" hidden><svg id="bearing" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 21 21 12 16 3 21Z"/></svg><i></i><i></i><i></i><span id="watchText"></span></button>
 <button id="signal" hidden aria-label="Face the pursuer"></button>
 <div id="zoom"><button id="farther" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="closer" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
-<button id="plead" aria-label="Plead for forgiveness 賣萌" hidden><svg viewBox="0 0 24 24"><path d="M12 21C8 17 2 13 2 8A5 5 0 0 1 12 7A5 5 0 0 1 22 8C22 13 16 17 12 21Z"/></svg>Plead</button>
+<button id="plead" aria-label="Plead for forgiveness 賣萌" hidden><svg viewBox="0 0 24 24"><path d="M12 21C8 17 2 13 2 8A5 5 0 0 1 12 7A5 5 0 0 1 22 8C22 13 16 17 12 21Z"/></svg><span id="pardonText">Plead</span></button>
 <div id="love" hidden aria-hidden="true"><b>♥</b> <b>♥</b> <b>♥</b></div>
 <button id="sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path id="quiet" d="m16 9 6 6m0-6-6 6"/></svg></button>
 <div id="pad"><div id="knob"></div></div>
@@ -236,6 +239,7 @@ dialog summary{font-size:15px}
 </section>
 <section id="journal">
 <div id="totalN"></div><div id="tally"></div>
+<div id="pack"><span id="pouch"></span><span id="reserve"></span></div>
 <button id="radio">Prank call the patrol · +5</button>
 <details open><summary>Mischief list</summary><ul id="jobs"></ul></details>
 <details><summary>Map &amp; navigation</summary>
@@ -245,7 +249,8 @@ dialog summary{font-size:15px}
 <details><summary>Patrol &amp; forgiveness</summary>
 <p>The launch patrols Ferry Cove. A prank call, borrowing the powerboard or a naughty knock starts a chase. The boat speeds up across long distances and slows as it approaches. Tap the distance or the coloured marker to face your pursuer.</p>
 <p>Dive during a chase and a rescue swimmer follows you. Stay hidden in kelp, put a reef between you or dash out of range until the countdown ends.</p>
-<p>To charm the captain, surface in clear view within 10 m and tap <b>Plead ♡</b>. Getting caught disables Dash for six seconds. Your points are safe.</p>
+<p>To charm the captain, surface in clear view within 10 m and tap <b>Plead ♡</b>. Underwater, collect orange shells to store up to three gifts. Within 5 m of a diver, use <b>收買</b> or P to offer one for forgiveness.</p>
+<p>If caught, you keep your points but lose your stone. Dash and Knock stay locked until you dive to the turquoise marker and test a replacement. Your chances rise from 33.3% to 66.7%, then 100%.</p>
 <p>Knock on the ferry, ticket office or market seawall to leave a mark. Another hit in the same spot deepens it.</p></details>
 <details><summary>Sounds &amp; foraging</summary>
 <p><b id="knockCount"></b>Knock to hear local sounds. Boop an otter three times for a chorus.</p>
@@ -256,5 +261,5 @@ dialog summary{font-size:15px}
 <p>Drag to orbit. Pinch, scroll or use + and − to zoom. Swim up to the orange board to ride it. Jump off or dive to leave it behind.</p>
 <p>Use WASD to swim, Q/E for depth, Space to float, C to call, F to interact, K to knock and P to plead.</p></details>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=13"></script>
+<script type=module src="./bay.js?v=14"></script>
 </html>
