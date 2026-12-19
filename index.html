@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=19">
+<link rel="modulepreload" href="./bay.js?v=20">
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#1a8399;color:white;font:600 14px system-ui,sans-serif;overflow:hidden;--glass:#092d426b;--rim:1px solid #fff8;--top:max(20px,env(safe-area-inset-top));--foot:max(26px,env(safe-area-inset-bottom))}
@@ -227,6 +227,12 @@ dialog summary{font-size:15px}
  #score svg{width:19px}
  #giftStock{padding-left:6px}
 }
+@media(max-width:460px){
+ #mapTools{flex-wrap:wrap;gap:5px}
+ #layers{flex:1 0 100%}
+ #layers button{flex:1}
+ #mapScale{margin:auto}
+}
 </style>
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
 <div id="pop" aria-hidden="true"></div>
@@ -251,7 +257,7 @@ dialog summary{font-size:15px}
 <div id="pages">
 <section id="atlas">
 <div id="mapTools">
-<div id="layers"><button id="places" aria-pressed="true">Places</button><button id="food" aria-pressed="false">Forage</button></div>
+<div id="layers"><button id="places" aria-pressed="true">Places</button><button id="otters" aria-pressed="false">Otters</button><button id="food" aria-pressed="false">Forage</button></div>
 <div id="mapScale"><button id="mapMinus" aria-label="Zoom out on map">−</button><button id="mapHome">Find me</button><button id="mapPlus" aria-label="Zoom in on map">+</button></div>
 </div>
 <svg id="baymap" viewBox="0 0 400 400" role="group" aria-label="Interactive north-up map of the bay" data-zoom="0"></svg>
@@ -266,7 +272,7 @@ dialog summary{font-size:15px}
 <details open><summary>Mischief list</summary><ul id="jobs"></ul></details>
 <details><summary>Map &amp; navigation</summary>
 <p>The map faces north. Your blue arrow points in the camera direction. Tap a name or icon to track it. Follow the yellow ring on the small map. A flag marks a place.</p>
-<p>Choose Forage for shells and urchins. Use + to zoom in and drag to explore. Switch to Places for landmarks. Nearby otters swimming together share a paw icon. Tap <b>Call</b> or C to invite locals within the dotted 10 m circle. Tap <b>Roam</b> or R to release your group.</p>
+<p>Choose <b>Otters</b> to track a family or <b>Forage</b> to find shells and urchins. Zoom in with + and drag to explore. <b>Call</b> (C) invites otters within 10 m. For eight seconds, mint arrows point toward other groups beyond the dotted circle. <b>Roam</b> (R) releases your group.</p>
 <p>Swim east from the pier to the Fish Market. The red footbridge leads to the Rescue Station. Approach people at the surface for their action button, or press F. Splash the angler, salute a rescuer or pose for a photo.</p></details>
 <details><summary>Patrol &amp; forgiveness</summary>
 <p>The launch patrols Ferry Cove. A prank call, borrowing the powerboard or a naughty knock starts a chase. At 1,000 Naughtiness a second launch sails from Blue Channel to cut off your escape. A successful plea or shell gift clears both boats. The boat speeds up across long distances and slows as it approaches. Tap the distance or the coloured marker to face your pursuer.</p>
@@ -283,5 +289,5 @@ dialog summary{font-size:15px}
 <p>Drag to orbit. Pinch, scroll or use + and − to zoom. There are six powerboards. Approach a surfer from the side and use the action prompt to distract them. Take their board within eight seconds to slip away unseen. Swim up to a board to ride it. Jump off or dive to leave it behind.</p>
 <p>Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=19"></script>
+<script type=module src="./bay.js?v=20"></script>
 </html>

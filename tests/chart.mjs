@@ -1,0 +1,47 @@
+import {existsSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import test from 'node:test'
+const root=new URL(existsSync(new URL('../dist/chart.js',import.meta.url))?'../dist/':'../',import.meta.url)
+const {makeChart}=await import(new URL('chart.js',root))
+test('quiet radar, timed directional replies, independent chart layers and tracking',()=>{
+ const nodes={}
+ const $=id=>nodes[id]??={setAttribute(k,v){this[k]=v}}
+ globalThis.document={querySelector:$}
+ const family=[[1,1],[11,0],[14,1],[0,18],[-21,-1],[0,-32]].map(([x,z])=>({body:{x,z}}))
+ const picks=family.map(({body},site)=>({site,type:site%2,model:{position:{x:body.x*.6,z:body.z*.6}}}))
+ const pos={x:0,y:0,z:0}
+ const chart=makeChart({$,pos,picks,family,notice(){},callRadius:10,moorings:[]})
+ const radar=()=>$('nearby').innerHTML
+ const map=()=>$('baymap').innerHTML
+ chart.marker('patrol')(23,5,true)
+ chart.update(0,0)
+ assert.match(radar(),/crew0/)
+ assert.doesNotMatch(radar(),/data-echo|food/)
+ family[0].following=true
+ chart.ping(.2)
+ chart.update(.2,0)
+ assert.equal(radar().match(/data-echo/g).length,3)
+ assert.match(radar(),/crew1/)
+ assert.doesNotMatch(radar(),/crew2/)
+ chart.update(8.3,0)
+ assert.doesNotMatch(radar(),/data-echo|crew/)
+ pos.y=-2
+ chart.update(9,0)
+ assert.equal(radar().match(/data-blip/g).length,3)
+ assert.match(radar(),/food/)
+ chart.update(10,0,true)
+ assert.doesNotMatch(radar(),/food/)
+ assert.match(radar(),/patrol/)
+ chart.open()
+ assert.doesNotMatch(map(),/data-key="(crew|food)/)
+ $('otters').onclick()
+ assert.match(map(),/data-key="crew1"/)
+ assert.doesNotMatch(map(),/data-key="food/)
+ $('baymap').onkeydown({key:'Enter',target:{closest:()=>({getAttribute:()=> 'crew1'})},preventDefault(){}})
+ $('food').onclick()
+ assert.match(map(),/data-key="food/)
+ chart.update(11,0)
+ assert.match(radar(),/crew1/)
+ assert.ok(!$('destination').hidden)
+ delete globalThis.document
+})

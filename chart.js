@@ -110,14 +110,53 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
    o.x=o.body.x;o.z=o.body.z
   })
  }
- function targets(mini){
-  const list=[mobile.diver,mobile.patrol,mobile.backup,mobile.stone,...fleet].filter(o=>o.active)
-  const familiar=crew.slice().sort((a,b)=>range(a)-range(b))
-  // Draw a single paw for a family swimming together, and another for wanderers.
-  for(const o of familiar)if(!list.some(q=>q.kind===o.kind&&hypot(q.x-o.x,q.z-o.z)<(mini?4.3:8/2**step)))list.push(o)
-  list.push(...buoys)
-  if(mini||mode==='food')list.push(...food.filter(o=>!o.item.until).sort((a,b)=>range(a)-range(b)))
+ function targets(mini,chase=false){
+  const list=[mobile.patrol,mobile.diver,mobile.backup,mobile.stone].filter(o=>o.active)
+  const nearest=(arr,kind)=>arr.filter(o=>o.kind===kind&&o.active!==false&&!o.item?.until)
+   .sort((a,b)=>range(a)-range(b))[0]
+  if(mini){
+   // Only the primary action for this depth, one companion group, and
+   // persistent navigation. Leave the radar clear during a chase.
+   if(!chase){
+    const local=nearest(crew,'local')
+    if(local&&range(local)<=callRadius)list.push(local)
+    if(pos.y<-.45){
+     for(const k of ['shell','urchin']){
+      const f=nearest(food,k)
+      if(f&&range(f)<10)list.push(f)
+     }
+    }else{
+     const b=nearest(fleet,'board')
+     if(b&&range(b)<6)list.push(b)
+    }
+   }
+   return list
+  }
+  if(mode==='otters'){
+   if(track&&crew.includes(track))list.push(track)
+   for(const o of crew.slice().sort((a,b)=>range(a)-range(b))){
+    if(!list.some(q=>q.kind===o.kind&&hypot(q.x-o.x,q.z-o.z)<11/2**step))list.push(o)
+   }
+  }else if(mode==='food')list.push(...food.filter(o=>!o.item.until))
+  else list.push(...fleet.filter(o=>o.active),...buoys)
   return list
+ }
+ // Echoes mark real bearings on the rim. Collapse multiple replies from
+ // the same direction into the nearest one so pups don't obscure adults.
+ let echoesUntil=-1,previous=''
+ function echoes(t){
+  if(t>=echoesUntil)return ''
+  const dirs=[]
+  let svg=''
+  for(const o of crew.filter(o=>o.kind==='local'&&range(o)>callRadius).sort((a,b)=>range(a)-range(b))){
+   const a=Math.atan2(o.x-pos.x,pos.z-o.z)
+   if(dirs.some(b=>cos(a-b)>.82))continue
+   dirs.push(a)
+   const p=(t*1.32)%1
+   svg+='<g data-echo="'+o.id+'" transform="rotate('+fmt(a*180/PI)+' 68 68)"><path d="M60 10 68 3 76 10" stroke="'+ink+'" stroke-width="6"/><path d="M60 10 68 3 76 10" stroke="#7effcf" stroke-width="3.6"/><path d="M62 12 68 7 74 12" transform="translate(0 '+fmt((1-p)*6)+')" stroke="#e2fff6" opacity="'+fmt(1-p)+'" stroke-width="1.8"/></g>'
+   if(dirs.length===3)break
+  }
+  return '<g fill="none" stroke-linejoin="round" opacity="'+fmt(min(1,(echoesUntil-t)*2))+'">'+svg+'</g>'
  }
  $('pinIcon').innerHTML=badge('goal')
  const guide=$('destination'),sheet=$('route'),clear=$('unpin')
@@ -127,8 +166,8 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   if(track&&guide.textContent!==name)guide.textContent=name
   guide.hidden=clear.hidden=!track
  }
- function update(time,orbit,force=false){
-  if(!force&&time-last<.053)return
+ function update(time,orbit,chase=false){
+  if(time-last<.09)return
   last=time;view=-orbit*180/PI;animals()
   if(track){
    if(track.active===false||track.item?.until)track=null
@@ -141,12 +180,15 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   $('closeLand').setAttribute('transform','translate('+fmt(68-pos.x*s)+' '+fmt(68-pos.z*s)+') scale('+s+')')
   const boxes=[[68,68,11,11],[68,10,6,8]]
   let marks='',leaders=''
-  const items=targets(true)
+  const items=targets(true,chase)
   if(track)items.unshift(track)
   // Reserve the boat's true bearing before placing other symbols. Ordinary
   // collision packing can make a moving boat appear to jump between slots.
   if(mobile.patrol.active)items.unshift(mobile.patrol)
+  let count=0
   for(const o of new Set(items)){
+   if(count>=3&&o!==track&&!Object.values(mobile).includes(o))continue
+   if(count>=3&&o.kind==='board'&&o!==track)continue
    const pin=o===track,kind=pin&&o.kind==='place'?'goal':o.kind
    const d=range(o),r=pin?10:kind==='patrol'||kind==='backup'||kind==='diver'?10:kind==='board'||kind==='bell'?8.6:7.65
    if(d>13.6&&!pin&&kind!=='patrol'&&kind!=='backup'&&kind!=='diver'&&kind!=='stone')continue
@@ -167,9 +209,11 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
    }
    boxes.push([a,b,r,r])
    const halo=pin?dot(a,b,r+2.4,'#ffec5c'):''
+   count++
    marks+='<g data-blip="'+o.id+'">'+halo+use(kind,a,b,r)+'</g>'
   }
-  $('nearby').innerHTML=leaders+marks+use('you',68,68,11.7,view)
+  const markup=leaders+marks+use('you',68,68,11.7,view)+echoes(time)
+  if(previous!==markup){$('nearby').innerHTML=markup;previous=markup}
  }
  const scale=()=>2.25*2**step
  function bounds(){
@@ -231,6 +275,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   $('mapPlus').disabled=step===2;$('mapMinus').disabled=step===0
   $('mapHome').textContent=step?'Recenter':'Find me'
   $('places').setAttribute('aria-pressed',String(mode==='places'))
+  $('otters').setAttribute('aria-pressed',String(mode==='otters'))
   $('food').setAttribute('aria-pressed',String(mode==='food'))
   label()
  }
@@ -247,7 +292,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  $('mapPlus').onclick=()=>zoom(1)
  $('mapMinus').onclick=()=>zoom(-1)
  $('mapHome').onclick=()=>{if(!step)step=1;home()}
- for(const id of ['places','food'])$(id).onclick=()=>{mode=id;redraw()}
+ for(const id of ['places','otters','food'])$(id).onclick=()=>{mode=id;redraw()}
  function choose(el){
   const key=el.closest('[data-key]')?.getAttribute('data-key')
   if(!key)return
@@ -275,7 +320,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  map.onpointercancel=()=>{drag=null}
  map.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(e.target)}}
  function open(){
-  dialog.scrollTop=0;step=0;drag=null;redraw()
+  dialog.scrollTop=0;step=0;drag=null;animals();redraw()
  }
- return {update,open,marker,follow(id){track=all[id]??null;last=-10;label()}}
+ return {update,open,marker,ping(t){echoesUntil=t+8;last=-10},follow(id){track=all[id]??null;last=-10;label()}}
 }

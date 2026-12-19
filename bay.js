@@ -1,4 +1,4 @@
-import {makeChart} from './chart.js?v=17'
+import {makeChart} from './chart.js?v=20'
 import {restore,inspect,spend,findBed,odds} from './recovery.js'
 import * as sound from './sound.js'
 import * as T from './three.js'
@@ -1038,7 +1038,15 @@ const models=[silhouette(false),silhouette(true)]
 const family=[
  [-2.85,5.68,.49],[-1.49,4.78,.91],[-.85,4.28,.60],
  [-43,-22,.97],[-43.8,-21,.57],[50,-17,.9],[13,4,.58],
- [34,45,.96],[35.4,45,.55],[-32,45,.92],[5,-54,.61],[-12,13,.87]
+ [34,45,.96],[35.4,45,.55],[-32,45,.92],[5,-54,.61],[-12,13,.87],
+ // Small groups along the pier approaches, through the kelp and across
+ // the channel. A pup placed after an adult stays close while roaming.
+ [3.2,7.1,.94],[4.25,7.5,.55],[-8.6,5.7,.86],[-8.9,6.8,.53],
+ [-7.2,-3.6,.95],[-6.6,-2.5,.52],[7,-4,.9],[14,5,.95],
+ [20,2,.88],[20.6,3.2,.54],[23,-9,.9],[31,-7,.83],
+ [-18,4,.88],[-16.9,4.4,.54],[4,18,.9],[5.25,18.5,.56],
+ [-11,-20,.92],[8,-30,.95],[-30,-29,.81],[-23,40,.9],
+ [8,39,.94],[8.9,40,.51],[49,25,.96],[-51,19,.92]
 ].map(([x,z,size],i)=>{
  const side=i%2?1:-1
  const root=otter.clone(),src=[],dst=[]
@@ -1114,6 +1122,7 @@ function groupCount(){
 groupCount()
 function summon(){
  callTime=time
+ atlas.ping(time)
  let added=0,near=0
  for(const o of family){
   if(o.body.distanceToSquared(pos)>callRadius**2)continue
@@ -1148,11 +1157,12 @@ function familyGoal(o,i,curl){
    dest=mother.body.clone().add(V(.77*cos(mother.angle)+.21*sin(t*3),-mother.body.y*.19,.5-.48*sin(mother.angle)))
  }else{
   const side=j%2?1:-1,row=Math.floor(j/2)
-  const lateral=side*(.75+row*.4+.075*sin(time*.53+i)+speed*.089)
-  const lead=(j===0?1.11:j===1?1.9:-(.8+row*1.1))+.18*cos(time*.39+i)
+  const column=j<2?0:(row-1)%3,tier=j<2?0:Math.floor((row-1)/3)
+  const lateral=side*(.78+column*1.18+.075*sin(time*.53+i)+speed*.089)
+  const lead=(j===0?1.11:j===1?1.9:-(1.6+tier*1.64+column*.39))+.18*cos(time*.39+i)
   dest=V(pos.x+lateral*cos(travel)-lead*sin(travel),pos.y*(o.pup?.95:1),pos.z-lateral*sin(travel)-lead*cos(travel))
   if(curl>.1){
-   const sideGap=side*(.74+row*.86),ahead=.23*cos(j*2.4)
+   const sideGap=side*(.74+row%4*.93),ahead=.23*cos(j*2.4)+Math.floor(row/4)*1.58
    dest.lerp(pos.clone().add(V(sideGap*cos(yaw)+ahead*sin(yaw),0,-sideGap*sin(yaw)+ahead*cos(yaw))),curl)
   }
  }
@@ -1235,7 +1245,7 @@ function companions(dt,curl,pose){
   }
   placed.push(o.skin)
  })
- if(pose)atlas.update(time,orbit)
+ if(pose)atlas.update(time,orbit,patrol.heat>0)
 }
 
 // Foraging and the ferry use a single context action. Position and inventory determine it.
