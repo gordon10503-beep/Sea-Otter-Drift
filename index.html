@@ -207,6 +207,10 @@ dialog summary{font-size:15px}
 #pack{display:flex;justify-content:space-between;gap:5px;font-size:13px;color:#9deedb;margin:3px 0 9px}
 #knock:disabled,#fast:disabled{background:#213d4cbf;color:#c3d4db;box-shadow:none;cursor:default;border-style:dashed}
 #plead[data-gift=true]{background:linear-gradient(#fff1bb,#ffd086);color:#502d18;box-shadow:0 3px 0 #ad6631}
+#roam{position:fixed;bottom:calc(var(--foot) + 189px);right:6%;width:65px;height:39px;border-radius:22px;font-size:12px;background:#145761d9;white-space:nowrap}
+#callText{font-size:11px}
+@media(max-height:580px){#roam{bottom:calc(var(--foot) + 160px);width:56px;font-size:11px;height:35px}}
+@media(max-width:365px){#roam{width:58px;font-size:11px}}
 </style>
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
 <div id="pop" aria-hidden="true"></div>
@@ -216,11 +220,12 @@ dialog summary{font-size:15px}
 <button id="watch" title="Look at patrol" hidden><svg id="bearing" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 21 21 12 16 3 21Z"/></svg><i></i><i></i><i></i><span id="watchText"></span></button>
 <button id="signal" hidden aria-label="Face the pursuer"></button>
 <div id="zoom"><button id="farther" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="closer" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
+<button id="roam" title="Release followers (R)" hidden>Roam</button>
 <button id="plead" aria-label="Plead for forgiveness 賣萌" hidden><svg viewBox="0 0 24 24"><path d="M12 21C8 17 2 13 2 8A5 5 0 0 1 12 7A5 5 0 0 1 22 8C22 13 16 17 12 21Z"/></svg><span id="pardonText">Plead</span></button>
 <div id="love" hidden aria-hidden="true"><b>♥</b> <b>♥</b> <b>♥</b></div>
 <button id="sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path id="quiet" d="m16 9 6 6m0-6-6 6"/></svg></button>
 <div id="pad"><div id="knob"></div></div>
-<aside><button id="knock" title="Knock on something nearby (K)" aria-label="Knock on something nearby"><svg viewBox="0 0 24 24"><path d="M4 17h16M3 21h18M6 12l3-6q1-2 4-1l4 2q2 1 1 4l-2 3H8q-2 0-2-2Z" fill="#ad652a" fill-opacity=".22"/><path d="m9 10 2-2m9 5 2-1M3 12l-2-1m3-3L2 6m18 0 2-2"/></svg>Knock</button><button id="call" aria-pressed="false" title="Call the otters"><svg viewBox="0 0 24 24"><path d="M3 10q0-5 5-3m8 0q5-2 5 3"/><ellipse cx="12" cy="13.5" rx="9" ry="7.5"/><path d="M8 12h.2M16 12h.2M11 15h2l-1 1Z M5 15l-4-1m4 3-4 1m18-3 4-1m-4 3 4 1"/></svg><span id="callText">Call</span></button><button id="fast" aria-label="Dash and keep swimming faster" title="Dash (Shift)"><svg viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-14 7 7-7 7"/></svg><span id="rate">Dash</span></button><button id="down"><svg viewBox="0 0 24 24"><path d="M2 4q3-3 6 0t6 0t7 0M12 8v13m-6-6 6 6 6-6"/></svg>Dive</button><button id="up"><svg viewBox="0 0 24 24"><path d="M2 20q3-3 6 0t6 0t7 0M12 16V3M6 9l6-6 6 6"/></svg>Float</button></aside>
+<aside><button id="knock" title="Knock on something nearby (K)" aria-label="Knock on something nearby"><svg viewBox="0 0 24 24"><path d="M4 17h16M3 21h18M6 12l3-6q1-2 4-1l4 2q2 1 1 4l-2 3H8q-2 0-2-2Z" fill="#ad652a" fill-opacity=".22"/><path d="m9 10 2-2m9 5 2-1M3 12l-2-1m3-3L2 6m18 0 2-2"/></svg>Knock</button><button id="call" title="Call otters within 10 m (C)"><svg viewBox="0 0 24 24"><path d="M3 10q0-5 5-3m8 0q5-2 5 3"/><ellipse cx="12" cy="13.5" rx="9" ry="7.5"/><path d="M8 12h.2M16 12h.2M11 15h2l-1 1Z M5 15l-4-1m4 3-4 1m18-3 4-1m-4 3 4 1"/></svg><span id="callText">Call 10m</span></button><button id="fast" aria-label="Dash and keep swimming faster" title="Dash (Shift)"><svg viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-14 7 7-7 7"/></svg><span id="rate">Dash</span></button><button id="down"><svg viewBox="0 0 24 24"><path d="M2 4q3-3 6 0t6 0t7 0M12 8v13m-6-6 6 6 6-6"/></svg>Dive</button><button id="up"><svg viewBox="0 0 24 24"><path d="M2 20q3-3 6 0t6 0t7 0M12 16V3M6 9l6-6 6 6"/></svg>Float</button></aside>
 <div id="hint">Hold Dive to find the urchin just below you</div>
 <button id="do" hidden></button><div id="notice" role="status"></div>
 <button id="destination" aria-label="Show tracked location" hidden></button>
@@ -244,7 +249,7 @@ dialog summary{font-size:15px}
 <details open><summary>Mischief list</summary><ul id="jobs"></ul></details>
 <details><summary>Map &amp; navigation</summary>
 <p>The map faces north. Your blue arrow points in the camera direction. Tap a name or icon to track it. Follow the yellow ring on the small map. A flag marks a place.</p>
-<p>Choose Forage for shells and urchins. Use + to zoom in and drag to explore. Switch to Places for landmarks. Nearby otters swimming together share a paw icon.</p>
+<p>Choose Forage for shells and urchins. Use + to zoom in and drag to explore. Switch to Places for landmarks. Nearby otters swimming together share a paw icon. Tap <b>Call</b> or C to invite locals within the dotted 10 m circle. Tap <b>Roam</b> or R to release your group.</p>
 <p>Swim east from the pier to the Fish Market. The red footbridge leads to the Rescue Station. Call to the people on shore to see them wave.</p></details>
 <details><summary>Patrol &amp; forgiveness</summary>
 <p>The launch patrols Ferry Cove. A prank call, borrowing the powerboard or a naughty knock starts a chase. The boat speeds up across long distances and slows as it approaches. Tap the distance or the coloured marker to face your pursuer.</p>
@@ -261,5 +266,5 @@ dialog summary{font-size:15px}
 <p>Drag to orbit. Pinch, scroll or use + and − to zoom. Swim up to the orange board to ride it. Jump off or dive to leave it behind.</p>
 <p>Use WASD to swim, Q/E for depth, Space to float, C to call, F to interact, K to knock and P to plead.</p></details>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=14"></script>
+<script type=module src="./bay.js?v=15"></script>
 </html>

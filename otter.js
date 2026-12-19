@@ -243,9 +243,9 @@ export function makeOtter({Shape,group,tint,coat,gl}){
 }
 
 // Reuse the full base mesh for companions, then thin only the guard hairs.
-export function companionCoat(m,pup,gl){
+export function companionCoat(m,pup,gl,local=false){
  const src=m.geometry,skin=m.userData.skin,face=m.userData.fur==='face'
- const n=skin+3*Math.floor((src.index.count-skin)*(gl?.36:.24)/3)
+ const n=skin+3*Math.floor((src.index.count-skin)*(local?(gl?.19:.12):(gl?.36:.24))/3)
  const idx=src.index.array.slice(0,n)
  let last=0
  for(let i of idx)last=max(last,i)
@@ -259,8 +259,9 @@ export function companionCoat(m,pup,gl){
   if(pup){
    let angle=uv[j]*tau,h=uv[j+2]*(face?.51:.83)
    p[j]+=h*sin(angle);p[j+1]+=h*cos(angle)
-   let pale=face?.078:.123
-   c[j]=c[j]*.884+pale;c[j+1]=c[j+1]*.88+pale;c[j+2]=c[j+2]*.85+pale
+   // Dark seal-grey guard hairs with a softer, silvery muzzle.
+   const shine=face?.63:.66,edge=face?.016:.009
+   c[j]=c[j]*shine+edge;c[j+1]=c[j+1]*(shine+.014)+edge;c[j+2]=c[j+2]*(shine+.023)+edge
   }else{c[j]*=.90;c[j+1]*=.905;c[j+2]*=.935}
  }
  m.geometry=g

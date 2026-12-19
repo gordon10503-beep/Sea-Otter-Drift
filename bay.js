@@ -1,8 +1,8 @@
-import {makeChart} from './chart.js?v=14'
+import {makeChart} from './chart.js?v=15'
 import {restore,inspect,spend,findBed,odds} from './recovery.js'
 import * as sound from './sound.js'
 import * as T from './three.js'
-import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js'
+import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
 import {outerBay,bells,zones} from './islands.js?v=12'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js'
@@ -626,6 +626,7 @@ scene.traverse(m=>{
 })
 water.frustumCulled=false
 function ocean(){
+ const localSwimmers=family.filter(o=>o.root.visible&&o.body.y>-.36)
  let p=wa.position.array,c=wa.color.array
  for(let i=0;i<p.length;i+=3){
  let X=p[i]=base[i]+pos.x,Z=p[i+2]=base[i+2]+pos.z
@@ -640,7 +641,7 @@ function ocean(){
   shade*=1-.54*clamp((1.6-max(edge,abs(Z+17)-5))*.69)
   if(X>19&&X<27)shade*=1-.41*clamp(1.44-abs(Z+13.31))
  }
- for(let animal of family){
+ for(let animal of localSwimmers){
  let b=animal.body,dx=X-b.x,dz=Z-b.z
  if(dx*dx+dz*dz>1.3||b.y<-.36)continue
  let ax=dx*cos(animal.angle)-dz*sin(animal.angle),az=dx*sin(animal.angle)+dz*cos(animal.angle)
@@ -844,7 +845,7 @@ function software(){
  mirrorPass=true
  cam.matrixWorldInverse.multiply(flipY)
  fr.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
- pier.traverse(draw);ferry.traverse(draw);patrol.boat.traverseVisible(draw);board.root.traverseVisible(draw);otter.traverseVisible(draw);for(let friend of family)friend.root.traverse(draw)
+ pier.traverse(draw);ferry.traverse(draw);patrol.boat.traverseVisible(draw);board.root.traverseVisible(draw);otter.traverseVisible(draw);for(let friend of family)friend.root.traverseVisible(draw)
  for(let m of scene.children)if(m.userData.island)draw(m)
  mirrorPass=false
  cam.matrixWorldInverse.multiply(flipY)
@@ -913,7 +914,7 @@ $('chart').onclick=()=>{clearControls();setP('radio',patrol.heat?'Face the pursu
 $('close').onclick=()=>dialog.close()
 $('score').onclick=$('chart').onclick
 $('destination').onclick=$('chart').onclick
-onkeydown=e=>{if(!dialog.open){if(!e.repeat&&e.key.toLowerCase()==='c')summon();if(!e.repeat&&e.key.toLowerCase()==='p')plead();if(!e.repeat&&e.key.toLowerCase()==='f')perform();if(!e.repeat&&e.key.toLowerCase()==='k')knockAnywhere();if(e.key==='Shift'&&!e.repeat)boost();if(e.key===' '&&!e.repeat){e.preventDefault();rest()}keys[e.key.toLowerCase()]=true;hint()}}
+onkeydown=e=>{if(!dialog.open){if(!e.repeat&&e.key.toLowerCase()==='c')summon();if(!e.repeat&&e.key.toLowerCase()==='r')releaseFamily();if(!e.repeat&&e.key.toLowerCase()==='p')plead();if(!e.repeat&&e.key.toLowerCase()==='f')perform();if(!e.repeat&&e.key.toLowerCase()==='k')knockAnywhere();if(e.key==='Shift'&&!e.repeat)boost();if(e.key===' '&&!e.repeat){e.preventDefault();rest()}keys[e.key.toLowerCase()]=true;hint()}}
 onkeyup=e=>keys[e.key.toLowerCase()]=false
 function clearControls(){
  keys={};stick=[0,0];zoomPress=0;touches.clear()
@@ -966,23 +967,29 @@ function resolve(p,pad){
  p.y=clamp(p.y,min(0,floor(p.x,p.z)+.46),0)
 }
 const leadSkin=skin(otter,false,head),bendSpine=bindSpine(otter,head,tail,limbs)
-// The two pups have shorter bodies, larger heads relative to their shoulders and paler fur.
-const family=[-1,1,-1].map((side,i)=>{
+// Home waters, adult/pup scale. The first pup starts as a companion.
+const callRadius=10
+const family=[
+ [-2.85,5.68,.49],[-1.49,4.78,.91],[-.85,4.28,.60],
+ [-43,-22,.97],[-43.8,-21,.57],[50,-17,.9],[13,4,.58],
+ [34,45,.96],[35.4,45,.55],[-32,45,.92],[5,-54,.61],[-12,13,.87]
+].map(([x,z,size],i)=>{
+ const side=i%2?1:-1
  const root=otter.clone(),src=[],dst=[]
  otter.traverse(m=>src.push(m));root.traverse(m=>dst.push(m))
  const bone=part=>dst[src.indexOf(part)]
- const pup=i!==1
- root.scale.setScalar([.49,.91,.60][i])
+ const pup=size<.73
+ root.scale.setScalar(size)
  if(pup){
   bone(head).scale.multiplyScalar(1.115)
   bone(tail).scale.setScalar(.73)
   root.scale.z*=.91
  }
- root.position.set(...[[-2.85,0,5.68],[-1.49,0,4.78],[-.85,0,4.28]][i])
+ root.position.set(x,0,z)
  scene.add(root)
- for(let m of dst)if(m.userData.fur)companionCoat(m,pup,gl)
+ for(let m of dst)if(m.userData.fur)companionCoat(m,pup,gl,i>=3)
  const feet=limbs.map(l=>({...l,limb:bone(l.limb)}))
- return {spine:bindSpine(root,bone(head),bone(tail),feet),skin:skin(root,pup,bone(head)),root,side,body:root.position,head:bone(head),chin:bone(chin),tail:bone(tail),eyes:eyes.map(bone),feet,angle:side*.35+PI,phase:i*2,rest:0}
+ return {home:V(x,0,z),pup,following:i===0,reply:-10,spine:bindSpine(root,bone(head),bone(tail),feet),skin:skin(root,pup,bone(head)),root,side,body:root.position,head:bone(head),chin:bone(chin),tail:bone(tail),eyes:eyes.map(bone),feet,angle:side*.35+PI,phase:i*2,rest:0}
 })
 let travel=0,bank=0
 const dashDuration=.30,dashCooldown=.68,dashVelocity=V()
@@ -1026,36 +1033,57 @@ function dashIndicator(){
  if(age<dashCooldown+.05)$('fast').style.setProperty('--charge',clamp(age/dashCooldown)+'turn')
 }
 bindAction('fast',boost)
-let called=false,callTime=-10
+let callTime=-10
+function groupCount(){
+ let n=0
+ for(const o of family)if(o.following)o.rank=n++
+ $('roam').hidden=!n
+ $('roam').textContent='Roam · '+n
+}
+groupCount()
 function summon(){
- called=!called;callTime=time
- $('call').setAttribute('aria-pressed',called)
- setP('callText',called?'Roam':'Call')
- sound.call(false)
- sound.call(true,.56,-.35,.72)
- if(called)sound.call(false,1.05,.43,.54)
- notice(called?'The family is coming over':'The locals are off to explore')
+ callTime=time
+ let added=0,near=0
+ for(const o of family){
+  if(o.body.distanceToSquared(pos)>callRadius**2)continue
+  o.reply=time+near*.13
+  if(near<4)sound.call(o.pup,.56+near*.15,clamp((o.body.x-pos.x)*.12,-.8,.8),.55)
+  near++
+  if(!o.following){added++;o.following=true}
+ }
+ sound.call(false);groupCount()
+ notice(added?added+' joined your swim!':near?'Everyone nearby is already following.':'No otters within '+callRadius+' m.')
+ if(added)mischief(0,'friends')
  hint()
 }
+function releaseFamily(){
+ for(const o of family)if(o.following){
+  o.following=false;o.home.copy(o.body);o.home.y=0
+ }
+ groupCount();sound.call(true);notice('The group is free to roam.');hint()
+}
 bindAction('call',summon)
+bindAction('roam',releaseFamily)
 function familyGoal(o,i,curl){
- const p=o.body,t=time*.258
- // The smallest pup follows the player. The other pup travels alongside the local adult.
- if(!called&&i===1){
-  let diving=clamp((sin(t*.86-1.35)-.12)*1.65)
-  return V(3.9-5.65*cos(t*.65),-3.64*diving,3.26+2.77*sin(t*1.03))
- }
- if(!called&&i===2){
-  let mother=family[1]
-  return mother.body.clone().add(V(.67*cos(mother.angle)+.21*sin(t*3),-mother.body.y*.19,.38-.49*sin(mother.angle)))
- }
- let side=o.side
- let lateral=side*([.66,.89,1.36][i]+.075*sin(time*.53+i)+speed*.089)
- let lead=[1.11,1.9,2.49][i]+.23*cos(time*.39+i)
- let dest=V(pos.x+lateral*cos(travel)-lead*sin(travel),pos.y*(i===1?1:.95),pos.z-lateral*sin(travel)-lead*cos(travel))
- if(curl>.1){
-  let sideGap=[-.63,.75,1.39][i],ahead=[-.21,.13,-.21][i]
-  dest.lerp(pos.clone().add(V(sideGap*cos(yaw)+ahead*sin(yaw),0,-sideGap*sin(yaw)+ahead*cos(yaw))),curl)
+ const p=o.body,t=time*.258,j=o.rank??0
+ let dest
+ if(!o.following){
+  const a=t*(o.pup?.93:.8)+i*2.39
+  const diving=clamp((sin(t*.86-i*1.35)-.31)*1.48)
+  const width=o.pup?1.44:2.85
+  dest=V(o.home.x+width*cos(a),-2.24*diving,o.home.z+width*sin(a*1.18))
+  const mother=family[i-1]
+  if(o.pup&&mother&&!mother.pup&&!mother.following&&o.home.distanceToSquared(mother.home)<7)
+   dest=mother.body.clone().add(V(.77*cos(mother.angle)+.21*sin(t*3),-mother.body.y*.19,.5-.48*sin(mother.angle)))
+ }else{
+  const side=j%2?1:-1,row=Math.floor(j/2)
+  const lateral=side*(.75+row*.4+.075*sin(time*.53+i)+speed*.089)
+  const lead=(j===0?1.11:j===1?1.9:-(.8+row*1.1))+.18*cos(time*.39+i)
+  dest=V(pos.x+lateral*cos(travel)-lead*sin(travel),pos.y*(o.pup?.95:1),pos.z-lateral*sin(travel)-lead*cos(travel))
+  if(curl>.1){
+   const sideGap=side*(.74+row*.86),ahead=.23*cos(j*2.4)
+   dest.lerp(pos.clone().add(V(sideGap*cos(yaw)+ahead*sin(yaw),0,-sideGap*sin(yaw)+ahead*cos(yaw))),curl)
+  }
  }
  // When recalled from beyond a headland, steer via a tangent, not through land.
  for(const isle of isles){
@@ -1078,7 +1106,10 @@ function companions(dt,curl,pose){
  travel+=atan2(sin(yaw-travel),cos(yaw-travel))*(1-exp(-dt*2.4))*clamp(speed*2)
  family.forEach((o,i)=>{
   const p=o.body,side=o.side,sway=time*.46+i*2.2
-  const follows=called||i===0
+  const follows=o.following
+  const far=p.distanceToSquared(pos)
+  o.root.visible=far<31**2
+  if(!o.root.visible&&!follows)return
   let dest=familyGoal(o,i,curl)
   // Nearby swimmers tread water while watching the stone. Avoid rushing
   // into the space the shoulders occupied before the player reared up.
@@ -1098,14 +1129,14 @@ function companions(dt,curl,pose){
   o.rest=mix(o.rest,follows&&len<2?curl:0,1-exp(-dt*2.7))
   let roll=o.rest,rate=clamp(advance/max(dt,.0001)/4)
   if(isAtSurface&&p.y>-.16)p.y+=clamp(wave(p.x,p.z)*.85+.013*roll-p.y,-dt*2.1,dt*2.1)
-  o.phase+=dt*(2.15+i*.51+rate*6.1)
+  o.phase+=dt*(2.15+(i%3)*.51+rate*6.1)
   let kick=sin(o.phase)
   o.root.rotation.set(.046+.045*kick+clamp(delta.y,-.3,.3),o.angle,.07*kick+PI*roll,'YXZ')
   o.head.position.set(0,.096-.195*roll,-.425-.009*roll)
   o.head.rotation.x=.045+sin(sway*4)*.08-2.29*roll
-  o.head.rotation.x+=.18*exp(-(((time-callTime-(i===1?1.15:.73))/.18)**2))
+  o.head.rotation.x+=.18*exp(-(((time-o.reply-.6)/.18)**2))
   o.head.rotation.y=.2*sin(o.phase*.49)
-  o.chin.rotation.x=-.21*exp(-(((time-callTime-(i===1?1.16:.72))/.143)**2))
+  o.chin.rotation.x=-.21*exp(-(((time-o.reply-.6)/.143)**2))
   for(let e of o.eyes)e.scale.y=clamp(abs((time+i*2)%5.4-1.82)*9,.08,1)
   for(let {limb,d,back} of o.feet){
    limb.rotation.x=back?.18+.32*kick*d+roll*.51:mix(.57+.38*cos(o.phase),2+.18*kick,roll)
@@ -1122,11 +1153,11 @@ function companions(dt,curl,pose){
    for(let e of o.eyes)e.scale.y*=clamp(reaction*6,.05,1)
    for(let {limb,d,back} of o.feet)if(!back)limb.rotation.y+=wiggle*d*1.1
   }else o.head.rotation.z=0
-  if(pose)o.spine(.019*rate*kick,.021*rate*cos(o.phase-.15))
+  if(pose&&far<12**2)o.spine(.019*rate*kick,.021*rate*cos(o.phase-.15))
   o.skin.clear(placed,contact,.057)
   placed.push(o.skin)
  })
- if(pose)atlas.update(time,orbit,called)
+ if(pose)atlas.update(time,orbit)
 }
 
 // Foraging and the ferry use a single context action. Position and inventory determine it.
@@ -1201,7 +1232,8 @@ const jobs=[
  ['bells','Ring the five outer buoys'],
  ['cute','Get forgiven by the patrol'],
  ['escape','Lose the patrol'],
- ['gift','Offer a shell to a diver']
+ ['gift','Offer a shell to a diver'],
+ ['friends','Call a local otter to join you']
 ]
 const progress=new Set()
 try{
@@ -1221,7 +1253,7 @@ function mischief(n=0,event){
  try{localStorage.setItem('otter-mischief-v1',JSON.stringify({n:stats.naughty,done:[...progress]}))}catch{}
 }
 mischief()
-const atlas=makeChart({$,pos,picks,family,notice})
+const atlas=makeChart({$,pos,picks,family,notice,callRadius})
 const mapMarker=atlas.marker
 const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker,onCaught:confiscate})
 const stoneMark=mapMarker('stone'),replacement=group(scene)
@@ -1493,7 +1525,7 @@ function chooseTap(){
    consider({kind:'fish',point:member.point.clone(),school:f},-.28)
   }
  }
- for(let o of family)consider(nearestPal(o,probe),.04)
+ for(let o of family)if(o.root.visible)consider(nearestPal(o,probe),.04)
  if(hit)return hit
  let point=pos.clone().addScaledVector(front,.57)
  const kind=pos.y<-.38?'bubble':'water'
@@ -1571,10 +1603,10 @@ function answer(q){
  }else if(bonus)score(bonus)
  if(first)notice(voices[kind][2]+'  +'+bonus+(naughty?'':' collection'),1.76)
  else if(n===2)notice(kind==='rock'?'Yep. Still a rock.':kind==='otter'?'You started a squeak choir.':'A very small percussionist.',1.5)
- if(kind==='otter'&&n%3===2)for(let i=0;i<family.length;i++){
-  family[i].patAt=time+.43+i*.14
-  sound.call(i!==1,.51+i*.175,(i-1)*.35,.48)
- }
+ if(kind==='otter'&&n%3===2)family.filter(o=>o.body.distanceTo(pos)<=callRadius).forEach((o,i)=>{
+  o.patAt=time+.43+i*.14
+  sound.call(o.pup,.51+i*.175,clamp((i-1)*.35,-1,1),.48)
+ })
  if(!first&&naughty&&n!==2)notice('Naughtiness  +'+bonus,1.13)
  burst={at:time,kind,point:(q.impact??q.point).clone(),flip:n%2?1:-1}
  setP('pop',voices[kind][1])

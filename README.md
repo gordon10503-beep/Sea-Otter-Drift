@@ -22,7 +22,8 @@ Open [localhost on port 8000](http://localhost:8000/) in a browser. The game use
 | Zoom | Pinch or tap + and − | Scroll or use + and − |
 | Dive or rise | Hold Dive or Rise | Hold Q or E |
 | Float on your back | Float at the surface | Space |
-| Call or release the family | Call or Roam | C |
+| Invite nearby otters within 10 m | Call | C |
+| Release all followers | Roam | R |
 | Use your stone | Knock | K |
 | Gather, crack or ride | Tap the action prompt | F |
 | Charm the patrol or offer a shell | Plead (賣萌) or 收買 | P |

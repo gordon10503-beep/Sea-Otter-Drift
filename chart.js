@@ -76,7 +76,7 @@ function fit(x,y,r,boxes,mini){
   if(fits(u,v))return [u,v]
  }
 }
-export function makeChart({$,pos,picks,family,notice}){
+export function makeChart({$,pos,picks,family,notice,callRadius}){
  const coast=coastline(),map=$('baymap'),radar=$('chart'),dialog=document.querySelector('dialog')
  const mobile={stone:{name:'Stone'},patrol:{name:'Patrol boat'},diver:{name:'Diver'},board:{name:'Powerboard'}}
  for(const [id,o] of Object.entries(mobile))Object.assign(o,{kind:id,id,x:0,z:0,active:false})
@@ -92,7 +92,7 @@ export function makeChart({$,pos,picks,family,notice}){
  const ring=()=>'<circle cx="68" cy="68" r="66" stroke="#d5ffff" stroke-opacity=".64" stroke-width="1.1" fill="none"/><path d="M63 3H73L68 8Z" fill="white"/><text x="68" y="19" font-size="12" text-anchor="middle" fill="white" stroke="'+ink+'" stroke-width="2.7" paint-order="stroke">N</text>'
  const icons=Object.keys(art).map(k=>'<g id="sprite-'+k+'">'+badge(k)+'</g>').join('')
  const world='<circle r="80" fill="#166579" stroke="#83c6c9" stroke-dasharray="1.1 1" stroke-width=".55"/>'+coast
- radar.innerHTML='<svg viewBox="0 0 136 136" aria-hidden="true"><defs>'+icons+'</defs><g id="closeLand">'+world+'</g><circle cx="68" cy="68" r="37" fill="none" stroke="#bcebf16e" stroke-width=".8" stroke-dasharray="2 4"/><g id="nearby"></g>'+ring()+'</svg>'
+ radar.innerHTML='<svg viewBox="0 0 136 136" aria-hidden="true"><defs>'+icons+'</defs><g id="closeLand">'+world+'</g><circle cx="68" cy="68" r="'+(callRadius*3.98)+'" fill="none" stroke="#aaf8d19e" stroke-width=".8" stroke-dasharray="2 4"/><g id="nearby"></g>'+ring()+'</svg>'
  $('keyGrid').innerHTML=Object.entries(art).filter(([k])=>k!=='goal').map(([k,[title]])=>'<span><svg viewBox="-12 -12 24 24" aria-hidden="true">'+badge(k)+'</svg>'+title+'</span>').join('')
  // Keep live positions separate from the paused, zoomable chart.
  function marker(id){
@@ -101,10 +101,10 @@ export function makeChart({$,pos,picks,family,notice}){
    o.x=x;o.z=z;o.active=active
   }
  }
- function animals(called){
+ function animals(){
   crew.forEach((o,i)=>{
-   o.kind=called||i===0?'follow':'local'
-   o.name=(o.kind==='follow'?'Following':'Roaming')+(i===1?' otter':' pup')
+   o.kind=family[i].following?'follow':'local'
+   o.name=(o.kind==='follow'?'Following':'Roaming')+(family[i].pup?' pup':' otter')
    o.x=o.body.x;o.z=o.body.z
   })
  }
@@ -125,9 +125,9 @@ export function makeChart({$,pos,picks,family,notice}){
   if(track&&guide.textContent!==name)guide.textContent=name
   guide.hidden=clear.hidden=!track
  }
- function update(time,orbit,called,force=false){
+ function update(time,orbit,force=false){
   if(!force&&time-last<.053)return
-  last=time;view=-orbit*180/PI;animals(called)
+  last=time;view=-orbit*180/PI;animals()
   if(track){
    if(track.active===false||track.item?.until)track=null
    else if(track.kind!=='stone'&&range(track)<(track.kind==='place'?2.9:.93)){
