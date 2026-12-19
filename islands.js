@@ -1,43 +1,32 @@
+import {isles} from './coast.js'
 // The distant coast and its traffic are built from metres in the same
 // coordinate system as the ferry. The new destinations have their own RNG.
-export const outerIsles=[
- [-61,-22,9,4],[-53,-35,6,2.6],[57,-33,9,5.1],[68,-11,6,2.8],
- [47,51,8,3.4],[23,58,6,2.7],[-47,53,7,2.8],[4,-68,7,3.8]
-]
 export const bells=[[-45.7,-18],[54,-15],[33,48],[-31,50],[4,-59]]
 export const zones=[
  [23,-16.4,5.47,'Canal Bridge'],[11.65,-15.35,8.9,'Fish Market'],[31,-15.8,8.1,'Rescue Station'],
  [-52,-20,20,'Gull Village'],[54,-22,20,'Sun Arch'],[36,49,23,'Coral Lagoon'],
  [-36,52,19,'Wreck Reef'],[4,-60,16,'Bell Point']
 ]
-export function outerBay({Shape,coast,floor,tint,pine,beam,hoop,T}){
+export function outerBay({Shape,coast,floor,tint,nature,beam,hoop,T,seabed}){
  let state=82287
  const rnd=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296)
- const {cos,sin,PI,hypot}=Math
+ const {cos,sin,PI,hypot,abs}=Math
  const put=(g,k='rock')=>{
   if(k)coast.add(g,k)
   let m=g.mesh()
   m.userData.island=true
+  if(k==='rock'||k==='reef'||k===null)m.userData.relief=true
   return m
  }
  for(let x=-90;x<90;x+=10)for(let z=-90;z<90;z+=10){
   if(x>=-50&&x<50&&z>=-50&&z<50||hypot(x+5,z+5)>91)continue
   let g=new Shape()
-  const n=outerIsles.some(([a,b,r])=>hypot(x+5-a,z+5-b)<r+11)?14:6
+  const n=isles.some(([a,b,r])=>hypot(x+5-a,z+5-b)<r+8)?24:6
   g.grid(n,n,(s,t)=>{
    const X=x+s*10,Z=z+t*10,Y=floor(X,Z)
-   return [X,Y,Z,tint(Y>.99?0x719b4f:Y>-.95?0xf2dda6:0xd0bf98,.87+.14*rnd())]
+   return [X,Y,Z,seabed(X,Z,Y,tint)]
   })
   coast.add(g,'sand');g.mesh().userData.bottom=true
- }
- for(const [x,z,r] of outerIsles){
-  let g=new Shape()
-  for(let j=0;j<32;j++){
-   let a=j*2.4,t=r*(.16+.77*rnd()),X=x+t*sin(a),Z=z+t*cos(a),Y=floor(X,Z)
-   if(t<r*.71)pine(g,X,Y-.14,Z,1+rnd()*4)
-   else g.ball(X,Y-.36,Z,.5+rnd()*.65,.34+rnd(),.61+rnd()*.94,0x85897b,0,a,.07,7)
-  }
-  put(g)
  }
  // A small fishing village on a stone quay.
  const white=0xf5e6c1,slate=0x254e60
@@ -68,16 +57,28 @@ export function outerBay({Shape,coast,floor,tint,pine,beam,hoop,T}){
  put(g,'wood')
  // A diveable arch with an open channel through the sandstone.
  g=new Shape()
- for(let j=0;j<17;j++){
-  const a=PI*j/16,t=1.22+.38*sin(17*a)**2
-  g.ball(54+4.7*cos(a),.24+4.87*sin(a),-23+.39*cos(a*4),t,1.32,2.43+.46*rnd(),j%3?0xc59867:0xb08560,.07,.12,a,9)
- }
+ // Sweep eroded sandstone ledges around a single open arch. Every
+ // horizontal course follows the same crown, including on the soffit.
+ g.grid(36,24,(u,v,i,j)=>{
+  const a=u*PI,t=v*2*PI,w=cos(t),s=sin(t)
+  const rough=.085*sin(17*a+t*2)+.056*cos(31*a-3*t)
+  const r=4.79+(1.3+.28*cos(a*2)+rough)*Math.sign(w)*abs(w)**.64
+  const x=54+r*cos(a)+.24*sin(a*3),y=.07+r*sin(a)
+  const z=-23+Math.sign(s)*abs(s)**.6*(2.1+.35*cos(a*4)+rough)+.1*sin(y*12)
+  const band=.087*sin(15*y+x)+.079*cos(y*6+x*.32)+.04*sin(2*x+27*y)
+  const c=y<.29?0x555852:w<-.86?0x8e654b:y>5.61&&w>.45?0x8e984b:0xd6a170
+  return [x,y,z,tint(c,.85+.12*s+.11*sin(a)+band+.075*rnd())]
+ })
  for(let d of [-1,1]){
-  g.ball(54+d*4.73,-3.2,-23,1.82,5.43,2.58,0xa38769,0,.18,.08,10)
-  g.ball(54+d*5.19,.45,-24,2.26,1.83,2,0xa78d6b,0,.35,.14,9)
+  const x=54+d*4.79
+  nature.rock(g,x,-3.3,-23,1.92,5.65,2.69,.08,0xaa7757)
+  nature.rock(g,x+d*.73,.45,-23.45,2.22,1.81,2.14,.35,0xbe895a)
+  nature.rock(g,x+d*.52,1.07,-21.77,1.52,1.86,1.44,.08,0xbb8157)
  }
- for(let j=0;j<6;j++)pine(g,51.9+j*.81,5.69+.42*sin(j*.72),-23,1.18+rnd()*1.4)
  put(g)
+ g=new Shape()
+ for(let j=0;j<5;j++)nature.fir(g,51.96+j,5.67-.11*(j-2)**2,-23+.42*sin(j*5),1.06+rnd()*1.62,rnd,true)
+ put(g,null)
  // A canted fishing trawler. Its deck and wheelhouse can be explored from below.
  g=new Shape()
  g.grid(32,3,(u,v,i,j)=>{
@@ -98,7 +99,7 @@ export function outerBay({Shape,coast,floor,tint,pine,beam,hoop,T}){
   const a=j*2.4,r=1.7+10*rnd(),x=(j<17?36:-35)+r*cos(a),z=(j<17?49:51)+r*sin(a),y=floor(x,z)
   if(y>-.96)continue
   g=new Shape()
-  g.ball(x,y,z,1.34,.61,1.26,0x62765c,0,rnd(),0,8)
+  nature.rock(g,x,y,z,1.34,.59,1.26,rnd(),0x62765c,false)
   for(let k=0;k<8;k++){
    let u=k*2.4,X=x+.64*cos(u),Z=z+.64*sin(u),c=[0xfa7f59,0xf0b53d,0xa887c3,0xd87185][k%4]
    let h=.28+rnd()*.46

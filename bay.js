@@ -1,10 +1,12 @@
+import {makeChart} from './chart.js'
 import * as sound from './sound.js'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
-import {outerIsles,outerBay,bells,zones} from './islands.js?v=11'
+import {outerBay,bells,zones} from './islands.js?v=12'
+import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js'
 import {waterfront} from './waterfront.js'
-import {harbor,surfboard} from './harbor.js?v=11'
+import {harbor,surfboard} from './harbor.js?v=12'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js'
 import {Surfaces,skin} from './contacts.js'
@@ -30,10 +32,11 @@ onresize=resize;resize()
 const reflectedCam=new T.PerspectiveCamera(),flipY=new T.Matrix4().makeScale(1,-1,1)
 const targetRT=gl?new T.WebGLRenderTarget(1,1):null
 const undercoat=growUndercoat(),ripples=waveField()
-const uniforms={pile:{value:undercoat.texture},slopeMap:{value:ripples.texture},mirror:{value:0},reflection:{value:null},screenSize:{value:new T.Vector2()},wet:{value:0},clock:{value:0},
+const grainMap=coastalGrain(T)
+const uniforms={reliefMap:{value:grainMap.texture},pile:{value:undercoat.texture},slopeMap:{value:ripples.texture},mirror:{value:0},reflection:{value:null},screenSize:{value:new T.Vector2()},wet:{value:0},clock:{value:0},
  lamp:{value:V()},lampDir:{value:V()},lit:{value:0}}
-function material(water=false,fur=false){
- return new T.ShaderMaterial({defines:fur?{FUR:1}:{},side:T.DoubleSide,uniforms,vertexColors:true,transparent:water,depthWrite:!water,
+function material(water=false,fur=false,land=false){
+ return new T.ShaderMaterial({defines:fur?{FUR:1}:land?{COAST:1}:{},side:T.DoubleSide,uniforms,vertexColors:true,transparent:water,depthWrite:!water,
  vertexShader:`varying vec3 col,wp;varying float d;
  #ifdef FUR
  attribute vec3 strand,coatNormal;
@@ -61,6 +64,9 @@ function material(water=false,fur=false){
  wp=(modelMatrix*vec4(localPos,1.)).xyz;col=color;vec4 p=viewMatrix*vec4(wp,1.);d=-p.z;gl_Position=projectionMatrix*p;}`,
  fragmentShader:`varying vec3 col,wp;varying float d;uniform float wet,clock,mirror;uniform sampler2D reflection,slopeMap;uniform vec2 screenSize;
  uniform vec3 lamp,lampDir;uniform float lit;
+ #ifdef COAST
+ uniform sampler2D reliefMap;
+ #endif
  #ifdef FUR
  varying vec3 hair;
  varying vec4 furLight;
@@ -71,6 +77,14 @@ function material(water=false,fur=false){
  return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);}
  void main(){
  if(mirror>.5 && wp.y<-.015)discard;vec3 c=col;float a=1.;
+ #ifdef COAST
+ vec2 coord=(wp.xz+wp.y*vec2(.37,1.12))*.315;
+ float grain=texture2D(reliefMap,coord).r-.5;
+ float mottling=texture2D(reliefMap,wp.xz*.187+wp.y*vec2(-.14,.07)).r-.5;
+ float stone=1.-smoothstep(.051,.23,abs(c.r-c.b));
+ c*=1.+grain*mix(.46,.91,stone)+.39*mottling;
+ c*=1.-.21*(1.-smoothstep(.016,.213,wp.y+grain*.11))*smoothstep(-.75,-.17,wp.y);
+ #endif
  #ifdef FUR
  float grain=texture2D(pile,hair.xy).r-.51;
  float roots=1.-smoothstep(.001,.013,hair.z);
@@ -167,7 +181,7 @@ function material(water=false,fur=false){
  gl_FragColor=vec4(c,a);
  }`})
 }
-const solid=material(),liquid=material(true),coat=material(false,true)
+const landscape=material(false,false,true),solid=material(),liquid=material(true),coat=material(false,true)
 const rgb=h=>Array.isArray(h)?h:[(h>>16)/255,((h>>8)&255)/255,(h&255)/255],tint=(a,k)=>rgb(a).map(v=>v*k)
 const group=(parent=scene,x=0,y=0,z=0)=>{let g=new T.Group();parent.add(g);g.position.set(x,y,z);return g}
 class Shape{
@@ -416,7 +430,6 @@ s.mesh()
 
 seed=pierSeed
 const byDeck=(x,z)=>x>-24.7&&x<2.55&&abs(z-deck)<1.76
-const isles=[[-4.15,-29,6,3.5],[-19,28,12,4],[-31,-6,8,6],[35,8,6,4],[-16,-39,9,4],...outerIsles]
 function slope(x,z){
  // Broken shelves around the shallow nursery and the deeper kelp gully.
  return 4.78*exp(-((x+2.32)**2/11.8+(z-5.6)**2/19.7))
@@ -426,23 +439,13 @@ function slope(x,z){
 }
 function floor(x,z){
  let h=-7.3+slope(x,z)+sin(x*.21)*.71+sin(z*.54+x*.21)*.33
- for(let [a,b,r,m] of isles)h=max(h,min(m,(r-hypot(x-a,z-b))*.66))
- return h
+ return groundHeight(x,z,h)
 }
-function pine(s,x,y,z,h){
- s.pole(x,y+h*.25,z,h*.043,h*.56,0x68533f,h*.024,5)
- for(let j=0;j<3;j++)s.pole(x,y+h*(.45+j*.2),z,h*(.27-j*.044),h*.55,[0x1b5141,0x276245,0x487441][j],0,7)
-}
-for(let [a,b,r,m] of isles){
- $('land').innerHTML+='<circle cx="'+a+'" cy="'+b+'" r="'+r+'" fill="#80a97d"/>'
- if(hypot(a,b)>45)continue
+const nature=coastModels({Shape,coast,floor,tint,beam,gl})
+isles.forEach((isle,i)=>nature.grove(isle,i))
+{
+ const [a,b,r,m]=isles[0]
  s=new Shape()
- for(let i=0;i<48;i++){
- let t=rand()*tau,k=r*(.2+rand()*.76),x=a+k*sin(t),z=b+k*cos(t),y=floor(x,z)
- if(k<r*.68&&k>2.1)pine(s,x,y-.2,z,1.2+rand()*3)
- if(b!=28||i%4==0)s.ball(x,y-.25,z,rand()+.44,.3+rand()*.95,.65+rand(),k<r*.7?0x597842:0x727776,0,t,0,7)
- }
- if(a==-4.15){
  s.pole(a,m+2.35,b,1.14,5.4,ivory,.72,20)
  s.pole(a,m+3.2,b,.9,1.2,red,.81,20)
  s.pole(a,m+5,b,1.13,.22,navy)
@@ -450,14 +453,13 @@ for(let [a,b,r,m] of isles){
  for(let j=0;j<8;j++)s.pole(a+.65*sin(j*.785),m+5.67,b+.65*cos(j*.785),.045,1.21,navy)
  s.pole(a,m+6.58,b,.99,.69,red,0);s.pole(a,m+7,b,.046,1,navy)
  for(let i=0;i<3;i++)s.box(a,m+.5+i*1.42,b+1.03-i*.1,.3,.62,.1,navy)
- }
  coast.add(s,'rock')
  s.mesh().userData.island=true
 }
 s=new Shape()
-for(let j=0;j<2;j++)s.grid(165,3,(u,v,i,k)=>{
+for(let j=0;j<2;j++)s.grid(340,4,(u,v,i,k)=>{
  let a=tau*u,r=110+j*29+sin(a*9)*9
- let h=15+sin(a*7+j)*5+2*sin(a*19)+rand()*2+7*j
+ let h=15+sin(a*7+j)*5+2*sin(a*19)+1.42*sin(a*32+2.5*j)+.71*sin(a*51)+rand()*1.24+7*j
  return [r*sin(a),-4+v*h,r*cos(a),tint(j?0x8ba6bd:0x558689,.77+.22*v+rand()*.1)]
 })
 s.mesh()
@@ -465,10 +467,10 @@ s.mesh()
 // rocks can be approached from above as well as from the side.
 for(let x=-50;x<50;x+=10)for(let z=-50;z<50;z+=10){
  s=new Shape()
- let res=abs(x)<22&&abs(z)<22?26:13
+ let res=abs(x)<22&&abs(z)<22||isles.some(([a,b,r])=>hypot(x+5-a,z+5-b)<r+8)?24:12
  s.grid(res,res,(u,v)=>{
  let X=x+u*10,Z=z+v*10,h=floor(X,Z)
- return [X,h,Z,tint(h>1.05?0x759345:h>-.9?0xf0d8aa:0xcfbb94,(.86+.14*rand())*(.9+.1*sin(X*1.7+sin(Z*2.7))))]
+ return [X,h,Z,seabed(X,Z,h,tint)]
  })
  coast.add(s,'sand')
  let sandEnd=s.i.length
@@ -477,7 +479,7 @@ for(let x=-50;x<50;x+=10)for(let z=-50;z<50;z+=10){
  if(h<-1.5&&hypot(X+2.2,Z-6.12)>1.18){
   let width=.25+rand(),height=.22+rand()*.6,length=rand()+.3,rot=rand()
   if(hypot(X+2.2,Z-6.8)>2.15){
-   s.ball(X,h,Z,width,height,length,0x637779,0,rot,0,6)
+   nature.rock(s,X,h,Z,width,height,length,rot,i%3?0x66787b:0x6e8071,false)
 
   }
  }
@@ -485,14 +487,14 @@ for(let x=-50;x<50;x+=10)for(let z=-50;z<50;z+=10){
  coast.add(s,'rock',sandEnd)
  s.mesh().userData.bottom=true
 }
-outerBay({Shape,coast,floor,tint,pine,beam,hoop,T})
+outerBay({Shape,coast,floor,tint,nature,beam,hoop,T,seabed})
 const port=waterfront({Shape,group,scene,coast,tint,beam,hoop,T})
-for(const [a,b] of bells)$('land').innerHTML+='<path transform="translate('+a+' '+b+')" fill="#ff5d36" stroke="#ffdf85" stroke-width=".46" d="M0-2 1.6 1.6H-1.6Z"/>'
+// Scenery uses a separate seed so kelp and wildlife remain in their familiar places.
+seed=2378604042
 const kelp=[],fish=[]
 for(let i=0;i<52;i++){
  let a=rand()*tau,r=rand()**.5*10,x=16+r*sin(a),z=1+cos(a)*r,y=floor(x,z),h=-y*(.48+.55*rand())
  if(y>-2)continue
- $('land').innerHTML+='<circle cx="'+x+'" cy="'+z+'" r="1.2" fill="#589e64"/>'
  s=new Shape()
  for(let n=0;n<3;n++){
  let l=h*(.65+.35*rand()),b=rand()*tau,k=rand()*.12+.095
@@ -523,11 +525,6 @@ for(let j=0;j<6;j++){
 }
 // Rocky shelves grow eelgrass and anemones. Each cluster has one collectible.
 const picks=[]
-const svgNode=(type,attributes)=>{
- const el=document.createElementNS('http://www.w3.org/2000/svg',type)
- for(let [key,value] of Object.entries(attributes))el.setAttribute(key,value)
- return el
-}
 function urchin(size){
  let g=new Shape()
  g.ball(0,0,0,size,size*.86,size,0x482354,0,0,0,14)
@@ -557,19 +554,19 @@ const sites=[
  [-2.15,-3.4,1],[-5.3,-5,0],[1,-7,1],[-10.3,-7.4,1],[3,-3.5,0],
  [7,4.5,1],[10,1,0],[14,-2,1],[15,2,0],[17,6,1],[21,-5,1],[25,-1,0],
  [-10,3,1],[-14,8,0],[-13,-16,0],[2,-19,1],[4,-24,0],[-11,-24,1],
- [8,16,1],[13,21,0],[2,29,1],[-4,25,0],[-9,16,1],[-23,11,0],[-22,-4,1],
+ [8,16,1],[13,21,0],[2,29,1],[-4,25,0],[-9,16,1],[-23,11,0],[-20,-3,1],
  [23,-19,0],[29,18,1],[-18,-22,0],[5,32,0],[24,7,0],[-25,-18,1],
- [-44,-16,1],[-46,-23,0],[-38,-26,0],[53,-27,0],[53,-18,1],[60,-19,0],
- [34,51,1],[35,46,0],[39,49,0],[28,44,1],[-39,55,1],[-33,49,0],[-42,41,1],
+ [-44,-16,1],[-46,-23,0],[-38,-26,0],[47,-29,0],[53,-18,1],[60,-19,0],
+ [34,51,1],[35,46,0],[39,46,0],[28,44,1],[-38,56,1],[-33,49,0],[-42,41,1],
  [-2,-59,0],[11,-60,1],[8,-49,0],[-55,18,0],[16,66,1],[61,18,1]
 ]
 const purple=urchin(.125),peach=scallop()
 for(let [x,z,type] of sites){
  let y=floor(x,z),ground=new Shape()
- ground.ball(0,-.052,0,.56,.21,.44,0x77766e,0,.25,0,11)
+ nature.rock(ground,0,-.052,0,.56,.194,.44,.25,0x77766e,false)
  for(let j=0;j<8;j++){
   let a=rand()*tau,r=.59+rand()*.66
-  ground.ball(cos(a)*r,-.08,sin(a)*r,.15+rand()*.2,.1+rand()*.16,.15+rand()*.22,tint(0x8d9080,.61+rand()*.42),0,rand(),0,7)
+  nature.rock(ground,cos(a)*r,-.08,sin(a)*r,.15+rand()*.2,.1+rand()*.16,.15+rand()*.22,rand()*2.3,tint(0x8d9080,.61+rand()*.42),false)
  }
  coast.add(ground,'reef',0,ground.i.length,x,y,z)
  for(let j=0;j<36;j++){
@@ -591,14 +588,11 @@ for(let [x,z,type] of sites){
    ground.grid(1,3,(u,t)=>[tx+cos(a)*(.036+t*.068)+.016*(u-.5),.133+l*t,tz+sin(a)*(.036+t*t*.072)+.01*u,tint(rose,1.0+.51*t)])
   }
  }
- let base=ground.mesh();base.position.set(x,y,z);base.userData.submerged=true
+ let base=ground.mesh();base.position.set(x,y,z);base.userData.submerged=base.userData.relief=true
  let model=(type?purple:peach).mesh();model.userData.submerged=true
  model.position.set(x,y+(type?.279:.2),z+.065)
  model.rotation.x=type?0:.24
- const marker=svgNode('path',{d:type?'M0-1.12 1.12 0 0 1.12 -1.12 0Z':'M-1 0A1 1 0 1 0 1 0A1 1 0 1 0 -1 0',transform:'translate('+x+' '+z+')',fill:type?'#ed91ff':'#ffae6c',stroke:'#193b51','stroke-width':'.22'})
- $('land').after(marker)
- marker.classList.add('find')
- picks.push({model,marker,type,until:0,site:picks.length})
+ picks.push({model,type,until:0,site:picks.length})
 }
 // Static terrain and food are rebuilt separately so taking one does not remove its reef.
 
@@ -621,7 +615,9 @@ let water=s.mesh(scene,liquid),wa=water.geometry.attributes,base=wa.position.arr
 const surf=makeSurf(scene,solid,wave,N,base)
 scene.traverse(m=>{
  if(!m.isMesh)return
+ if(m.userData.relief||m.userData.bottom)m.material=landscape
  if(m.userData.bottom){
+  nature.shade(m)
   m.geometry.computeBoundingBox()
   m.userData.top=m.geometry.boundingBox.max.y
  }
@@ -684,9 +680,10 @@ function ocean(){
  }
  if(patrol.boat.visible){
   let dx=X-patrol.boat.position.x,dz=Z-patrol.boat.position.z
-  if(dx*dx+dz*dz<24){
+  if(dx*dx+dz*dz<64){
    const a=patrol.boat.rotation.y,side=dx*cos(a)-dz*sin(a),behind=dx*sin(a)+dz*cos(a)
-   const wake=clamp(1-abs(abs(side)-.4-behind*.29)*4)*clamp((behind+.9)*1.2)*clamp(1-behind*.23)*patrol.wash
+   const boost=patrol.boost
+   const wake=clamp(1-abs(abs(side)-.4-behind*.29)*(4-boost*1.7))*clamp((behind+.9)*1.2)*clamp(1-behind*(.23-boost*.1))*patrol.wash*(1+.69*boost)
    f+=wake*(.25+.105*sin(behind*21+time*5));p[i+1]+=.039*wake
    shade*=1-.58*clamp(1.64-hypot(side*1.74,behind*.84))
    if(patrol.heat)beacon=clamp(1.22-hypot(side*.81,behind*.55))*(.55+.45*sin(time*5+side*32+behind*12))
@@ -752,6 +749,7 @@ function software(){
  // Reflections and far-away otters only need the continuous, textured coat.
  const simple=U&&(mirrorPass||-M[14]>4.7*hypot(A[0],A[1],A[2]))
  const endP=simple?obj.userData.underfur:P.length,endI=simple?obj.userData.skin:min(I.length,g.drawRange.count)
+ const relief=obj.material===landscape&&!mirrorPass&&cam.position.y> -8
  const normals=U&&g.attributes.coatNormal.array
  const lightX=-.36*A[0]+.71*A[1]-.59*A[2],lightY=-.36*A[4]+.71*A[5]-.59*A[6],lightZ=-.36*A[8]+.71*A[9]-.59*A[10]
  const deep=clamp(-cam.position.y/7.5)
@@ -819,6 +817,13 @@ function software(){
  zbuf[j]=iz
  let q=j*4
  for(let l=0;l<3;l++)pix[q+l]=mix(pix[q+l],w*T[a+3+l]+u*T[b+3+l]+v*T[c+3+l],alpha)
+ if(relief&&iz>.045){
+  const X=(P[a/2]+P[a/2+1]*.37)*w+(P[b/2]+P[b/2+1]*.37)*u+(P[c/2]+P[c/2+1]*.37)*v
+  const Z=(P[a/2+2]+P[a/2+1]*1.12)*w+(P[b/2+2]+P[b/2+1]*1.12)*u+(P[c/2+2]+P[c/2+1]*1.12)*v
+  const grain=grainMap.pixels[(Math.floor(X*80.64)&255)+((Math.floor(Z*80.64)&255)<<8)]
+  const f=1+(grain-128)*.0032*clamp((iz-.045)*12)
+  pix[q]*=f;pix[q+1]*=f;pix[q+2]*=f
+ }
  if(U){
  let tx=U[a/2]*w+U[b/2]*u+U[c/2]*v,ty=U[a/2+1]*w+U[b/2+1]*u+U[c/2+1]*v
  let f=1+(undercoat.texels[((floorCoord(ty))<<9)+floorCoord(tx)]-131)*.00235
@@ -903,9 +908,10 @@ bind(canvas,e=>{
 },e=>touches.delete(e.pointerId))
 canvas.onwheel=e=>{e.preventDefault();changeZoom(clamp(e.deltaY*.0016,-.42,.42))}
 $('focus').onclick=()=>{manual=false;showPose=0;faceUntil=0;orbit=yaw;pitch=.27;aimZoom=2.93;hint()}
-$('chart').onclick=()=>{clearControls();setP('radio',patrol.heat?'Face the pursuer':'Prank call the patrol · +5');dialog.showModal();hint()}
+$('chart').onclick=()=>{clearControls();setP('radio',patrol.heat?'Face the pursuer':'Prank call the patrol · +5');dialog.showModal();atlas.open();hint()}
 $('close').onclick=()=>dialog.close()
 $('score').onclick=$('chart').onclick
+$('destination').onclick=$('chart').onclick
 onkeydown=e=>{if(!dialog.open){if(!e.repeat&&e.key.toLowerCase()==='c')summon();if(!e.repeat&&e.key.toLowerCase()==='p')plead();if(!e.repeat&&e.key.toLowerCase()==='f')perform();if(!e.repeat&&e.key.toLowerCase()==='k')knockAnywhere();if(e.key==='Shift'&&!e.repeat)boost();if(e.key===' '&&!e.repeat){e.preventDefault();rest()}keys[e.key.toLowerCase()]=true;hint()}}
 onkeyup=e=>keys[e.key.toLowerCase()]=false
 function clearControls(){
@@ -950,9 +956,11 @@ function contact(p,r){
 function resolve(p,pad){
  const radius=hypot(p.x,p.z)
  if(radius>80){p.x*=80/radius;p.z*=80/radius}
- for(let [a,b,r] of isles){
-  let x=p.x-a,z=p.z-b,k=hypot(x,z)||.01
-  if(k<r+pad){p.x=a+x*(r+pad)/k;p.z=b+z*(r+pad)/k}
+ for(const isle of isles){
+  const [a,b,r]=isle,x=p.x-a,z=p.z-b,k=hypot(x,z)
+  if(k>r*1.46+pad)continue
+  const edge=shore(isle,x,z)+pad
+  if(k<edge){p.x=a+(k?x/k:1)*edge;p.z=b+(k?z/k:0)*edge}
  }
  p.y=clamp(p.y,min(0,floor(p.x,p.z)+.46),0)
 }
@@ -972,23 +980,9 @@ const family=[-1,1,-1].map((side,i)=>{
  root.position.set(...[[-2.85,0,5.68],[-1.49,0,4.78],[-.85,0,4.28]][i])
  scene.add(root)
  for(let m of dst)if(m.userData.fur)companionCoat(m,pup,gl)
- const dot=document.createElementNS('http://www.w3.org/2000/svg','circle')
- dot.setAttribute('r',pup?'.56':'.85');dot.setAttribute('fill','#ffe99e')
- $('you').before(dot)
  const feet=limbs.map(l=>({...l,limb:bone(l.limb)}))
- return {spine:bindSpine(root,bone(head),bone(tail),feet),skin:skin(root,pup,bone(head)),root,side,dot,body:root.position,head:bone(head),chin:bone(chin),tail:bone(tail),eyes:eyes.map(bone),feet,angle:side*.35+PI,phase:i*2,rest:0}
+ return {spine:bindSpine(root,bone(head),bone(tail),feet),skin:skin(root,pup,bone(head)),root,side,body:root.position,head:bone(head),chin:bone(chin),tail:bone(tail),eyes:eyes.map(bone),feet,angle:side*.35+PI,phase:i*2,rest:0}
 })
-const mini=document.querySelector('dialog svg').cloneNode(true)
-mini.removeAttribute('id')
-mini.querySelectorAll('text').forEach(m=>m.remove())
-mini.querySelectorAll('[id]').forEach(m=>m.removeAttribute('id'))
-mini.style.cssText='margin:0;width:100%;height:100%;stroke:none;fill:white;overflow:hidden;border-radius:50%'
-const arrow=mini.lastElementChild,dots=[...mini.querySelectorAll('circle')].slice(-family.length)
-const finds=[...mini.querySelectorAll('.find')]
-picks.forEach(q=>{q.twin=finds[picks.length-1-q.site]})
-arrow.setAttribute('d','M0-2.3 1.45 1.55 0 1-1.45 1.55Z')
-arrow.setAttribute('stroke-width','.3')
-$('chart').replaceChildren(mini)
 let travel=0,bank=0
 const dashDuration=.30,dashCooldown=.68,dashVelocity=V()
 let dashAt=-Infinity,sprinting=false,neutralTime=0
@@ -1063,12 +1057,14 @@ function familyGoal(o,i,curl){
   dest.lerp(pos.clone().add(V(sideGap*cos(yaw)+ahead*sin(yaw),0,-sideGap*sin(yaw)+ahead*cos(yaw))),curl)
  }
  // When recalled from beyond a headland, steer via a tangent, not through land.
- for(let [x,z,r] of isles){
+ for(const isle of isles){
+  const [x,z,r]=isle
   let ax=p.x-x,az=p.z-z,bx=dest.x-p.x,bz=dest.z-p.z
   let w=clamp(-(ax*bx+az*bz)/(bx*bx+bz*bz+.001))
-  if(w>.01&&w<.995&&hypot(ax+bx*w,az+bz*w)<r+.54){
+  if(w>.01&&w<.995&&hypot(ax+bx*w,az+bz*w)<shore(isle,ax+bx*w,az+bz*w)+.54){
    const a=atan2(az,ax)+.48*(ax*bz-az*bx>=0?1:-1)
-   dest.x=x+cos(a)*(r+2.1);dest.z=z+sin(a)*(r+2.1)
+   const edge=shore(isle,cos(a),sin(a))+2.1
+   dest.x=x+cos(a)*edge;dest.z=z+sin(a)*edge
   }
  }
  // Dive below the ferry if it blocks the route. A companion can swim under the deck.
@@ -1128,13 +1124,8 @@ function companions(dt,curl,pose){
   if(pose)o.spine(.019*rate*kick,.021*rate*cos(o.phase-.15))
   o.skin.clear(placed,contact,.057)
   placed.push(o.skin)
-  let tr='translate('+p.x+' '+p.z+')'
-  for(let dot of [o.dot,dots[i]]){
-   dot.setAttribute('transform',tr);dot.setAttribute('fill',follows?'#ffe99e':'#8affce')
-  }
  })
- mini.setAttribute('viewBox',[pos.x-17,pos.z-17,34,34].join(' '))
- arrow.setAttribute('transform',$('you').getAttribute('transform'))
+ if(pose)atlas.update(time,orbit,called)
 }
 
 // Foraging and the ferry use a single context action. Position and inventory determine it.
@@ -1170,7 +1161,7 @@ function notice(str,seconds=2){
 function take(item,duration){
  item.until=time+duration
  item.model.visible=false
- item.marker.style.display=item.twin.style.display='none'
+
 }
 // A knock samples the surroundings at arm height. Prioritize things in front
 // and small fittings over a larger backing surface. Open water is playable too.
@@ -1220,20 +1211,8 @@ function mischief(n=0,event){
  try{localStorage.setItem('otter-mischief-v1',JSON.stringify({n:stats.naughty,done:[...progress]}))}catch{}
 }
 mischief()
-function mapMarker(id){
- const big=$(id),small=mini.querySelector('.'+id)
- return (x,z,active,heading=0)=>{
-  let dx=x-pos.x,dz=z-pos.z,range=hypot(dx,dz)
-  for(const el of [big,small]){
-   // Pin a distant patrol to the rim while preserving its true position on the chart.
-   const pin=id!=='board'&&el===small&&range>14
-   const px=pin?pos.x+14*dx/range:x,pz=pin?pos.z+14*dz/range:z
-   const turn=pin?atan2(dx,-dz):-heading
-   el.setAttribute('transform','translate('+px+' '+pz+') rotate('+(turn*180/PI)+')')
-   el.style.display=active?'':'none'
-  }
- }
-}
+const atlas=makeChart({$,pos,picks,family,notice})
+const mapMarker=atlas.marker
 const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker})
 let canalEntry=0
 function crossCanal(){
@@ -1625,7 +1604,7 @@ function opportunities(){
   if(item.until>time)continue
   if(item.until){
    item.until=0;item.model.visible=true
-   item.marker.style.display=item.twin.style.display=''
+
   }
   let range=pos.distanceTo(item.model.position)
   if(item.type){
@@ -1698,6 +1677,7 @@ function showBurst(){
 // Schools swerve around the swimmers as individual fish, even when the
 // centre of the whole school is some distance away.
 function wildlife(){
+ nature.detail(cam.position)
  port.update(time,pos,callTime)
  for(let item of picks)if(item.patAt){
   let t=time-item.patAt
@@ -1926,7 +1906,6 @@ function update(dt,pose=true){
  sound.setWater(under)
  opportunities()
  $('dial').style.transform='rotate('+orbit+'rad)'
- $('you').setAttribute('transform','translate('+pos.x+' '+pos.z+') rotate('+(-orbit*180/PI)+')')
  companions(dt,curl,pose)
  $('depth').textContent=pos.y>-.12?'Surface':(-pos.y).toFixed(1)+' m deep'
  hearts()

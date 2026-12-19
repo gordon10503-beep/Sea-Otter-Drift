@@ -111,7 +111,7 @@ dialog{width:min(93%,454px);background:#093547f7;padding:19px 20px 25px;overscro
 dialog h2{font-size:20px}dialog #totalN{font-size:15px;color:#ffdb88;padding-top:10px}
 #tally{font-size:12px;color:#c3e3f0}
 #baymap{display:block;width:100%;margin:3px auto 6px}
-#baymap text{paint-order:stroke;stroke:#103044;stroke-linejoin:round;stroke-width:1.35;fill:white}
+
 dialog details{border-top:1px solid #acd9db4d;margin-top:12px;padding-top:11px}
 dialog summary{font-weight:750;font-size:14px;cursor:pointer;list-style-position:inside}
 dialog details[open] summary{margin-bottom:9px}
@@ -136,6 +136,74 @@ dialog details[open] summary{margin-bottom:9px}
 #signal[data-at=right]{rotate:-90deg;transform-origin:0 0}
 #signal[data-dive=true]:before{background:#ffb42d;box-shadow:0 1px 6px #042f49,0 0 0 5px #ffb42d4d}
 #radio{position:static;width:100%;height:40px;display:flex;justify-content:center;gap:9px;background:#ffcb72;color:#123044;font-weight:800;border:0;border-radius:13px;margin:6px 0 10px}
+
+body{--diameter:clamp(110px,30vw,138px)}
+#chart{width:var(--diameter);height:var(--diameter);border:2px solid #ebffffeb;background:#0a3b52;box-shadow:0 0 0 3px #0b38554d,0 4px 16px #052b3c45}
+#chart svg{width:100%;height:100%;font-weight:800;display:block;stroke:none;fill:none;pointer-events:none}
+#zoom{top:calc(var(--top) + var(--diameter) + 9px)}
+#destination{position:fixed;right:5%;top:calc(var(--top) + var(--diameter) + 55px);height:34px;color:#fff4c4;border:1px solid #ffebb687;background:#092c43dd;width:max-content;border-radius:18px;font-weight:740;font-size:12px;padding:0 11px}
+dialog{max-height:92dvh;width:min(95vw,846px);background:linear-gradient(154deg,#134c5d,#0c344a 64%,#082d42);border:1px solid #9bd5dc91;padding:20px;scrollbar-width:thin;box-shadow:0 16px 55px #0120357a}
+dialog::backdrop{background:#01273391;backdrop-filter:blur(4px)}
+dialog h2{font-size:24px;line-height:32px;letter-spacing:-.5px}
+#close{position:absolute;top:14px;right:14px;width:38px;height:38px;font-size:17px;z-index:2}
+#pages{display:grid;grid-template-columns:1.35fr 1fr;gap:24px;margin-top:14px}
+#atlas,#journal{min-width:0}
+#pages button{position:static;box-shadow:none;font-weight:720}
+#mapTools,#layers,#mapScale,#routeBar{display:flex;align-items:center;justify-content:space-between}
+#mapTools{margin-bottom:10px;gap:6px}
+#layers,#mapScale{background:#041f327a;border-radius:13px;padding:3px;gap:1px}
+#mapTools button{width:auto;height:34px;padding:0 13px;border:0;background:none;color:#c2e5ee;border-radius:10px;font-size:14px}
+#mapTools button[aria-pressed=true]{background:#dbf7ed;color:#12374d}
+#mapScale button{font-size:21px;width:34px;padding:0}
+#mapScale button:disabled{opacity:.4}
+#mapTools #mapHome{padding:0 5px;width:auto;font-size:12px}
+#baymap{display:block;width:100%;height:auto;aspect-ratio:1;background:#0a405a;box-shadow:0 0 0 1px #67a4af8c;border-radius:15px;overflow:hidden;stroke:none;fill:none;cursor:default}
+#baymap [data-key]{cursor:pointer;outline:none}
+#baymap [data-key]:hover rect,#baymap [data-key]:focus-visible rect{stroke:#9ee5fb;stroke-width:1.5}
+#baymap [data-key]:focus-visible{outline:2px solid #ffcf55}
+#baymap:not([data-zoom="0"]),#baymap:not([data-zoom="0"]) *{touch-action:none}
+#baymap:not([data-zoom="0"]){cursor:grab}
+#baymap text{font-weight:770;letter-spacing:-.19px}
+#routeBar{min-height:37px;font-size:14px;color:#cbf5ff;font-weight:580}
+#routeBar #pinIcon{width:22px;height:22px;margin-right:6px;fill:none;stroke:none}#route{flex:1}#routeBar #unpin{width:auto;padding:0 12px;height:29px;font-size:13px;border:1px solid #ffdd9394;border-radius:16px;color:#ffe9af}
+#keyGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px 4px;border-top:1px solid #92cdcf47;padding-top:11px;margin-top:4px}
+#keyGrid span{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:620}
+#keyGrid svg{width:23px;height:23px;flex-shrink:0;fill:none;stroke:none}
+dialog #totalN{font-size:18px;padding-top:2px}
+#tally{font-size:13px;line-height:1.45}
+#journal #radio{height:44px;font-size:14px;color:#0b334b}
+dialog summary{font-size:15px}
+#jobs{font-size:14px;line-height:1.56}
+#jobs li{padding:3px 0}
+#repair{width:100%;height:40px;border-radius:14px;margin-top:12px}
+@media(max-width:730px){
+ dialog{width:min(96vw,494px);padding:14px 12px 22px;border-radius:21px}
+ #pages{display:flex;flex-direction:column;gap:16px;margin-top:12px}
+ #journal{border-top:1px solid #92cdcf47;padding-top:12px}
+ #close{top:11px;right:11px}
+ #mapTools button{padding:0 10px;font-size:13px}
+ #mapScale button{font-size:20px;padding:0;width:32px}
+ #keyGrid span{font-size:12px;gap:4px}
+ #routeBar{font-size:13px}
+}
+@media(max-width:380px){
+ #focus{position:absolute;right:calc(var(--diameter) + 4px);top:0;height:36px;width:36px}
+ #dial{width:38px;height:38px}
+ #dial i{top:9px;border-bottom-width:11px}
+ #dial i:after{border-top-width:11px;top:11px}
+ #location{max-width:27vw;font-size:15px}
+ #mapTools button{padding:0 7px}
+ #mapScale button{width:28px}
+ #mapTools #mapHome{font-size:11px;padding:0 2px}
+ #keyGrid span{font-size:11px}
+ #keyGrid svg{width:19px;height:19px}
+ body{--diameter:97px}
+}
+@media(max-height:580px){
+ body{--diameter:90px}
+ #destination{top:calc(var(--top) + 140px)}
+ #zoom{top:calc(var(--top) + 96px)}
+}
 </style>
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
 <div id="pop" aria-hidden="true"></div>
@@ -152,29 +220,30 @@ dialog details[open] summary{margin-bottom:9px}
 <aside><button id="knock" title="Knock on something nearby (K)" aria-label="Knock on something nearby"><svg viewBox="0 0 24 24"><path d="M4 17h16M3 21h18M6 12l3-6q1-2 4-1l4 2q2 1 1 4l-2 3H8q-2 0-2-2Z" fill="#ad652a" fill-opacity=".22"/><path d="m9 10 2-2m9 5 2-1M3 12l-2-1m3-3L2 6m18 0 2-2"/></svg>Knock</button><button id="call" aria-pressed="false" title="Call the otters"><svg viewBox="0 0 24 24"><path d="M3 10q0-5 5-3m8 0q5-2 5 3"/><ellipse cx="12" cy="13.5" rx="9" ry="7.5"/><path d="M8 12h.2M16 12h.2M11 15h2l-1 1Z M5 15l-4-1m4 3-4 1m18-3 4-1m-4 3 4 1"/></svg><span id="callText">Call</span></button><button id="fast" aria-label="Dash and keep swimming faster" title="Dash (Shift)"><svg viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-14 7 7-7 7"/></svg><span id="rate">Dash</span></button><button id="down"><svg viewBox="0 0 24 24"><path d="M2 4q3-3 6 0t6 0t7 0M12 8v13m-6-6 6 6 6-6"/></svg>Dive</button><button id="up"><svg viewBox="0 0 24 24"><path d="M2 20q3-3 6 0t6 0t7 0M12 16V3M6 9l6-6 6 6"/></svg>Float</button></aside>
 <div id="hint">Hold Dive to find the urchin just below you</div>
 <button id="do" hidden></button><div id="notice" role="status"></div>
-<dialog><button id="close" aria-label="Close map">✕</button><h2>Bay map</h2><div id="totalN"></div><div id="tally"></div>
+<button id="destination" aria-label="Show tracked location" hidden></button>
+<dialog aria-labelledby="mapTitle">
+<button id="close" aria-label="Close map">✕</button>
+<h2 id="mapTitle">Bay map</h2>
+<div id="pages">
+<section id="atlas">
+<div id="mapTools">
+<div id="layers"><button id="places" aria-pressed="true">Places</button><button id="food" aria-pressed="false">Forage</button></div>
+<div id="mapScale"><button id="mapMinus" aria-label="Zoom out on map">−</button><button id="mapHome">Find me</button><button id="mapPlus" aria-label="Zoom in on map">+</button></div>
+</div>
+<svg id="baymap" viewBox="0 0 400 400" role="group" aria-label="Interactive north-up map of the bay" data-zoom="0"></svg>
+<div id="routeBar"><svg id="pinIcon" viewBox="-12 -12 24 24" aria-hidden="true"></svg><span id="route"></span><button id="unpin" hidden>Clear</button></div>
+<div id="keyGrid" aria-label="Map key"></div>
+</section>
+<section id="journal">
+<div id="totalN"></div><div id="tally"></div>
 <button id="radio">Prank call the patrol · +5</button>
-<svg id="baymap" viewBox="-86 -89 172 173" style="font-size:5.6px">
-<circle r="80" fill="#207589" stroke="#97dedf" stroke-width=".4"/><circle r="44" fill="none" stroke="#baffff55" stroke-width=".3" stroke-dasharray="1 2"/>
-<text y="-82">N</text><g id="land"></g>
-<path fill="#d7ad73" d="M-25 -10H2v3h-27z"/><path fill="#ff9461" stroke="#fff1bd" stroke-width=".38" d="M-10.4-7.6H-6V-5h-4.4z"/><text x="-14" y="-1">Ferry Pier</text><path d="M-16 -15h16l-2 4h-13z" fill="white"/><text x="-11" y="-18">Ferry Cove</text>
-<text x="20" y="4">Kelp Forest</text><text x="-4.15" y="-29">Beacon Isle</text><text x="-18" y="23">Pebble Beach</text><text x="9" y="34">Blue Channel</text>
-<path fill="#e0bd8a" d="M4 -22h16v10H4Z M26 -22h10v10H26Z"/>
-<path fill="#2d7079" d="M4.5 -21.5H20v6H4.5Z"/><path fill="#eb5844" d="M26.4 -21.5h9v6h-9Z M18 -14h10v1.7H18Z"/>
-<path fill="#fff9e5" d="M33 -20.8h1v1.4h1.3v1H34v1.5h-1v-1.5h-1.3v-1H33Z"/>
-<text x="15" y="-7">Fish Market</text><text x="35" y="-24.5">Rescue Station</text>
-<path fill="#fa8e57" d="M-53-29h5v14h-5z"/><path fill="#d6bb8d" d="M48-25h12v4H48z"/>
-<text x="-51" y="-10">Gull Village</text><text x="52" y="-9">Sun Arch</text>
-<text x="33" y="40">Coral Lagoon</text><text x="-33" y="45">Wreck Reef</text><text x="3" y="-52">Bell Point</text>
-<path id="patrol" class="patrol" fill="#ff4c57" stroke="white" stroke-width=".5" d="M0-2.6 2.2 2h-4.4Z" style="display:none"/>
-<path id="diver" class="diver" fill="#ffbd3e" stroke="#fff" stroke-width=".48" d="M0-2.35 1.86 0 0 2.35 -1.86 0Z" style="display:none"/>
-<path id="board" class="board" fill="#ff882e" stroke="#fff1cd" stroke-width=".43" d="M-1.1-1.7q1.1-1.5 2.2 0v3.6h-2.2z" style="display:none"/>
-<path id="you" fill="#ff9664" stroke="white" stroke-width=".6" d="M0-4 2.5 2 0 1-2.5 2Z"/></svg>
-<p id="legend">Swim east from the pier to the Fish Market. The red footbridge leads to the Rescue Station. Try calling to the people on shore.</p>
-<p>Gold dots follow you. Mint dots roam freely. The red triangle tracks the patrol and the gold diamond tracks its diver.</p>
 <details open><summary>Mischief list</summary><ul id="jobs"></ul></details>
+<details><summary>Map &amp; navigation</summary>
+<p>The map faces north. Your blue arrow points in the camera direction. Tap a name or icon to track it. Follow the yellow ring on the small map. A flag marks a place.</p>
+<p>Choose Forage for shells and urchins. Use + to zoom in and drag to explore. Switch to Places for landmarks. Nearby otters swimming together share a paw icon.</p>
+<p>Swim east from the pier to the Fish Market. The red footbridge leads to the Rescue Station. Call to the people on shore to see them wave.</p></details>
 <details><summary>Patrol &amp; forgiveness</summary>
-<p>The launch patrols Ferry Cove. A prank call, borrowing the powerboard or a naughty knock starts a chase. Tap the distance or the coloured marker to face your pursuer.</p>
+<p>The launch patrols Ferry Cove. A prank call, borrowing the powerboard or a naughty knock starts a chase. The boat speeds up across long distances and slows as it approaches. Tap the distance or the coloured marker to face your pursuer.</p>
 <p>Dive during a chase and a rescue swimmer follows you. Stay hidden in kelp, put a reef between you or dash out of range until the countdown ends.</p>
 <p>To charm the captain, surface in clear view within 10 m and tap <b>Plead ♡</b>. Getting caught disables Dash for six seconds. Your points are safe.</p>
 <p>Knock on the ferry, ticket office or market seawall to leave a mark. Another hit in the same spot deepens it.</p></details>
@@ -186,6 +255,6 @@ dialog details[open] summary{margin-bottom:9px}
 <p>Tap <b>Dash</b> or press <b>Shift</b> for a burst of speed. Keep steering to swim at twice your usual speed. Let go to slow down. Dash again when the white ring clears.</p>
 <p>Drag to orbit. Pinch, scroll or use + and − to zoom. Swim up to the orange board to ride it. Jump off or dive to leave it behind.</p>
 <p>Use WASD to swim, Q/E for depth, Space to float, C to call, F to interact, K to knock and P to plead.</p></details>
-<button id="repair" hidden>Repair the harbour and ferry</button></dialog>
-<script type=module src="./bay.js?v=11"></script>
+<button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
+<script type=module src="./bay.js?v=12"></script>
 </html>

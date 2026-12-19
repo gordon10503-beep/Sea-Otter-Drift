@@ -32,56 +32,68 @@ function waterways(coast,ferryContact,floor){
   const f=clamp(1-2.62/max(d,.01))
   return V(a.x+dx*f,0,a.z+dz*f)
  }
- function spawn(p,angle){
-  let fallback,score=Infinity
-  for(let radius of [10.8,7.4,5,13.8]){
-   // Prefer an unobstructed approach in the camera's field of view. Search
-   // both sides of the player at a pier, including along the shoreline.
-   for(let i=0;i<32;i++){
-    const turn=(i%2?-1:1)*(.117+.196*(i>>1)),a=angle+turn
-    const q=V(p.x-radius*sin(a),0,p.z-radius*cos(a))
-    if(!open(q.x,q.z))continue
-    let visible=line(q,p,true)
-    if(visible&&line(q,approach(q,p)))return q
-    let cost=(visible?0:24)+radius*.43+abs(turn)
-    if(cost<score){score=cost;fallback=q}
-   }
-  }
-  return fallback
- }
- // Search only if a direct intercept is blocked. Cache static navigability
- // at 1 m spacing, then validate the exact shortcuts against today's ferry.
+ // A* can go around a whole island without abandoning the current hull.
+ // Cache static water cells, but retest the changing ferry outline each time.
  const steps=[[0,1],[1,0],[0,-1],[-1,0],[1,1],[-1,1],[-1,-1],[1,-1]]
  function cell(x,z){
   let key=x*256+z
-  if(abs(x+7.6)<10&&abs(z+13)<6)return open(x,z)
-  if(!cells.has(key))cells.set(key,open(x,z))
+  if(abs(x+7.6)<10&&abs(z+13)<6)return open(x,z,.045)
+  if(!cells.has(key))cells.set(key,open(x,z,.045))
   return cells.get(key)
  }
- function plot(a,p){
-  const goal=approach(a,p)
-  if(line(a,p,true)&&line(a,goal))return [goal]
-  const start={x:Math.round(a.x),z:Math.round(a.z),parent:null}
-  let best=null,cost=Infinity
-  const queue=[start],seen=new Set([start.x*256+start.z])
-  for(let i=0;i<queue.length&&i<2200;i++){
-   const q=queue[i],d=hypot(p.x-q.x,p.z-q.z)
-   if(i&&d<cost){
-    const value=d+(line(q,p,true)?0:14)
-    if(value<cost){best=q;cost=value}
-    if(cost<3.35)break
+ function plot(a,p,home=false){
+  const goal=home?p:approach(a,p)
+  if(line(a,goal)&&(home||line(a,p,true)))return [goal]
+  const queue=[],costs=new Map()
+  function push(q){
+   let i=queue.length
+   while(i){
+    const k=(i-1)>>1
+    if(queue[k].rank<=q.rank)break
+    queue[i]=queue[k];i=k
    }
+   queue[i]=q
+  }
+  function pop(){
+   const q=queue[0],end=queue.pop()
+   if(queue.length){
+    let i=0
+    while(i*2+1<queue.length){
+     let k=i*2+1
+     if(k+1<queue.length&&queue[k+1].rank<queue[k].rank)k++
+     if(queue[k].rank>=end.rank)break
+     queue[i]=queue[k];i=k
+    }
+    queue[i]=end
+   }
+   return q
+  }
+  let best=null,score=Infinity
+  const start={x:Math.round(a.x),z:Math.round(a.z),cost:0,rank:0,parent:null}
+  push(start)
+  for(let i=0;queue.length&&i<5200;i++){
+   const q=pop()
+   if(q!==start&&q.cost>costs.get(q.x*256+q.z))continue
+   const d=hypot(p.x-q.x,p.z-q.z)
+   if(q!==start&&d<score){
+    const clear=d<11&&line(q,p,true)
+    const value=d+(clear?0:11)
+    if(value<score){score=value;best=q}
+    if(clear&&d<(home?1:3.46))break
+   }
+   if(best&&score<8&&q.rank>best.cost+14)break
    for(const [dx,dz] of steps){
-    const x=q.x+dx,z=q.z+dz,key=x*256+z
-    if(seen.has(key)||!cell(x,z))continue
+    const x=q.x+dx,z=q.z+dz,key=x*256+z,cost=q.cost+(dx&&dz?1.4142:1)
+    if((costs.get(key)??Infinity)<=cost||!cell(x,z))continue
     if(dx&&dz&&(!cell(x,q.z)||!cell(q.x,z)))continue
-    if(i===0&&!line(a,{x,z}))continue
-    seen.add(key);queue.push({x,z,parent:q})
+    if(q===start&&!line(a,{x,z}))continue
+    costs.set(key,cost)
+    push({x,z,cost,rank:cost+1.21*hypot(p.x-x,p.z-z),parent:q})
    }
   }
+  // Follow only visible legs. Each segment must fit the entire launch.
   let route=[]
   for(let q=best;q?.parent;q=q.parent)route.push(V(q.x,0,q.z))
-  // Remove grid turns where a straight segment of open water connects them.
   const path=[]
   let prev=a
   for(let i=0;i<route.length;){
@@ -92,7 +104,7 @@ function waterways(coast,ferryContact,floor){
   }
   return path
  }
- return {open,spawn,line,plot,approach}
+ return {open,line,plot,approach}
 }
 
 // The launch stays on the surface. It remembers the last place it saw
@@ -150,19 +162,10 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
  })
  const icon=marker('patrol'),water=waterways(coast,ferryContact,floor)
  const trail=V(),target=V()
- let heat=0,last=-100,hidden=0,nearTime=0,retire=0,linger=0,lock=false,text=''
- let route=[],planAt=0,seenAt=0,inSight=false,stalled=0,nearest=Infinity,wash=0
+ let heat=0,hidden=0,nearTime=0,retire=0,linger=0,lock=false,text=''
+ let route=[],planAt=0,seenAt=0,inSight=false,stalled=0,wash=0
+ let engaged=false,pace=0
  const dist=p=>hypot(p.x-boat.position.x,p.z-boat.position.z)
- function arrive(p,angle){
-  const q=water.spawn(p,angle)
-  if(!q)return false
-  boat.position.copy(q);boat.position.y=wave(q.x,q.z)
-  boat.rotation.y=atan2(q.x-p.x,q.z-p.z)
-  boat.visible=true
-  route=[];planAt=seenAt=0;nearest=Infinity;stalled=0
-  icon(q.x,q.z,true,boat.rotation.y)
-  return true
- }
  // The cutter is a permanent member of the world. Between calls it makes a
  // small circuit in front of the pier, or sails back from its last call.
  const berth=a=>V(-2.25+2.88*sin(a),0,-1.82-1.14*cos(a))
@@ -173,24 +176,21 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
  boat.position.copy(berth(loop))
  boat.rotation.y=-PI*.5
  icon(boat.position.x,boat.position.z,true,boat.rotation.y)
- function alert(n,p,t,angle){
-  // Re-use the nearby boat. Dispatch from clear water when a dock or
-  // headland separates the patrol from the reported incident.
-  if(!boat.visible||dist(p)>15||!heat&&!water.line(boat.position,p,true)){
-   arrive(p,angle)
-  }
+ function alert(n,p){
+  // A report changes the destination only. The boat stays on its current
+  // course until it can turn, even if the call comes from across the bay.
   if(!heat){
-   nearTime=0;stalled=0;nearest=Infinity;below=0;dispatches++
+   nearTime=0;below=0;stalled=0;engaged=false;dispatches++
    sound.whistle(false)
   }
   boat.visible=true;cruising=false
-  heat=min(3,heat+n);last=t;hidden=0;seenAt=planAt=0
+  heat=min(3,heat+n);hidden=0;seenAt=planAt=0
   trail.copy(p);route=[]
  }
  function finish(t,reason){
   if(!heat)return
   heat=0;nearTime=0;hidden=0;lock=false;below=0
-  route=[];stalled=0;swimmer.leave()
+  route=[];stalled=0;pace=0;engaged=false;swimmer.leave()
   nextHome=0;returnPath=[];retire=t+2.2
   $('plead').hidden=true
   if(reason==='cute'){
@@ -204,29 +204,40 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
    sound.whistle(false);linger=t+6
   }
  }
- function steer(dt,next,rate){
+ function steer(dt,next,rate,pursuing=false){
   const b=boat.position,dx=next.x-b.x,dz=next.z-b.z,d=hypot(dx,dz)
   if(d<.001)return true
-  const k=min(1,rate*dt/d),x=b.x+dx*k,z=b.z+dz*k
-  if(!water.open(x,z))return false
-  b.x=x;b.z=z
-  const turn=atan2(-dx,-dz)-boat.rotation.y
-  boat.rotation.y+=atan2(sin(turn),cos(turn))*clamp(dt*7)
+  const turn=atan2(-dx,-dz)-boat.rotation.y,delta=atan2(sin(turn),cos(turn))
+  const yaw=delta*clamp(dt*7)
+  if(pursuing)rate*=max(0,cos(delta-yaw))
+  const step=min(d,rate*dt),n=max(1,Math.ceil(step/.27))
+  for(let j=1;j<=n;j++){
+   const f=step*j/(n*d)
+   if(!water.open(b.x+dx*f,b.z+dz*f))return false
+  }
+  boat.rotation.y+=yaw
+  b.x+=dx*step/d;b.z+=dz*step/d
   return true
  }
  function chase(dt,t){
-  const b=boat.position
-  if(t>=planAt||hypot(trail.x-target.x,trail.z-target.z)>1.24){
+  const b=boat.position,range=dist(trail)
+  if(t>=planAt||hypot(trail.x-target.x,trail.z-target.z)>(range>24?4:1.6)){
    route=water.plot(b,trail)
    target.copy(trail)
-   planAt=t+(route.length>1?.96:.48)
+   planAt=t+(route.length>1?1.1:.39)
   }
   const next=route[0]
-  if(!next)return
+  if(!next){pace=0;return}
   const d=hypot(next.x-b.x,next.z-b.z)
-  const rate=(2.57+heat*.86)*(route.length>1?1:clamp(d*1.62))
-  if(!steer(dt,next,rate)){route=[];planAt=t+.08}
-  else if(d<.16)route.shift()
+  // Smoothly blend out of the long-distance sprint before reaching swimmers.
+  const f=clamp((range-9)/30),bonus=14.6*f*f*(3-2*f)
+  const limit=2.57+heat*.86+bonus
+  const desired=min(limit,route.length===1?d*2.5:Math.sqrt(4+22*d))
+  pace+=max(-dt*14,min(dt*9,desired-pace))
+  if(!steer(dt,next,min(limit,pace),true)){
+   // A blocked leg triggers another search from the exact current position.
+   pace=0;route=[];planAt=t+.14
+  }else if(d<.14)route.shift()
  }
  function cruise(dt,t,p){
   const b=boat.position
@@ -246,13 +257,16 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
   const goal=berth(loop)
   if(b.distanceTo(goal)<.18){cruising=true;return}
   if(p.y>-.8&&dist(p)<2.24)return
-  if(t>=nextHome||!returnPath.length){
+  if(t>=nextHome){
    nextHome=t+3
-   returnPath=water.line(b,goal)?[goal]:water.plot(b,goal)
-   if(!returnPath.length){loop+=.38;return}
+   returnPath=water.line(b,goal)?[goal]:water.plot(b,goal,true)
+   if(!returnPath.length){loop+=.38;nextHome=t+.58;return}
   }
   const q=returnPath[0]
-  if(!steer(dt,q,2.37)||q.distanceTo(b)<.17)returnPath.shift()
+  if(!q)return
+  const cruiseSpeed=2.37+4.5*clamp((dist(goal)-12)/38)
+  if(!steer(dt,q,cruiseSpeed)){returnPath=[];nextHome=t+.19}
+  else if(q.distanceTo(b)<.17){returnPath.shift();if(!returnPath.length)nextHome=t}
  }
  function show(p,angle,pleading){
   const agent=diver.visible?diver:boat,location=agent.position
@@ -260,7 +274,7 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
   const limit=diver.visible?5:8-heat
   const msg=hidden>.16?'Hiding · '+Math.ceil(3.35-hidden)+' s':
    nearTime>.5?'Spotted · '+Math.ceil(limit-nearTime)+' s':
-   (diver.visible?'Diver':heat?'Chase':'Patrol')+' · '+distance+' m'
+   (diver.visible?'Diver':!heat?'Patrol':pace>6?'Boost':engaged?'Chase':'Incoming')+' · '+distance+' m'
   if(msg!==text){text=msg;$('watchText').textContent=msg}
   const bearing=angle-atan2(p.x-location.x,p.z-location.z)
   $('bearing').style.transform='rotate('+bearing+'rad)'
@@ -273,15 +287,20 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
  }
  function tick(dt,t,p,angle,pleading){
   const b=boat.position
-  if(!boat.visible){boat.visible=true;if(heat)arrive(p,angle)}
+  boat.visible=true
   const oldX=b.x,oldZ=b.z
   if(heat){
    const range=dist(p)
+   if(t>=seenAt){
+    inSight=range<18&&water.line(b,p,true)
+    seenAt=t+.13
+   }
+   if(inSight&&range<13)engaged=true
    if(!pleading&&p.y<-.81){
     below+=dt
-    if(!diver.visible&&below>.24&&range<23){
+    if(!diver.visible&&below>.24&&range<10.5&&(inSight||range<4.4)){
      if(swimmer.deploy(b,p)){
-      nearTime=0;breath=0;dispatches++
+      nearTime=0;breath=0;below=0;dispatches++
       notify('Diver in pursuit! Hide in kelp or dash away.',2.1)
      }
     }
@@ -290,11 +309,17 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
     below=0
    }
    const kelp=p.y<-.47&&hypot(p.x-16,p.z-1)<10
-   if(t>=seenAt){inSight=water.line(b,p,true);seenAt=t+.13}
    lock=!diver.visible&&inSight&&range<=10.5&&p.y>-.12
-   const berth=range<5.55&&abs(p.z+8.2)<2.1&&p.x<3&&p.x>-25&&inSight
+   // Hold alongside a dock if the last few metres would put the hull
+   // inside a piling. Avoid oscillating between two nearby grid cells.
+   const berth=inSight&&range<5.55&&(
+    abs(p.z+8.2)<2.1&&p.x<3&&p.x>-25||
+    range<4.85&&!water.line(b,water.approach(b,p))
+   )
    let close=range<3.75||berth
-   let unseen=kelp||range>24
+   // Distance at the instant of a faraway report is not an escape.
+   // Once spotted, a swimmer can still lose the boat behind a headland.
+   let unseen=kelp||engaged&&(range>24||!inSight&&range>10)
    if(diver.visible){
     const d=diver.position.distanceTo(p)
     if(t>=breath){diverSight=swimmer.line(p);breath=t+.15}
@@ -302,7 +327,7 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
     unseen=unseen||cover
     close=d<2.55&&diverSight
     swimmer.swim(dt,t,p,heat,!unseen)
-   }else if(p.y<-.81)unseen=true
+   }else if(p.y<-.81&&engaged&&range<10.5)unseen=true
    if(!unseen&&!diver.visible)trail.copy(p)
    hidden=unseen?hidden+dt:max(0,hidden-dt*1.7)
    if(!pleading){
@@ -310,16 +335,15 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
     if(hidden>3.35)finish(t,'escape')
     else if(nearTime>(diver.visible?5:8-heat))finish(t,'caught')
     else{
-     if(range<nearest-.45||inSight||unseen||diver.visible){nearest=range;stalled=0}
-     else stalled+=dt
-     if(stalled>4.6&&!unseen&&t-last>4.6){
-      if(arrive(p,angle))nearTime=0
-      stalled=0
-     }
      if(berth){
+      pace=0
       const turn=atan2(b.x-p.x,b.z-p.z)-boat.rotation.y
       boat.rotation.y+=atan2(sin(turn),cos(turn))*clamp(dt*5)
      }else chase(dt,t)
+     const blocked=!diver.visible&&!close&&hypot(b.x-oldX,b.z-oldZ)<dt*.095
+     stalled=blocked?stalled+dt:0
+     if(stalled>1.8&&!route.length)planAt=min(planAt,t+.22)
+     if(stalled>6)finish(t,'escape')
     }
    }else chase(dt,t)
   }else cruise(dt,t,p)
@@ -340,7 +364,7 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
   const gap=p.distanceTo(q)-.56
   if(gap<r)return {point:q.lerp(p,min(.995,.56/(.56+gap||1))),kind:'patrol',range:gap}
  }
- return {boat,diver,swimmer,tick,alert,touch,finish,get focus(){return diver.visible?diver:boat},get dispatches(){return dispatches},get heat(){return heat},get wash(){return wash},get canPlead(){return lock&&heat>0},slow:t=>t<linger}
+ return {boat,diver,swimmer,tick,alert,touch,finish,get focus(){return diver.visible?diver:boat},get dispatches(){return dispatches},get heat(){return heat},get wash(){return wash},get boost(){return clamp((pace-5)/12)},get canPlead(){return lock&&heat>0},slow:t=>t<linger}
 }
 
 export function surfboard({Shape,group,scene,marker}){

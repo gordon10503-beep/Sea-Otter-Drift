@@ -30,23 +30,27 @@ Open [localhost on port 8000](http://localhost:8000/) in a browser. The game use
 
 Dash gives you a short burst, then double swimming speed while you keep steering. Release the stick to slow down. You can dash again when the white ring clears.
 
+## Bay map
+
+Tap the minimap to open **Places** or **Forage**. Select a name or symbol to track it, then follow the yellow ring and distance readout. Zoom and drag to see the smaller landmarks, or tap **Find me** to see your surroundings. The chart faces north. The blue arrow shows which way the camera looks.
+
 ## What to try
 
 - From Ferry Pier, head east to the Fish Market. Call near the counters and the vendors wave back. A red bridge crosses to the Rescue Station. Swim under it during a chase to earn 20 Naughtiness.
-- Look for the red and white patrol boat on its regular circuit by the pier. Open the bay map and choose **Prank call the patrol** to start a chase anywhere, even out at sea.
+- Look for the red and white patrol boat on its regular circuit by the pier. Open the bay map and choose **Prank call the patrol** to start a chase anywhere, even out at sea. Watch the boat accelerate in open water, route around headlands and slow down when it reaches you.
 - Hit the orange ticket office or ferry with your stone. Repeated knocks deepen the mark. Open the map to repair the damage.
 - Swim to the orange powerboard or ring the five red bell buoys. The shell counter tracks Naughtiness. Foraging has its own collection score.
 - Tap the patrol distance to turn toward the boat. Get within 10 m at the surface and use Plead when the captain can see you. A successful plea clears the alert and earns 15 points.
-- Dive during a chase and a rescue diver will follow you. The gold diamond tracks the diver. Hide in kelp, swim behind a reef or dash out of range until the countdown runs out. Surface to face the boat again.
+- Dive during a chase and a rescue diver will follow you. The gold diving mask tracks the diver. Hide in kelp, swim behind a reef or dash out of range until the countdown runs out. Surface to face the boat again.
 
 Scores, challenge progress and impact marks are stored locally in the browser.
 
 ## Project layout
 
-`index.html` contains the controls and map. `bay.js` runs the world, camera, input, animation and rendering. `otter.js` builds the otters. `surf.js` handles spray, wakes and wave lighting. `harbor.js` contains the patrol and powerboard. `rescue.js` handles the diving pursuit. `waterfront.js` builds the market, bridge, rescue station and people on shore. `islands.js`, `contacts.js`, `marks.js` and `sound.js` handle scenery, collisions, damage and audio.
+`index.html` contains the controls and map. `bay.js` runs the world, camera, input, animation and rendering. `coast.js` provides shorelines, rock formations and forests. `chart.js` draws the map and tracks waypoints. `otter.js` builds the otters. `surf.js` handles spray, wakes and wave lighting. `harbor.js` contains the patrol and powerboard. `rescue.js` handles the diving pursuit. `waterfront.js` builds the market, bridge, rescue station and people on shore. `islands.js`, `contacts.js`, `marks.js` and `sound.js` handle scenery, collisions, damage and audio.
 
 Three.js r170 is bundled in `three.js` under the [MIT license](three-LICENSE.txt). The game uses WebGL 2 where available and includes a lower-detail software renderer.
 
 ## Patrol tests
 
-With Node.js 22.7 or newer, run `node --test tests/patrol.mjs` from the repository root. The tests cover routine patrols, repeat alerts, dispatch near obstacles, the diver, forgiveness and kelp escapes. They run without a browser or graphics hardware.
+With Node.js 22.7 or newer, run `node --test tests/patrol.mjs` from the repository root. The tests cover routine patrols, repeat alerts, continuous movement around obstacles, distance-based pursuit speed, the diver, forgiveness and kelp escapes. They run without a browser or graphics hardware.

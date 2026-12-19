@@ -32,9 +32,11 @@ function fixture(){
  let t=0
  function tick(seconds){
   for(let i=0;i<Math.round(seconds*60);i++){
+   const before=patrol.boat.position.clone()
    t+=1/60
    patrol.tick(1/60,t,p,0,false)
    const b=patrol.boat
+   assert.ok(b.position.distanceTo(before)<=20/60+1e-6,'patrol jumped during a tick')
    assert.ok(b.visible&&b.parent===scene&&markers.patrol.visible)
    assert.equal(ui.watch.hidden,false)
    assert.equal(markers.patrol.x,b.position.x)
@@ -43,7 +45,11 @@ function fixture(){
    assert.ok(b.position.length()<80)
   }
  }
- const alert=(a=0)=>patrol.alert(1,p,t,a)
+ function alert(a=0){
+  const at=patrol.boat.position.clone()
+  patrol.alert(1,p,t,a)
+  assert.ok(patrol.boat.position.equals(at),'an alert moved the hull')
+ }
  const finish=reason=>patrol.finish(t,reason)
  return {p,patrol,tick,alert,finish,ui,events,markers}
 }
@@ -66,7 +72,8 @@ test('dispatch stays in navigable water beside a seawall and at the map limits',
   for(let j=0;j<12;j++){
    const {p,tick,patrol,alert}=fixture()
    p.set(x,0,z)
-   alert(j*Math.PI/6);tick(4)
+   alert(j*Math.PI/6)
+   for(let i=0;i<30&&!patrol.canPlead;i++)tick(.5)
    assert.ok(patrol.canPlead,'missed dispatch at '+[x,z,j])
   }
  }
@@ -88,9 +95,37 @@ test('submerging deploys a diver who closes in, then hands off to the boat',()=>
 })
 test('hiding in kelp clears pursuit and removes the diver marker',()=>{
  const {p,alert,tick,patrol,markers,events}=fixture()
- p.set(16,-2,1);alert();tick(.55)
+ p.set(16,0,1);alert();tick(3.3)
+ p.y=-2;tick(.55)
  assert.ok(patrol.diver.visible)
  tick(3.8)
  assert.deepEqual(events,[[10,'escape']])
  assert.ok(!patrol.heat&&!patrol.diver.visible&&!markers.diver.visible)
+})
+
+test('a distant call accelerates the same boat, then eases back to chase speed',()=>{
+ const {p,alert,tick,patrol,ui}=fixture()
+ p.set(-74,0,1)
+ alert();tick(2)
+ const b=patrol.boat.position
+ assert.match(ui.watchText.textContent,/Boost/)
+ const first=b.clone()
+ tick(.5)
+ assert.ok(first.distanceTo(b)>7,'expected the boat to sprint in open water')
+ alert();tick(.1)
+ for(let i=0;i<100&&p.distanceTo(b)>8;i++)tick(.1)
+ assert.ok(patrol.canPlead)
+ const next=b.clone()
+ tick(.5)
+ assert.ok(next.distanceTo(b)<2.2)
+})
+test('a blocked route never teleports the boat to the other side of the quay',()=>{
+ const {p,alert,tick,patrol}=fixture()
+ p.set(12,0,-27);alert()
+ tick(1.2)
+ patrol.boat.visible=false
+ tick(.05)
+ alert()
+ for(let i=0;i<120&&!patrol.canPlead;i++)tick(.1)
+ assert.ok(patrol.canPlead)
 })
