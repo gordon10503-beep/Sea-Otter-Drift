@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=18">
+<link rel="modulepreload" href="./bay.js?v=19">
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#1a8399;color:white;font:600 14px system-ui,sans-serif;overflow:hidden;--glass:#092d426b;--rim:1px solid #fff8;--top:max(20px,env(safe-area-inset-top));--foot:max(26px,env(safe-area-inset-bottom))}
@@ -219,12 +219,20 @@ dialog summary{font-size:15px}
 .track{height:7px;background:#032336;border-radius:8px;margin:7px 0 5px;overflow:hidden}
 #rankFill{background:linear-gradient(90deg,#ffcc60,#ff9466);height:100%;border-radius:inherit}
 #score[data-rank="4"],#score[data-rank="5"]{border-color:#ffbd6a;background:#78354ace}
+#giftStock{border-left:1px solid #c5ece560;padding-left:10px;color:#c0fff0}
+#giftStock small{color:#c0fff0}
+#giftStock[data-full=true] b{color:#ffdc84}
+@media(max-width:385px){
+ #score{padding:0 8px;gap:5px}
+ #score svg{width:19px}
+ #giftStock{padding-left:6px}
+}
 </style>
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
 <div id="pop" aria-hidden="true"></div>
 <header><div id="dial"><b>N</b><i></i></div><div><div id="location">Ferry Cove</div><div id="depth">Surface</div></div></header>
 <nav><button id="focus" aria-label="Look forward" title="Look forward"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button><button id="chart" aria-label="Bay map"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg></button></nav>
-<button id="score" aria-label="Naughtiness and collection"><svg viewBox="0 0 24 24"><path d="M8 20 2 11Q0 7 5 7Q4 3 9 4Q12 0 15 4Q20 3 19 7Q24 7 22 11L16 20Z"/><path d="m5 7 5 11M9 4l2 14M15 4l-2 14m6-11-5 11M7 21h10"/></svg><span><small>Naughtiness</small><b id="pts">0</b></span></button>
+<button id="score" title="Naughtiness and shell gifts · Open collection"><svg viewBox="0 0 24 24"><path d="M8 20 2 11Q0 7 5 7Q4 3 9 4Q12 0 15 4Q20 3 19 7Q24 7 22 11L16 20Z"/><path d="m5 7 5 11M9 4l2 14M15 4l-2 14m6-11-5 11M7 21h10"/></svg><span><small>Naughtiness</small><b id="pts">0</b></span><span id="giftStock"><small>Shell gifts</small><b id="giftCount" aria-live="polite">0/3</b></span></button>
 <button id="watch" title="Look at patrol" hidden><svg id="bearing" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 21 21 12 16 3 21Z"/></svg><i></i><i></i><i></i><span id="watchText"></span></button>
 <button id="signal" hidden aria-label="Face the pursuer"></button>
 <div id="zoom"><button id="farther" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="closer" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
@@ -275,5 +283,5 @@ dialog summary{font-size:15px}
 <p>Drag to orbit. Pinch, scroll or use + and − to zoom. There are six powerboards. Approach a surfer from the side and use the action prompt to distract them. Take their board within eight seconds to slip away unseen. Swim up to a board to ride it. Jump off or dive to leave it behind.</p>
 <p>Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=18"></script>
+<script type=module src="./bay.js?v=19"></script>
 </html>

@@ -590,6 +590,9 @@ const sites=[
  [-2,-59,0],[11,-60,1],[8,-49,0],[-55,18,0],[16,66,1],[61,18,1]
 ]
 const purple=urchin(.125),peach=scallop()
+// Only scale the wild specimens. The gift and the urchin in the paws
+// retain their original proportions.
+const wildModels=[peach.mesh(new T.Group()),purple.mesh(new T.Group())]
 for(let [x,z,type] of sites){
  let y=floor(x,z),ground=new Shape()
  nature.rock(ground,0,-.052,0,.56,.194,.44,.25,0x77766e,false)
@@ -618,10 +621,12 @@ for(let [x,z,type] of sites){
   }
  }
  let base=ground.mesh();base.position.set(x,y,z);base.userData.submerged=base.userData.relief=true
- let model=(type?purple:peach).mesh();model.userData.submerged=true
- model.position.set(x,y+(type?.279:.2),z+.065)
- model.rotation.x=type?0:.24
- picks.push({model,type,until:0,site:picks.length})
+ const model=wildModels[type].clone()
+ scene.add(model);model.userData.submerged=true
+ model.scale.setScalar(type?1.48:1.65)
+ model.position.set(x,y+(type?.392:.218),z+.1)
+ model.rotation.x=type?0:.37
+ picks.push({model,type,radius:(type?.213:.115)*model.scale.x,until:0,site:picks.length})
 }
 // Static terrain and food are rebuilt separately so taking one does not remove its reef.
 
@@ -976,7 +981,7 @@ function contact(p,r){
  // Loose objects disappear from the collision set as soon as they're collected.
  if(p.y<-.32)for(let item of picks){
   if(!item.model.visible)continue
-  const q=item.model.position,size=item.type?.213:.105,d2=p.distanceToSquared(q)
+  const q=item.model.position,size=item.radius,d2=p.distanceToSquared(q)
   if(d2<((hit?.range??r)+size)**2){
    const d=sqrt(d2)
    hit={kind:item.type?'urchin':'shell',range:d-size,point:q.clone().lerp(p,min(.99,size/(d||1))),item}
@@ -1257,6 +1262,8 @@ function saveGear(){
  try{localStorage.setItem('otter-gear-v1',JSON.stringify(gear))}catch{}
  setP('pouch',gear.missing?'No stone  ·  Search '+(gear.trial+1)+'/3':'Stone equipped')
  setP('reserve',gear.gifts+'/3 shell gifts')
+ setP('giftCount',gear.gifts+'/3')
+ $('giftStock').setAttribute('data-full',String(gear.gifts===3))
  $('fast').disabled=$('knock').disabled=gear.missing
 }
 let hornPaid=false,nextHorn=0,lastWash=0,action='',nearby=null,showUntil=0,sequence=null,guide=true
@@ -1649,7 +1656,7 @@ function chooseTap(){
  if(pos.y<-.32){
   for(let item of picks){
    if(!item.model.visible||item.model.position.distanceToSquared(pos)>2.08)continue
-   let q=item.model.position,point=q.clone().add(pos.clone().sub(q).setLength(item.type?.18:.13))
+   let q=item.model.position,point=q.clone().add(pos.clone().sub(q).setLength(item.radius))
    consider({kind:item.type?'urchin':'shell',point,item},item.type?-.47:-.72)
   }
   for(let g of kelp){
@@ -1878,7 +1885,7 @@ function opportunities(){
  if(time>showUntil)$('notice').style.opacity=0
  if(time>lastWash){sound.wash(speed,time);lastWash=time+.44}
  nearby=null
- let closest=1.65
+ let closest=1.94
  for(let item of picks){
   if(item.until>time)continue
   if(item.until){
@@ -1888,7 +1895,7 @@ function opportunities(){
   let range=pos.distanceTo(item.model.position)
   if(item.type){
    if(!stats.holding&&range<closest&&pos.y<-.28){nearby=item;closest=range}
-  }else if(range<.89&&pos.y<-.45&&!sequence){
+  }else if(range<1.18&&pos.y<-.45&&!sequence){
    take(item,62);stats.shells++;gear.gifts=min(3,gear.gifts+1);saveGear();score(15);sound.collect()
    notice('Scallop +15 · Shell gifts '+gear.gifts+'/3')
   }
