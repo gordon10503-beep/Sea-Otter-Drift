@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=20">
+<link rel="modulepreload" href="./bay.js?v=21">
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#1a8399;color:white;font:600 14px system-ui,sans-serif;overflow:hidden;--glass:#092d426b;--rim:1px solid #fff8;--top:max(20px,env(safe-area-inset-top));--foot:max(26px,env(safe-area-inset-bottom))}
@@ -177,7 +177,7 @@ dialog #totalN{font-size:18px;padding-top:2px}
 dialog summary{font-size:15px}
 #jobs{font-size:14px;line-height:1.56}
 #jobs li{padding:3px 0}
-#repair{width:100%;height:40px;border-radius:14px;margin-top:12px}
+#salvage,#repair{width:100%;height:40px;border-radius:14px;margin-top:12px}
 @media(max-width:730px){
  dialog{width:min(96vw,494px);padding:14px 12px 22px;border-radius:21px}
  #pages{display:flex;flex-direction:column;gap:16px;margin-top:12px}
@@ -288,6 +288,7 @@ dialog summary{font-size:15px}
 <p>Tap <b>Dash</b> or press <b>Shift</b> for a burst of speed. Keep steering to swim at twice your usual speed. Let go to slow down. Dash again when the white ring clears.</p>
 <p>Drag to orbit. Pinch, scroll or use + and − to zoom. There are six powerboards. Approach a surfer from the side and use the action prompt to distract them. Take their board within eight seconds to slip away unseen. Swim up to a board to ride it. Jump off or dive to leave it behind.</p>
 <p>Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
+<button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=20"></script>
+<script type=module src="./bay.js?v=21"></script>
 </html>

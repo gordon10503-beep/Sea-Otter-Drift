@@ -1,0 +1,45 @@
+import {existsSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import test from 'node:test'
+const root=new URL(existsSync(new URL('../dist/secrets.js',import.meta.url))?'../dist/':'../',import.meta.url)
+const {oldHarbour}=await import(new URL('secrets.js',root))
+const {Vector3,Mesh,BoxGeometry}=await import(new URL('three.js',root))
+const {Surfaces}=await import(new URL('contacts.js',root))
+const V=(...args)=>new Vector3(...args)
+const noop=()=>{}
+class Shape{
+ box(){} grid(){} pole(){} ball(){} tri(){}
+ mesh(){return new Mesh()}
+}
+test('each joint needs 50 local hits, persists independently and can be rebuilt',()=>{
+ const memory=new Map(),button={}
+ globalThis.localStorage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)}
+ const setup=()=>oldHarbour({Shape,beam:noop,hoop:noop,floor:()=>-7,V,button,coast:{revision:0,attach:noop}})
+ const one=setup(),tug=one.seams[0],player=tug.point.clone().add(V(0,0,.7))
+ assert.equal(one.strike(tug,V(),0),false)
+ for(let i=0;i<49;i++)assert.ok(one.strike(tug,player,i))
+ const two=setup(),[boat,house]=two.seams
+ assert.equal(boat.count,49)
+ assert.equal(house.count,0)
+ assert.ok(two.strike(boat,player,60))
+ assert.ok(!two.strike(boat,player,61))
+ two.update(70,{impulse:noop},{tap:noop,knock:noop})
+ assert.ok(boat.parts[0].mesh.position.y< -5)
+ assert.equal(two.target(player),undefined)
+ assert.equal(house.parts[0].mesh.position.y,0)
+ const three=setup()
+ assert.ok(three.seams[0].parts[0].mesh.position.y< -5)
+ assert.equal(button.hidden,false)
+ button.onclick()
+ assert.equal(setup().seams[0].count,0)
+ delete globalThis.localStorage
+})
+test('surface collisions travel and rotate with a sinking section',()=>{
+ const grid=new Surfaces(),mesh=new Mesh(new BoxGeometry(2,1,1))
+ grid.attach(mesh,{p:mesh.geometry.attributes.position.array,i:mesh.geometry.index.array},'wreck')
+ assert.ok(grid.nearest(V(1,0,0),.02))
+ mesh.position.y=-6
+ mesh.rotation.z=Math.PI/2
+ assert.ok(!grid.nearest(V(1,0,0),.02))
+ assert.ok(grid.nearest(V(0,-5,0),.02).point.distanceTo(V(0,-5,0))<1e-5)
+})

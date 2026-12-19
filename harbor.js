@@ -37,7 +37,9 @@ function waterways(coast,ferryContact,floor,other){
  // A* can go around a whole island without abandoning the current hull.
  // Cache static water cells, but retest the changing ferry outline each time.
  const steps=[[0,1],[1,0],[0,-1],[-1,0],[1,1],[-1,1],[-1,-1],[1,-1]]
+ let revision=coast.revision
  function cell(x,z){
+  if(revision!==coast.revision){cells.clear();revision=coast.revision}
   if(occupied(x,z))return false
   let key=x*256+z
   if(abs(x+7.6)<10&&abs(z+13)<6)return open(x,z,.045)

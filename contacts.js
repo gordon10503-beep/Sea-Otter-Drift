@@ -17,6 +17,8 @@ export class Surfaces{
  constructor(){
   this.grid=new Map()
   this.serial=0
+  this.moving=[]
+  this.revision=0
  }
  add(s,kind,start=0,limit=s.i.length,x=0,y=0,z=0){
   if(start===limit)return
@@ -46,6 +48,15 @@ export class Surfaces{
    }
   }
   return batch
+ }
+ // Small rigid sections use local coordinates. During a collapse the
+ // collision mesh follows the same rotation and translation as its paint.
+ attach(mesh,shape,kind){
+  const local=new Surfaces()
+  local.add(shape,kind)
+  mesh.geometry.computeBoundingSphere()
+  const sphere=mesh.geometry.boundingSphere
+  this.moving.push({mesh,local,radius:sphere.radius+sphere.center.length(),sample:new Vector3(),inverse:mesh.quaternion.clone()})
  }
  patch(p,r,kind){
   const nearby=new Set()
@@ -79,7 +90,18 @@ export class Surfaces{
     }
    }
   }
-  if(hit)return {kind:hit.kind,point:spot,range,face:{tri:triangle(hit,where,new Triangle()),batch:hit}}
+  let found=hit&&{kind:hit.kind,point:spot,range,face:{tri:triangle(hit,where,new Triangle()),batch:hit}}
+  if(!patch)for(const part of this.moving){
+   const {mesh,local,radius,sample,inverse}=part
+   if(mesh.position.distanceToSquared(p)>(radius+range)**2)continue
+   sample.subVectors(p,mesh.position).applyQuaternion(inverse.copy(mesh.quaternion).invert())
+   const h=local.nearest(sample,range,kind)
+   if(!h)continue
+   h.point.applyQuaternion(mesh.quaternion).add(mesh.position)
+   h.moving=mesh
+   found=h;range=h.range
+  }
+  return found
  }
 }
 

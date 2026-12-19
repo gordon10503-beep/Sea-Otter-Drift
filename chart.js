@@ -37,7 +37,7 @@ const places=[
  ['Coral Lagoon',36,49,39,58],['Wreck Reef',-36,52,-41,59],
  ['Bell Point',4,-60,4,-74],['Blue Channel',8,34,12,34],
  ['Canal Bridge',23,-13,23,-16],['Ticket Office',-8,-4,-11,-9],
- ['Ferry Cove',-2,7,-1,10]
+ ['Ferry Cove',-2,7,-1,10],['Pilot Tug',-16,3,-16,3],['Bait Shed',11,13,11,13]
 ].map(([name,x,z,lx,lz],i)=>({name,x,z,lx,lz,id:'place'+i,kind:'place',local:i>=12}))
 function coastline(){
  let content=''

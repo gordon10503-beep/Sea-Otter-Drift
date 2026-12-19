@@ -1,4 +1,4 @@
-import {makeChart} from './chart.js?v=20'
+import {makeChart} from './chart.js?v=21'
 import {restore,inspect,spend,findBed,odds} from './recovery.js'
 import * as sound from './sound.js'
 import * as T from './three.js'
@@ -7,10 +7,11 @@ const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2
 import {outerBay,bells,zones} from './islands.js?v=12'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=18'
 import {waterfront,moorings} from './waterfront.js?v=16'
-import {harbor,surfboard} from './harbor.js?v=17'
+import {harbor,surfboard} from './harbor.js?v=21'
+import {oldHarbour} from './secrets.js'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js'
-import {Surfaces,skin} from './contacts.js?v=18'
+import {Surfaces,skin} from './contacts.js?v=21'
 const V=(...a)=>new T.Vector3(...a),clamp=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,k)=>a+(b-a)*k
 let seed=3432
 const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
@@ -517,6 +518,7 @@ for(let x=-50;x<50;x+=10)for(let z=-50;z<50;z+=10){
  s.mesh().userData.bottom=true
 }
 outerBay({Shape,coast,floor,tint,nature,beam,hoop,T,seabed})
+const relics=oldHarbour({Shape,coast,beam,hoop,floor,V,button:$('salvage')})
 const port=waterfront({Shape,group,scene,coast,tint,beam,hoop,T})
 // Scenery uses a separate seed so kelp and wildlife remain in their familiar places.
 seed=2378604042
@@ -951,6 +953,7 @@ $('destination').onclick=$('chart').onclick
 onkeydown=e=>{if(!dialog.open){if(!e.repeat&&e.key.toLowerCase()==='c')summon();if(!e.repeat&&e.key.toLowerCase()==='r')releaseFamily();if(!e.repeat&&e.key.toLowerCase()==='p')plead();if(!e.repeat&&e.key.toLowerCase()==='f')perform();if(!e.repeat&&e.key.toLowerCase()==='k')knockAnywhere();if(e.key==='Shift'&&!e.repeat)boost();if(e.key===' '&&!e.repeat){e.preventDefault();rest()}keys[e.key.toLowerCase()]=true;hint()}}
 onkeyup=e=>keys[e.key.toLowerCase()]=false
 function clearControls(){
+ repeatSeam=null
  keys={};stick=[0,0];zoomPress=0;touches.clear()
  $('knob').style.transform=''
  for(let id of ['up','down'])$(id).classList.remove('held')
@@ -1649,6 +1652,8 @@ function nearestPal(o,p){
  return {kind:'otter',range,point,pal:o}
 }
 function chooseTap(){
+ const seam=relics.target(pos)
+ if(seam)return seam
  const front=V(-sin(yaw),0,-cos(yaw)),probe=pos.clone().addScaledVector(front,.28)
  let best=1.23,hit
  function consider(h,bias=0){
@@ -1697,12 +1702,23 @@ function beginTap(hit){
  vel.set(0,0,0)
  hint()
 }
+let repeatSeam=null
 function knockAnywhere(){
  if(dialog.open||sequence||gear.missing)return
  if(riding)dismount()
  beginTap(chooseTap())
 }
 bindAction('knock',knockAnywhere)
+const knockButton=$('knock')
+const pressKnock=knockButton.onpointerdown
+knockButton.onpointerdown=e=>{
+ pressKnock(e)
+ if(e.button===0&&sequence?.seam){
+  knockButton.setPointerCapture(e.pointerId)
+  repeatSeam=sequence.seam
+ }
+}
+knockButton.onpointerup=knockButton.onpointercancel=knockButton.onlostpointercapture=()=>{repeatSeam=null}
 function perform(){
  if(dialog.open||sequence)return
  hint()
@@ -1726,6 +1742,20 @@ bindAction('do',perform)
 
 let burst=null
 function answer(q){
+ if(q.seam){
+  if(!relics.strike(q.seam,pos,time))return
+  const {count,name}=q.seam
+  sound.tap(q.kind,count)
+  burst={at:time,kind:q.kind,point:q.point.clone(),flip:count%2?1:-1}
+  setP('pop',count===50?'KRAAASH!':count+' / 50')
+  if(count===50){
+   repeatSeam=null
+   mischief(200,q.seam.id)
+   notice(name+(q.seam.boat?' is going down!':' folded like a deckchair!')+'  +200',3.3)
+   patrol.alert(2,pos,time,orbit)
+  }else if(count===1||count%10===0)notice(name+' · '+count+'/50 · Hold Knock or K',1.7)
+  return
+ }
  let kind=q.kind,first=!soundsFound.has(kind),bonus=first?5:0
  const n=counts[kind]??0
  counts[kind]=n+1
@@ -1806,7 +1836,10 @@ function tickActivity(dt){
    }
   }
   if(q.t>=firstBeat&&!q.count){q.count=1;answer(q)}
-  if(q.t>tapEnd)sequence=null
+  if(q.t>tapEnd){
+   sequence=null
+   if(q.seam&&q.seam.count<50&&(repeatSeam===q.seam||keys.k)&&relics.target(pos)?.seam===q.seam)knockAnywhere()
+  }
  }
 }
 // Pitch the chest up first. The collision solver sees the raised head and
@@ -1851,7 +1884,7 @@ function poseActivity(){
   const atPier=['wood','office','tire','ladder','hull'].includes(q.kind)&&pos.y>-.15
   const probe=V(0,atPier?.157:.028,-.543).applyQuaternion(q.frame).add(otter.position)
   const h=q.pal?nearestPal(q.pal,probe):q.kind==='hull'?ferryContact(probe,.75):contact(probe,.57)
-  const spot=free?probe:h?.kind===q.kind?h.point:q.point
+  const spot=free?probe:q.seam?q.point:h?.kind===q.kind?h.point:q.point
   if(waterTap)spot.y=wave(spot.x,spot.z)
   if(!q.count)q.impact=spot.clone()
   let goal=spot.clone().sub(otter.position).applyQuaternion(q.frame.clone().invert())
@@ -1874,7 +1907,7 @@ function poseActivity(){
    }
   }
   if(t>=firstBeat&&!q.marked||t>=echoBeat&&q.marked===1){
-   leaveMark(q.kind,center)
+   if(!q.seam&&!h?.moving)leaveMark(q.kind,center)
    q.marked=(q.marked||0)+1
   }
   pebble.position.copy(otter.worldToLocal(center))
@@ -2030,6 +2063,7 @@ function wildlife(){
  })
 }
 function update(dt,pose=true){
+ relics.update(time,surf,sound)
  if(faceUntil>time){
   const b=patrol.focus.position,range=hypot(pos.x-b.x,pos.z-b.z)
   // A slight three-quarter view keeps the mask visible past the otter.

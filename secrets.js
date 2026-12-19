@@ -1,0 +1,155 @@
+// These two retired structures are local to this save. Damage belongs to
+// one visible joint, not to the whole building or an area around the player.
+const key='otter-cove-salvage-v1'
+const clamp=x=>Math.max(0,Math.min(1,x))
+const smooth=x=>{const u=clamp(x);return u*u*(3-2*u)}
+const {sin,cos,PI}=Math
+export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
+ let saved={}
+ try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ const seams=[],ink=0x233a3e,sea=0x256769,cream=0xffe4b3,rust=0xaa4620,wood=0x7a4930,glass=0x1e4751
+ function make(id,name,x,z,front){
+  const boat=id==='tug',kind=boat?'wreck':'wood'
+  const count=Number.isInteger(saved[id])?Math.min(50,Math.max(0,saved[id])):0
+  const piece={id,name,boat,x,z,kind,count,front,parts:[],splits:[],point:V(x,.148,z+front),base:floor(x,z),at:null}
+  seams.push(piece)
+  return piece
+ }
+ function section(site,g,part){
+  const mesh=g.mesh()
+  mesh.userData.island=true
+  mesh.position.set(site.x,0,site.z)
+  site.parts.push({mesh,part})
+  coast.attach(mesh,g,site.kind)
+  return mesh
+ }
+ // Oxide bleeds down around the bolts. The original split branches every
+ // ten knocks, including when the player returns on a later visit.
+ function joint(s,parent){
+  const z=s.front+.005
+  for(let i=0;i<5;i++){
+   const g=new Shape(),side=i%2?1:-1
+   const a=[0,.27,z],b=[side*(.06+i*.042),.41-i*.048,z],c=[b[0]+side*.033,b[1]-.043,z],d=[c[0]+side*(.13+i*.03),c[1]+(i%3-1)*.12,z]
+   if(!i){
+    beam(g,[.05,-.14,z],[-.08,.12,z],.028,0x321d17)
+    beam(g,[-.08,.12,z],a,.029,0x321d17)
+    beam(g,a,[.086,.57,z],.023,0x321d17)
+   }
+   beam(g,a,b,.017,0x291915);beam(g,b,c,.015,0x291915);beam(g,c,d,.012,0x291915)
+   const split=g.mesh(parent)
+   split.visible=s.count>=10*i
+   s.splits.push(split)
+  }
+ }
+ {
+  const s=make('tug','Pilot Tug',-16,1.5,1.072),h=new Shape()
+  // Swept prow, keel, rubbing strip and rust-stained riveted waterline.
+  h.grid(36,9,(u,v)=>{
+   const a=u*2*PI,X=cos(a),w=.72+.28*Math.sqrt(v)
+   return [2.99*X*w,-.69+1.52*v+.24*Math.max(0,X)**4,1.049*sin(a)*w*(1-.26*X),v<.3?0x553026:v<.79?sea:v<.89?cream:ink]
+  })
+  h.ball(0,-.65,0,2.17,.136,.775,ink,0,0,0,15)
+  h.ball(-.05,.804,0,2.976,.082,1.037,wood,0,0,0,22)
+  h.box(0,.19,.995,1.06,.82,.114,rust)
+  h.box(0,.19,1.055,.884,.746,.032,0xd47836)
+  for(let d of [-1,1]){
+   for(let y of [.03,.5])h.ball(d*.37,y,1.073,.04,.04,.019,ink,0,0,0,6)
+   for(let x of [-1.74,1.53]){
+    hoop(h,x,.37,d*(x<0?1:.756),.253,0x20292a)
+    beam(h,[x,.89,d*.66],[x,.58,d*(x<0?1:.756)],.028,cream)
+   }
+  }
+  for(let j=0;j<13;j++){
+   const x=(j-6)*.072,H=.037+.13*(1+sin(j*12.93))
+   h.box(x,.57-H*.5,1.072,.036,H,.004,j%3?rust:0x803418)
+  }
+  h.box(.32,1.29,0,1.81,.94,1.51,cream)
+  h.box(.32,1.76,0,1.87,.5,1.54,glass)
+  for(const d of [-1,1])for(let x=-.57;x<=1.24;x+=.59)h.box(x,1.76,d*.77,.068,.52,.067,cream)
+  h.box(.32,2.06,0,2.14,.13,1.78,sea)
+  h.pole(-1.12,1.65,0,.332,1.69,rust,.245,12)
+  h.pole(-1.12,2.455,0,.26,.27,ink,.26,12)
+  h.pole(.38,2.72,0,.04,1.29,cream)
+  h.box(.38,3.03,0,.925,.053,.09,ink)
+  h.tri([.38,3.27,0],[.38,2.98,0],[1.06,3.16,.08],0xf39540)
+  joint(s,section(s,h,0))
+ }
+ {
+  const s=make('shed','Bait Shed',11,11.5,1.605),pier=new Shape(),house=new Shape(),roof=new Shape()
+  for(let i=-2;i<=2;i++)for(const d of [-1,1]){
+   const x=i*.96,z=d*1.33
+   pier.pole(x,-1.59,z,.156,5.27,wood,.14,9)
+   pier.pole(x,.56,z,.163,.17,ink,.163,9)
+   if(i<2)beam(pier,[x,.89,z],[x+.96,-.2,z],.06,wood)
+  }
+  for(let j=0;j<22;j++)pier.box((j-10.5)*.226,1.06,0,.22,.148,3.36,j%3?0xb07b4f:0xc69d6a)
+  pier.box(0,.23,1.417,.91,1.49,.372,0xd6aa72)
+  for(let d of [-1,1]){
+   pier.box(0,.71,1.426,.96,.091,.388,ink)
+   pier.ball(d*.36,.697,1.63,.035,.035,.025,rust)
+  }
+  joint(s,section(s,pier,0))
+  house.box(0,2.11,-.18,3.85,2.03,2.33,sea)
+  for(let i=-11;i<=11;i++)house.box(i*.169,2.135,1,.164,2,.06,i%3?0x589481:0x83a98c)
+  house.box(-.78,2,1.04,.85,1.8,.09,wood)
+  house.ball(-.48,1.95,1.117,.053,.061,.045,cream)
+  house.box(.79,2.2,1.07,1.37,.86,.085,cream)
+  house.box(.79,2.2,1.13,1.21,.72,.06,glass)
+  house.box(.79,2.2,1.18,.046,.74,.043,cream)
+  hoop(house,.10,2.86,1.165,.303,0xf78131)
+  for(let d of [-1,1]){
+   house.box(d*1.895,2.12,1.035,.115,2.12,.125,cream)
+   roof.box(d*1.095,3.458,-.18,2.32,.156,3.21,rust,0,-d*.33)
+   for(let j=-6;j<=6;j++)roof.box(d*1.099,3.551,j*.249-.18,2.334,.08,.059,0x843d28,0,-d*.33)
+   roof.tri([-2.1,3.055,d*1.296-.18],[2.1,3.055,d*1.296-.18],[0,3.86,d*1.296-.18],wood)
+  }
+  section(s,house,1);section(s,roof,2)
+ }
+ function pose(s,t){
+  for(const {mesh,part} of s.parts){
+   const f=smooth((t-(s.boat?0:part*.23))/(s.boat?5.35:2.9))
+   const fall=smooth((t-part*.18)/1.48)
+   mesh.position.y=(s.base+(s.boat?.56:1.2-part*.82))*f
+   mesh.position.x=s.x+(s.boat?-.4:part*.55)*f
+   mesh.rotation.z=s.boat?.36*smooth(t/3.8):[.3,-.45,.66][part]*fall
+   mesh.rotation.x=s.boat?-.18*smooth(t/1.64):.17*part*fall
+   if(f===1)mesh.layers.set(1)
+  }
+ }
+ for(const s of seams)if(s.count===50)pose(s,9)
+ function target(p){
+  for(const s of seams)if(s.count<50&&p.z>s.point.z-.035&&p.distanceToSquared(s.point)<1.24**2){
+   return {kind:s.kind,point:s.point.clone(),seam:s}
+  }
+ }
+ function save(){
+  try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(seams.map(s=>[s.id,s.rebuild?0:s.count]))))}catch{}
+  button.hidden=!seams.some(s=>s.count===50&&!s.rebuild)
+ }
+ button.hidden=!seams.some(s=>s.count===50)
+ button.onclick=()=>{for(const s of seams)if(s.count===50)s.rebuild=true;save()}
+ function strike(s,p,time){
+  if(target(p)?.seam!==s)return false
+  s.count++
+  if(s.count<50)s.splits[Math.floor(s.count/10)].visible=true
+  else{s.at=time+.27;s.splash=0;coast.revision++}
+  save()
+  return true
+ }
+ function update(time,surf,sound){
+  for(const s of seams){
+   if(s.at===null||time<s.at)continue
+   const t=time-s.at
+   pose(s,t)
+   if(t>=s.splash*.44&&s.splash<5){
+    const j=s.splash++,x=1.4*sin(j*2.4),z=1.23*cos(j*2.4)
+    surf.impulse(V(s.x+x,0,s.z+z),V(-x,0,-z),time,true)
+    sound.tap(j===0?'wreck':j%2?'wood':'water',j)
+    if(!j)sound.knock(s.boat,true,s.boat)
+    coast.revision++
+   }
+   if(t>5.4){s.at=null;coast.revision++}
+  }
+ }
+ return {target,strike,update,seams}
+}
