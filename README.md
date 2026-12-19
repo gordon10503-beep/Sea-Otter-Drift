@@ -25,7 +25,7 @@ Open [localhost on port 8000](http://localhost:8000/) in a browser. The game use
 | Invite nearby otters within 10 m | Call | C |
 | Release all followers | Roam | R |
 | Use your stone | Knock | K |
-| Gather, crack or ride | Tap the action prompt | F |
+| Interact with people, gather, crack or ride | Tap the action prompt | F |
 | Charm the patrol or offer a shell | Plead (賣萌) or 收買 | P |
 | Face the patrol | Tap Patrol or the chase marker | Click Patrol or the chase marker |
 
@@ -40,7 +40,7 @@ Tap the minimap to open **Places** or **Forage**. Select a name or symbol to tra
 - From Ferry Pier, head east to the Fish Market. Call near the counters and the vendors wave back. A red bridge crosses to the Rescue Station. Swim under it during a chase to earn 20 Naughtiness.
 - Look for the red and white patrol boat on its regular circuit by the pier. Open the bay map and choose **Prank call the patrol** to start a chase anywhere, even out at sea. Watch the boat accelerate in open water, route around headlands and slow down when it reaches you.
 - Hit the orange ticket office or ferry with your stone. Repeated knocks deepen the mark. Open the map to repair the damage.
-- Swim to the orange powerboard or ring the five red bell buoys. The shell counter tracks Naughtiness. Foraging has its own collection score.
+- Find six powerboards around the bay. Take a guarded board to start a chase, or distract its owner from the side and sneak aboard within eight seconds. Approach people at the pier and the market for more interactions. Ring all five bell buoys for a challenge. The shell counter tracks Naughtiness. Foraging has its own collection score.
 - Tap the patrol distance to turn toward the boat. Get within 10 m at the surface and use Plead when the captain can see you. A successful plea clears the alert and earns 15 points.
 - Dive during a chase and a rescue diver will follow you. The gold diving mask tracks the diver. Hide in kelp, swim behind a reef or dash out of range until the countdown runs out. Within 5 m of the diver, offer a shell with 收買 for forgiveness. Each scallop refills one gift, up to three. Surface to face the boat again.
 - Getting caught costs your stone. Dive to the turquoise marker to find a replacement. The chance of a fit increases from 1/3 to 2/3, then to 100%. Dash and Knock return as soon as you find a fit.

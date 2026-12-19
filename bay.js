@@ -1,4 +1,4 @@
-import {makeChart} from './chart.js?v=15'
+import {makeChart} from './chart.js?v=16'
 import {restore,inspect,spend,findBed,odds} from './recovery.js'
 import * as sound from './sound.js'
 import * as T from './three.js'
@@ -6,8 +6,8 @@ import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
 import {outerBay,bells,zones} from './islands.js?v=12'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js'
-import {waterfront} from './waterfront.js'
-import {harbor,surfboard} from './harbor.js?v=14'
+import {waterfront,moorings} from './waterfront.js?v=16'
+import {harbor,surfboard} from './harbor.js?v=16'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js'
 import {Surfaces,skin} from './contacts.js'
@@ -845,7 +845,7 @@ function software(){
  mirrorPass=true
  cam.matrixWorldInverse.multiply(flipY)
  fr.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
- pier.traverse(draw);ferry.traverse(draw);patrol.boat.traverseVisible(draw);board.root.traverseVisible(draw);otter.traverseVisible(draw);for(let friend of family)friend.root.traverseVisible(draw)
+ pier.traverse(draw);ferry.traverse(draw);patrol.boat.traverseVisible(draw);for(let craft of boards)craft.root.traverseVisible(draw);otter.traverseVisible(draw);for(let friend of family)friend.root.traverseVisible(draw)
  for(let m of scene.children)if(m.userData.island)draw(m)
  mirrorPass=false
  cam.matrixWorldInverse.multiply(flipY)
@@ -1226,7 +1226,9 @@ const voices={
  fish:['Fish','BLIP!','The fish have left the chat.']
 }
 const jobs=[
- ['board','Take the orange powerboard'],
+ ['board','Ride a powerboard'],
+ ['stealth','Distract a surfer and sneak aboard'],
+ ['meet','Interact with someone on shore'],
  ['paint','Scratch the ferry and crack a wall'],
  ['canal','Slip under Canal Bridge during a chase'],
  ['bells','Ring the five outer buoys'],
@@ -1253,7 +1255,7 @@ function mischief(n=0,event){
  try{localStorage.setItem('otter-mischief-v1',JSON.stringify({n:stats.naughty,done:[...progress]}))}catch{}
 }
 mischief()
-const atlas=makeChart({$,pos,picks,family,notice,callRadius})
+const atlas=makeChart({$,pos,picks,family,notice,callRadius,moorings})
 const mapMarker=atlas.marker
 const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker,onCaught:confiscate})
 const stoneMark=mapMarker('stone'),replacement=group(scene)
@@ -1359,7 +1361,40 @@ function pursuitHUD(){
   if(!onScreen&&sequence?.type==='tap'&&!manual)lookAtPatrol()
  }
 }
-const board=surfboard({Shape,group,scene,marker:mapMarker})
+const boards=moorings.map((spot,id)=>surfboard({Shape,group,scene,marker:mapMarker,spot,id}))
+let board=boards[0],visitor=null
+function attended(craft){
+ const owner=port.owners[craft.id]
+ return owner&&owner.body.position.distanceTo(craft.root.position)<4.2?owner:null
+}
+function meet(a){
+ if(!a||a.busy>time)return
+ const message=port.react(a,time)
+ const key='meet'+a.j,first=!progress.has(key)
+ const prank=a.style==='angler'||a.style==='surfer'
+ const gain=first?(prank?15:10):0
+ if(a.style==='angler'){
+  surf.impulse(pos,a.body.position.clone().sub(pos),time,false);sound.dash()
+ }else sound.call(false)
+ if(prank){
+  if(first)mischief(gain,key)
+  if(a.style==='angler')patrol.alert(1,pos)
+ }else if(first){score(gain);sound.collect()}
+ mischief(0,'meet')
+ const tip=a.style==='surfer'?' Grab the board! 8 s':gain?'  +'+gain+(prank?'':' collection'):''
+ notice('“'+message+'”'+tip,2.7)
+}
+function selectBoard(){
+ if(riding)return true
+ if(time<=boardReady||pos.y<-.14)return false
+ let closest=1.59,near=null
+ for(const craft of boards){
+  const d=pos.distanceTo(craft.root.position)
+  if(d<closest){closest=d;near=craft}
+ }
+ if(near)board=near
+ return !!near
+}
 let riding=false,boardReady=0,rideHeading=0
 function dismount(){
  if(!riding)return
@@ -1376,16 +1411,30 @@ function boardRide(){
  if(riding){dismount();return}
  riding=true;floating=false;roll=0;showPose=0;rideHeading=yaw;vel.set(0,0,0)
  pos.copy(board.root.position);pos.y=0
- const prize=progress.has('board')?3:15
+ const owner=attended(board),sneaky=owner?.distracted>time
+ const first=!progress.has('ride'+board.id)
+ const prize=first?(sneaky?45:owner?30:15):3
+ progress.add('ride'+board.id)
+ if(sneaky)progress.add('stealth')
  mischief(prize,'board')
- patrol.alert(1,pos,time,orbit)
- notice('Borrowed the powerboard!  +'+prize,2)
+ if(!sneaky){
+  if(owner)port.react(owner,time,true)
+  patrol.alert(owner?2:1,pos)
+ }else sound.collect()
+ notice((sneaky?'Clean getaway!':owner?'“Hey! That’s my board!”':'Borrowed the powerboard!')+'  +'+prize,2.15)
 }
 function boardPose(){
+ for(const other of boards)if(other!==board){
+  const q=other.root.position
+  q.y=wave(q.x,q.z)+.041
+  other.root.rotation.set(.025*sin(time*3+other.id),other.heading,.041*sin(time*2),'YXZ')
+  other.icon(q.x,q.z,true)
+ }
  const b=board.root
+ rideHeading=board.heading
  if(riding){
   b.position.copy(pos)
-  rideHeading=yaw
+  board.heading=rideHeading=yaw
   pos.y=0;vel.y=0
   for(const {limb,d,back} of limbs){
    limb.rotation.x=back?-.031:.03
@@ -1553,7 +1602,8 @@ bindAction('knock',knockAnywhere)
 function perform(){
  if(dialog.open||sequence)return
  hint()
- if(action==='stone')tryStone()
+ if(action==='meet')meet(visitor)
+ else if(action==='stone')tryStone()
  else if(gear.missing&&action!=='pick'&&action!=='board')return
  else if(action==='board'){boardRide()}else if(action==='pick'&&nearby){
   take(nearby,76)
@@ -1761,9 +1811,11 @@ function opportunities(){
   spark.position.y=.61+.071*sin(4*time)
   spark.quaternion.copy(cam.quaternion)
  }
- action=sequence?'':inReach()?'stone':riding||time>boardReady&&pos.y>-.14&&pos.distanceTo(board.root.position)<1.59?'board':nearby?'pick':gear.missing?'':stats.holding&&pos.y>=-.1?'crack':hull?'hull':''
+ visitor=riding?null:port.nearby(pos,time)
+ action=sequence?'':inReach()?'stone':selectBoard()?'board':nearby?'pick':
+  !gear.missing&&stats.holding&&pos.y>=-.1?'crack':visitor?'meet':!gear.missing&&hull?'hull':''
  $('do').hidden=!action
- if(action)setP('do',action==='stone'?'Test stone · '+chance():action==='board'?riding?'Jump off':'Ride powerboard':action==='pick'?'Gather urchin   +10':action==='crack'?'Crack urchin   +40':hornPaid?'Knock on ferry   +7':'Knock on ferry   +25')
+ if(action)setP('do',action==='meet'?port.prompt(visitor):action==='stone'?'Test stone · '+chance():action==='board'?riding?'Jump off':attended(board)?attended(board).distracted>time?'Sneak aboard':'Steal board':'Ride powerboard':action==='pick'?'Gather urchin   +10':action==='crack'?'Crack urchin   +40':hornPaid?'Knock on ferry   +7':'Knock on ferry   +25')
  if(action||sequence)$('hint').style.opacity=0
  else if(gear.missing){
   const depth=-replacement.position.y

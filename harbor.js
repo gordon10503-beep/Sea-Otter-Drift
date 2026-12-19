@@ -371,12 +371,12 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
  return {boat,diver,swimmer,tick,alert,touch,finish,get focus(){return diver.visible?diver:boat},get dispatches(){return dispatches},get heat(){return heat},get wash(){return wash},get boost(){return clamp((pace-5)/12)},canGift(p){return heat>0&&p.y<-.45&&diver.visible&&!swimmer.entering&&diver.position.distanceTo(p)<=5&&swimmer.line(p)},get canPlead(){return lock&&heat>0},slow:t=>t<linger}
 }
 
-export function surfboard({Shape,group,scene,marker}){
- const root=group(scene,1.75,0,5.84),icon=marker('board')
+export function surfboard({Shape,group,scene,marker,spot,id}){
+ const root=group(scene,spot.x,0,spot.z),icon=marker('board'+id)
  const s=new Shape()
  s.grid(38,5,(u,v,i,j)=>{
   const a=u*PI*2,r=[0,.91,1,.99,.91,0][j],z=cos(a)*.987*r
-  return [sin(a)*.328*r,[-.071,-.069,-.038,.014,.036,.039][j]+.063*max(0,-z)**4,z,[0xc72e1b,0xc72e1b,0xffca60,0xfa4723,0xff682d,0xff5d32][j]]
+  return [sin(a)*.328*r,[-.071,-.069,-.038,.014,.036,.039][j]+.063*max(0,-z)**4,z,[0xc72e1b,0xc72e1b,0xffca60,spot.paint,spot.paint,spot.paint][j]]
  })
  s.box(0,.046,0,.453,.019,1.31,0x274557)
  for(let i=-5;i<=5;i++)s.box(0,.058,i*.11,.407,.01,.024,0x446679)
@@ -385,5 +385,5 @@ export function surfboard({Shape,group,scene,marker}){
   s.ball(.129*d,-.10,.737,.05,.128,.136,0x173b50)
  }
  s.mesh(root)
- return {root,icon}
+ return {root,icon,spot,id,heading:spot.owner?.[3]||0}
 }

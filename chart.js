@@ -76,10 +76,11 @@ function fit(x,y,r,boxes,mini){
   if(fits(u,v))return [u,v]
  }
 }
-export function makeChart({$,pos,picks,family,notice,callRadius}){
+export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  const coast=coastline(),map=$('baymap'),radar=$('chart'),dialog=document.querySelector('dialog')
- const mobile={stone:{name:'Stone'},patrol:{name:'Patrol boat'},diver:{name:'Diver'},board:{name:'Powerboard'}}
+ const mobile={stone:{name:'Stone'},patrol:{name:'Patrol boat'},diver:{name:'Diver'}}
  for(const [id,o] of Object.entries(mobile))Object.assign(o,{kind:id,id,x:0,z:0,active:false})
+ const fleet=moorings.map((spot,i)=>mobile['board'+i]={id:'board'+i,kind:'board',name:spot.name+' board',x:spot.x,z:spot.z,active:true})
  const crew=family.map((o,i)=>({id:'crew'+i,body:o.body,active:true}))
  const buoys=bells.map(([x,z],i)=>({x,z,kind:'bell',id:'bell'+i,name:'Bell buoy '+(i+1)}))
  const food=picks.map(item=>({id:'food'+item.site,x:item.model.position.x,z:item.model.position.z,kind:item.type?'urchin':'shell',name:item.type?'Sea urchin':'Scallop shell',item}))
@@ -109,7 +110,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius}){
   })
  }
  function targets(mini){
-  const list=[mobile.diver,mobile.patrol,mobile.stone,mobile.board].filter(o=>o.active)
+  const list=[mobile.diver,mobile.patrol,mobile.stone,...fleet].filter(o=>o.active)
   const familiar=crew.slice().sort((a,b)=>range(a)-range(b))
   // Draw a single paw for a family swimming together, and another for wanderers.
   for(const o of familiar)if(!list.some(q=>q.kind===o.kind&&hypot(q.x-o.x,q.z-o.z)<(mini?4.3:8/2**step)))list.push(o)

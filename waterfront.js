@@ -1,5 +1,14 @@
 // Working waterfront, built in metres. Z increases towards the ferry landing.
 // Only fixed masonry and low fittings go in the swimmers' contact grid.
+// Each board has its own resting position, paint and (where present) owner.
+export const moorings=[
+ {name:'Cove',x:1.75,z:5.84,paint:0xff682d},
+ {name:'Market',x:15.5,z:-10.07,paint:0x36d2c7,owner:[15.5,1.09,-12.45]},
+ {name:'Rescue',x:28.25,z:-10.03,paint:0xf94551,owner:[28.25,1.09,-12.51]},
+ {name:'Village',x:-46.58,z:-22,paint:0x6ca2f7,owner:[-48.7,.71,-22,Math.PI/2]},
+ {name:'Lagoon',x:37,z:41.4,paint:0xf77bb8,owner:[37,.36,38.9],raft:true},
+ {name:'Arch',x:59,z:-13.6,paint:0x90e678,owner:[59,.36,-16.1],raft:true}
+]
 export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
  const {sin,cos,PI,abs,hypot}=Math
  const white=0xfff3d4,iron=0x243f4a,glass=0x245068,slate=0x335062,wood=0x824826,
@@ -296,7 +305,9 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
    a.mesh(arm);arms.push(arm)
   }
   body.scale.setScalar(.94+(j%3)*.034)
-  cast.push({x,y,z,body,arms,legs,walk,turn,style,j,jump:-10})
+  const person={x,y,z,body,arms,legs,walk,turn,style,j,jump:-10,reaction:-20,busy:0}
+  cast.push(person)
+  return person
  }
  person(-1.179,1.238,-6.813,gold,'angler',.136)
  person(.997,1.238,-7.77,0xea694d,'traveller',-.61)
@@ -307,6 +318,49 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
  person(23,span(23),-13.31,gold,'bridge',0,5.05)
  person(33.52,7.95,-14.829,red,'crew',-.19)
  person(31.83,top,-13.597,red,'crew',-.67)
+ const owners=moorings.map((spot,id)=>{
+  if(!spot.owner)return null
+  const [x,y,z,turn=0]=spot.owner
+  if(spot.raft){
+   const dock=new Shape()
+   dock.box(x,.055,z,2.53,.435,1.87,iron)
+   for(let j=0;j<12;j++)dock.box(x+j*.211-1.16,.315,z,.194,.09,1.91,j%2?0xb97644:0xce9051)
+   for(const d of [-1,1]){
+    dock.pole(x+1.13*d,.43,z-.72,.083,.66,white)
+    dock.box(x,.11,z+.94*d,2.54,.128,.043,spot.paint)
+   }
+   dock.pole(x-1.05,1.28,z-.72,.025,1.925,white)
+   for(const d of [-1,1])dock.tri([x-1.05,2.18,z-.72],[x-1.05,1.77,z-.72],[x-.32,2.03,z-.72+d*.08],spot.paint)
+   coast.add(dock,'wood');dock.mesh().userData.island=true
+  }
+  const owner=person(x,y,z,spot.paint,'surfer',turn)
+  owner.board=id;return owner
+ })
+ const actions={
+  traveller:['Pose for a photo','Hold still, little star!'],
+  angler:['Splash the angler','That was my good hat!'],
+  seller:['Beg for a snack','Fresh sardines for my best customer!'],
+  crew:['Salute the crew','Permission to float granted!'],
+  bridge:['Wave up at the bridge','Look, an otter!'],
+  surfer:['Distract the surfer','Wait, is that a pup?']
+ }
+ function nearby(p,t){
+  if(p.y<-.14)return null
+  let best=null,range=4.9
+  for(const a of cast){
+   const q=a.body.position
+   if(a.busy>t||q.y>4.5)continue
+   const d=hypot(q.x-p.x,q.z-p.z)
+   if(d<range){range=d;best=a}
+  }
+  return best
+ }
+ function react(a,t,theft=false){
+  a.reaction=t;a.busy=t+(theft?4:9);a.theft=theft
+  if(theft||a.style==='angler')a.jump=t
+  if(a.style==='surfer')a.distracted=theft?0:t+8
+  return actions[a.style][1]
+ }
  const startle=(p,t)=>{
   for(const a of cast)if(hypot(a.body.position.x-p.x,a.z-p.z)<6)a.jump=t
  }
@@ -327,7 +381,11 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
    }
    const deck=style==='bridge'?span(body.position.x):y
    body.position.y=deck+.19*hop-.061*abs(step)
-   const age=t-callTime-.19
+   const reacting=t-a.reaction<2.38,lookingAway=a.distracted>t
+   const age=t-Math.max(callTime,a.reaction)-.19
+   if(lookingAway)body.rotation.y=a.turn+2.42
+   else if(reacting)body.rotation.y=Math.atan2(pos.x-body.position.x,pos.z-z)
+   else if(!walk)body.rotation.y=a.turn
    const wave=near<16&&age>0&&age<2.39?Math.min(1,age*4,(2.39-age)*4):0
    if(style==='angler'){
     arms[1].rotation.x=arms[0].rotation.x=.014*sin(t*1.72)-.125*hop
@@ -336,8 +394,10 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
     arms[1].rotation.x=-arms[0].rotation.x
     arms[1].rotation.z=.09+Math.max(wave*(2.54+.28*cos(age*10)),1.41*hop)
     arms[0].rotation.z=-.079-1.43*hop
+    if(reacting&&a.theft)arms[0].rotation.z=-2.55+.26*sin(11*age)
+    if(reacting&&style==='crew')arms[1].rotation.z=2.76
    }
   }
  }
- return {update,startle}
+ return {update,startle,nearby,react,owners,prompt:a=>actions[a.style][0]}
 }
