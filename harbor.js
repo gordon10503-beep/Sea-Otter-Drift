@@ -1,5 +1,5 @@
 import {LIMIT} from './world.js'
-import {rescueSwimmer} from './rescue.js?v=23'
+import {rescueSwimmer} from './rescue.js?v=28'
 import {Vector3} from './three.js'
 const V=(...v)=>new Vector3(...v)
 const {sin,cos,PI,atan2,min,max,abs,hypot}=Math
@@ -115,7 +115,7 @@ function waterways(coast,ferryContact,floor,other){
 
 // The launch stays on the surface. It remembers the last place it saw
 // the player, so a deep swimmer can slip past underneath.
-export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify,award,marker,onCaught=()=>{},points=()=>0}){
+export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify,award,marker,onCaught=()=>{},points=()=>0,pursuitRate=()=>1}){
  const boat=group(scene),red=0xe73929,blue=0x165481,cream=0xf7f3e6,black=0x132e40
  boat.visible=true
  let s=new Shape()
@@ -232,7 +232,7 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
   if(d<.001)return true
   const turn=atan2(-dx,-dz)-vessel.rotation.y,delta=atan2(sin(turn),cos(turn))
   const yaw=delta*clamp(dt*7)
-  if(pursuing)rate*=max(0,cos(delta-yaw))
+  if(pursuing)rate*=max(0,cos(delta-yaw))*(heat?pursuitRate():1)
   const step=min(d,rate*dt),n=max(1,Math.ceil(step/.27))
   for(let j=1;j<=n;j++){
    const f=step*j/(n*d)
@@ -416,7 +416,7 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
     cover=kelp||swimmer.stuck>1.35||below>1.3&&(!diverSight||d>10)
     unseen=unseen||cover
     close=d<2.55&&diverSight
-    swimmer.swim(dt,t,p,heat,!unseen)
+    swimmer.swim(dt,t,p,heat,!unseen,pursuitRate())
    }else if(p.y<-.81&&engaged&&range<10.5)unseen=true
    if(!unseen&&!diver.visible)trail.copy(p)
    hidden=unseen?hidden+dt:max(0,hidden-dt*1.7)

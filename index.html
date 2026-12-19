@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=27">
+<link rel="modulepreload" href="./bay.js?v=28">
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#1a8399;color:white;font:600 14px system-ui,sans-serif;overflow:hidden;--glass:#092d426b;--rim:1px solid #fff8;--top:max(20px,env(safe-area-inset-top));--foot:max(26px,env(safe-area-inset-bottom))}
@@ -205,6 +205,7 @@ dialog summary{font-size:15px}
  #destination{top:calc(var(--top) + 140px)}
  #zoom{top:calc(var(--top) + 96px)}
 }
+#crewStatus{font-size:13px;color:#ffde92;margin-bottom:10px}
 #pack{display:flex;justify-content:space-between;gap:5px;font-size:13px;color:#9deedb;margin:3px 0 9px}
 #knock:disabled,#fast:disabled{background:#213d4cbf;color:#c3d4db;box-shadow:none;cursor:default;border-style:dashed}
 #plead[data-gift=true]{background:linear-gradient(#fff1bb,#ffd086);color:#502d18;box-shadow:0 3px 0 #ad6631}
@@ -351,11 +352,13 @@ aside svg{width:26px;height:26px}
 <div id="totalN"></div>
 <div id="ranking"><div><b id="rankName"></b><span id="rankNext"></span></div><div class="track"><div id="rankFill"></div></div><span id="rankNote"></span></div><div id="tally"></div>
 <div id="pack"><span id="pouch"></span><span id="reserve"></span></div>
+<div id="crewStatus"></div>
 <button id="radio">Prank call the patrol · +5</button>
 <details open><summary>Mischief list</summary><ul id="jobs"></ul></details>
 <details><summary>Map &amp; navigation</summary>
 <p>The map faces north. Your blue arrow points in the camera direction. Tap a name or icon to track it. Follow the yellow ring on the small map. A flag marks a place.</p>
 <p>Choose <b>Otters</b> to track a family or <b>Forage</b> to find shells and urchins. Zoom in with + and drag to explore. <b>Call</b> (C) invites otters within 10 m. For eight seconds, mint arrows point toward other groups beyond the dotted circle. <b>Roam</b> (R) releases your group.</p>
+<p>Each companion adds 2% swim speed, up to 10%. Friends within 8 m slow chasing boats and divers by 3% each, up to 12%. Each new friend has a 15% chance to bring a shell on the first invitation.</p>
 <p>Swim east from the pier to the Fish Market. The red footbridge leads to the Rescue Station. Approach people at the surface for their action button, or press F. Splash the angler, salute a rescuer or pose for a photo.</p></details>
 <details><summary>Patrol &amp; forgiveness</summary>
 <p>The launch patrols Ferry Cove. A prank call, borrowing the powerboard or a naughty knock starts a chase. At 1,000 Naughtiness a second launch sails from Blue Channel to cut off your escape. A successful plea or shell gift clears both boats. The boat speeds up across long distances and slows as it approaches. Tap the distance or the coloured marker to face your pursuer.</p>
@@ -373,5 +376,5 @@ aside svg{width:26px;height:26px}
 <p>Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=27"></script>
+<script type=module src="./bay.js?v=28"></script>
 </html>

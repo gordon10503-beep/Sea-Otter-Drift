@@ -1,6 +1,6 @@
 import {LIMIT} from './world.js'
 import {makeChart} from './chart.js?v=23'
-import {restore,inspect,spend,findBed,odds} from './recovery.js?v=23'
+import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
 import * as sound from './sound.js'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
@@ -8,8 +8,8 @@ const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2
 import {outerBay,bells,zones} from './islands.js?v=23'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=23'
 import {waterfront,moorings} from './waterfront.js?v=23'
-import {harbor,surfboard} from './harbor.js?v=23'
-import {oldHarbour} from './secrets.js'
+import {harbor,surfboard} from './harbor.js?v=28'
+import {oldHarbour,knockGoal} from './secrets.js?v=28'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js?v=26'
 import {Surfaces,skin} from './contacts.js?v=21'
@@ -1189,7 +1189,7 @@ const family=[
   return bindSpine(root,bone(head),bone(tail),feet)
  }
  const feet=limbs.map(l=>({...l,limb:bone(l.limb)}))
- return {home:V(x,0,z),pup,following:i===0,reply:-10,prepare,distant,skin:skin(root,pup,bone(head)),root,side,body:root.position,head:bone(head),chin:bone(chin),tail:bone(tail),eyes:eyes.map(bone),feet,angle:side*.35+PI,phase:i*2,rest:0}
+ return {friendId:i?x+','+z:null,home:V(x,0,z),pup,following:i===0,reply:-10,prepare,distant,skin:skin(root,pup,bone(head)),root,side,body:root.position,head:bone(head),chin:bone(chin),tail:bone(tail),eyes:eyes.map(bone),feet,angle:side*.35+PI,phase:i*2,rest:0}
 })
 let travel=0,bank=0
 const dashDuration=.30,dashCooldown=.68,dashVelocity=V()
@@ -1233,10 +1233,22 @@ function dashIndicator(){
  if(age<dashCooldown+.05)$('fast').style.setProperty('--charge',clamp(age/dashCooldown)+'turn')
 }
 bindAction('fast',boost)
-let callTime=-10,pinging=false
+let callTime=-10,pinging=false,followers=0,helpers=-1,swimBonus=0,slowBonus=0
+function support(){
+ let n=0
+ for(const o of family)if(o.following&&o.body.distanceToSquared(pos)<=64)n++
+ if(n===helpers)return
+ helpers=n
+ const bonus=perks(followers,n)
+ swimBonus=bonus.swim;slowBonus=bonus.slow
+ $('crewStatus').textContent=followers?
+  followers+(followers===1?' friend':' friends')+' · Swim +'+swimBonus+'% · Pursuit −'+slowBonus+'%':
+  'Call nearby otters for a swim boost.'
+}
 function groupCount(){
  let n=0
  for(const o of family)if(o.following)o.rank=n++
+ followers=n;helpers=-1;support()
  $('roam').hidden=!n
  $('roam').textContent='Roam · '+n
 }
@@ -1244,16 +1256,22 @@ groupCount()
 function summon(){
  callTime=time
  atlas.ping(time);pinging=true;$('call').setAttribute('data-ping','yes')
- let added=0,near=0
+ let added=0,near=0,gifts=0
  for(const o of family){
   if(o.body.distanceToSquared(pos)>callRadius**2)continue
   o.reply=time+near*.13
   if(near<4)sound.call(o.pup,.56+near*.15,clamp((o.body.x-pos.x)*.12,-.8,.8),.55)
   near++
-  if(!o.following){added++;o.following=true}
+  if(!o.following){
+   added++;o.following=true
+   if(welcome(gear,o.friendId))gifts++
+  }
  }
  sound.call(false);groupCount()
- notice(added?added+' joined your swim!':near?'Everyone nearby is already following.':'No otters within '+callRadius+' m.')
+ if(added)saveGear()
+ if(gifts)sound.collect()
+ const token=gifts?' · +'+gifts+(gifts===1?' shell':' shells'):''
+ notice(added?added+' joined · Swim +'+swimBonus+'%'+token:near?'Everyone nearby is already following.':'No otters within '+callRadius+' m.')
  if(added)mischief(0,'friends')
  hint()
 }
@@ -1481,7 +1499,7 @@ function mischief(n=0,event){
 mischief()
 const atlas=makeChart({$,pos,picks,family,notice,callRadius,moorings})
 const mapMarker=atlas.marker
-const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker,onCaught:confiscate,points:()=>stats.naughty})
+const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker,onCaught:confiscate,points:()=>stats.naughty,pursuitRate:()=>1-slowBonus*.01})
 const cutters=[patrol,patrol.escort]
 const stoneMark=mapMarker('stone'),replacement=group(scene)
 {
@@ -1882,13 +1900,14 @@ function answer(q){
   const {count,name}=q.seam
   sound.tap(q.kind,count)
   burst={at:time,kind:q.kind,point:q.point.clone(),flip:count%2?1:-1}
-  setP('pop',count===50?'KRAAASH!':count+' / 50')
-  if(count===50){
+  setP('pop',count===knockGoal?'KRAAASH!':count+' / '+knockGoal)
+  if(count===knockGoal){
    repeatSeam=null
-   mischief(200,q.seam.id)
-   notice(name+(q.seam.boat?' is going down!':' folded like a deckchair!')+'  +200',3.3)
+   const reward=prize(gear)
+   saveGear();mischief(reward,q.seam.id);sound.collect()
+   notice(name+(q.seam.boat?' sank!':' collapsed!')+' +'+reward+' Naughtiness · Gifts 3/3',3.3)
    patrol.alert(2,pos,time,orbit)
-  }else if(count===1||count%10===0)notice(name+' · '+count+'/50 · Hold Knock or K',1.7)
+  }else if(count===1||count%6===0)notice(name+' · '+count+'/'+knockGoal+' · Hold Knock or K',1.7)
   return
  }
  let kind=q.kind,first=!soundsFound.has(kind),bonus=first?5:0
@@ -1973,7 +1992,7 @@ function tickActivity(dt){
   if(q.t>=firstBeat&&!q.count){q.count=1;answer(q)}
   if(q.t>tapEnd){
    sequence=null
-   if(q.seam&&q.seam.count<50&&(repeatSeam===q.seam||keys.k)&&relics.target(pos)?.seam===q.seam)knockAnywhere()
+   if(q.seam&&q.seam.count<knockGoal&&(repeatSeam===q.seam||keys.k)&&relics.target(pos)?.seam===q.seam)knockAnywhere()
   }
  }
 }
@@ -2221,6 +2240,7 @@ function update(dt,pose=true){
  const input=sequence?V():movement()
  if(riding&&input.y<0)dismount()
  const offering=sequence?.type==='gift'
+ support()
  if(!offering)patrol.tick(dt,time,pos,orbit,sequence?.type==='cute')
  const barter=patrol.diver.visible&&pos.y<-.45
  const pardon=$('plead')
@@ -2263,7 +2283,7 @@ function update(dt,pose=true){
  }
  let txt=pos.y<-.1?'Rise':floating?'Swim':'Float'
  if($('up').lastChild.nodeValue!==txt)$('up').lastChild.nodeValue=txt
- const pace=riding?(sprinting?10:7.1):(sprinting?6.4:3.2)
+ const pace=riding?(sprinting?10:7.1):(sprinting?6.4:3.2)*(1+swimBonus*.01)
  input.x*=pace;input.z*=pace;input.y*=sprinting?4.3:2.15
  const kick=dashing?1-ease((age-.055)/(dashDuration-.055)):0
  // The opening kick blends back into live steering, using the usual collision path.

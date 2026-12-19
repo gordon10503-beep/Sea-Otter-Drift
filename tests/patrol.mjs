@@ -12,7 +12,7 @@ const {Vector3,Group}=await import(new URL('three.js',root))
 // and no graphics, browser or sound hardware.
 class Shape{box(){} ball(){} grid(){} pole(){} mesh(){}}
 const noop=()=>{}
-function fixture(points=()=>0){
+function fixture(points=()=>0,pursuitRate=()=>1){
  const scene=new Group(),markers={},ui={},events=[]
  const $=id=>ui[id]??={style:{},classList:{add:noop},setAttribute(k,v){this[k]=v}}
  function group(parent,x=0,y=0,z=0){
@@ -28,7 +28,7 @@ function fixture(points=()=>0){
  }
  const patrol=harbor({Shape,scene,group,coast,ferryContact:noop,floor:()=>-6,wave:()=>0,$,
   sound:{whistle:noop,bubble:noop},notify:noop,award:(pts,event)=>events.push([pts,event]),
-  points,marker:key=>(x,z,visible)=>{markers[key]={x,z,visible}}})
+  points,pursuitRate,marker:key=>(x,z,visible)=>{markers[key]={x,z,visible}}})
  const p=new Vector3(-2.2,0,7)
  let t=0
  function tick(seconds){
@@ -162,4 +162,24 @@ test('the second launch sails from Blue Channel at 1000 and closes from the othe
  finish('cute');tick(.3)
  assert.ok(!patrol.escort.active&&!patrol.heat)
  assert.ok(wing.distanceTo(mooring)>10)
+})
+
+test('help from nearby otters reduces launch and diver travel over the same interval',()=>{
+ function distances(rate){
+  const {patrol,p,tick,alert}=fixture(()=>0,()=>rate)
+  p.set(-34,0,34)
+  alert()
+  const from=patrol.boat.position.clone()
+  tick(1.6)
+  const launch=patrol.boat.position.distanceTo(from)
+  p.copy(patrol.boat.position)
+  p.y=-4;p.z+=5
+  tick(1.18)
+  assert.ok(patrol.diver.visible)
+  const start=patrol.diver.position.clone()
+  tick(.42)
+  return [launch,patrol.diver.position.distanceTo(start)]
+ }
+ const solo=distances(1),crew=distances(.88)
+ for(let k=0;k<2;k++)assert.ok(crew[k]>0&&crew[k]<solo[k],JSON.stringify({solo,crew}))
 })

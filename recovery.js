@@ -3,7 +3,8 @@ import {LIMIT} from './world.js'
 // restore confiscated gear, refill shell gifts or reset a failed stone search.
 export function restore(saved,earned){
  const reserve=saved?.gifts
- return {gifts:Math.max(0,Math.min(3,Number.isInteger(reserve)?reserve:earned)),
+ return {friends:Array.isArray(saved?.friends)?saved.friends.filter(k=>typeof k==='string'):[],
+  gifts:Math.max(0,Math.min(3,Number.isInteger(reserve)?reserve:earned)),
   trial:[0,1,2].includes(saved?.trial)?saved.trial:0,missing:saved?.missing===true}
 }
 export const odds=trial=>[1/3,2/3,1][trial]
@@ -31,4 +32,21 @@ export function findBed(pos,trial,floor,clear,start=Math.random()*6.283185){
   return {x,y,z}
  }
  throw new Error('No clear seabed for a replacement stone')
+}
+
+// An otter can give a welcome gift on its first invitation only. Keep
+// this alongside the pouch so a refresh cannot reroll the same friend.
+export function welcome(gear,id,roll=Math.random){
+ if(!id||gear.friends.includes(id))return false
+ gear.friends.push(id)
+ if(roll()>=.15||gear.gifts>=3)return false
+ gear.gifts++
+ return true
+}
+export function perks(followers,nearby){
+ return {swim:Math.min(10,followers*2),slow:Math.min(12,nearby*3)}
+}
+export function prize(gear){
+ gear.gifts=3
+ return 400
 }

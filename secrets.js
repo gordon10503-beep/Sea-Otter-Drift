@@ -1,6 +1,8 @@
 // These two retired structures are local to this save. Damage belongs to
 // one visible joint, not to the whole building or an area around the player.
+export const knockGoal=30
 const key='otter-cove-salvage-v1'
+const stage=knockGoal/5
 const clamp=x=>Math.max(0,Math.min(1,x))
 const smooth=x=>{const u=clamp(x);return u*u*(3-2*u)}
 const {sin,cos,PI}=Math
@@ -10,7 +12,10 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
  const seams=[],ink=0x233a3e,sea=0x256769,cream=0xffe4b3,rust=0xaa4620,wood=0x7a4930,glass=0x1e4751
  function make(id,name,x,z,front){
   const boat=id==='tug',kind=boat?'wreck':'wood'
-  const count=Number.isInteger(saved[id])?Math.min(50,Math.max(0,saved[id])):0
+  const previous=Number.isInteger(saved[id])?Math.max(0,saved[id]):0
+  // Legacy saves used 50. Preserve completed wrecks and leave the last
+  // hit to the player when the goal drops below an unfinished count.
+  const count=previous>=(saved.goal||50)?knockGoal:Math.min(knockGoal-1,previous)
   const piece={id,name,boat,x,z,kind,count,front,parts:[],splits:[],point:V(x,.148,z+front),base:floor(x,z),at:null}
   seams.push(piece)
   return piece
@@ -24,7 +29,7 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
   return mesh
  }
  // Oxide bleeds down around the bolts. The original split branches every
- // ten knocks, including when the player returns on a later visit.
+ // six knocks, including when the player returns on a later visit.
  function joint(s,parent){
   const z=s.front+.005
   for(let i=0;i<5;i++){
@@ -37,7 +42,7 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
    }
    beam(g,a,b,.017,0x291915);beam(g,b,c,.015,0x291915);beam(g,c,d,.012,0x291915)
    const split=g.mesh(parent)
-   split.visible=s.count>=10*i
+   split.visible=s.count>=stage*i
    s.splits.push(split)
   }
  }
@@ -116,22 +121,22 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
    if(f===1)mesh.layers.set(1)
   }
  }
- for(const s of seams)if(s.count===50)pose(s,9)
+ for(const s of seams)if(s.count===knockGoal)pose(s,9)
  function target(p){
-  for(const s of seams)if(s.count<50&&p.z>s.point.z-.035&&p.distanceToSquared(s.point)<1.24**2){
+  for(const s of seams)if(s.count<knockGoal&&p.z>s.point.z-.035&&p.distanceToSquared(s.point)<1.24**2){
    return {kind:s.kind,point:s.point.clone(),seam:s}
   }
  }
  function save(){
-  try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(seams.map(s=>[s.id,s.rebuild?0:s.count]))))}catch{}
-  button.hidden=!seams.some(s=>s.count===50&&!s.rebuild)
+  try{localStorage.setItem(key,JSON.stringify({goal:knockGoal,...Object.fromEntries(seams.map(s=>[s.id,s.rebuild?0:s.count]))}))}catch{}
+  button.hidden=!seams.some(s=>s.count===knockGoal&&!s.rebuild)
  }
- button.hidden=!seams.some(s=>s.count===50)
- button.onclick=()=>{for(const s of seams)if(s.count===50)s.rebuild=true;save()}
+ button.hidden=!seams.some(s=>s.count===knockGoal)
+ button.onclick=()=>{for(const s of seams)if(s.count===knockGoal)s.rebuild=true;save()}
  function strike(s,p,time){
   if(target(p)?.seam!==s)return false
   s.count++
-  if(s.count<50)s.splits[Math.floor(s.count/10)].visible=true
+  if(s.count<knockGoal)s.splits[Math.floor(s.count/stage)].visible=true
   else{s.at=time+.27;s.splash=0;coast.revision++}
   save()
   return true

@@ -11,15 +11,15 @@ class Shape{
  box(){} grid(){} pole(){} ball(){} tri(){}
  mesh(){return new Mesh()}
 }
-test('each joint needs 50 local hits, persists independently and can be rebuilt',()=>{
+test('each joint needs 30 local hits, persists independently and can be rebuilt',()=>{
  const memory=new Map(),button={}
  globalThis.localStorage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)}
  const setup=()=>oldHarbour({Shape,beam:noop,hoop:noop,floor:()=>-7,V,button,coast:{revision:0,attach:noop}})
  const one=setup(),tug=one.seams[0],player=tug.point.clone().add(V(0,0,.7))
  assert.equal(one.strike(tug,V(),0),false)
- for(let i=0;i<49;i++)assert.ok(one.strike(tug,player,i))
+ for(let i=0;i<29;i++)assert.ok(one.strike(tug,player,i))
  const two=setup(),[boat,house]=two.seams
- assert.equal(boat.count,49)
+ assert.equal(boat.count,29)
  assert.equal(house.count,0)
  assert.ok(two.strike(boat,player,60))
  assert.ok(!two.strike(boat,player,61))
@@ -32,6 +32,11 @@ test('each joint needs 50 local hits, persists independently and can be rebuilt'
  assert.equal(button.hidden,false)
  button.onclick()
  assert.equal(setup().seams[0].count,0)
+ memory.set('otter-cove-salvage-v1',JSON.stringify({tug:48,shed:50}))
+ const old=setup()
+ assert.deepEqual(old.seams.map(s=>s.count),[29,30])
+ assert.ok(old.strike(old.seams[0],player,77))
+ assert.deepEqual(setup().seams.map(s=>s.count),[30,30])
  delete globalThis.localStorage
 })
 test('surface collisions travel and rotate with a sinking section',()=>{

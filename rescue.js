@@ -105,11 +105,11 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
   if(root.visible)icon(p.x,p.z,false)
   root.visible=false
  }
- function swim(dt,t,target,level,tracking){
+ function swim(dt,t,target,level,tracking,rate=1){
   const dx=target.x-p.x,dz=target.z-p.z,dy=target.y-p.y
   const heading=atan2(-dx,-dz),tilt=max(-1.1,min(1.1,atan2(dy,hypot(dx,dz))))
   const dist=p.distanceTo(target)
-  const pace=(1.92+.31*level)*min(1,max(0,(dist-1.35)*1.6))
+  const pace=rate*(1.92+.31*level)*min(1,max(0,(dist-1.35)*1.6))
   let turn=heading,lift=tilt,moving=false
   if(descent>0){
    descent=max(0,descent-dt)
