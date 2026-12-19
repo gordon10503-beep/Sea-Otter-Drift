@@ -945,7 +945,38 @@ bind($('pad'),e=>{
  let r=b.width*.32,k=max(hypot(x,y),r)
  stick=[x/k,y/k];$('knob').style.transform='translate('+stick[0]*r+'px,'+stick[1]*r+'px)'
 },()=>{stick=[0,0];$('knob').style.transform=''})
-for(let id of ['up','down'])bind($(id),e=>{if(e.type!=='pointerdown')return;if(id==='up'&&pos.y>=-.1){rest();return}keys[id]=true;$(id).classList.add('held')},()=>{keys[id]=false;$(id).classList.remove('held')})
+// The depth rocker owns just its pointer. Thumb changes don't cancel
+// steering, Dash or camera gestures on other fingers.
+let depthTouch=null
+function setDepth(id){
+ for(const k of ['up','down']){
+  keys[k]=id===k
+  $(k).classList.toggle('held',keys[k])
+ }
+}
+function endDepth(e){
+ if(depthTouch===e.pointerId){depthTouch=null;setDepth(null)}
+}
+for(const id of ['up','down']){
+ const button=$(id)
+ button.onpointerdown=e=>{
+  if(e.button!==0||depthTouch!==null)return
+  e.preventDefault();hint()
+  depthTouch=e.pointerId
+  button.setPointerCapture(e.pointerId)
+  if(id==='up'&&pos.y>=-.1)rest()
+  else setDepth(id)
+ }
+ button.onpointermove=e=>{
+  if(depthTouch!==e.pointerId)return
+  const pad=$('depthPad').getBoundingClientRect()
+  const delta=e.clientY-pad.y-pad.height*.5
+  if(Math.abs(delta)<5)return
+  const next=delta<0?'up':'down'
+  if(next!==id||keys.up||keys.down)if(!keys[next])setDepth(next)
+ }
+ button.onpointerup=button.onpointercancel=button.onlostpointercapture=endDepth
+}
 bind(canvas,e=>{
  manual=true;showPose=0;faceUntil=0
  let a=touches.get(e.pointerId),b=[e.clientX,e.clientY]
@@ -965,7 +996,7 @@ $('destination').onclick=$('chart').onclick
 onkeydown=e=>{if(!dialog.open){if(!e.repeat&&e.key.toLowerCase()==='c')summon();if(!e.repeat&&e.key.toLowerCase()==='r')releaseFamily();if(!e.repeat&&e.key.toLowerCase()==='p')plead();if(!e.repeat&&e.key.toLowerCase()==='f')perform();if(!e.repeat&&e.key.toLowerCase()==='k')knockAnywhere();if(e.key==='Shift'&&!e.repeat)boost();if(e.key===' '&&!e.repeat){e.preventDefault();rest()}keys[e.key.toLowerCase()]=true;hint()}}
 onkeyup=e=>keys[e.key.toLowerCase()]=false
 function clearControls(){
- repeatSeam=null
+ repeatSeam=null;depthTouch=null
  keys={};stick=[0,0];zoomPress=0;touches.clear()
  $('knob').style.transform=''
  for(let id of ['up','down'])$(id).classList.remove('held')
@@ -1122,7 +1153,7 @@ function dashIndicator(){
  if(age<dashCooldown+.05)$('fast').style.setProperty('--charge',clamp(age/dashCooldown)+'turn')
 }
 bindAction('fast',boost)
-let callTime=-10
+let callTime=-10,pinging=false
 function groupCount(){
  let n=0
  for(const o of family)if(o.following)o.rank=n++
@@ -1132,7 +1163,7 @@ function groupCount(){
 groupCount()
 function summon(){
  callTime=time
- atlas.ping(time)
+ atlas.ping(time);pinging=true;$('call').setAttribute('data-ping','yes')
  let added=0,near=0
  for(const o of family){
   if(o.body.distanceToSquared(pos)>callRadius**2)continue
@@ -2089,6 +2120,7 @@ function wildlife(){
  })
 }
 function update(dt,pose=true){
+ if(pinging&&time-callTime>=8){pinging=false;$('call').setAttribute('data-ping','no')}
  relics.update(time,surf,sound)
  if(faceUntil>time){
   const b=patrol.focus.position,range=hypot(pos.x-b.x,pos.z-b.z)

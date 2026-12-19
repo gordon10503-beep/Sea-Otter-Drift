@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=24">
+<link rel="modulepreload" href="./bay.js?v=25">
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#1a8399;color:white;font:600 14px system-ui,sans-serif;overflow:hidden;--glass:#092d426b;--rim:1px solid #fff8;--top:max(20px,env(safe-area-inset-top));--foot:max(26px,env(safe-area-inset-bottom))}
@@ -25,19 +25,19 @@ nav{position:fixed;top:var(--top);right:5%;display:flex;gap:9px}
 #pad{position:fixed;width:118px;height:118px;bottom:var(--foot);left:6%;background:#092e4433;backdrop-filter:none;cursor:move}
 #pad:before{content:"";position:absolute;inset:10px;border-radius:50%;border:2px dashed #ffffff44}
 #knob{height:50px;width:50px;border:1px solid white;background:radial-gradient(circle at 40% 30%,#ffffffe0,#cbf5ff88);border-radius:50%;box-shadow:0 3px 12px #0a33485c}
-aside{position:fixed;right:6%;bottom:var(--foot);display:flex;gap:12px;align-items:end}
-aside button{width:64px;height:64px;font:650 12px system-ui;align-content:center;gap:1px}
-#up{margin-bottom:38px}
+
+
+
 #hint{position:fixed;bottom:calc(var(--foot) + 145px);left:50%;transform:translateX(-50%);padding:9px 17px;border-radius:30px;background:#08324680;font-size:13px;white-space:nowrap;pointer-events:none;transition:opacity .55s}
 dialog{width:min(90%,396px);background:#103b50ee;backdrop-filter:blur(16px);border:var(--rim);border-radius:24px;color:white;padding:22px}
 dialog::backdrop{background:#082f4450}
 dialog button{position:absolute;right:14px;top:14px;width:34px;height:34px}
 dialog svg{width:100%;height:auto;font-size:11px;stroke:none;fill:white;text-anchor:middle}
 h2{margin:0;font-size:21px}p{line-height:1.65;font-size:13px;font-weight:500;margin:0}
-@media(max-height:540px){#hint{bottom:12px}#pad{height:96px;width:96px}aside button{width:53px;height:53px}}
-@media(max-width:365px){aside{gap:4px}aside button{width:56px;height:56px}#location{font-size:16px}}
+@media(max-height:540px){#hint{bottom:12px}#pad{height:96px;width:96px}}
+@media(max-width:365px){#location{font-size:16px}}
 #chart{width:clamp(84px,24vw,120px);height:auto;aspect-ratio:1;overflow:hidden;background:#123d50d6;border:2px solid #def6ffc9}
-#fast{position:fixed;bottom:calc(var(--foot) + 83px);right:calc(6% + 74px)}
+
 #fast{background:#09354ec2;--charge:1turn;font-weight:750;transition:background .16s,box-shadow .16s}
 #fast:after{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(transparent var(--charge),#e3fffc 0);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));pointer-events:none}
 #fast[data-mode=burst]{background:#e9fff9;color:#0b5667;box-shadow:0 0 22px #adfff9}
@@ -46,17 +46,16 @@ h2{margin:0;font-size:21px}p{line-height:1.65;font-size:13px;font-weight:500;mar
 #fast:active{box-shadow:inset 0 0 0 3px #fff9}
 #hint{bottom:calc(var(--foot) + 158px)}
 @media(max-width:359px){#focus{position:absolute;top:96px;right:0}}
-@media(max-height:540px){#hint{bottom:12px}#fast{bottom:calc(var(--foot) + 63px);right:calc(6% + 64px)}#chart{width:78px}}
+@media(max-height:540px){#hint{bottom:12px}#chart{width:78px}}
 
 [hidden]{display:none!important}
 button{font:inherit}
-#score,#sound{position:fixed;top:calc(var(--top) + 60px);height:37px}
-#score{left:5%;width:auto;min-width:82px;border-radius:24px;padding:0 13px 0 10px;display:flex;gap:7px;font-weight:800;font-variant-numeric:tabular-nums}
+#score{height:41px;width:auto;min-width:82px;border-radius:24px;padding:0 13px 0 10px;display:flex;gap:7px;font-weight:800;font-variant-numeric:tabular-nums}
 #score svg{color:#ffda83;fill:#facc65;stroke:#a95f27;stroke-width:1.1}
 #score small{font-size:11px;font-weight:650;opacity:.85}
-#sound{width:37px;left:calc(5% + 124px)}
+
 #sound svg{width:19px}
-#call{position:fixed;bottom:calc(var(--foot) + 115px);right:6%}
+
 #call[aria-pressed=true]{background:#096960c4;border-color:#9affde}
 #hint,#do,#notice{position:fixed;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:1.3}
 #hint,#do{bottom:calc(var(--foot) + 193px)}
@@ -69,9 +68,9 @@ dialog{max-height:89dvh;overflow:auto;touch-action:pan-y}
 dialog *{touch-action:pan-y}
 dialog p+p{margin-top:9px}
 @media(min-width:700px){#hint,#do{bottom:calc(var(--foot) + 26px)}#notice{top:var(--top)}}
-@media(max-height:580px){#hint,#do{bottom:calc(var(--foot) + 5px)}#call{bottom:calc(var(--foot) + 100px)}#notice{top:calc(var(--top) + 40px)}#hint{font-size:11px;padding:6px}#chart{width:72px}}
+@media(max-height:580px){#hint,#do{bottom:calc(var(--foot) + 5px)}#notice{top:calc(var(--top) + 40px)}#hint{font-size:11px;padding:6px}#chart{width:72px}}
 @media(max-width:380px){#focus{position:absolute;top:92px;right:0}#notice{top:calc(var(--top) + 146px)}#hint{font-size:11px}#location{font-size:16px}}
-#knock{position:fixed;bottom:calc(var(--foot) + 161px);right:calc(6% + 74px);color:#173648;background:linear-gradient(#fff0bc,#ffc662);border-color:#fff4d1;box-shadow:0 3px 0 #bd762c,0 5px 14px #04283d35;font-weight:800}
+#knock{color:#173648;background:linear-gradient(#fff0bc,#ffc662);border-color:#fff4d1;box-shadow:0 3px 0 #bd762c,0 5px 14px #04283d35;font-weight:800}
 #knock svg{width:26px;height:26px;stroke-width:1.8}
 #knock:active{background:#ffb941;box-shadow:0 1px 0 #a9651b;transform:translateY(2px)}
 #pop{position:fixed;pointer-events:none;opacity:0;color:#fff1ad;white-space:nowrap;font:italic 1000 clamp(20px,5.7vw,34px)/1.1 system-ui;letter-spacing:-.035em;-webkit-text-stroke:4px #0c3246;paint-order:stroke fill;text-shadow:0 3px 0 #09293c;filter:drop-shadow(0 2px 1px #0b34485c)}
@@ -83,13 +82,13 @@ dialog p+p{margin-top:9px}
 #repair{position:static;width:100%;height:39px;border-radius:15px;margin:12px 0 0;font-size:13px;color:#ffedcf}
 #knockCount{color:#ffdd8f;float:right}
 @media(min-width:700px){#hint,#do{bottom:calc(var(--foot) + 26px)}}
-@media(max-height:580px){#hint,#do{bottom:calc(var(--foot) + 5px)}#knock{bottom:calc(var(--foot) + 126px);right:calc(6% + 64px);height:53px;width:53px}#knock svg{width:21px;height:21px}#notice{top:calc(var(--top) + 80px)}}
+@media(max-height:580px){#hint,#do{bottom:calc(var(--foot) + 5px)}#knock svg{width:21px;height:21px}#notice{top:calc(var(--top) + 80px)}}
 @media(max-width:540px) and (max-height:580px){#hint,#do{bottom:calc(var(--foot) + 196px)}}
 #score{height:41px;min-width:124px;gap:8px;padding:0 13px 0 10px;background:#083149cc}
 #score span{display:grid;text-align:left}
 #score small{font-weight:700;font-size:10px;line-height:12px;letter-spacing:.15px;color:#ffeaba}
 #score b{font-size:16px;line-height:17px}
-#sound{left:calc(5% + 134px);top:calc(var(--top) + 62px)}
+
 #watch{position:fixed;left:5%;top:calc(var(--top) + 108px);display:flex;align-items:center;gap:5px;color:#fff;font-size:11px;padding:7px 10px;background:#142e44dc;border:1px solid #f5f5f585;border-radius:24px;pointer-events:none}
 #watch i{display:block;width:7px;height:10px;transform:skew(-14deg);background:#efffff44;border-radius:1px}
 #watch i:first-of-type,#watch[data-level="2"] i:nth-of-type(2),#watch[data-level="3"] i{background:#ff7351;box-shadow:0 0 6px #ff8c61}
@@ -124,7 +123,7 @@ dialog details[open] summary{margin-bottom:9px}
 #location{max-width:33vw;font-size:clamp(15px,4.7vw,19px);line-height:1.1}
 #notice{top:calc(var(--top) + 150px)}
 @media(min-width:750px){#notice{top:var(--top)}}
-@media(max-width:380px){#focus{right:95px;top:0}#location{max-width:29vw}#sound{left:calc(5% + 130px)}}
+@media(max-width:380px){#focus{right:95px;top:0}#location{max-width:29vw}}
 @media(max-height:580px){#zoom{top:calc(var(--top) + 78px);gap:4px}#zoom button{width:32px;height:32px}#notice{top:var(--top);max-width:38vw}#plead{left:calc(6% + 108px);bottom:calc(var(--foot) + 69px);width:103px;height:38px}#watch{top:calc(var(--top) + 103px)}#hint,#do{bottom:calc(var(--foot) + 5px)}}
 #watch[data-level="0"] i{display:none}
 #watch[data-level="0"]{background:#0a4058c9}
@@ -209,10 +208,10 @@ dialog summary{font-size:15px}
 #pack{display:flex;justify-content:space-between;gap:5px;font-size:13px;color:#9deedb;margin:3px 0 9px}
 #knock:disabled,#fast:disabled{background:#213d4cbf;color:#c3d4db;box-shadow:none;cursor:default;border-style:dashed}
 #plead[data-gift=true]{background:linear-gradient(#fff1bb,#ffd086);color:#502d18;box-shadow:0 3px 0 #ad6631}
-#roam{position:fixed;bottom:calc(var(--foot) + 189px);right:6%;width:65px;height:39px;border-radius:22px;font-size:12px;background:#145761d9;white-space:nowrap}
+
 #callText{font-size:11px}
-@media(max-height:580px){#roam{bottom:calc(var(--foot) + 160px);width:56px;font-size:11px;height:35px}}
-@media(max-width:365px){#roam{width:58px;font-size:11px}}
+
+
 #ranking{font-size:14px;margin:10px 0 5px}
 #ranking>div:first-child{display:flex;justify-content:space-between}
 #rankNext,#rankNote{color:#ccefea;font-size:12px}
@@ -233,21 +232,105 @@ dialog summary{font-size:15px}
  #layers button{flex:1}
  #mapScale{margin:auto}
 }
+/* A rocker under the right thumb, with separate action and social keys.
+   Each control keeps its position when a neighbour is unavailable. */
+body{--key:clamp(68px,18vw,77px);--gap:12px;--corner:max(4%,env(safe-area-inset-right));--social:46px}
+aside{
+ position:fixed;bottom:var(--foot);right:var(--corner);
+ display:grid;grid-template-columns:var(--key) var(--key);
+ grid-template-rows:var(--social) repeat(2,var(--key));gap:var(--gap);
+ grid-template-areas:"call roam" "depth knock" "depth dash";align-items:stretch
+}
+aside button{height:100%;width:100%;font-size:12px;line-height:1.1;font-weight:750;align-content:center;gap:2px}
+aside button:focus-visible{outline:3px solid #ffe98c;outline-offset:3px}
+aside svg{width:26px;height:26px}
+#knock{grid-area:knock;position:relative}
+#fast{grid-area:dash;position:relative;border:1.5px solid #c7fff9;background:linear-gradient(160deg,#149fa3,#055968 88%);box-shadow:0 3px 0 #063e52,0 5px 13px #002b404a}
+#fast[data-mode=fast]{background:linear-gradient(#bdfdf0,#4ed6c8);color:#063645}
+#fast svg{stroke-width:2.4}
+#fast:active,#call:active,#roam:active{transform:translateY(2px);filter:brightness(1.2)}
+#depthPad{grid-area:depth;display:grid;grid-template-rows:1fr 1fr;background:linear-gradient(#123e57d9,#06304ac9);border:1px solid #c1f1fbab;border-radius:34px;overflow:hidden;box-shadow:0 4px 15px #06324938;position:relative}
+#depthPad:after{content:"";position:absolute;left:20%;right:20%;top:50%;height:1px;background:#b2f3ec73;pointer-events:none}
+#depthPad button{border-radius:0;border:0;background:none;backdrop-filter:none;box-shadow:none}
+#depthPad svg{color:#b3f9f3}
+#depthPad button.held,#depthPad button:active{background:#27abaea8}
+#down{padding-bottom:4px}
+#up{padding-top:4px}
+#call,#roam{border-radius:25px;display:flex;align-items:center;justify-content:center;gap:4px;background:#0b3949d9;border-color:#9acdd5ce;white-space:nowrap;box-shadow:0 3px 9px #00283b38}
+#call{grid-area:call}
+#call svg{width:19px;height:19px;color:#9effd8}
+#callText{font-size:12px}
+#call[data-ping=yes]{background:#0d695c;border-color:#a4ffdd;box-shadow:0 0 0 3px #95ffdc38}
+#roam{grid-area:roam;font-size:11.5px}
+#stockRow{display:flex;gap:8px;align-items:center;position:fixed;top:calc(var(--top) + 60px);left:5%}
+#score,#sound{position:static}
+#sound{width:40px;height:40px}
+#pad,#plead{left:max(5%,env(safe-area-inset-left))}
+@media(max-width:430px){
+ #location{max-width:32vw;font-size:16px;line-height:1.1}
+ #score{padding:0 9px;gap:6px}
+ #score svg{width:19px}
+ #giftStock{padding-left:7px}
+ #stockRow{gap:6px}
+ #sound{width:37px;height:37px}
+ #pad{width:clamp(100px,30vw,124px);height:clamp(100px,30vw,124px)}
+}
+@media(max-width:366px){
+ body{--gap:9px;--key:66px;--social:44px}
+ #score svg{display:none}
+ #score{gap:7px}
+ #plead{width:107px;bottom:calc(var(--foot) + 118px);font-size:13px}
+ #watch{padding:6px 8px;gap:3px}
+ #location{max-width:28vw}
+ header{gap:7px}
+}
+@media(max-width:699px) and (min-height:581px){
+ #hint,#do{bottom:calc(var(--foot) + var(--social) + 2 * var(--key) + 2 * var(--gap) + 15px)}
+ #notice{top:calc(var(--top) + 169px);max-width:88vw}
+ body:has(#destination:not([hidden])) #notice{top:calc(var(--top) + 215px)}
+}
+@media(max-height:580px){
+ body{--key:60px;--social:42px;--gap:9px;--foot:max(14px,env(safe-area-inset-bottom));--top:max(10px,env(safe-area-inset-top))}
+ #call{gap:2px}
+ #roam,#callText{font-size:11px}
+ #call svg{width:16px;height:16px}
+ #knock svg,aside svg{width:22px;height:22px}
+ #pad{width:98px;height:98px}
+ #plead{left:max(5%,env(safe-area-inset-left));bottom:calc(var(--foot) + 109px);width:107px}
+ #hint,#do{bottom:var(--foot);max-width:44vw;white-space:normal}
+ #destination{right:calc(5% + 98px);top:calc(var(--top) + 95px)}
+ #notice{top:var(--top);max-width:32vw;left:54%;font-size:12px}
+}
+@media(max-height:580px) and (max-width:555px){
+ #hint,#do{bottom:calc(var(--foot) + 191px);max-width:85vw}
+ #notice{top:calc(var(--top) + 149px);max-width:84vw}
+}
+@media(max-width:819px) and (min-width:700px) and (min-height:581px){
+ #notice{top:calc(var(--top) + 70px);max-width:27vw}
+}
+@media(prefers-reduced-motion:reduce){#light:before{animation:none}}
 </style>
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
 <div id="pop" aria-hidden="true"></div>
 <header><div id="dial"><b>N</b><i></i></div><div><div id="location">Ferry Cove</div><div id="depth">Surface</div></div></header>
 <nav><button id="focus" aria-label="Look forward" title="Look forward"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button><button id="chart" aria-label="Bay map"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg></button></nav>
-<button id="score" title="Naughtiness and shell gifts · Open collection"><svg viewBox="0 0 24 24"><path d="M8 20 2 11Q0 7 5 7Q4 3 9 4Q12 0 15 4Q20 3 19 7Q24 7 22 11L16 20Z"/><path d="m5 7 5 11M9 4l2 14M15 4l-2 14m6-11-5 11M7 21h10"/></svg><span><small>Naughtiness</small><b id="pts">0</b></span><span id="giftStock"><small>Shell gifts</small><b id="giftCount" aria-live="polite">0/3</b></span></button>
+<div id="stockRow"><button id="score" title="Naughtiness and shell gifts · Open collection"><svg viewBox="0 0 24 24"><path d="M8 20 2 11Q0 7 5 7Q4 3 9 4Q12 0 15 4Q20 3 19 7Q24 7 22 11L16 20Z"/><path d="m5 7 5 11M9 4l2 14M15 4l-2 14m6-11-5 11M7 21h10"/></svg><span><small>Naughtiness</small><b id="pts">0</b></span><span id="giftStock"><small>Shell gifts</small><b id="giftCount" aria-live="polite">0/3</b></span></button><button id="sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path id="quiet" d="m16 9 6 6m0-6-6 6"/></svg></button></div>
+
 <button id="watch" title="Look at patrol" hidden><svg id="bearing" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 21 21 12 16 3 21Z"/></svg><i></i><i></i><i></i><span id="watchText"></span></button>
 <button id="signal" hidden aria-label="Face the pursuer"></button>
 <div id="zoom"><button id="farther" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="closer" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
-<button id="roam" title="Release followers (R)" hidden>Roam</button>
+
 <button id="plead" aria-label="Plead for forgiveness" hidden><svg viewBox="0 0 24 24"><path d="M12 21C8 17 2 13 2 8A5 5 0 0 1 12 7A5 5 0 0 1 22 8C22 13 16 17 12 21Z"/></svg><span id="pardonText">Plead</span></button>
 <div id="love" hidden aria-hidden="true"><b>♥</b> <b>♥</b> <b>♥</b></div>
-<button id="sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path id="quiet" d="m16 9 6 6m0-6-6 6"/></svg></button>
+
 <div id="pad"><div id="knob"></div></div>
-<aside><button id="knock" title="Knock on something nearby (K)" aria-label="Knock on something nearby"><svg viewBox="0 0 24 24"><path d="M4 17h16M3 21h18M6 12l3-6q1-2 4-1l4 2q2 1 1 4l-2 3H8q-2 0-2-2Z" fill="#ad652a" fill-opacity=".22"/><path d="m9 10 2-2m9 5 2-1M3 12l-2-1m3-3L2 6m18 0 2-2"/></svg>Knock</button><button id="call" title="Call otters within 10 m (C)"><svg viewBox="0 0 24 24"><path d="M3 10q0-5 5-3m8 0q5-2 5 3"/><ellipse cx="12" cy="13.5" rx="9" ry="7.5"/><path d="M8 12h.2M16 12h.2M11 15h2l-1 1Z M5 15l-4-1m4 3-4 1m18-3 4-1m-4 3 4 1"/></svg><span id="callText">Call 10m</span></button><button id="fast" aria-label="Dash and keep swimming faster" title="Dash (Shift)"><svg viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-14 7 7-7 7"/></svg><span id="rate">Dash</span></button><button id="down"><svg viewBox="0 0 24 24"><path d="M2 4q3-3 6 0t6 0t7 0M12 8v13m-6-6 6 6 6-6"/></svg>Dive</button><button id="up"><svg viewBox="0 0 24 24"><path d="M2 20q3-3 6 0t6 0t7 0M12 16V3M6 9l6-6 6 6"/></svg>Float</button></aside>
+<aside aria-label="Swimming controls">
+<button id="call" aria-label="Call otters within 10 m and show directions" title="Call otters within 10 m (C)"><svg viewBox="0 0 24 24"><path d="M3 10q0-5 5-3m8 0q5-2 5 3"/><ellipse cx="12" cy="13.5" rx="9" ry="7.5"/><path d="M8 12h.2M16 12h.2M11 15h2l-1 1Z M5 15l-4-1m4 3-4 1m18-3 4-1m-4 3 4 1"/></svg><span id="callText">Call</span></button>
+<button id="roam" title="Release followers (R)" hidden>Roam</button>
+<div id="depthPad" role="group" aria-label="Hold or slide to change depth"><button id="up"><svg viewBox="0 0 24 24"><path d="M2 20q3-3 6 0t6 0t7 0M12 16V3M6 9l6-6 6 6"/></svg>Float</button><button id="down"><svg viewBox="0 0 24 24"><path d="M2 4q3-3 6 0t6 0t7 0M12 8v13m-6-6 6 6 6-6"/></svg>Dive</button></div>
+<button id="knock" title="Knock on something nearby (K)" aria-label="Knock on something nearby"><svg viewBox="0 0 24 24"><path d="M4 17h16M3 21h18M6 12l3-6q1-2 4-1l4 2q2 1 1 4l-2 3H8q-2 0-2-2Z" fill="#ad652a" fill-opacity=".22"/><path d="m9 10 2-2m9 5 2-1M3 12l-2-1m3-3L2 6m18 0 2-2"/></svg>Knock</button>
+<button id="fast" aria-label="Dash and keep swimming faster" title="Dash (Shift)"><svg viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-14 7 7-7 7"/></svg><span id="rate">Dash</span></button>
+</aside>
 <div id="hint">Hold Dive to find the urchin just below you</div>
 <button id="do" hidden></button><div id="notice" role="status"></div>
 <button id="destination" aria-label="Show tracked location" hidden></button>
@@ -285,10 +368,10 @@ dialog summary{font-size:15px}
 <div id="sounds"></div>
 <p>Swim over an orange shell for 15 collection points. Gather a purple urchin for 10 and crack it at the surface for 40. Collection points are separate from Naughtiness.</p></details>
 <details><summary>Controls</summary>
-<p>Tap <b>Dash</b> or press <b>Shift</b> for a burst of speed. Keep steering to swim at twice your usual speed. Let go to slow down. Dash again when the white ring clears.</p>
+<p>Hold Dive or Rise. Slide between the two to reverse direction. At the surface, tap Float to rest. Tap <b>Dash</b> or press <b>Shift</b> for a burst of speed. Keep steering to swim at twice your usual speed. Let go to slow down. Dash again when the white ring clears.</p>
 <p>Drag to orbit. Pinch, scroll or use + and − to zoom. There are six powerboards. Approach a surfer from the side and use the action prompt to distract them. Take their board within eight seconds to slip away unseen. Swim up to a board to ride it. Jump off or dive to leave it behind.</p>
 <p>Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=24"></script>
+<script type=module src="./bay.js?v=25"></script>
 </html>
