@@ -8,6 +8,7 @@ const ink='#082d42',paper='#fff9e7'
 const paw='<ellipse cx="-5" cy="-1.8" rx="1.8" ry="2.35"/><ellipse cx="-1.9" cy="-4.25" rx="1.8" ry="2.4"/><ellipse cx="1.9" cy="-4.25" rx="1.8" ry="2.4"/><ellipse cx="5" cy="-1.8" rx="1.8" ry="2.35"/><path d="M0 0C4 0 7 6 3.7 6.4Q0 5.4-3.7 6.4C-7 6-4 0 0 0"/>'
 const art={
  you:['You','#1999fa',paper,'<path d="M0-8 7 6 0 3-7 6Z"/>'],
+ backup:['Backup','#aa254b',paper,'<path d="M-7-1H7L4 4H-4Z M-4-2V-5H-1V-7H2V-5H4V-2Z"/><path d="M-6 6Q-3 4 0 6Q3 4 6 6" fill="none" stroke="white" stroke-width="1.3"/><circle cx="6" cy="-5" r="2" fill="#ffda43"/>'],
  patrol:['Patrol','#e74044',paper,'<path d="M-7-1H7L4 4H-4Z M-4-2V-5H-1V-7H2V-5H4V-2Z"/><path d="M-6 6Q-3 4 0 6Q3 4 6 6" fill="none" stroke="white" stroke-width="1.3"/>'],
  diver:['Diver','#ffb74a',ink,'<path d="M-7 -4H5V1Q3 5 0 2L-1 1-2 2Q-6 5-7 1ZM7-6V3Q6 7 0 7V5Q5 5 5 3V-6Z"/><path d="M-5-2H-2V0H-5ZM0-2H3V0H0Z" fill="#ffb74a"/>'],
  board:['Powerboard','#ff7b38',ink,'<path d="M-1 7Q-7-3 0-8Q7-3 1 7Z" transform="rotate(38)" stroke="#fff5dc" stroke-width="1.15"/><path d="M-2 1 3-4-1 2Z" fill="white"/>'],
@@ -78,7 +79,7 @@ function fit(x,y,r,boxes,mini){
 }
 export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  const coast=coastline(),map=$('baymap'),radar=$('chart'),dialog=document.querySelector('dialog')
- const mobile={stone:{name:'Stone'},patrol:{name:'Patrol boat'},diver:{name:'Diver'}}
+ const mobile={backup:{name:'Second patrol'},stone:{name:'Stone'},patrol:{name:'Patrol boat'},diver:{name:'Diver'}}
  for(const [id,o] of Object.entries(mobile))Object.assign(o,{kind:id,id,x:0,z:0,active:false})
  const fleet=moorings.map((spot,i)=>mobile['board'+i]={id:'board'+i,kind:'board',name:spot.name+' board',x:spot.x,z:spot.z,active:true})
  const crew=family.map((o,i)=>({id:'crew'+i,body:o.body,active:true}))
@@ -110,7 +111,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   })
  }
  function targets(mini){
-  const list=[mobile.diver,mobile.patrol,mobile.stone,...fleet].filter(o=>o.active)
+  const list=[mobile.diver,mobile.patrol,mobile.backup,mobile.stone,...fleet].filter(o=>o.active)
   const familiar=crew.slice().sort((a,b)=>range(a)-range(b))
   // Draw a single paw for a family swimming together, and another for wanderers.
   for(const o of familiar)if(!list.some(q=>q.kind===o.kind&&hypot(q.x-o.x,q.z-o.z)<(mini?4.3:8/2**step)))list.push(o)
@@ -147,8 +148,8 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   if(mobile.patrol.active)items.unshift(mobile.patrol)
   for(const o of new Set(items)){
    const pin=o===track,kind=pin&&o.kind==='place'?'goal':o.kind
-   const d=range(o),r=pin?10:kind==='patrol'||kind==='diver'?10:kind==='board'||kind==='bell'?8.6:7.65
-   if(d>13.6&&!pin&&kind!=='patrol'&&kind!=='diver'&&kind!=='stone')continue
+   const d=range(o),r=pin?10:kind==='patrol'||kind==='backup'||kind==='diver'?10:kind==='board'||kind==='bell'?8.6:7.65
+   if(d>13.6&&!pin&&kind!=='patrol'&&kind!=='backup'&&kind!=='diver'&&kind!=='stone')continue
    const k=min(s,(64-r)/max(.001,d)),x=68+(o.x-pos.x)*k,y=68+(o.z-pos.z)*k
    let slot
    if(kind==='patrol'){

@@ -211,6 +211,12 @@ dialog summary{font-size:15px}
 #callText{font-size:11px}
 @media(max-height:580px){#roam{bottom:calc(var(--foot) + 160px);width:56px;font-size:11px;height:35px}}
 @media(max-width:365px){#roam{width:58px;font-size:11px}}
+#ranking{font-size:14px;margin:10px 0 5px}
+#ranking>div:first-child{display:flex;justify-content:space-between}
+#rankNext,#rankNote{color:#ccefea;font-size:12px}
+.track{height:7px;background:#032336;border-radius:8px;margin:7px 0 5px;overflow:hidden}
+#rankFill{background:linear-gradient(90deg,#ffcc60,#ff9466);height:100%;border-radius:inherit}
+#score[data-rank="4"],#score[data-rank="5"]{border-color:#ffbd6a;background:#78354ace}
 </style>
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
 <div id="pop" aria-hidden="true"></div>
@@ -243,7 +249,8 @@ dialog summary{font-size:15px}
 <div id="keyGrid" aria-label="Map key"></div>
 </section>
 <section id="journal">
-<div id="totalN"></div><div id="tally"></div>
+<div id="totalN"></div>
+<div id="ranking"><div><b id="rankName"></b><span id="rankNext"></span></div><div class="track"><div id="rankFill"></div></div><span id="rankNote"></span></div><div id="tally"></div>
 <div id="pack"><span id="pouch"></span><span id="reserve"></span></div>
 <button id="radio">Prank call the patrol · +5</button>
 <details open><summary>Mischief list</summary><ul id="jobs"></ul></details>
@@ -252,7 +259,7 @@ dialog summary{font-size:15px}
 <p>Choose Forage for shells and urchins. Use + to zoom in and drag to explore. Switch to Places for landmarks. Nearby otters swimming together share a paw icon. Tap <b>Call</b> or C to invite locals within the dotted 10 m circle. Tap <b>Roam</b> or R to release your group.</p>
 <p>Swim east from the pier to the Fish Market. The red footbridge leads to the Rescue Station. Approach people at the surface for their action button, or press F. Splash the angler, salute a rescuer or pose for a photo.</p></details>
 <details><summary>Patrol &amp; forgiveness</summary>
-<p>The launch patrols Ferry Cove. A prank call, borrowing the powerboard or a naughty knock starts a chase. The boat speeds up across long distances and slows as it approaches. Tap the distance or the coloured marker to face your pursuer.</p>
+<p>The launch patrols Ferry Cove. A prank call, borrowing the powerboard or a naughty knock starts a chase. At 1,000 Naughtiness a second launch sails from Blue Channel to cut off your escape. A successful plea or shell gift clears both boats. The boat speeds up across long distances and slows as it approaches. Tap the distance or the coloured marker to face your pursuer.</p>
 <p>Dive during a chase and a rescue swimmer follows you. Stay hidden in kelp, put a reef between you or dash out of range until the countdown ends.</p>
 <p>To charm the captain, surface in clear view within 10 m and tap <b>Plead ♡</b>. Underwater, collect orange shells to store up to three gifts. Within 5 m of a diver, use <b>收買</b> or P to offer one for forgiveness.</p>
 <p>If caught, you keep your points but lose your stone. Dash and Knock stay locked until you dive to the turquoise marker and test a replacement. Your chances rise from 33.3% to 66.7%, then 100%.</p>
@@ -264,7 +271,7 @@ dialog summary{font-size:15px}
 <details><summary>Controls</summary>
 <p>Tap <b>Dash</b> or press <b>Shift</b> for a burst of speed. Keep steering to swim at twice your usual speed. Let go to slow down. Dash again when the white ring clears.</p>
 <p>Drag to orbit. Pinch, scroll or use + and − to zoom. There are six powerboards. Approach a surfer from the side and use the action prompt to distract them. Take their board within eight seconds to slip away unseen. Swim up to a board to ride it. Jump off or dive to leave it behind.</p>
-<p>Use WASD to swim, Q/E for depth, Space to float, C to call, F to interact, K to knock and P to plead.</p></details>
+<p>Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=16"></script>
+<script type=module src="./bay.js?v=17"></script>
 </html>

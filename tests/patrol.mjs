@@ -11,7 +11,7 @@ const {Vector3,Group}=await import(new URL('three.js',root))
 // and no graphics, browser or sound hardware.
 class Shape{box(){} ball(){} grid(){} pole(){} mesh(){}}
 const noop=()=>{}
-function fixture(){
+function fixture(points=()=>0){
  const scene=new Group(),markers={},ui={},events=[]
  const $=id=>ui[id]??={style:{},classList:{add:noop},setAttribute(k,v){this[k]=v}}
  function group(parent,x=0,y=0,z=0){
@@ -27,7 +27,7 @@ function fixture(){
  }
  const patrol=harbor({Shape,scene,group,coast,ferryContact:noop,floor:()=>-6,wave:()=>0,$,
   sound:{whistle:noop,bubble:noop},notify:noop,award:(pts,event)=>events.push([pts,event]),
-  marker:key=>(x,z,visible)=>{markers[key]={x,z,visible}}})
+  points,marker:key=>(x,z,visible)=>{markers[key]={x,z,visible}}})
  const p=new Vector3(-2.2,0,7)
  let t=0
  function tick(seconds){
@@ -137,4 +137,28 @@ test('a blocked route never teleports the boat to the other side of the quay',()
  alert()
  for(let i=0;i<120&&!patrol.canPlead;i++)tick(.1)
  assert.ok(patrol.canPlead)
+})
+test('the second launch sails from Blue Channel at 1000 and closes from the other side',()=>{
+ let n=999
+ const {patrol,tick,p,alert,markers,ui,finish}=fixture(()=>n)
+ const wing=patrol.escort.boat.position
+ const mooring=wing.clone()
+ alert();tick(1)
+ assert.ok(!markers.backup.visible&&!patrol.escort.active)
+ assert.ok(wing.equals(mooring))
+ n++
+ const lead=patrol.boat.position
+ for(let i=0;i<44;i++){
+  const last=wing.clone()
+  tick(.1)
+  assert.ok(markers.backup.visible&&patrol.escort.active)
+  assert.ok(last.distanceTo(wing)<=2)
+  assert.ok(lead.distanceTo(wing)>=2.64)
+ }
+ assert.match(ui.watchText.textContent,/×2/)
+ assert.ok(wing.distanceTo(p)<4.5&&lead.distanceTo(p)<4)
+ assert.ok(wing.clone().sub(p).dot(lead.clone().sub(p))<0)
+ finish('cute');tick(.3)
+ assert.ok(!patrol.escort.active&&!patrol.heat)
+ assert.ok(wing.distanceTo(mooring)>10)
 })

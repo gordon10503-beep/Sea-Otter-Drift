@@ -45,11 +45,13 @@ Tap the minimap to open **Places** or **Forage**. Select a name or symbol to tra
 - Dive during a chase and a rescue diver will follow you. The gold diving mask tracks the diver. Hide in kelp, swim behind a reef or dash out of range until the countdown runs out. Within 5 m of the diver, offer a shell with 收買 for forgiveness. Each scallop refills one gift, up to three. Surface to face the boat again.
 - Getting caught costs your stone. Dive to the turquoise marker to find a replacement. The chance of a fit increases from 1/3 to 2/3, then to 100%. Dash and Knock return as soon as you find a fit.
 
-Scores, challenge progress and impact marks are stored locally in the browser.
+Your rank changes at 100, 250, 500, 1,000 and 2,000 Naughtiness. At 1,000 the second launch leaves Blue Channel during chases to approach from the other side. Pleading or offering a shell clears both units.
+
+Scores, challenge progress, gear and impact marks are stored locally in the browser.
 
 ## Project layout
 
-`index.html` contains the controls and map. `bay.js` runs the world, camera, input, animation and rendering. `coast.js` provides shorelines, rock formations and forests. `chart.js` draws the map and tracks waypoints. `otter.js` builds the otters. `surf.js` handles spray, wakes and wave lighting. `harbor.js` contains the patrol and powerboard. `rescue.js` handles the diving pursuit. `waterfront.js` builds the market, bridge, rescue station and people on shore. `islands.js`, `contacts.js`, `marks.js` and `sound.js` handle scenery, collisions, damage and audio.
+`index.html` contains the controls and map. `bay.js` runs the world, camera, input, animation and rendering. `coast.js` provides shorelines, rock formations and forests. `chart.js` draws the map and tracks waypoints. `otter.js` builds the otters. `surf.js` handles spray, wakes and wave lighting. `harbor.js` handles both launches and powerboards. `recovery.js` handles shell gifts and the replacement stone. `rescue.js` handles the diving pursuit. `waterfront.js` builds the market, bridge, rescue station and people on shore. `islands.js`, `contacts.js`, `marks.js` and `sound.js` handle scenery, collisions, damage and audio.
 
 Three.js r170 is bundled in `three.js` under the [MIT license](three-LICENSE.txt). The game uses WebGL 2 where available and includes a lower-detail software renderer.
 

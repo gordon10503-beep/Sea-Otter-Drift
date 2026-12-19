@@ -1,4 +1,4 @@
-import {makeChart} from './chart.js?v=16'
+import {makeChart} from './chart.js?v=17'
 import {restore,inspect,spend,findBed,odds} from './recovery.js'
 import * as sound from './sound.js'
 import * as T from './three.js'
@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2
 import {outerBay,bells,zones} from './islands.js?v=12'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js'
 import {waterfront,moorings} from './waterfront.js?v=16'
-import {harbor,surfboard} from './harbor.js?v=16'
+import {harbor,surfboard} from './harbor.js?v=17'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js'
 import {Surfaces,skin} from './contacts.js'
@@ -680,15 +680,15 @@ function ocean(){
   f+=(.44*exp(-crest*crest*55)+.12*exp(-((crest-.44)**2)*71))*(.77+.23*ripple)
   p[i+1]+=.032*exp(-crest*crest*12)
  }
- if(patrol.boat.visible){
-  let dx=X-patrol.boat.position.x,dz=Z-patrol.boat.position.z
+ for(const cutter of cutters) if(cutter.boat.visible){
+  let dx=X-cutter.boat.position.x,dz=Z-cutter.boat.position.z
   if(dx*dx+dz*dz<64){
-   const a=patrol.boat.rotation.y,side=dx*cos(a)-dz*sin(a),behind=dx*sin(a)+dz*cos(a)
-   const boost=patrol.boost
-   const wake=clamp(1-abs(abs(side)-.4-behind*.29)*(4-boost*1.7))*clamp((behind+.9)*1.2)*clamp(1-behind*(.23-boost*.1))*patrol.wash*(1+.69*boost)
+   const a=cutter.boat.rotation.y,side=dx*cos(a)-dz*sin(a),behind=dx*sin(a)+dz*cos(a)
+   const boost=cutter.boost
+   const wake=clamp(1-abs(abs(side)-.4-behind*.29)*(4-boost*1.7))*clamp((behind+.9)*1.2)*clamp(1-behind*(.23-boost*.1))*cutter.wash*(1+.69*boost)
    f+=wake*(.25+.105*sin(behind*21+time*5));p[i+1]+=.039*wake
    shade*=1-.58*clamp(1.64-hypot(side*1.74,behind*.84))
-   if(patrol.heat)beacon=clamp(1.22-hypot(side*.81,behind*.55))*(.55+.45*sin(time*5+side*32+behind*12))
+   if(cutter.heat||cutter.active)beacon=clamp(1.22-hypot(side*.81,behind*.55))*(.55+.45*sin(time*5+side*32+behind*12))
   }
  }
  if(riding&&r<5){
@@ -845,7 +845,7 @@ function software(){
  mirrorPass=true
  cam.matrixWorldInverse.multiply(flipY)
  fr.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
- pier.traverse(draw);ferry.traverse(draw);patrol.boat.traverseVisible(draw);for(let craft of boards)craft.root.traverseVisible(draw);otter.traverseVisible(draw);for(let friend of family)friend.root.traverseVisible(draw)
+ pier.traverse(draw);ferry.traverse(draw);for(let cutter of cutters)cutter.boat.traverseVisible(draw);for(let craft of boards)craft.root.traverseVisible(draw);otter.traverseVisible(draw);for(let friend of family)friend.root.traverseVisible(draw)
  for(let m of scene.children)if(m.userData.island)draw(m)
  mirrorPass=false
  cam.matrixWorldInverse.multiply(flipY)
@@ -1243,12 +1243,25 @@ try{
  if(Number.isSafeInteger(v?.n)&&v.n>=0)stats.naughty=v.n
  if(Array.isArray(v?.done))for(let k of v.done)progress.add(k)
 }catch{}
+const ranks=[[0,'Puddle pup'],[100,'Pier prankster'],[250,'Board bandit'],[500,'Cove outlaw'],[1000,'Most wanted'],[2000,'Bay legend']]
+function ranking(){
+ const {naughty:n}=stats
+ const at=ranks.findLastIndex(([target])=>n>=target)
+ const [start,title]=ranks[at],next=ranks[at+1]
+ const howMany=x=>x.toLocaleString('en-US')
+ setP('rankName',title)
+ setP('rankNext',next?howMany(n)+' / '+howMany(next[0]):'Top rank')
+ $('rankFill').style.width=(next?100*(n-start)/(next[0]-start):100)+'%'
+ setP('rankNote',n>=1000?'Two patrol boats respond to every chase.':(next[0]===1000?'':'Next · '+next[1]+'   ·   ')+'Second patrol at 1,000')
+ $('score').setAttribute('data-rank',String(at))
+}
 function mischief(n=0,event){
  stats.naughty+=n
  if(event)progress.add(event)
  if(progress.has('hull')&&progress.has('office'))progress.add('paint')
  const found=bells.filter((_,i)=>progress.has('bell'+i)).length
  if(found===bells.length)progress.add('bells')
+ ranking()
  setP('pts',stats.naughty.toLocaleString('en-US'))
  setP('totalN',stats.naughty.toLocaleString('en-US')+' Naughtiness')
  $('jobs').innerHTML=jobs.map(([id,label])=>'<li class="'+(progress.has(id)?'done':'')+'">'+label+(id==='bells'?' · '+found+'/5':'')+'</li>').join('')
@@ -1257,7 +1270,8 @@ function mischief(n=0,event){
 mischief()
 const atlas=makeChart({$,pos,picks,family,notice,callRadius,moorings})
 const mapMarker=atlas.marker
-const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker,onCaught:confiscate})
+const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker,onCaught:confiscate,points:()=>stats.naughty})
+const cutters=[patrol,patrol.escort]
 const stoneMark=mapMarker('stone'),replacement=group(scene)
 {
  const g=new Shape()
@@ -1490,7 +1504,7 @@ function plead(){
  }
  if(pos.y<=-.12){notice('Surface so the patrol can see you.');return}
  if(!patrol.canPlead){
-  notice(patrol.boat.position.distanceTo(pos)>10.5?'Let the patrol come within 10 m.':'Swim into view so the captain can see you.')
+  notice(patrol.focus.position.distanceTo(pos)>10.5?'Let the patrol come within 10 m.':'Swim into view so the captain can see you.')
   return
  }
  faceUntil=0
