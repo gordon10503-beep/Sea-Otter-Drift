@@ -1659,10 +1659,15 @@ function chooseTap(){
  function consider(h,bias=0){
   if(!h)return
   let delta=h.point.clone().sub(pos),d=delta.length(),f=delta.dot(front)/(d||1)
-  if(d>1.32||h.pal&&f<-.08)return
+  if(d>1.32)return
   const rank=d+.26*(1-f)+bias
   if(rank<best){best=rank;hit=h}
  }
+ // Sample the entire reach in the swimming direction. Especially useful
+ // alongside the ferry when a fitting or a swimmer is closer to the nose.
+ const reach=pos.clone().addScaledVector(front,.8)
+ consider(ferryContact(probe,1.33),-.31)
+ consider(contact(reach,.6),-.14)
  consider(contact(probe,1.24))
  consider(contact(pos,1.08))
  if(abs(pos.z-deck)<3.4){
@@ -1683,7 +1688,19 @@ function chooseTap(){
    consider({kind:'fish',point:member.point.clone(),school:f},-.28)
   }
  }
- for(let o of family)if(o.root.visible)consider(nearestPal(o,probe),.04)
+ // A friendly boop is a fallback, never a competitor to a physical prop.
+ if(hit)return hit
+ let bestAim=.92
+ for(const o of family){
+  if(!o.root.visible)continue
+  const delta=o.body.clone().sub(pos),d=delta.length()
+  if(d>1.27||d<.06)continue
+  const aim=delta.dot(front)/d
+  if(aim<=bestAim)continue
+  const pal=nearestPal(o,probe)
+  if(pal.point.distanceToSquared(pos)>.84**2)continue
+  bestAim=aim;hit=pal
+ }
  if(hit)return hit
  let point=pos.clone().addScaledVector(front,.57)
  const kind=pos.y<-.38?'bubble':'water'
@@ -1773,7 +1790,7 @@ function answer(q){
  if(q.item)q.item.patAt=time
  if(kind==='wood'||kind==='office'||kind==='hull'||kind==='tire')port.startle(q.point,time)
  if(first){soundsFound.add(kind);journal()}
- const naughty={hull:25,office:18,wood:8,ladder:8,tire:6,fish:5,patrol:20,otter:4,bell:12,wreck:9,kelp:3}[kind]
+ const naughty={hull:25,office:18,wood:8,ladder:8,tire:6,fish:5,patrol:20,bell:12,wreck:9,kelp:3}[kind]
  if(naughty){
   let event=kind
   if(kind==='bell'){
@@ -1915,6 +1932,7 @@ function poseActivity(){
   pebble.rotateX(.096-.22*hit)
  }
  hold(grip)
+ if(q?.pal)pebble.visible=false
  shellChips.forEach((m,j)=>{
   let age=t-1.91
   m.visible=crack&&age>0&&age<.44
