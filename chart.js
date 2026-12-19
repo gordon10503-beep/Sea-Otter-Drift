@@ -1,7 +1,8 @@
+import {LIMIT,passages} from './world.js'
 // Both maps use north-up world coordinates. The symbols keep a constant screen
 // size at every scale, including when a tracked object is beyond the radar rim.
-import {isles,shore} from './coast.js'
-import {bells} from './islands.js?v=12'
+import {isles,shore} from './coast.js?v=23'
+import {bells} from './islands.js?v=23'
 const {sin,cos,PI,abs,min,max,hypot,round}=Math
 const clamp=(v,a,b)=>min(b,max(a,v)),fmt=x=>Math.round(x*10)/10
 const ink='#082d42',paper='#fff9e7'
@@ -37,10 +38,12 @@ const places=[
  ['Coral Lagoon',36,49,39,58],['Wreck Reef',-36,52,-41,59],
  ['Bell Point',4,-60,4,-74],['Blue Channel',8,34,12,34],
  ['Canal Bridge',23,-13,23,-16],['Ticket Office',-8,-4,-11,-9],
- ['Ferry Cove',-2,7,-1,10],['Pilot Tug',-16,3,-16,3],['Bait Shed',11,13,11,13]
-].map(([name,x,z,lx,lz],i)=>({name,x,z,lx,lz,id:'place'+i,kind:'place',local:i>=12}))
+ ['Ferry Cove',-2,7,-1,10],['Pilot Tug',-16,3,-16,3],['Bait Shed',11,13,11,13],
+ ...passages.map(([name,x,z])=>[name,x,z,x*1.04,z*1.075])
+].map(([name,x,z,lx,lz],i)=>({name,x,z,lx,lz,id:'place'+i,kind:'place',local:i>=12&&i<17}))
 function coastline(){
- let content=''
+ let content='<path d="M-5 -96h10M-6 -95v-2M6 -95v-2" stroke="#ff8e64" stroke-width="1.4"/><path d="M-99 0h10" stroke="#e4dcbc" stroke-dasharray="1 .6" stroke-width="2.5"/>'
+ for(const [x,z] of [[89,-8],[97,1],[86,9]])content+=dot(x,z,1.19,'#dff9fd')
  for(const isle of isles){
   const [a,b]=isle
   let d=''
@@ -93,7 +96,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  const use=(k,x,y,r=11,a=0)=>'<use href="#sprite-'+k+'" transform="translate('+fmt(x)+' '+fmt(y)+') rotate('+fmt(a)+') scale('+fmt(r/11)+')"/>'
  const ring=()=>'<circle cx="68" cy="68" r="66" stroke="#d5ffff" stroke-opacity=".64" stroke-width="1.1" fill="none"/><path d="M63 3H73L68 8Z" fill="white"/><text x="68" y="19" font-size="12" text-anchor="middle" fill="white" stroke="'+ink+'" stroke-width="2.7" paint-order="stroke">N</text>'
  const icons=Object.keys(art).map(k=>'<g id="sprite-'+k+'">'+badge(k)+'</g>').join('')
- const world='<circle r="80" fill="#166579" stroke="#83c6c9" stroke-dasharray="1.1 1" stroke-width=".55"/>'+coast
+ const world='<circle r="'+LIMIT+'" fill="#166579" stroke="#83c6c9" stroke-dasharray="1.1 1" stroke-width=".55"/>'+coast
  radar.innerHTML='<svg viewBox="0 0 136 136" aria-hidden="true"><defs>'+icons+'</defs><g id="closeLand">'+world+'</g><circle cx="68" cy="68" r="'+(callRadius*3.98)+'" fill="none" stroke="#aaf8d19e" stroke-width=".8" stroke-dasharray="2 4"/><g id="nearby"></g>'+ring()+'</svg>'
  $('keyGrid').innerHTML=Object.entries(art).filter(([k])=>k!=='goal').map(([k,[title]])=>'<span><svg viewBox="-12 -12 24 24" aria-hidden="true">'+badge(k)+'</svg>'+title+'</span>').join('')
  // Keep live positions separate from the paused, zoomable chart.
@@ -215,9 +218,9 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   const markup=leaders+marks+use('you',68,68,11.7,view)+echoes(time)
   if(previous!==markup){$('nearby').innerHTML=markup;previous=markup}
  }
- const scale=()=>2.25*2**step
+ const scale=()=>181/LIMIT*2**step
  function bounds(){
-  const lim=step?86-200/scale():0
+  const lim=step?LIMIT+6-200/scale():0
   centerX=clamp(centerX,-lim,lim);centerZ=clamp(centerZ,-lim,lim)
  }
  const dx=x=>200+(x-centerX)*scale(),dy=z=>200+(z-centerZ)*scale()
@@ -227,7 +230,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   let links='',labels='',pins=''
   const base='<g transform="translate('+dx(0)+' '+dy(0)+') scale('+s+')">'+world+'</g>'
   let grid=''
-  for(let i=-80;i<=80;i+=20)grid+='M'+dx(i)+' 0v400M0 '+dy(i)+'h400'
+  for(let i=-LIMIT;i<=LIMIT;i+=20)grid+='M'+dx(i)+' 0v400M0 '+dy(i)+'h400'
   const inside=(x,y)=>x>0&&y>0&&x<400&&y<400
   if(inside(px,py))boxes.push([px,py,12,12])
   const targetsHere=targets(false)
@@ -249,7 +252,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
    const x=dx(o.x),y=dy(o.z)
    if(!inside(x,y))continue
    let u=step?x:dx(o.lx),v=step?y-19:dy(o.lz)
-   const w=o.name.length*3.87+8
+   const w=o.name.length*(step?3.87:3.38)+7
    u=clamp(u,w+3,397-w);v=clamp(v,14,386)
    let best=Infinity,bx=u,by=v
    for(const ny of [v,v-24,v+24,v-48,v+48,v-72,v+72]){
@@ -265,14 +268,14 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
    boxes.push([u,v,w,11])
    const active=track===o
    links+=line(u,v,x,y,active?'#ffd362':'#91c2c4',1.21)+dot(x,y,2.8,active?'#ffe076':paper)
-   labels+=group(o.id,'<rect x="'+(u-w)+'" y="'+(v-11)+'" width="'+(w*2)+'" height="22" rx="8" fill="'+(active?'#ffda77':'#082f43')+'" fill-opacity=".94"/><text x="'+u+'" y="'+(v+4.6)+'" font-size="13.7" fill="'+(active?ink:paper)+'">'+o.name+'</text>')
+   labels+=group(o.id,'<rect x="'+(u-w)+'" y="'+(v-11)+'" width="'+(w*2)+'" height="22" rx="8" fill="'+(active?'#ffda77':'#082f43')+'" fill-opacity=".94"/><text x="'+u+'" y="'+(v+4.6)+'" font-size="'+(step?13.7:12)+'" fill="'+(active?ink:paper)+'">'+o.name+'</text>')
   }
   for(const o of targetsHere)if(o.kind==='bell'||o.item)mark(o)
   if(track)links+='<path d="M'+px+' '+py+'L'+dx(track.x)+' '+dy(track.z)+'" stroke="#fff5ae" stroke-width="1.8" stroke-dasharray="4 4"/>'
   if(inside(px,py))pins+=symbol('you',px,py,12.35,view)
   map.innerHTML=base+stroke(grid,'#dafbff23',.8)+links+labels+pins+'<path fill="#fa745d" d="M24 12 31 33 24 29 17 33Z" stroke="#fff" stroke-width="1.4"/><text x="24" y="49" font-size="14" fill="white">N</text>'
   map.setAttribute('data-zoom',String(step))
-  $('mapPlus').disabled=step===2;$('mapMinus').disabled=step===0
+  $('mapPlus').disabled=step===3;$('mapMinus').disabled=step===0
   $('mapHome').textContent=step?'Recenter':'Find me'
   $('places').setAttribute('aria-pressed',String(mode==='places'))
   $('otters').setAttribute('aria-pressed',String(mode==='otters'))
@@ -283,7 +286,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   centerX=pos.x;centerZ=pos.z;redraw()
  }
  function zoom(by){
-  step=clamp(step+by,0,2)
+  step=clamp(step+by,0,3)
   if(step===1&&by===1){
    centerX=track?.x??pos.x;centerZ=track?.z??pos.z
   }

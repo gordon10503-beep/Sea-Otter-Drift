@@ -1,4 +1,5 @@
-import {rescueSwimmer} from './rescue.js?v=13'
+import {LIMIT} from './world.js'
+import {rescueSwimmer} from './rescue.js?v=23'
 import {Vector3} from './three.js'
 const V=(...v)=>new Vector3(...v)
 const {sin,cos,PI,atan2,min,max,abs,hypot}=Math
@@ -11,7 +12,7 @@ function waterways(coast,ferryContact,floor,other){
   (x-other.x)**2+(z-other.z)**2<2.79**2
  const test=V(),cells=new Map()
  function open(x,z,pad=0){
-  if(x*x+z*z>78.55**2||floor(x,z)>-1.02)return false
+  if(x*x+z*z>(LIMIT-1.45)**2||floor(x,z)>-1.02)return false
   test.set(x,0,z)
   return !coast.nearest(test,1.4+pad)&&!ferryContact(test,1.43+pad)
  }
@@ -76,7 +77,7 @@ function waterways(coast,ferryContact,floor,other){
   let best=null,score=Infinity
   const start={x:Math.round(a.x),z:Math.round(a.z),cost:0,rank:0,parent:null}
   push(start)
-  for(let i=0;queue.length&&i<5200;i++){
+  for(let i=0;queue.length&&i<10000;i++){
    const q=pop()
    if(q!==start&&q.cost>costs.get(q.x*256+q.z))continue
    const d=hypot(p.x-q.x,p.z-q.z)

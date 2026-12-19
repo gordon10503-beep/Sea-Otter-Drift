@@ -1,13 +1,14 @@
-import {makeChart} from './chart.js?v=21'
-import {restore,inspect,spend,findBed,odds} from './recovery.js'
+import {LIMIT} from './world.js'
+import {makeChart} from './chart.js?v=23'
+import {restore,inspect,spend,findBed,odds} from './recovery.js?v=23'
 import * as sound from './sound.js'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
-import {outerBay,bells,zones} from './islands.js?v=12'
-import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=18'
-import {waterfront,moorings} from './waterfront.js?v=16'
-import {harbor,surfboard} from './harbor.js?v=21'
+import {outerBay,bells,zones} from './islands.js?v=23'
+import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=23'
+import {waterfront,moorings} from './waterfront.js?v=23'
+import {harbor,surfboard} from './harbor.js?v=23'
 import {oldHarbour} from './secrets.js'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js'
@@ -17,7 +18,7 @@ let seed=3432
 const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
 const canvas=$('world'),sky=$('sky'),sc=sky.getContext('2d'),gl=canvas.getContext('webgl2',{alpha:true,antialias:true}),cpu=gl?null:canvas.getContext('2d')
 const gpu=gl?new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true}):null
-const scene=new T.Scene(),cam=new T.PerspectiveCamera(52,1,.035,235)
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(52,1,.035,323)
 // Layer 1 is below the tide line and never appears in the mirror pass.
 cam.layers.enable(1)
 let W,H,frame,zbuf,time=0,under=false,lensKick=0,baseFov=51
@@ -488,7 +489,7 @@ isles.forEach((isle,i)=>nature.grove(isle,i))
 }
 s=new Shape()
 for(let j=0;j<2;j++)s.grid(340,4,(u,v,i,k)=>{
- let a=tau*u,r=110+j*29+sin(a*9)*9
+ let a=tau*u,r=LIMIT+30+j*29+sin(a*9)*9
  let h=15+sin(a*7+j)*5+2*sin(a*19)+1.42*sin(a*32+2.5*j)+.71*sin(a*51)+rand()*1.24+7*j
  return [r*sin(a),-4+v*h,r*cos(a),tint(j?0x8ba6bd:0x558689,.77+.22*v+rand()*.1)]
 })
@@ -517,7 +518,7 @@ for(let x=-50;x<50;x+=10)for(let z=-50;z<50;z+=10){
  coast.add(s,'rock',sandEnd)
  s.mesh().userData.bottom=true
 }
-outerBay({Shape,coast,floor,tint,nature,beam,hoop,T,seabed})
+const outer=outerBay({Shape,coast,floor,tint,nature,beam,hoop,T,seabed})
 const relics=oldHarbour({Shape,coast,beam,hoop,floor,V,button:$('salvage')})
 const port=waterfront({Shape,group,scene,coast,tint,beam,hoop,T})
 // Scenery uses a separate seed so kelp and wildlife remain in their familiar places.
@@ -589,7 +590,11 @@ const sites=[
  [23,-19,0],[29,18,1],[-18,-22,0],[5,32,0],[24,7,0],[-25,-18,1],
  [-44,-16,1],[-46,-23,0],[-38,-26,0],[47,-29,0],[53,-18,1],[60,-19,0],
  [34,51,1],[35,46,0],[39,46,0],[28,44,1],[-38,56,1],[-33,49,0],[-42,41,1],
- [-2,-59,0],[11,-60,1],[8,-49,0],[-55,18,0],[16,66,1],[61,18,1]
+ [-2,-59,0],[11,-60,1],[8,-49,0],[-55,18,0],[16,66,1],[61,18,1],
+ [0,-94,0],[-6,-91,1],[2,-100,0],[-3,-104,1],[2,-107,0],
+ [86,-1,0],[93,-5,1],[95,5,0],[99,0,1],[103,3,0],
+ [1,92,0],[1,96,1],[2,99,0],[-5,94,1],[-1,106,0],
+ [-88,1,0],[-93,4,1],[-91,-3,0],[-96,-2,1],[-95,6,0]
 ]
 const purple=urchin(.125),peach=scallop()
 // Only scale the wild specimens. The gift and the urchin in the paws
@@ -635,12 +640,19 @@ for(let [x,z,type] of sites){
 // Water grid uses fine ripples near the animal and coarser swells at the horizon.
 // Cache the real depth at half-metre intervals. Both renderers use the same
 // contours and colours, including the pale sandbanks and the deep channel.
-const depths=new Float32Array(365*365)
-for(let j=0;j<365;j++)for(let i=0;i<365;i++)depths[j*365+i]=-floor(i*.5-91,j*.5-91)
+// Lazily cache the local half-metre cells instead of evaluating the
+// full bathymetry out to the horizon on every page load.
+const reach=LIMIT+12,stride=4*reach+1
+const depths=new Float32Array(stride*stride).fill(NaN)
+function depthAt(k,i,j){
+ const d=depths[k]
+ return d===d?d:(depths[k]=-floor(i*.5-reach,j*.5-reach))
+}
 function bottomDepth(x,z){
- if(abs(x)>90||abs(z)>90)return 9
- let u=(x+91)*2,v=(z+91)*2,i=u|0,j=v|0,k=j*365+i
- return mix(mix(depths[k],depths[k+1],u-i),mix(depths[k+365],depths[k+366],u-i),v-j)
+ if(abs(x)>=reach||abs(z)>=reach)return 9
+ const u=(x+reach)*2,v=(z+reach)*2,i=u|0,j=v|0,k=j*stride+i
+ return mix(mix(depthAt(k,i,j),depthAt(k+1,i+1,j),u-i),
+  mix(depthAt(k+stride,i,j+1),depthAt(k+stride+1,i+1,j+1),u-i),v-j)
 }
 // A long offshore swell, two crossing capillary trains and a light crosswind.
 const wave=(x,z)=>.021*sin(1.97*x+1.22*z+time*1.59)+.013*sin(3.6*z-2.3*x+time*2.46)+.006*sin(6.84*x+4.83*z-time*3.27)+(.014+.019*clamp((abs(x)+abs(z)-22)/32))*sin(.41*x+.52*z-time*1.12)
@@ -994,7 +1006,7 @@ function contact(p,r){
 }
 function resolve(p,pad){
  const radius=hypot(p.x,p.z)
- if(radius>80){p.x*=80/radius;p.z*=80/radius}
+ if(radius>LIMIT){p.x*=LIMIT/radius;p.z*=LIMIT/radius}
  for(const isle of isles){
   const [a,b,r]=isle,x=p.x-a,z=p.z-b,k=hypot(x,z)
   if(k>r*1.46+pad)continue
@@ -1048,8 +1060,12 @@ const family=[
  [-7.2,-3.6,.95],[-6.6,-2.5,.52],[7,-4,.9],[14,5,.95],
  [20,2,.88],[20.6,3.2,.54],[23,-9,.9],[31,-7,.83],
  [-18,4,.88],[-16.9,4.4,.54],[4,18,.9],[5.25,18.5,.56],
- [-11,-20,.92],[8,-30,.95],[-30,-29,.81],[-23,40,.9],
- [8,39,.94],[8.9,40,.51],[49,25,.96],[-51,19,.92]
+ [-11,-20,.92],[8,-30,.95],[-30,-29,.81],[-24,45,.9],
+ [8,39,.94],[8.9,40,.51],[49,25,.96],[-51,19,.92],
+ [-3,-90,.94],[-2,-89,.54],[5,-102,.87],
+ [88,3,.88],[89,3.5,.6],[102,-4,.9],
+ [3,88,.92],[4,89,.57],[-3,96,.85],
+ [-90,-4,.88],[-89,-4,.59],[-98,3,.9]
 ].map(([x,z,size],i)=>{
  const side=i%2?1:-1
  const root=otter.clone(),src=[],dst=[]
@@ -2035,6 +2051,7 @@ function showBurst(){
 // centre of the whole school is some distance away.
 function wildlife(){
  nature.detail(cam.position)
+ outer.spin(time)
  port.update(time,pos,callTime)
  for(let item of picks)if(item.patAt){
   let t=time-item.patAt

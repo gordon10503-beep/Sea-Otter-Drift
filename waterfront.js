@@ -7,7 +7,9 @@ export const moorings=[
  {name:'Rescue',x:28.25,z:-10.03,paint:0xf94551,owner:[28.25,1.09,-12.51]},
  {name:'Village',x:-46.58,z:-22,paint:0x6ca2f7,owner:[-48.7,.71,-22,Math.PI/2]},
  {name:'Lagoon',x:37,z:41.4,paint:0xf77bb8,owner:[37,.36,38.9],raft:true},
- {name:'Arch',x:59,z:-13.6,paint:0x90e678,owner:[59,.36,-16.1],raft:true}
+ {name:'Arch',x:59,z:-13.6,paint:0x90e678,owner:[59,.36,-16.1],raft:true},
+ {name:'Strait',x:7,z:-89,paint:0xf65b35,owner:[7,.36,-91.5],raft:true},
+ {name:'Keys',x:-6,z:87,paint:0x36c99f,owner:[-6,.36,84.5],raft:true}
 ]
 export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
  const {sin,cos,PI,abs,hypot}=Math

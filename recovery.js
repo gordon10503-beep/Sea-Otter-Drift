@@ -1,3 +1,4 @@
+import {LIMIT} from './world.js'
 // The recovery state is deliberately smaller than the scene. A refresh can't
 // restore confiscated gear, refill shell gifts or reset a failed stone search.
 export function restore(saved,earned){
@@ -26,7 +27,7 @@ export function findBed(pos,trial,floor,clear,start=Math.random()*6.283185){
   const a=start+2.399963*j
   const r=(trial?5:14)+j%4+Math.floor(j/64)*2
   const x=pos.x+r*Math.cos(a),z=pos.z+r*Math.sin(a),y=floor(x,z)
-  if(Math.hypot(x,z)>77||y> -2||!clear(x,y,z))continue
+  if(Math.hypot(x,z)>LIMIT-3||y> -2||!clear(x,y,z))continue
   return {x,y,z}
  }
  throw new Error('No clear seabed for a replacement stone')

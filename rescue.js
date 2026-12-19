@@ -1,3 +1,4 @@
+import {LIMIT} from './world.js'
 // The rescue swimmer has a separate 3-D route below the launch.
 // Local -Z points out of the mask. All distances use the same metres as the otter.
 import {Vector3} from './three.js'
@@ -76,7 +77,7 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
  const lens=V(),aim=V(),mouth=V(),point=V(),test=V()
  let yaw=0,pitch=0,breath=0,stuck=0
  function clear(q,r){
-  return q.y<=-.38&&q.y>floor(q.x,q.z)+r&&hypot(q.x,q.z)<80.9&&!coast.nearest(q,r)&&!ferryContact(q,r)
+  return q.y<=-.38&&q.y>floor(q.x,q.z)+r&&hypot(q.x,q.z)<LIMIT+.9&&!coast.nearest(q,r)&&!ferryContact(q,r)
  }
  function line(target){
   const steps=Math.ceil(p.distanceTo(target)/.26)

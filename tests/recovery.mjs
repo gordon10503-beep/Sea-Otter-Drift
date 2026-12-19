@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 const root=new URL(existsSync(new URL('../dist/recovery.js',import.meta.url))?'../dist/':'../',import.meta.url)
+const {LIMIT}=await import(new URL('world.js',root))
 const {restore,inspect,spend,findBed}=await import(new URL('recovery.js',root))
 test('the first third succeeds, the next stone has two thirds odds, then a guaranteed fit',()=>{
  for(const [roll,want] of [[.32,1],[.34,2],[.66,2],[.67,3],[.999,3]]){
@@ -20,9 +21,9 @@ test('a saved empty pouch stays empty even after 30 lifetime collections',()=>{
 })
 test('a stone search near the boundary stays within swimming range',()=>{
  for(let a=0;a<6.28;a+=.17){
-  const p={x:80*Math.cos(a),z:80*Math.sin(a)}
+  const p={x:LIMIT*Math.cos(a),z:LIMIT*Math.sin(a)}
   const target=findBed(p,0,()=>-6,()=>true,a)
-  assert.ok(Math.hypot(target.x,target.z)<=77)
+  assert.ok(Math.hypot(target.x,target.z)<=LIMIT-3)
   assert.ok(Math.hypot(target.x-p.x,target.z-p.z)>13.99)
  }
 })

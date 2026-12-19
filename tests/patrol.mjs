@@ -4,6 +4,7 @@ import {existsSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 const root=new URL(existsSync(new URL('../dist/harbor.js',import.meta.url))?'../dist/':'../',import.meta.url)
+const {LIMIT}=await import(new URL('world.js',root))
 const {harbor}=await import(new URL('harbor.js',root))
 const {Vector3,Group}=await import(new URL('three.js',root))
 
@@ -42,7 +43,7 @@ function fixture(points=()=>0){
    assert.equal(markers.patrol.x,b.position.x)
    assert.equal(markers.patrol.z,b.position.z)
    assert.ok(!coast.nearest(b.position,1.31))
-   assert.ok(b.position.length()<80)
+   assert.ok(b.position.length()<LIMIT)
   }
  }
  function alert(a=0){
@@ -68,12 +69,12 @@ test('boat and watch stay active across launch, forgiveness and re-dispatch',()=
  assert.ok(patrol.canPlead)
 })
 test('dispatch stays in navigable water beside a seawall and at the map limits',()=>{
- for(const [x,z] of [[11,-11.2],[4,-23],[76,1],[-77,0],[0,-78],[0,78]]){
+ for(const [x,z] of [[11,-11.2],[4,-23],[76,1],[-77,0],[0,-78],[0,78],[LIMIT-2,0],[0,2-LIMIT],[2-LIMIT,0],[0,LIMIT-2]]){
   for(let j=0;j<12;j++){
    const {p,tick,patrol,alert}=fixture()
    p.set(x,0,z)
    alert(j*Math.PI/6)
-   for(let i=0;i<30&&!patrol.canPlead;i++)tick(.5)
+   for(let i=0;i<42&&!patrol.canPlead;i++)tick(.5)
    assert.ok(patrol.canPlead,'missed dispatch at '+[x,z,j])
   }
  }

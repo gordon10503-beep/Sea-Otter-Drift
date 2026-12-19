@@ -1,8 +1,10 @@
-import {isles} from './coast.js'
+import {LIMIT,passages} from './world.js'
+import {isles} from './coast.js?v=23'
 // The distant coast and its traffic are built from metres in the same
 // coordinate system as the ferry. The new destinations have their own RNG.
 export const bells=[[-45.7,-18],[54,-15],[33,48],[-31,50],[4,-59]]
 export const zones=[
+ ...passages.map(([name,x,z,r])=>[x,z,r,name]),
  [23,-16.4,5.47,'Canal Bridge'],[11.65,-15.35,8.9,'Fish Market'],[31,-15.8,8.1,'Rescue Station'],
  [-52,-20,20,'Gull Village'],[54,-22,20,'Sun Arch'],[36,49,23,'Coral Lagoon'],
  [-36,52,19,'Wreck Reef'],[4,-60,16,'Bell Point']
@@ -18,10 +20,10 @@ export function outerBay({Shape,coast,floor,tint,nature,beam,hoop,T,seabed}){
   if(k==='rock'||k==='reef'||k===null)m.userData.relief=true
   return m
  }
- for(let x=-90;x<90;x+=10)for(let z=-90;z<90;z+=10){
-  if(x>=-50&&x<50&&z>=-50&&z<50||hypot(x+5,z+5)>91)continue
+ for(let x=-LIMIT-10;x<LIMIT+10;x+=10)for(let z=-LIMIT-10;z<LIMIT+10;z+=10){
+  if(x>=-50&&x<50&&z>=-50&&z<50||hypot(x+5,z+5)>LIMIT+11)continue
   let g=new Shape()
-  const n=isles.some(([a,b,r])=>hypot(x+5-a,z+5-b)<r+8)?24:6
+  const n=isles.some(([a,b,r])=>hypot(x+5-a,z+5-b)<r+8)?(hypot(x,z)>81?18:24):5
   g.grid(n,n,(s,t)=>{
    const X=x+s*10,Z=z+t*10,Y=floor(X,Z)
    return [X,Y,Z,seabed(X,Z,Y,tint)]
@@ -127,4 +129,109 @@ export function outerBay({Shape,coast,floor,tint,nature,beam,hoop,T,seabed}){
   for(let side of [-1,1])beam(g,[x+side*.31,.4,z],[x+.078*side,1.57,z],.036,0xee4c21)
   put(g,'bell')
  }
+ // Lantern Strait. Tall, sea-worn vermilion gates frame an open passage.
+ const vermilion=0xc84824,gold=0xf8b852,black=0x273337
+ g=new Shape()
+ for(const d of [-1,1]){
+  const x=d*4.32
+  g.pole(x,-2.83,-96,.89,6.61,slate,.69,12)
+  g.pole(x,3.51,-96,.47,6.73,vermilion,.4,14)
+  for(const z of [-97.3,-94.7]){
+   g.pole(x,-1.6,z,.29,7.86,vermilion,.223,12)
+   g.pole(x,.21,z,.306,.97,black)
+  }
+  g.box(x,1.92,-96,.412,.37,4.67,vermilion)
+  for(const y of [.66,5.72,6.46])g.pole(x,y,-96,.511,.17,black)
+  beam(g,[d*2.45,5.521,-96],[d*9.52,5.521,-96.52],.046,black)
+  beam(g,[d*5.9,6.734,-96],[d*9.52,5.521,-96.52],.032,black)
+  for(let j=0;j<5;j++){
+   const X=d*(2.6+j*1.69),Z=-96-j*.126
+   beam(g,[X,5.521,Z],[X,4.92,Z],.03,black)
+   g.ball(X,4.56,Z,.279,.415,.279,j%2?0xff7042:0xffd37d,0,0,0,9)
+   for(const y of [4.26,4.85])g.pole(X,y,Z,.195,.09,black)
+  }
+ }
+ g.box(0,5.49,-96,12.7,.406,.441,vermilion)
+ g.box(0,6.07,-96,.89,1.4,.43,gold)
+ g.box(0,6.11,-95.76,.69,1.19,.08,black)
+ for(let j=0;j<20;j++){
+  const x=(j-9.5)*.704,k=x/7.04
+  const y=6.59+.56*k**4
+  g.box(x,y,-96,.747,.424,.72,vermilion,0,k**3*.31)
+  g.box(x,y+.29,-96,.752,.23,.99,black,0,k**3*.31)
+ }
+ put(g,'wood')
+ // Windward Point. Only the towers reach the sea. The rotors always
+ // clear the highest wave and the patrol cabin.
+ const rotors=[]
+ for(const [x,z,height] of [[89,-8,11],[97,1,14],[86,9,10]]){
+  g=new Shape()
+  g.pole(x,-2.9,z,1.07,7.93,slate,.74,13)
+  g.pole(x,.77,z,.785,1.69,gold,.73,13)
+  g.pole(x,(height+1.38)*.5,z,.52,height-1.38,0xe2eeea,.247,12)
+  for(let i=0;i<8;i++)g.box(x-.78,.26+i*.28,z,.085,.05,.33,black)
+  g.pole(x,1.62,z,.96,.146,black,.96,16)
+  g.ball(x,height,z,.58,.514,1.018,white,0,0,0,11)
+  g.pole(x,height+.532,z-.19,.084,.205,vermilion)
+  put(g,'office')
+  const blades=new Shape()
+  for(let j=0;j<3;j++){
+   const a=j*PI*2/3
+   blades.grid(14,4,(u,v)=>{
+    const h=height*(.03+u*.4),w=(.122+.26*sin(u*PI)**.86)*(v-.5)+.49*u*u
+    return [cos(a)*h-sin(a)*w,sin(a)*h+cos(a)*w,.095*sin(v*PI),u>.89?vermilion:v<.22?0xb8d1d1:0xfffcf1]
+   })
+  }
+  blades.ball(0,0,0,.35,.35,.49,0xe4ebe9)
+  const rotor=put(blades,null)
+  rotor.position.set(x,height,z+.97)
+  rotors.push(rotor)
+ }
+ // A trio of small sailing dinghies tied up in the lee of the keys.
+ for(const [x,z,c] of [[-6,96,0x20a0a5],[4,97,0xff6745],[9,90,0xf8bf48]]){
+  g=new Shape()
+  g.grid(32,5,(u,v)=>{
+   const a=u*2*PI,k=.42+.58*v
+   return [x+.87*cos(a)*k,-.52+1.092*v+.21*sin(a)**4,z+2.32*sin(a)*k,v>.84?white:c]
+  })
+  g.ball(x,.44,z,.83,.12,2.23,0xb97644,0,0,0,14)
+  g.pole(x,3,z,.041,5.26,white)
+  beam(g,[x,1.11,z],[x+1.24,1.11,z+1.32],.051,slate)
+  g.grid(9,12,(u,v)=>{
+   const spread=(1-v)*u
+   return [x+spread*1.24+.45*sin(u*PI)*(1-v),1.15+4.35*v,z+spread*1.32,v>.74||v<.13?c:0xfff2d4]
+  })
+  g.tri([x-.06,5.12,z],[x-.06,1.31,z],[x-.97,1.19,z-1.75],white)
+  g.tri([x,5.5,z],[x,5.22,z],[x+.68,5.37,z],c)
+  put(g,'wreck')
+ }
+ // Whale Fall. A curved spine, paired ribs with space to swim between,
+ // jawbones and tube sponges. Each piece follows the local seabed.
+ const ivory=0xe2d5ad
+ g=new Shape()
+ for(let i=0;i<27;i++){
+  const x=-99+i*.427,z=.52*sin(i*.193),y=floor(x,z)+.34
+  const r=.255+.066*sin(i*.189)
+  g.ball(x,y,z,r,r*.96,r,ivory,0,0,0,8)
+  if(i<4||i>17)continue
+  const span=.82+1.18*sin((i-2)*.18)
+  for(const side of [-1,1]){
+   let p=[x,y,z]
+   for(let j=1;j<=8;j++){
+    const a=j*.305,q=[x-.31*j/8,y+span*(1-cos(a)),z+side*span*sin(a)]
+    beam(g,p,q,.102-j*.005,ivory);p=q
+   }
+  }
+ }
+ for(const d of [-1,1]){
+  let y=floor(-99,0)+.38
+  g.ball(-99.42,y,d*.658,.97,.62,.57,ivory,0,0,0,9)
+  beam(g,[-99.47,y,d*1.1],[-102.63,y+.31,d*.19],.147,ivory)
+  for(let j=0;j<21;j++){
+   const x=-101+10.75*rnd(),z=d*(1.52+rnd()*1.73),h=.36+rnd()*.68
+   g.pole(x,floor(x,z)+h*.4,z,.056,h,j%2?0xe17640:0xe8ad57,.137,7)
+  }
+ }
+ put(g,'reef').userData.submerged=true
+ return {spin(t){rotors.forEach((m,i)=>{m.rotation.z=i*1.2+t*(.64+i*.12)})}}
 }
