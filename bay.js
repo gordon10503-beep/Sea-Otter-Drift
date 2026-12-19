@@ -1054,18 +1054,9 @@ const family=[
  [-2.85,5.68,.49],[-1.49,4.78,.91],[-.85,4.28,.60],
  [-43,-22,.97],[-43.8,-21,.57],[50,-17,.9],[13,4,.58],
  [34,45,.96],[35.4,45,.55],[-32,45,.92],[5,-54,.61],[-12,13,.87],
- // Small groups along the pier approaches, through the kelp and across
- // the channel. A pup placed after an adult stays close while roaming.
- [3.2,7.1,.94],[4.25,7.5,.55],[-8.6,5.7,.86],[-8.9,6.8,.53],
- [-7.2,-3.6,.95],[-6.6,-2.5,.52],[7,-4,.9],[14,5,.95],
- [20,2,.88],[20.6,3.2,.54],[23,-9,.9],[31,-7,.83],
- [-18,4,.88],[-16.9,4.4,.54],[4,18,.9],[5.25,18.5,.56],
- [-11,-20,.92],[8,-30,.95],[-30,-29,.81],[-24,45,.9],
- [8,39,.94],[8.9,40,.51],[49,25,.96],[-51,19,.92],
- [-3,-90,.94],[-2,-89,.54],[5,-102,.87],
- [88,3,.88],[89,3.5,.6],[102,-4,.9],
- [3,88,.92],[4,89,.57],[-3,96,.85],
- [-90,-4,.88],[-89,-4,.59],[-98,3,.9]
+ // Three independent harbour swimmers and one resident at each outer stop.
+ [-7.2,-3.6,.95],[7,-4,.9],[23,-9,.9],
+ [-3,-90,.94],[88,3,.88],[3,88,.92],[-90,-4,.88]
 ].map(([x,z,size],i)=>{
  const side=i%2?1:-1
  const root=otter.clone(),src=[],dst=[]
@@ -2125,10 +2116,10 @@ function update(dt,pose=true){
   pardon.hidden=!!sequence
   pardon.setAttribute('data-ready',gear.gifts&&patrol.canGift(pos)?'yes':'no')
  }
- const caption=barter?'收買 · '+gear.gifts+'/3':'Plead'
+ const caption=barter?'Bribe · '+gear.gifts+'/3':'Plead'
  if($('pardonText').textContent!==caption){
   setP('pardonText',caption)
-  pardon.setAttribute('aria-label',barter?'Offer one shell to the diver 收買':'Plead for forgiveness 賣萌')
+  pardon.setAttribute('aria-label',barter?'Bribe the diver with one shell':'Plead for forgiveness')
   pardon.setAttribute('data-gift',String(barter))
  }
  crossCanal()
