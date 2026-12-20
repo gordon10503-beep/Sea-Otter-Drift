@@ -247,7 +247,9 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
    pins+=group(o.id,halo+dot(a,b,r+2,'transparent')+symbol(o.kind,a,b,r))
   }
   for(const o of targetsHere)if(o.kind!=='bell'&&!o.item)mark(o)
-  if(mode==='places')for(const o of places){
+  // Give each outer label space in its own compass quadrant first.
+  const labelsInOrder=step?places:[...places.slice(-passages.length),...places.slice(0,-passages.length)]
+  if(mode==='places')for(const o of labelsInOrder){
    if(!step&&o.local)continue
    const x=dx(o.x),y=dy(o.z)
    if(!inside(x,y))continue
@@ -255,10 +257,10 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
    const w=o.name.length*(step?3.87:3.38)+7
    u=clamp(u,w+3,397-w);v=clamp(v,14,386)
    let best=Infinity,bx=u,by=v
-   for(const ny of [v,v-24,v+24,v-48,v+48,v-72,v+72]){
+   for(const ny of [v,v-24,v+24,v-48,v+48,v-72,v+72,v-96,v+96,v-120,v+120]){
     if(ny<13||ny>387)continue
     for(let nx=w+3;nx<397-w;nx+=3){
-     const score=hypot(nx-u,ny-v)+.3*hypot(nx-x,ny-y)
+     const score=hypot(nx-u,ny-v)+.3*hypot(nx-x,ny-y)+(abs(x-200)>110&&(nx-200)*(x-200)<0?400:0)
      if(score>=best||boxes.some(([a,b,hw,hh])=>abs(a-nx)<hw+w+1&&abs(b-ny)<hh+12))continue
      best=score;bx=nx;by=ny
     }

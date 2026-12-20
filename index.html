@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=28">
+<link rel="modulepreload" href="./bay.js?v=29">
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#1a8399;color:white;font:600 14px system-ui,sans-serif;overflow:hidden;--glass:#092d426b;--rim:1px solid #fff8;--top:max(20px,env(safe-area-inset-top));--foot:max(26px,env(safe-area-inset-bottom))}
@@ -240,7 +240,7 @@ aside{
  position:fixed;bottom:var(--foot);right:var(--corner);
  display:grid;grid-template-columns:var(--key) var(--key);
  grid-template-rows:var(--social) repeat(2,var(--key));gap:var(--gap);
- grid-template-areas:"call roam" "depth dash" "depth knock";align-items:stretch
+ grid-template-areas:"call roam" "dash knock" "depth depth";align-items:stretch
 }
 aside button{height:100%;width:100%;font-size:12px;line-height:1.1;font-weight:750;align-content:center;gap:2px}
 aside button:focus-visible{outline:3px solid #ffe98c;outline-offset:3px}
@@ -250,13 +250,13 @@ aside svg{width:26px;height:26px}
 #fast[data-mode=fast]{background:linear-gradient(#bdfdf0,#4ed6c8);color:#063645}
 #fast svg{stroke-width:2.4}
 #fast:active,#call:active,#roam:active{transform:translateY(2px);filter:brightness(1.2)}
-#depthPad{grid-area:depth;display:grid;grid-template-rows:1fr 1fr;background:linear-gradient(#123e57d9,#06304ac9);border:1px solid #c1f1fbab;border-radius:34px;overflow:hidden;box-shadow:0 4px 15px #06324938;position:relative}
-#depthPad:after{content:"";position:absolute;left:20%;right:20%;top:50%;height:1px;background:#b2f3ec73;pointer-events:none}
+#depthPad{grid-area:depth;display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(#123e57d9,#06304ac9);border:1px solid #c1f1fbab;border-radius:34px;overflow:hidden;box-shadow:0 4px 15px #06324938;position:relative}
+#depthPad:after{content:"";position:absolute;top:19%;bottom:19%;left:50%;width:1px;background:#b2f3ec73;pointer-events:none}
 #depthPad button{border-radius:0;border:0;background:none;backdrop-filter:none;box-shadow:none}
 #depthPad svg{color:#b3f9f3}
 #depthPad button.held,#depthPad button:active{background:#27abaea8}
-#down{padding-bottom:4px}
-#up{padding-top:4px}
+#down{padding-right:4px}
+#up{padding-left:4px}
 #call,#roam{border-radius:25px;display:flex;align-items:center;justify-content:center;gap:4px;background:#0b3949d9;border-color:#9acdd5ce;white-space:nowrap;box-shadow:0 3px 9px #00283b38}
 #call{grid-area:call}
 #call svg{width:19px;height:19px;color:#9effd8}
@@ -376,5 +376,5 @@ aside svg{width:26px;height:26px}
 <p>Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=28"></script>
+<script type=module src="./bay.js?v=29"></script>
 </html>

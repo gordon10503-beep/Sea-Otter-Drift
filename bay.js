@@ -1,5 +1,5 @@
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=23'
+import {makeChart} from './chart.js?v=29'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
 import * as sound from './sound.js'
 import * as T from './three.js'
@@ -1050,10 +1050,10 @@ for(const id of ['up','down']){
  button.onpointermove=e=>{
   if(depthTouch!==e.pointerId)return
   const pad=$('depthPad').getBoundingClientRect()
-  const delta=e.clientY-pad.y-pad.height*.5
+  const delta=e.clientX-pad.x-pad.width*.5
   if(Math.abs(delta)<5)return
   const next=delta<0?'up':'down'
-  if(next!==id||keys.up||keys.down)if(!keys[next])setDepth(next)
+  if(!keys[next]&&(next!==id||keys.up||keys.down))setDepth(next)
  }
  button.onpointerup=button.onpointercancel=button.onlostpointercapture=endDepth
 }
