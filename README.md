@@ -43,7 +43,7 @@ There are 19 other sea otters, including the pup that starts beside you. **Call*
 
 Each follower adds 2% swim speed, up to 10%. Friends within 8 m slow pursuing boats and divers by 3% each, up to 12%. See your active bonuses in the map journal. Each new friend has a 15% chance of offering a shell on their first invitation. Releasing and calling the same friend preserves the first result.
 
-The camera widens as more friends join. Drag to orbit, or zoom manually to keep your preferred distance. Tap the crosshair to restore automatic framing. Friends spread out, make short dives and swim at different depths underwater.
+Open **Bay map → Camera** to tune look sensitivity (60% by default) and pinch or scroll sensitivity (75%). Both range from 20% to 120% of the original sensitivity. Toggle smoothing, automatic Float and patrol turns, group zoom and the dash field of view effect. Settings are saved in this browser. The camera widens as more friends join by default. Drag to orbit, or zoom manually to keep your preferred distance. Tap the crosshair to restore automatic framing. Friends spread out, make short dives and swim at different depths underwater.
 
 ## What to try
 

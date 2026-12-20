@@ -1,0 +1,44 @@
+import {existsSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import test from 'node:test'
+const root=new URL(existsSync(new URL('../dist/camera.js',import.meta.url))?'../dist/':'../',import.meta.url)
+const {gestures,preferences,defaults}=await import(new URL('camera.js',root))
+
+function fixture(options={}){
+ let turn=0,tilt=0,zoom=0
+ const g=gestures({...defaults,...options},(a,b)=>{turn+=a;tilt+=b},n=>zoom+=n)
+ const move=(id,x,y=0,type='pointermove')=>g.move({pointerId:id,clientX:x,clientY:y,type})
+ return {...g,move,down:(id,x)=>move(id,x,0,'pointerdown'),read:()=>[turn,tilt,zoom]}
+}
+test('settings survive reload with safe bounds and tolerate missing or damaged storage',()=>{
+ assert.deepEqual(preferences('bad'),defaults)
+ const prefs=preferences('{"look":12,"pinch":999,"fx":false,"smooth":"false"}')
+ assert.deepEqual(prefs,{...defaults,look:20,pinch:120,fx:false})
+ assert.deepEqual(preferences(JSON.stringify(prefs)),prefs)
+})
+test('tap jitter, interrupted drag and stale events do not rotate',()=>{
+ const g=fixture()
+ g.down(1,10);g.move(1,13);g.tick(.02)
+ assert.deepEqual(g.read(),[0,0,0])
+ g.move(1,60);g.reset();g.move(1,500);g.tick(.02)
+ assert.deepEqual(g.read(),[0,0,0])
+})
+test('pinch changes zoom only, even across finger crossings and lift',()=>{
+ const g=fixture()
+ g.down(1,0);g.down(2,100);g.move(2,120)
+ const z=g.read()[2]
+ assert.ok(Math.abs(z-.75*Math.log(100/120))<1e-8)
+ g.move(2,2);g.move(2,-15);g.end({pointerId:2});g.move(1,2);g.tick(.02)
+ assert.deepEqual(g.read(),[0,0,z])
+})
+test('drag is consistent across frame rates, with bounded motion after a spike',()=>{
+ for(const fps of [20,60,120]){
+  const g=fixture()
+  g.down(1,0);g.move(1,80,20)
+  for(let i=0;i<fps;i++)g.tick(1/fps)
+  const [turn,tilt]=g.read()
+  assert.ok(Math.abs(turn+.432)<.0002&&Math.abs(tilt-.072)<.0002)
+  g.move(1,2000);g.tick(1/fps)
+  assert.ok(Math.abs(turn-g.read()[0])<=9/fps+.0001)
+ }
+})

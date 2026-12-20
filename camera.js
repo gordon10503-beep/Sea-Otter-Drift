@@ -1,0 +1,57 @@
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
+export const defaults={look:60,pinch:75,smooth:true,turns:false,groupZoom:true,fx:true}
+export function preferences(raw){
+ const settings={...defaults}
+ try{
+  const saved=JSON.parse(raw)
+  for(const key in defaults){
+   const v=saved?.[key]
+   if(typeof v!==typeof defaults[key])continue
+   settings[key]=typeof v==='boolean'?v:clamp(Math.round(v),20,120)
+  }
+ }catch{}
+ return settings
+}
+
+// Track only pointers that started on the water. Taps and pinches don't
+// take over the current orbit, and releasing a pinch starts a fresh drag.
+export function gestures(settings,rotate,zoom){
+ const fingers=new Map()
+ let dragging=false,x=0,y=0
+ function reset(){fingers.clear();dragging=false;x=y=0}
+ function end(e){
+  if(fingers.delete(e.pointerId))dragging=false
+ }
+ function move(e){
+  const id=e.pointerId,b=[e.clientX,e.clientY]
+  if(e.type==='pointerdown'){
+   if(fingers.size<2){fingers.set(id,b);dragging=false;x=y=0}
+   return
+  }
+  const a=fingers.get(id)
+  if(!a)return
+  const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)
+  if(fingers.size===2){
+   const p=[...fingers.values()].find(v=>v!==a)
+   fingers.set(id,b)
+   const before=Math.hypot(p[0]-a[0],p[1]-a[1]),after=Math.hypot(p[0]-b[0],p[1]-b[1])
+   if(Math.min(before,after)>32&&d>0)zoom(clamp(Math.log(before/after),-.22,.22)*settings.pinch/100)
+   return
+  }
+  if(!dragging&&d<4)return
+  fingers.set(id,b)
+  dragging=true
+  const gain=settings.look/100*Math.min(1,90/Math.max(1,d))
+  x=clamp(x-dx*.009*gain,-1.25,1.25)
+  y=clamp(y+dy*.006*gain,-.85,.85)
+ }
+ function tick(dt){
+  if(!x&&!y)return
+  const fraction=settings.smooth?1-Math.exp(-dt*24):1
+  const k=Math.min(fraction,dt*9/Math.hypot(x,y))
+  rotate(x*k,y*k)
+  x*=1-k;y*=1-k
+  if(Math.abs(x)+Math.abs(y)<.0001)x=y=0
+ }
+ return {move,end,reset,tick}
+}

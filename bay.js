@@ -1,3 +1,4 @@
+import {preferences,defaults,gestures} from './camera.js?v=34'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=33'
 import {LIMIT} from './world.js'
 import {makeChart} from './chart.js?v=33'
@@ -985,7 +986,7 @@ function software(){
  scene.traverseVisible(draw);cpu.putImageData(frame,0,0)
 }
 let pos=V(-2.2,0,7),yaw=2.61,orbit=0,pitch=.229,zoom=2.56,speed=0,stick=[0,0],keys={},last=0
-const vel=V(),touches=new Map(),dialog=document.querySelector('dialog')
+const vel=V(),dialog=document.querySelector('dialog')
 let manual=false,autoFrame=true,frameScale=1,aimZoom=zoom,zoomPress=0,faceUntil=0
 function changeZoom(step){
  if(autoFrame){aimZoom=zoom;autoFrame=false;frameScale=1}
@@ -1002,7 +1003,7 @@ function rest(){
  if(pos.y<-.1||sequence)return
  stopSprint()
  if(riding)dismount()
- if(manual){showPose=0}else if(!floating){oldView=[orbit,pitch];showPose=1}else showPose=-1
+ if(manual||!prefs.turns){showPose=0}else if(!floating){oldView=[orbit,pitch];showPose=1}else showPose=-1
  floating=!floating;hint()
 }
 function hint(){guide=false;$('hint').style.opacity=0}
@@ -1059,19 +1060,42 @@ for(const id of ['up','down']){
  }
  button.onpointerup=button.onpointercancel=button.onlostpointercapture=endDepth
 }
-bind(canvas,e=>{
+const cameraKey='otter-camera-v1'
+let prefs=preferences()
+try{prefs=preferences(localStorage.getItem(cameraKey))}catch{}
+const drag=gestures(prefs,(dx,dy)=>{
  manual=true;showPose=0;faceUntil=0
- let a=touches.get(e.pointerId),b=[e.clientX,e.clientY]
- touches.set(e.pointerId,b)
- if(!a)return
- if(touches.size>1){
- let p=[...touches.values()].find(i=>i!==b)
- changeZoom(Math.log((hypot(p[0]-a[0],p[1]-a[1])+1)/(hypot(p[0]-b[0],p[1]-b[1])+1)))
- }else{orbit-=(b[0]-a[0])*.009;pitch=clamp(pitch+(b[1]-a[1])*.006,-1.548,1.548)}
-},e=>touches.delete(e.pointerId))
-canvas.onwheel=e=>{e.preventDefault();changeZoom(clamp(e.deltaY*.0016,-.42,.42))}
-$('focus').onclick=()=>{manual=false;autoFrame=true;showPose=0;faceUntil=0;orbit=yaw;pitch=.27;aimZoom=2.93;hint()}
-$('chart').onclick=()=>{clearControls();setP('radio',patrol.heat?'Face the pursuer':'Prank call the patrol · +5');dialog.showModal();atlas.open();hint()}
+ orbit+=dx;pitch=clamp(pitch+dy,-1.548,1.548)
+},changeZoom)
+bind(canvas,drag.move,drag.end)
+canvas.onpointerup=drag.end
+canvas.onpointercancel=()=>drag.reset()
+canvas.onwheel=e=>{
+ e.preventDefault()
+ const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
+ changeZoom(clamp(pixels*.0016,-.42,.42)*prefs.pinch/100)
+}
+function syncCamera(save){
+ for(const key in defaults){
+  const el=$(key)
+  if(typeof prefs[key]==='boolean')el.checked=prefs[key]
+  else{el.value=prefs[key];$(key+'Value').textContent=prefs[key]+'%'}
+ }
+ if(save)try{localStorage.setItem(cameraKey,JSON.stringify(prefs))}catch{}
+}
+for(const key in defaults){
+ const el=$(key)
+ el.oninput=()=>{
+  prefs[key]=el.type==='checkbox'?el.checked:Number(el.value)
+  if(!prefs.turns)showPose=0
+  if(key==='groupZoom'&&prefs.groupZoom)autoFrame=true
+  syncCamera(true)
+ }
+}
+$('cameraReset').onclick=()=>{Object.assign(prefs,defaults);autoFrame=true;showPose=0;syncCamera(true)}
+syncCamera(false)
+$('focus').onclick=()=>{drag.reset();manual=false;autoFrame=true;showPose=0;faceUntil=0;orbit=yaw;pitch=.27;aimZoom=2.93;hint()}
+$('chart').onclick=()=>{clearControls();setP('radio',patrol.heat?'Face the pursuer':'Prank call the patrol · +5');dialog.showModal();atlas.open();dialog.scrollTop=0;hint()}
 $('close').onclick=()=>dialog.close()
 $('score').onclick=$('chart').onclick
 $('destination').onclick=$('chart').onclick
@@ -1079,7 +1103,7 @@ onkeydown=e=>{if(!dialog.open){if(!e.repeat&&e.key.toLowerCase()==='c')summon();
 onkeyup=e=>keys[e.key.toLowerCase()]=false
 function clearControls(){
  repeatSeam=null;depthTouch=null
- keys={};stick=[0,0];zoomPress=0;touches.clear()
+ keys={};stick=[0,0];zoomPress=0;drag.reset()
  $('knob').style.transform=''
  for(let id of ['up','down'])$(id).classList.remove('held')
  stopSprint()
@@ -1686,7 +1710,7 @@ function pursuitHUD(){
  el.setAttribute('data-dive',String(dive))
  if(patrol.dispatches!==lastSignal){
   lastSignal=patrol.dispatches
-  if(!onScreen&&sequence?.type==='tap'&&!manual)lookAtPatrol()
+  if(prefs.turns&&!onScreen&&sequence?.type==='tap'&&!manual)lookAtPatrol()
  }
 }
 const boards=moorings.map((spot,id)=>surfboard({Shape,group,scene,marker:mapMarker,spot,id}))
@@ -2315,9 +2339,11 @@ function wildlife(){
   P.needsUpdate=true
  })
 }
+let tiltBias=0,arm=0,detour=0,clearTime=0,framing=1
 function update(dt,pose=true){
  if(pinging&&time-callTime>=8){pinging=false;$('call').setAttribute('data-ping','no')}
  relics.update(time,surf,sound)
+ drag.tick(dt)
  if(faceUntil>time){
   const b=patrol.focus.position,range=hypot(pos.x-b.x,pos.z-b.z)
   // A slight three-quarter view keeps the mask visible past the otter.
@@ -2330,7 +2356,7 @@ function update(dt,pose=true){
  }
  const zoomDir=zoomPress+(keys['-']?1:0)-(keys['+']||keys['=']?1:0)
  if(zoomDir)changeZoom(dt*zoomDir*1.33)
- const frameTarget=autoFrame?groupFrame(followers,cam.aspect):1
+ const frameTarget=autoFrame&&prefs.groupZoom?groupFrame(followers,cam.aspect):1
  frameScale=mix(frameScale,frameTarget,1-exp(-dt*2.36))
  zoom=mix(zoom,min(14,aimZoom*frameScale),1-exp(-dt*13))
  ferry.position.y=sin(time*.74)*.069;ferry.rotation.z=.012*sin(time)
@@ -2364,7 +2390,7 @@ function update(dt,pose=true){
  dashIndicator()
  tickActivity(dt)
  if(input.x||input.z||input.y<0||dashing){
- if(floating&&!manual)pitch=min(.29,pitch)
+ if(floating&&!manual&&prefs.turns)pitch=min(.29,pitch)
  floating=false;showPose=0
  }
  roll=clamp(roll+(floating?1:-1)*dt*1.16)
@@ -2462,11 +2488,15 @@ function update(dt,pose=true){
  tail.rotation.y=(.089+.119*effort)*sin(beat-.85)-.42*bank*swim
  // Keep the lens on the same side of the surface as the swimmer.
  let target=pos.clone();target.y+=(riding?.34:.206)+bob*.4-.18*clamp(-pos.y/2)
- let angle=pitch+(!manual?.21*clamp(-pos.y/2.2)+min(.156,(frameScale-1)*.18):0)
- if(!manual&&pos.y>-.42&&byDeck(pos.x,pos.z))angle=min(angle,.15)
+ let bias=!manual?.21*clamp(-pos.y/2.2)+min(.156,(frameScale-1)*.18):0
+ if(!manual&&pos.y>-.42&&byDeck(pos.x,pos.z))bias=min(bias,.15-pitch)
+ tiltBias=mix(tiltBias,bias,1-exp(-dt*9))
+ const angle=clamp(pitch+tiltBias,-1.548,1.548)
  let offset=V(sin(orbit)*cos(angle),sin(angle),cos(orbit)*cos(angle))
  let side=abs(sin(yaw-orbit))
- let dist=manual||!autoFrame?zoom:zoom*max(1,(.38+.48*side)/max(.34,cam.aspect)/1.12/frameScale)
+ let factor=manual||!autoFrame?1:max(1,(.38+.48*side)/max(.34,cam.aspect)/1.12/frameScale)
+ framing=mix(framing,factor,1-exp(-dt*7))
+ let dist=zoom*framing
  // Shorten the boom at real geometry. At a wall, swing to a free angle
  // rather than leaving the lens inside the snout or a swimming companion.
  function freeLength(dir,want){
@@ -2480,23 +2510,28 @@ function update(dt,pose=true){
   return want
  }
  let desired=min(14,dist)
- dist=freeLength(offset,desired)
- if(dist<.99){
-  let best=dist,dir=offset
-  for(let delta of [.47,-.47,.96,-.96,1.48,-1.48,2.1,-2.1,PI]){
+ const straight=freeLength(offset,desired)
+ // Keep the same escape side near a wall. Wait for clearance before
+ // returning, and check the intermediate angle on every physics step.
+ if(straight<.99){
+  clearTime=0
+  const sign=detour<0?-1:1
+  let best=straight,goal=0
+  for(const turn of [.48,-.48,.96,-.96,1.48,-1.48,2.1,-2.1,PI]){
+   if(detour&&turn<0)continue
+   const delta=sign*turn
    const alt=V(sin(orbit+delta)*cos(angle),sin(angle),cos(orbit+delta)*cos(angle))
-   let d=freeLength(alt,min(desired,1.23))
-   if(d>best+.025){dir=alt;best=d}
+   const d=freeLength(alt,min(desired,1.23))
+   if(d>best+.025){goal=delta;best=d}
    if(best>=1.06)break
   }
-  if(best<.87){
-   for(let y of [1,-1]){
-    let alt=V(0,y,0),d=freeLength(alt,1.08)
-    if(d>best){dir=alt;best=d}
-   }
-  }
-  offset=dir;dist=best
- }
+  detour+=clamp(goal-detour,-dt*3.6,dt*3.6)
+ }else if((clearTime+=dt)>.16)detour-=clamp(detour,-dt*2.8,dt*2.8)
+ if(detour)offset.set(sin(orbit+detour)*cos(angle),sin(angle),cos(orbit+detour)*cos(angle))
+ const safe=detour?freeLength(offset,desired):straight
+ // Retract immediately to avoid clipping. Ease back out after a post passes.
+ arm=arm?min(safe,mix(arm,safe,1-exp(-dt*6))):safe
+ dist=arm
  cam.position.copy(target).addScaledVector(offset,dist)
  if(!manual){
  let fraction=clamp((-pos.y-.06)/.91)
@@ -2506,7 +2541,7 @@ function update(dt,pose=true){
  }else if(abs(cam.position.y)<.045)cam.position.y=cam.position.y<0?-.045:.045
  if(contact(cam.position,.072))cam.position.copy(target).addScaledVector(offset,dist)
  // A small, damped change in field of view keeps the user's zoom and orbit intact.
- const widen=reduceMotion?.matches?0:kick*4.7+clamp(speed-1)*.87
+ const widen=!prefs.fx||reduceMotion?.matches?0:kick*4.7+clamp(speed-1)*.87
  lensKick=mix(lensKick,widen,1-exp(-dt*(widen>lensKick?24:6)))
  if(abs(cam.fov-baseFov-lensKick)>.01){
   cam.fov=baseFov+lensKick;cam.updateProjectionMatrix()

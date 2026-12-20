@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=33">
+<link rel="modulepreload" href="./bay.js?v=34">
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#1a8399;color:white;font:600 14px system-ui,sans-serif;overflow:hidden;--glass:#092d426b;--rim:1px solid #fff8;--top:max(20px,env(safe-area-inset-top));--foot:max(26px,env(safe-area-inset-bottom))}
@@ -310,6 +310,17 @@ aside svg{width:26px;height:26px}
  #notice{top:calc(var(--top) + 70px);max-width:27vw}
 }
 @media(prefers-reduced-motion:reduce){#light:before{animation:none}}
+#cameraOptions{margin:0;border:0;padding:0}
+#cameraOptions summary{position:absolute;right:64px;top:14px;line-height:36px;padding:0 13px;list-style:none;border:var(--rim);border-radius:22px;background:#092f46}
+#cameraOptions summary::-webkit-details-marker{display:none}
+#cameraOptions[open] summary{background:#9df2db;color:#073946}
+#cameraPanel{margin-top:15px;padding:12px 16px;background:#052c40a8;border-radius:16px;display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
+#cameraPanel label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;min-height:38px;cursor:pointer}
+#cameraPanel input{accent-color:#8cead5;cursor:pointer;width:21px;height:21px;margin:0}
+#cameraPanel input[type=range]{width:100%;height:34px;touch-action:none}
+#cameraPanel span{color:#98f4df;font-variant-numeric:tabular-nums}
+#cameraPanel button{position:static;width:auto;height:36px;padding:0 14px;justify-self:start;font:inherit}
+@media(max-width:560px){#cameraPanel{grid-template-columns:1fr;gap:2px}#cameraOptions summary{top:11px;right:58px}}
 </style>
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
 <div id="pop" aria-hidden="true"></div>
@@ -338,6 +349,16 @@ aside svg{width:26px;height:26px}
 <dialog aria-labelledby="mapTitle">
 <button id="close" aria-label="Close map">✕</button>
 <h2 id="mapTitle">Bay map</h2>
+<details id="cameraOptions"><summary>Camera</summary>
+<div id="cameraPanel">
+<label>Look sensitivity <span id="lookValue"></span><input id="look" type="range" min="20" max="120" step="1"></label>
+<label>Pinch &amp; scroll <span id="pinchValue"></span><input id="pinch" type="range" min="20" max="120" step="1"></label>
+<label>Smooth dragging<input type="checkbox" id="smooth"></label>
+<label>Auto-turn for Float &amp; patrol<input type="checkbox" id="turns"></label>
+<label>Zoom out for friends<input type="checkbox" id="groupZoom"></label>
+<label>Dash field of view effect<input type="checkbox" id="fx"></label>
+<button id="cameraReset">Restore defaults</button>
+</div></details>
 <div id="pages">
 <section id="atlas">
 <div id="mapTools">
@@ -372,10 +393,10 @@ aside svg{width:26px;height:26px}
 <div id="sounds"></div>
 <p>Swim over an orange shell for 15 collection points. Gather a purple urchin for 10 and crack it at the surface for 40. Collection points are separate from Naughtiness.</p></details>
 <details><summary>Controls</summary>
-<p>The camera eases back for bigger groups. Zoom manually to keep your own framing. Tap the crosshair to restore auto zoom. Hold Dive or Rise. Slide between the two to reverse direction. At the surface, tap Float to rest. Tap <b>Dash</b> or press <b>Shift</b> for a burst of speed. Keep steering to swim at twice your usual speed. Let go to slow down. Dash again when the white ring clears.</p>
+<p>Open Camera at the top of the map to adjust sensitivity, smoothing, automatic turns, group zoom and dash effects. At 100% the camera uses the original sensitivity. Zoom manually to keep your own framing. Tap the crosshair to restore auto zoom. Hold Dive or Rise. Slide between the two to reverse direction. At the surface, tap Float to rest. Tap <b>Dash</b> or press <b>Shift</b> for a burst of speed. Keep steering to swim at twice your usual speed. Let go to slow down. Dash again when the white ring clears.</p>
 <p>Drag to orbit. Pinch, scroll or use + and − to zoom. There are six powerboards. Approach a surfer from the side and use the action prompt to distract them. Take their board within eight seconds to slip away unseen. Swim up to a board to ride it. Jump off or dive to leave it behind.</p>
 <p>Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=33"></script>
+<script type=module src="./bay.js?v=34"></script>
 </html>
