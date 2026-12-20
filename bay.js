@@ -1102,7 +1102,7 @@ $('destination').onclick=$('chart').onclick
 onkeydown=e=>{if(!dialog.open){if(!e.repeat&&e.key.toLowerCase()==='c')summon();if(!e.repeat&&e.key.toLowerCase()==='r')releaseFamily();if(!e.repeat&&e.key.toLowerCase()==='p')plead();if(!e.repeat&&e.key.toLowerCase()==='f')perform();if(!e.repeat&&e.key.toLowerCase()==='k')knockAnywhere();if(e.key==='Shift'&&!e.repeat)boost();if(e.key===' '&&!e.repeat){e.preventDefault();rest()}keys[e.key.toLowerCase()]=true;hint()}}
 onkeyup=e=>keys[e.key.toLowerCase()]=false
 function clearControls(){
- repeatSeam=null;depthTouch=null
+ knockPointer=null;depthTouch=null
  keys={};stick=[0,0];zoomPress=0;drag.reset()
  $('knob').style.transform=''
  for(let id of ['up','down'])$(id).classList.remove('held')
@@ -1401,7 +1401,7 @@ function inviteHelpers(q){
 }
 function workPose(o,job,t,pose){
  const distance=job?o.body.distanceTo(job.dock):Infinity
- const weight=job?ease((.48-distance)/.31)*ease((t-.12)/.39)*ease((tapEnd-t)/.17):0
+ const weight=job?ease((.48-distance)/.31)*ease((t-.12)/.39)*ease((tapEnd-(sequence?.recovery??0))/.17):0
  if(weight>0){
   const strike=pulse(t,job.beat,.084)
   o.root.rotation.x+=weight*(.95-.17*strike)
@@ -1640,7 +1640,7 @@ function newStone(){
 }
 function confiscate(){
  stopSprint();dismount()
- sequence=null;hold(0)
+ knockPointer=null;sequence=null;hold(0)
  gear.missing=true;gear.trial=0
  newStone()
  notice('Caught! Dash and Knock locked. Dive to the turquoise stone.',4)
@@ -1965,7 +1965,7 @@ function beginTap(hit){
  vel.set(0,0,0)
  hint()
 }
-let repeatSeam=null
+let knockPointer=null
 function knockAnywhere(){
  if(dialog.open||sequence||gear.missing)return
  if(riding)dismount()
@@ -1976,12 +1976,12 @@ const knockButton=$('knock')
 const pressKnock=knockButton.onpointerdown
 knockButton.onpointerdown=e=>{
  pressKnock(e)
- if(e.button===0&&sequence?.seam){
+ if(e.button===0&&sequence?.type==='tap'&&knockPointer===null){
   knockButton.setPointerCapture(e.pointerId)
-  repeatSeam=sequence.seam
+  knockPointer=e.pointerId
  }
 }
-knockButton.onpointerup=knockButton.onpointercancel=knockButton.onlostpointercapture=()=>{repeatSeam=null}
+knockButton.onpointerup=knockButton.onpointercancel=knockButton.onlostpointercapture=e=>{if(e.pointerId===knockPointer)knockPointer=null}
 function perform(){
  if(dialog.open||sequence)return
  hint()
@@ -2014,7 +2014,7 @@ function answer(q,job=null){
   burst={at:time,kind:q.kind,point:(job?job.contactPoint:q.point).clone(),flip:count%2?1:-1}
   setP('pop',count===knockGoal?'KRAAASH!':count+' / '+knockGoal)
   if(count===knockGoal){
-   repeatSeam=null
+   knockPointer=null
    const reward=prize(gear)
    saveGear();mischief(reward,q.seam.id);sound.collect()
    notice(name+(q.seam.boat?' sank!':' collapsed!')+' +'+reward+' Naughtiness · Gifts 3/3',3.3)
@@ -2095,7 +2095,7 @@ function tickActivity(dt){
  }else{
   if(q.t<0)return
   yaw+=clamp(atan2(sin(q.direction-yaw),cos(q.direction-yaw))*(1-exp(-dt*15)),-dt*11,dt*11)
-  if(q.t<firstBeat-.03&&q.kind!=='water'&&q.kind!=='bubble'){
+  if(!q.looping&&q.t<firstBeat-.03&&q.kind!=='water'&&q.kind!=='bubble'){
    const delta=q.point.clone().sub(pos)
    const len=delta.length()
    if(len>.01&&q.origin.distanceTo(pos)<.97){
@@ -2111,9 +2111,26 @@ function tickActivity(dt){
     if(o.following&&o.body.distanceTo(job.dock)<.24&&cos(o.angle-job.heading)>.84)answer(q,job)
    }
   }
-  if(q.t>tapEnd){
-   sequence=null
-   if(q.seam&&q.seam.count<knockGoal&&(repeatSeam===q.seam||keys.k)&&relics.target(pos)?.seam===q.seam)knockAnywhere()
+  // Hold the chest and two-paw grip through the recoil. Loop only the
+  // strike beats, leaving time for both helpers before the next swing.
+  if(q.t>=.97&&!q.lowering){
+   const held=keys.k||knockPointer!==null
+   const repeat=held&&!gear.missing&&(q.seam?
+    q.connected&&q.seam.count<knockGoal&&relics.target(pos)?.seam===q.seam:
+    !q.pal&&!q.item&&!q.school&&!q.moving&&q.point.distanceToSquared(pos)<1.5)
+   if(!repeat)q.lowering=true
+   else if(q.t>=1.18){
+    q.t-=.675
+    q.count=0;q.marked=0;q.connected=false;q.looping=true
+    if(q.seam)for(const job of q.team)job.done=false
+   }
+  }
+  if(q.looping&&!q.count&&!keys.k&&knockPointer===null&&q.t<.59){
+   q.t=1.01;q.count=1;q.marked=2;q.lowering=true
+  }
+  if(q.lowering){
+   q.recovery=(q.recovery??.97)+dt
+   if(q.recovery>=tapEnd)sequence=null
   }
  }
 }
@@ -2122,7 +2139,7 @@ function tickActivity(dt){
 function brace(){
  const q=sequence
  if(!q||q.type!=='tap'||q.t<0)return
- const t=q.t,w=ease(t/.345)*ease((tapEnd-t)/.32)
+ const t=q.t,w=ease(t/.345)*ease((tapEnd-(q.recovery??0))/.32)
  const reach=pulse(t,firstBeat,.073)+pulse(t,echoBeat,.071)
  const angle=q.aim*w,lean=w*(1.10-.22*reach)
  q.stroke=reach
@@ -2153,7 +2170,7 @@ function poseActivity(){
   head.rotation.x-=.19*strike
   head.rotation.y*=1-.86*grip
  }else if(tap&&t>=0){
-  grip=ease((t-.094)/.238)*ease((tapEnd-.043-t)/.246)
+  grip=ease((t-.094)/.238)*ease((tapEnd-.043-(q.recovery??0))/.246)
   const hit=q.stroke
   const waterTap=q.kind==='water',free=waterTap||q.kind==='bubble'
   const atPier=['wood','office','tire','ladder','hull'].includes(q.kind)&&pos.y>-.15
@@ -2167,7 +2184,7 @@ function poseActivity(){
   goal.z=waterTap?-.441:clamp(goal.z+(q.pal?.099:.069),-.55,-.324)
   goal.y=clamp(goal.y+(waterTap?.039:.012),-.104,atPier?.173:.114)
   // Lift under the chin, recoil, then tuck the stone back down into the water.
-  const ready=ease((t-.195)/.274)*ease((1.225-t)/.247)
+  const ready=ease((t-.195)/.274)*ease((1.225-(q.recovery??0))/.247)
   const local=V(0,mix(.011,.238,ready),mix(-.294,-.395,ready)).lerp(goal,hit)
   const center=local.applyQuaternion(q.frame).add(otter.position)
   // Keep the stone and the two outer knuckles on the same side of the wall.
