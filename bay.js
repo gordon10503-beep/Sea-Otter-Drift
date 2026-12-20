@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2
 import {outerBay,bells,zones} from './islands.js?v=23'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=23'
 import {waterfront,moorings} from './waterfront.js?v=23'
-import {harbor,surfboard} from './harbor.js?v=28'
+import {harbor,surfboard} from './harbor.js?v=32'
 import {oldHarbour,knockGoal} from './secrets.js?v=28'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js?v=26'

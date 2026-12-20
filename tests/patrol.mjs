@@ -183,3 +183,41 @@ test('help from nearby otters reduces launch and diver travel over the same inte
  const solo=distances(1),crew=distances(.88)
  for(let k=0;k<2;k++)assert.ok(crew[k]>0&&crew[k]<solo[k],JSON.stringify({solo,crew}))
 })
+
+test('backup overtakes a moving swimmer on a wide arc and closes opposite the lead',()=>{
+ const {p,patrol,tick,alert,ui,finish}=fixture(()=>1000)
+ p.set(-20,0,15)
+ alert()
+ const wing=patrol.escort.boat.position,lead=patrol.boat.position
+ assert.ok(wing.x>p.x&&lead.x>p.x)
+ for(let i=0;i<600&&!patrol.boxed;i++){
+  const prev=wing.clone()
+  p.x-=2.4/60
+  tick(1/60)
+  assert.ok(wing.distanceTo(prev)<=20/60+1e-6)
+  assert.ok(wing.distanceTo(lead)>=2.64)
+  assert.ok(wing.distanceTo(p)>2,'backup cut straight through the swimmer')
+ }
+ assert.ok(patrol.boxed&&wing.x<p.x&&lead.x>p.x)
+ assert.ok(wing.clone().sub(p).normalize().dot(lead.clone().sub(p).normalize())<-.5)
+ assert.match(ui.watchText.textContent,/Boxed/)
+ p.y=-1.4
+ tick(.1)
+ assert.ok(!patrol.boxed)
+ assert.doesNotMatch(ui.watchText.textContent,/Boxed/)
+ finish('escape')
+ assert.ok(!patrol.escort.active)
+})
+
+test('a surface pincer speeds up capture only in two-boat mode',()=>{
+ const pair=fixture(()=>1000),solo=fixture(()=>999)
+ for(const f of [pair,solo]){
+  f.alert()
+  f.tick(5)
+ }
+ assert.ok(pair.patrol.boxed&&!solo.patrol.boxed)
+ for(const f of [pair,solo])f.tick(3)
+ assert.equal(pair.patrol.heat,0)
+ assert.ok(solo.patrol.heat>0)
+ assert.ok(!pair.patrol.boxed)
+})

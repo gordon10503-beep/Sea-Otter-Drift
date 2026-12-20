@@ -66,7 +66,7 @@ Knock 30 sinks the tug or collapses the shed. Each gives 400 Naughtiness and ref
 
 </details>
 
-Your rank changes at 100, 250, 500, 1,000 and 2,000 Naughtiness. At 1,000 the second launch leaves Blue Channel during chases to approach from the other side. Pleading or offering a shell clears both units.
+Your rank changes at 100, 250, 500, 1,000 and 2,000 Naughtiness. At 1,000 the second launch leaves Blue Channel, predicts your course and swings wide to cut off escape. When both boats have a clear view at the surface within 5.6 m and their bearings are over 120° apart, Boxed appears and capture progresses 40% faster. Dash sideways or dive to break the pincer. Pleading or offering a shell clears both units.
 
 Scores, challenge progress, gear and impact marks are stored locally in the browser.
 
