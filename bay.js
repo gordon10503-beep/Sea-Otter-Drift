@@ -1,3 +1,4 @@
+import {station,groupFrame} from './formation.js'
 import {LIMIT} from './world.js'
 import {makeChart} from './chart.js?v=29'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
@@ -985,8 +986,9 @@ function software(){
 }
 let pos=V(-2.2,0,7),yaw=2.61,orbit=0,pitch=.229,zoom=2.56,speed=0,stick=[0,0],keys={},last=0
 const vel=V(),touches=new Map(),dialog=document.querySelector('dialog')
-let manual=false,aimZoom=zoom,zoomPress=0,faceUntil=0
+let manual=false,autoFrame=true,frameScale=1,aimZoom=zoom,zoomPress=0,faceUntil=0
 function changeZoom(step){
+ if(autoFrame){aimZoom=zoom;autoFrame=false;frameScale=1}
  aimZoom=clamp(aimZoom*exp(step),1.04,14)
  hint()
 }
@@ -1068,7 +1070,7 @@ bind(canvas,e=>{
  }else{orbit-=(b[0]-a[0])*.009;pitch=clamp(pitch+(b[1]-a[1])*.006,-1.548,1.548)}
 },e=>touches.delete(e.pointerId))
 canvas.onwheel=e=>{e.preventDefault();changeZoom(clamp(e.deltaY*.0016,-.42,.42))}
-$('focus').onclick=()=>{manual=false;showPose=0;faceUntil=0;orbit=yaw;pitch=.27;aimZoom=2.93;hint()}
+$('focus').onclick=()=>{manual=false;autoFrame=true;showPose=0;faceUntil=0;orbit=yaw;pitch=.27;aimZoom=2.93;hint()}
 $('chart').onclick=()=>{clearControls();setP('radio',patrol.heat?'Face the pursuer':'Prank call the patrol · +5');dialog.showModal();atlas.open();hint()}
 $('close').onclick=()=>dialog.close()
 $('score').onclick=$('chart').onclick
@@ -1247,7 +1249,7 @@ function support(){
 }
 function groupCount(){
  let n=0
- for(const o of family)if(o.following)o.rank=n++
+ for(const o of family)if(o.following){o.rank??=n;n++}
  followers=n;helpers=-1;support()
  $('roam').hidden=!n
  $('roam').textContent='Roam · '+n
@@ -1263,7 +1265,7 @@ function summon(){
   if(near<4)sound.call(o.pup,.56+near*.15,clamp((o.body.x-pos.x)*.12,-.8,.8),.55)
   near++
   if(!o.following){
-   added++;o.following=true
+   o.rank=followers+added;added++;o.following=true
    if(welcome(gear,o.friendId))gifts++
   }
  }
@@ -1295,14 +1297,16 @@ function familyGoal(o,i,curl){
   if(o.pup&&mother&&!mother.pup&&!mother.following&&o.home.distanceToSquared(mother.home)<7)
    dest=mother.body.clone().add(V(.77*cos(mother.angle)+.21*sin(t*3),-mother.body.y*.19,.5-.48*sin(mother.angle)))
  }else{
-  const side=j%2?1:-1,row=Math.floor(j/2)
-  const column=j<2?0:(row-1)%3,tier=j<2?0:Math.floor((row-1)/3)
-  const lateral=side*(.78+column*1.18+.075*sin(time*.53+i)+speed*.089)
-  const lead=(j===0?1.11:j===1?1.9:-(1.6+tier*1.64+column*.39))+.18*cos(time*.39+i)
-  dest=V(pos.x+lateral*cos(travel)-lead*sin(travel),pos.y*(o.pup?.95:1),pos.z-lateral*sin(travel)-lead*cos(travel))
-  if(curl>.1){
-   const sideGap=side*(.74+row%4*.93),ahead=.23*cos(j*2.4)+Math.floor(row/4)*1.58
-   dest.lerp(pos.clone().add(V(sideGap*cos(yaw)+ahead*sin(yaw),0,-sideGap*sin(yaw)+ahead*cos(yaw))),curl)
+  const {side,lead,y}=station(j,time,speed,pos.y,curl,o.pup)
+  dest=V(pos.x+side*cos(travel)-lead*sin(travel),y,pos.z-side*sin(travel)-lead*cos(travel))
+  // Ease away before the hard contact solver has to push two animals apart.
+  for(const other of family){
+   if(other===o||!other.following)continue
+   const dx=p.x-other.body.x,dz=p.z-other.body.z
+   const r2=dx*dx+dz*dz+(p.y-other.body.y)**2
+   if(r2>=1.21||r2<.00001)continue
+   const f=.46*(1.1/sqrt(r2)-1)
+   dest.x+=f*dx;dest.z+=f*dz
   }
  }
  // When recalled from beyond a headland, steer via a tangent, not through land.
@@ -1345,7 +1349,7 @@ function companions(dt,curl,pose){
   let relax=atan2(p.x-pos.x,p.z-pos.z)+.39*sin(sway)
   heading+=atan2(sin(relax-heading),cos(relax-heading))*stance
   if(!watching)o.angle+=atan2(sin(heading-o.angle),cos(heading-o.angle))*(1-exp(-dt*3))
-  let advance=min(len*(1-exp(-dt*(2.8+i*.4))),dt*(follows?7.2:2.25))
+  let advance=min(len*(1-exp(-dt*(3.7+.29*(i%4)))),dt*(follows?min(11,7.2+max(0,len-2)*.63):2.25))
   if(watching)advance=0
   if(len>.0001)p.addScaledVector(delta,advance/len)
   resolve(p,.76)
@@ -2233,7 +2237,9 @@ function update(dt,pose=true){
  }
  const zoomDir=zoomPress+(keys['-']?1:0)-(keys['+']||keys['=']?1:0)
  if(zoomDir)changeZoom(dt*zoomDir*1.33)
- zoom=mix(zoom,aimZoom,1-exp(-dt*13))
+ const frameTarget=autoFrame?groupFrame(followers,cam.aspect):1
+ frameScale=mix(frameScale,frameTarget,1-exp(-dt*2.36))
+ zoom=mix(zoom,min(14,aimZoom*frameScale),1-exp(-dt*13))
  ferry.position.y=sin(time*.74)*.069;ferry.rotation.z=.012*sin(time)
  ferry.updateMatrixWorld()
  toFerry.copy(ferry.matrixWorld).invert()
@@ -2363,11 +2369,11 @@ function update(dt,pose=true){
  tail.rotation.y=(.089+.119*effort)*sin(beat-.85)-.42*bank*swim
  // Keep the lens on the same side of the surface as the swimmer.
  let target=pos.clone();target.y+=(riding?.34:.206)+bob*.4-.18*clamp(-pos.y/2)
- let angle=pitch+(!manual?.21*clamp(-pos.y/2.2):0)
+ let angle=pitch+(!manual?.21*clamp(-pos.y/2.2)+min(.156,(frameScale-1)*.18):0)
  if(!manual&&pos.y>-.42&&byDeck(pos.x,pos.z))angle=min(angle,.15)
  let offset=V(sin(orbit)*cos(angle),sin(angle),cos(orbit)*cos(angle))
  let side=abs(sin(yaw-orbit))
- let dist=manual?zoom:zoom*max(1,(.38+.48*side)/max(.34,cam.aspect)/1.12)
+ let dist=manual||!autoFrame?zoom:zoom*max(1,(.38+.48*side)/max(.34,cam.aspect)/1.12/frameScale)
  // Shorten the boom at real geometry. At a wall, swing to a free angle
  // rather than leaving the lens inside the snout or a swimming companion.
  function freeLength(dir,want){
