@@ -1325,6 +1325,41 @@ function familyGoal(o,i,curl){
  return dest
 }
 
+// Assign the two flanks separately. Reuse the same stations until the
+// next swing so nobody changes sides halfway through a stroke.
+function inviteHelpers(q){
+ const workers=family.filter(o=>o.following&&o.body.distanceToSquared(q.point)<7**2)
+  .sort((a,b)=>a.body.distanceToSquared(q.point)-b.body.distanceToSquared(q.point)).slice(0,2)
+ workers.sort((a,b)=>a.body.x-b.body.x)
+ return workers.map((o,j)=>{
+  const side=workers.length===1?Math.sign(o.body.x-q.point.x)||1:j*2-1
+  const size=o.root.scale.x
+  const dock=V(q.point.x+side*(.38+size*.28),0,q.point.z+.405*size+.058)
+  const contactPoint=V(q.point.x+side*.38,.12*size,q.point.z)
+  return {o,dock,contactPoint,heading:side*.59,beat:.92+j*.205,done:false}
+ })
+}
+function workPose(o,job,t,pose){
+ const distance=job?o.body.distanceTo(job.dock):Infinity
+ const weight=job?ease((.48-distance)/.31)*ease((t-.12)/.39)*ease((tapEnd-t)/.17):0
+ if(weight>0){
+  const strike=pulse(t,job.beat,.084)
+  o.root.rotation.x+=weight*(.95-.17*strike)
+  o.head.rotation.x-=weight*(.74-.16*strike)
+  o.head.rotation.y*=1-weight
+  if(pose){
+   o.tools??=makeGrip({Shape,otter:o.root,limbs:o.feet,tint})
+   const stone=o.tools.stone
+   stone.position.set(0,-.14-.144*strike,-.348-.052*strike)
+   stone.rotation.set(.47+.41*strike,0,0)
+   o.tools.hold(weight)
+   o.working=true
+  }
+ }else if(o.working){
+  o.tools.hold(0)
+  o.working=false
+ }
+}
 function companions(dt,curl,pose){
  const placed=[leadSkin]
  travel+=atan2(sin(yaw-travel),cos(yaw-travel))*(1-exp(-dt*2.4))*clamp(speed*2)
@@ -1337,10 +1372,11 @@ function companions(dt,curl,pose){
   o.distant.visible=active&&!o.root.visible
   if(!active&&!follows)return
   if(o.root.visible&&!o.spine)o.spine=o.prepare()
-  let dest=familyGoal(o,i,curl)
+  const job=follows&&sequence?.seam?.count<knockGoal&&sequence.team.find(a=>a.o===o)
+  let dest=job?job.dock.clone():familyGoal(o,i,curl)
   // Nearby swimmers tread water while watching the stone. Avoid rushing
   // into the space the shoulders occupied before the player reared up.
-  const watching=sequence?.type==='tap'&&p.distanceToSquared(pos)<4
+  const watching=!job&&sequence?.type==='tap'&&p.distanceToSquared(pos)<4
   const isAtSurface=dest.y>-.1
   resolve(dest,.76)
   let delta=dest.sub(p),len=delta.length()
@@ -1348,7 +1384,8 @@ function companions(dt,curl,pose){
   let heading=atan2(-delta.x,-delta.z)
   let relax=atan2(p.x-pos.x,p.z-pos.z)+.39*sin(sway)
   heading+=atan2(sin(relax-heading),cos(relax-heading))*stance
-  if(!watching)o.angle+=atan2(sin(heading-o.angle),cos(heading-o.angle))*(1-exp(-dt*3))
+  if(job&&len<.68)heading=job.heading
+  if(!watching)o.angle+=atan2(sin(heading-o.angle),cos(heading-o.angle))*(1-exp(-dt*(job?8:3)))
   let advance=min(len*(1-exp(-dt*(3.7+.29*(i%4)))),dt*(follows?min(11,7.2+max(0,len-2)*.63):2.25))
   if(watching)advance=0
   if(len>.0001)p.addScaledVector(delta,advance/len)
@@ -1380,6 +1417,7 @@ function companions(dt,curl,pose){
    for(let e of o.eyes)e.scale.y*=clamp(reaction*6,.05,1)
    for(let {limb,d,back} of o.feet)if(!back)limb.rotation.y+=wiggle*d*1.1
   }else o.head.rotation.z=0
+  workPose(o,job,sequence?.t,pose)
   if(pose&&o.root.visible)o.spine(.019*rate*kick,.021*rate*cos(o.phase-.15))
   o.skin.clear(placed,contact,.057)
   if(o.distant.visible){
@@ -1856,6 +1894,7 @@ function beginTap(hit){
  const aim=(hit.kind==='water'||hit.kind==='bubble')?0:clamp(atan2(d.y,hypot(d.x,d.z)),-1.48,.44)
  // Never move the model independently from its collision body.
  sequence={...hit,type:'tap',t:-windup,count:0,direction,aim,origin:pos.clone()}
+ if(hit.seam)sequence.team=inviteHelpers(sequence)
  vel.set(0,0,0)
  hint()
 }
@@ -1898,12 +1937,14 @@ function perform(){
 bindAction('do',perform)
 
 let burst=null
-function answer(q){
+function answer(q,job=null){
  if(q.seam){
-  if(!relics.strike(q.seam,pos,time))return
+  if(!relics.strike(q.seam,job?job.o.body:pos,time))return
+  q.connected=true
   const {count,name}=q.seam
-  sound.tap(q.kind,count)
-  burst={at:time,kind:q.kind,point:q.point.clone(),flip:count%2?1:-1}
+  if(job)sound.call(job.o.pup,0,job.heading,.33)
+  else sound.tap(q.kind,count)
+  burst={at:time,kind:q.kind,point:(job?job.contactPoint:q.point).clone(),flip:count%2?1:-1}
   setP('pop',count===knockGoal?'KRAAASH!':count+' / '+knockGoal)
   if(count===knockGoal){
    repeatSeam=null
@@ -1911,7 +1952,8 @@ function answer(q){
    saveGear();mischief(reward,q.seam.id);sound.collect()
    notice(name+(q.seam.boat?' sank!':' collapsed!')+' +'+reward+' Naughtiness · Gifts 3/3',3.3)
    patrol.alert(2,pos,time,orbit)
-  }else if(count===1||count%6===0)notice(name+' · '+count+'/'+knockGoal+' · Hold Knock or K',1.7)
+  }else if(job&&count<=3)notice('Your friends are helping! · '+count+'/'+knockGoal,1.45)
+  else if(count===1||count%6===0)notice(name+' · '+count+'/'+knockGoal+' · Hold Knock or K',1.7)
   return
  }
  let kind=q.kind,first=!soundsFound.has(kind),bonus=first?5:0
@@ -1994,6 +2036,14 @@ function tickActivity(dt){
    }
   }
   if(q.t>=firstBeat&&!q.count){q.count=1;answer(q)}
+  if(q.connected&&q.seam.count<knockGoal&&!gear.missing&&relics.target(pos)?.seam===q.seam){
+   for(const job of q.team){
+    if(job.done||q.t<job.beat)continue
+    job.done=true
+    const o=job.o
+    if(o.following&&o.body.distanceTo(job.dock)<.24&&cos(o.angle-job.heading)>.84)answer(q,job)
+   }
+  }
   if(q.t>tapEnd){
    sequence=null
    if(q.seam&&q.seam.count<knockGoal&&(repeatSeam===q.seam||keys.k)&&relics.target(pos)?.seam===q.seam)knockAnywhere()
