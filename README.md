@@ -22,7 +22,7 @@ Open [localhost on port 8000](http://localhost:8000/) in a browser. The game use
 | Zoom | Pinch or tap + and − | Scroll or use + and − |
 | Dive or rise | Hold Dive or Rise and slide to switch | Hold Q or E |
 | Float on your back | Float at the surface | Space |
-| Invite nearby otters within 10 m | Call | C |
+| Invite nearby otters within 8 m | Call | C |
 | Release all followers | Roam | R |
 | Use your stone | Knock | K |
 | Interact with people, gather, crack or ride | Tap the action prompt | F |
@@ -39,7 +39,7 @@ The bay extends 120 m from its centre. Head north for Lantern Strait, east for t
 
 ## Companions
 
-There are 19 other sea otters, including the pup that starts beside you. **Call** recruits otters within 10 m and shows mint arrows towards more distant groups for eight seconds. Select **Otters** on the map and zoom in to separate nearby paws.
+There are 19 other sea otters, including the pup that starts beside you. **Call** invites otters within 8 m. They turn and swim over, joining within 2.35 m. Bonuses and welcome gifts wait for arrival. **Roam** cancels pending invitations, which also expire after 18 seconds. Calling shows mint arrows towards more distant groups for eight seconds. Select **Otters** on the map and zoom in to separate nearby paws.
 
 Each follower adds 2% swim speed, up to 10%. Friends within 8 m slow pursuing boats and divers by 3% each, up to 12%. See your active bonuses in the map journal. Each new friend has a 15% chance of offering a shell on their first invitation. Releasing and calling the same friend preserves the first result.
 

@@ -1,6 +1,6 @@
-import {station,groupFrame} from './formation.js'
+import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=33'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=29'
+import {makeChart} from './chart.js?v=33'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
 import * as sound from './sound.js'
 import * as T from './three.js'
@@ -1130,7 +1130,7 @@ function resolve(p,pad){
 }
 const leadSkin=skin(otter,false,head),bendSpine=bindSpine(otter,head,tail,limbs)
 // Home waters, adult/pup scale. The first pup starts as a companion.
-const callRadius=10
+
 // The skeleton stays live at every distance. Only allocate deforming fur
 // buffers for animals the camera has actually seen up close.
 const coats=new Map()
@@ -1251,34 +1251,51 @@ function groupCount(){
  let n=0
  for(const o of family)if(o.following){o.rank??=n;n++}
  followers=n;helpers=-1;support()
- $('roam').hidden=!n
- $('roam').textContent='Roam · '+n
+ $('roam').hidden=!n&&!family.some(o=>o.invite)
+ $('roam').textContent=n?'Roam · '+n:'Roam'
 }
 groupCount()
 function summon(){
  callTime=time
  atlas.ping(time);pinging=true;$('call').setAttribute('data-ping','yes')
- let added=0,near=0,gifts=0
+ let replies=0,near=0
  for(const o of family){
-  if(o.body.distanceToSquared(pos)>callRadius**2)continue
+  const distance=o.body.distanceTo(pos)
+  if(distance>callRadius)continue
+  if(invite(o,distance,time,replies))replies++
   o.reply=time+near*.13
   if(near<4)sound.call(o.pup,.56+near*.15,clamp((o.body.x-pos.x)*.12,-.8,.8),.55)
   near++
-  if(!o.following){
-   o.rank=followers+added;added++;o.following=true
-   if(welcome(gear,o.friendId))gifts++
-  }
  }
- sound.call(false);groupCount()
- if(added)saveGear()
+ sound.call(false)
+ if(replies)groupCount()
+ const coming=family.filter(o=>o.invite).length
+ notice(coming?coming+(coming===1?' otter swimming over':' otters swimming over'):near?'Everyone nearby is already following.':'No otters within '+callRadius+' m.')
+}
+function arrivals(){
+ let added=0,gifts=0,changed=false
+ for(const o of family){
+  if(!o.invite)continue
+  if(reached(o,time,o.body.distanceTo(pos))){
+   o.rank=followers+added++;o.following=true
+   if(welcome(gear,o.friendId))gifts++
+  }else if(time-o.invite.start>18){
+   o.home.copy(o.body);o.home.y=0
+  }else continue
+  o.invite=null;changed=true
+ }
+ if(changed)groupCount()
+ if(!added)return
+ saveGear()
  if(gifts)sound.collect()
  const token=gifts?' · +'+gifts+(gifts===1?' shell':' shells'):''
- notice(added?added+' joined · Swim +'+swimBonus+'%'+token:near?'Everyone nearby is already following.':'No otters within '+callRadius+' m.')
- if(added)mischief(0,'friends')
+ notice(added+' joined · Swim +'+swimBonus+'%'+token)
+ mischief(0,'friends')
  hint()
 }
 function releaseFamily(){
- for(const o of family)if(o.following){
+ for(const o of family)if(o.following||o.invite){
+  o.invite=null
   o.following=false;o.home.copy(o.body);o.home.y=0
  }
  groupCount();sound.call(true);notice('The group is free to roam.');hint()
@@ -1288,13 +1305,32 @@ bindAction('roam',releaseFamily)
 function familyGoal(o,i,curl){
  const p=o.body,t=time*.258,j=o.rank??0
  let dest
- if(!o.following){
+ if(o.invite){
+  dest=pos.clone()
+  // Pick a gap between pilings and keep that side until we clear the post.
+  if(abs(p.z-deck)<10&&p.x<10&&p.x>-33){
+   const dx=dest.x-p.x,dz=dest.z-p.z,d2=dx*dx+dz*dz
+   let first=1
+   for(const [x,z] of posts){
+    const u=((x-p.x)*dx+(z-p.z)*dz)/d2
+    if(!(u>0&&u<first))continue
+    const rx=p.x+u*dx-x,rz=p.z+u*dz-z
+    if(rx*rx+rz*rz>.72**2)continue
+    const side=o.invite.post===x&&o.invite.row===z?o.invite.side:
+     (rx*dz-rz*dx>=0?1:-1)
+    first=u
+    Object.assign(o.invite,{post:x,row:z,side})
+    const k=side*1.05/sqrt(d2)
+    dest.x=x+dz*k;dest.z=z-dx*k
+   }
+  }
+ }else if(!o.following){
   const a=t*(o.pup?.93:.8)+i*2.39
   const diving=clamp((sin(t*.86-i*1.35)-.31)*1.48)
   const width=o.pup?1.44:2.85
   dest=V(o.home.x+width*cos(a),-2.24*diving,o.home.z+width*sin(a*1.18))
   const mother=family[i-1]
-  if(o.pup&&mother&&!mother.pup&&!mother.following&&o.home.distanceToSquared(mother.home)<7)
+  if(o.pup&&mother&&!mother.pup&&!mother.following&&!mother.invite&&o.home.distanceToSquared(mother.home)<7)
    dest=mother.body.clone().add(V(.77*cos(mother.angle)+.21*sin(t*3),-mother.body.y*.19,.5-.48*sin(mother.angle)))
  }else{
   const {side,lead,y}=station(j,time,speed,pos.y,curl,o.pup)
@@ -1370,7 +1406,7 @@ function companions(dt,curl,pose){
   const active=far<31**2
   o.root.visible=active&&(far<2.4**2||p.distanceToSquared(cam.position)<(gl?8:5.1)**2)
   o.distant.visible=active&&!o.root.visible
-  if(!active&&!follows)return
+  if(!active&&!follows&&!o.invite)return
   if(o.root.visible&&!o.spine)o.spine=o.prepare()
   const job=follows&&sequence?.seam?.count<knockGoal&&sequence.team.find(a=>a.o===o)
   let dest=job?job.dock.clone():familyGoal(o,i,curl)
@@ -1387,6 +1423,12 @@ function companions(dt,curl,pose){
   if(job&&len<.68)heading=job.heading
   if(!watching)o.angle+=atan2(sin(heading-o.angle),cos(heading-o.angle))*(1-exp(-dt*(job?8:3)))
   let advance=min(len*(1-exp(-dt*(3.7+.29*(i%4)))),dt*(follows?min(11,7.2+max(0,len-2)*.63):2.25))
+  if(o.invite){
+   advance=min(len,dt*approachSpeed(o,time,sqrt(far),heading-o.angle,vel.length()))
+  }else if(follows&&!job&&far<16){
+   // Ease into the assigned lane after arrival, even on the far side.
+   advance=min(advance,dt*(3.25+vel.length()))
+  }
   if(watching)advance=0
   if(len>.0001)p.addScaledVector(delta,advance/len)
   resolve(p,.76)
@@ -1426,6 +1468,7 @@ function companions(dt,curl,pose){
   }
   placed.push(o.skin)
  })
+ if(family.some(o=>o.invite))arrivals()
  if(pose)atlas.update(time,orbit,patrol.heat>0)
 }
 

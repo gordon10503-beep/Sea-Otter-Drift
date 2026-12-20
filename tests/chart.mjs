@@ -10,13 +10,17 @@ test('quiet radar, timed directional replies, independent chart layers and track
  const family=[[1,1],[11,0],[14,1],[0,18],[-21,-1],[0,-32]].map(([x,z])=>({body:{x,z}}))
  const picks=family.map(({body},site)=>({site,type:site%2,model:{position:{x:body.x*.6,z:body.z*.6}}}))
  const pos={x:0,y:0,z:0}
- const chart=makeChart({$,pos,picks,family,notice(){},callRadius:10,moorings:[]})
+ const chart=makeChart({$,pos,picks,family,notice(){},callRadius:8,moorings:[]})
  const radar=()=>$('nearby').innerHTML
  const map=()=>$('baymap').innerHTML
  chart.marker('patrol')(23,5,true)
  chart.update(0,0)
  assert.match(radar(),/crew0/)
  assert.doesNotMatch(radar(),/data-echo|food/)
+ family[0].invite={start:0}
+ chart.update(.1,0)
+ assert.match(radar(),/crew0/)
+ family[0].invite=null
  family[0].following=true
  chart.ping(.2)
  chart.update(.2,0)

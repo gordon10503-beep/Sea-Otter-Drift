@@ -108,8 +108,9 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  }
  function animals(){
   crew.forEach((o,i)=>{
-   o.kind=family[i].following?'follow':'local'
-   o.name=(o.kind==='follow'?'Following':'Roaming')+(family[i].pup?' pup':' otter')
+   o.incoming=!!family[i].invite
+   o.kind=family[i].following||o.incoming?'follow':'local'
+   o.name=(o.incoming?'Swimming over':o.kind==='follow'?'Following':'Roaming')+(family[i].pup?' pup':' otter')
    o.x=o.body.x;o.z=o.body.z
   })
  }
@@ -121,7 +122,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
    // Only the primary action for this depth, one companion group, and
    // persistent navigation. Leave the radar clear during a chase.
    if(!chase){
-    const local=nearest(crew,'local')
+    const local=crew.find(o=>o.incoming&&range(o)<=callRadius)??nearest(crew,'local')
     if(local&&range(local)<=callRadius)list.push(local)
     if(pos.y<-.45){
      for(const k of ['shell','urchin']){

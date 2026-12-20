@@ -24,3 +24,33 @@ test('swim lanes vary in depth, leave the centre open and come up to rest',()=>{
   }
  }
 })
+
+const {invite,reached,approachSpeed,callRadius}=await import(new URL('formation.js',root))
+test('Call accepts the 8 m boundary, preserves an existing reply and waits for arrival',()=>{
+ const pup={pup:true}
+ assert.equal(callRadius,8)
+ assert.equal(invite(pup,8.01,0,0),false)
+ assert.ok(invite(pup,8,0,0))
+ const ticket=pup.invite
+ assert.equal(invite(pup,7,1,1),false)
+ assert.equal(pup.invite,ticket)
+ assert.equal(reached(pup,0,1),false)
+ assert.equal(reached(pup,3,4),false)
+ assert.ok(reached(pup,3,2))
+ assert.equal(invite({following:true},1,1,0),false)
+})
+test('responders turn first and paddle continuously even when the leader swims away',()=>{
+ for(const fps of [15,30,60,120]){
+  const o={pup:true}
+  invite(o,8,0,0)
+  assert.equal(approachSpeed(o,0,8,0),0)
+  assert.equal(approachSpeed(o,1,8,Math.PI),0)
+  let distance=8,t=0
+  for(;t<10&&!reached(o,t,distance);t+=1/fps){
+   const pace=approachSpeed(o,t,distance,0,3.52)
+   assert.ok(pace>=0&&pace<=5.1)
+   distance+=(3.52-pace)/fps
+  }
+  assert.ok(t>4&&t<10)
+ }
+})

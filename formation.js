@@ -26,3 +26,20 @@ export function groupFrame(n,aspect){
  const growth=max(0,sqrt(n)-1)
  return 1+growth*(.43+.44*min(1,max(0,(1-aspect)*1.9)))
 }
+
+// A reply reserves no formation slot. Only swimmers that reach the group
+// can grant perks. Repeated calls must not restart their turn or stroke.
+export const callRadius=8
+export function invite(o,distance,t,order){
+ if(distance>callRadius||o.following||o.invite)return false
+ o.invite={start:t+.12+.09*Math.min(4,order)}
+ return true
+}
+export function approachSpeed(o,t,distance,turn,leaderSpeed=0){
+ const age=Math.max(0,t-o.invite.start)
+ const cruise=(o.pup?2.65:3.05)+Math.min(2,Math.max(0,distance-3)*.39)
+ return Math.max(cruise,Math.min(5.1,leaderSpeed+1.15))*(1-Math.exp(-age*3))*Math.max(0,Math.cos(turn))
+}
+export function reached(o,t,distance){
+ return t>=o.invite.start+.18&&distance<=2.35
+}

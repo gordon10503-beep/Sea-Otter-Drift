@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=32">
+<link rel="modulepreload" href="./bay.js?v=33">
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#1a8399;color:white;font:600 14px system-ui,sans-serif;overflow:hidden;--glass:#092d426b;--rim:1px solid #fff8;--top:max(20px,env(safe-area-inset-top));--foot:max(26px,env(safe-area-inset-bottom))}
@@ -326,7 +326,7 @@ aside svg{width:26px;height:26px}
 
 <div id="pad"><div id="knob"></div></div>
 <aside aria-label="Swimming controls">
-<button id="call" aria-label="Call otters within 10 m and show directions" title="Call otters within 10 m (C)"><svg viewBox="0 0 24 24"><path d="M3 10q0-5 5-3m8 0q5-2 5 3"/><ellipse cx="12" cy="13.5" rx="9" ry="7.5"/><path d="M8 12h.2M16 12h.2M11 15h2l-1 1Z M5 15l-4-1m4 3-4 1m18-3 4-1m-4 3 4 1"/></svg><span id="callText">Call</span></button>
+<button id="call" aria-label="Call otters within 8 m and show directions" title="Call otters within 8 m (C)"><svg viewBox="0 0 24 24"><path d="M3 10q0-5 5-3m8 0q5-2 5 3"/><ellipse cx="12" cy="13.5" rx="9" ry="7.5"/><path d="M8 12h.2M16 12h.2M11 15h2l-1 1Z M5 15l-4-1m4 3-4 1m18-3 4-1m-4 3 4 1"/></svg><span id="callText">Call</span></button>
 <button id="roam" title="Release followers (R)" hidden>Roam</button>
 <div id="depthPad" role="group" aria-label="Hold or slide to change depth"><button id="up"><svg viewBox="0 0 24 24"><path d="M2 20q3-3 6 0t6 0t7 0M12 16V3M6 9l6-6 6 6"/></svg>Float</button><button id="down"><svg viewBox="0 0 24 24"><path d="M2 4q3-3 6 0t6 0t7 0M12 8v13m-6-6 6 6 6-6"/></svg>Dive</button></div>
 <button id="knock" title="Knock on something nearby (K)" aria-label="Knock on something nearby"><svg viewBox="0 0 24 24"><path d="M4 17h16M3 21h18M6 12l3-6q1-2 4-1l4 2q2 1 1 4l-2 3H8q-2 0-2-2Z" fill="#ad652a" fill-opacity=".22"/><path d="m9 10 2-2m9 5 2-1M3 12l-2-1m3-3L2 6m18 0 2-2"/></svg>Knock</button>
@@ -357,7 +357,7 @@ aside svg{width:26px;height:26px}
 <details open><summary>Mischief list</summary><ul id="jobs"></ul></details>
 <details><summary>Map &amp; navigation</summary>
 <p>The map faces north. Your blue arrow points in the camera direction. Tap a name or icon to track it. Follow the yellow ring on the small map. A flag marks a place.</p>
-<p>Choose <b>Otters</b> to track a family or <b>Forage</b> to find shells and urchins. Zoom in with + and drag to explore. <b>Call</b> (C) invites otters within 10 m. For eight seconds, mint arrows point toward other groups beyond the dotted circle. <b>Roam</b> (R) releases your group.</p>
+<p>Choose <b>Otters</b> to track a family or <b>Forage</b> to find shells and urchins. Zoom in with + and drag to explore. <b>Call</b> (C) invites otters within 8 m. They swim over and join when they reach you. Roam also cancels incoming calls. For eight seconds, mint arrows point toward other groups beyond the dotted circle. <b>Roam</b> (R) releases your group.</p>
 <p>Each companion adds 2% swim speed, up to 10%. Friends within 8 m slow chasing boats and divers by 3% each, up to 12%. Each new friend has a 15% chance to bring a shell on the first invitation.</p>
 <p>Swim east from the pier to the Fish Market. The red footbridge leads to the Rescue Station. Approach people at the surface for their action button, or press F. Splash the angler, salute a rescuer or pose for a photo.</p></details>
 <details><summary>Patrol &amp; forgiveness</summary>
@@ -377,5 +377,5 @@ aside svg{width:26px;height:26px}
 <p>Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=32"></script>
+<script type=module src="./bay.js?v=33"></script>
 </html>
