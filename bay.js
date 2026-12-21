@@ -1,8 +1,8 @@
-import {depths as makeDepths,gardens} from './depths.js?v=45'
+import {depths as makeDepths,gardens} from './depths.js?v=46'
 import {preferences,defaults,gestures,signalPoint} from './camera.js?v=41'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=36'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=45'
+import {makeChart} from './chart.js?v=46'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
 import * as sound from './sound.js'
 import * as T from './three.js'
@@ -197,8 +197,8 @@ function material(water=false,fur=false,land=false){
  haze=mix(haze,vec3(.075,.36,.33),canopy*.32);
  float fog=smoothstep(8.,127.,d);
  if(wet>.5){
-  float range=max(0.,d-1.55);
-  fog=1.-exp(-range*(.041+low*.01+canopy*.011));
+  float range=max(0.,length(wp-cameraPosition)-1.55);
+  fog=1.-exp(-range*(.025+low*.006+canopy*.006));
   c*=vec3(1.13,1.12,1.09)*exp(-vec3(.021,.008,.002)*range);
   c=mix(c,haze,fog);
   vec2 shafts=wp.xz+wp.y*vec2(.37,.19);
@@ -211,6 +211,7 @@ function material(water=false,fur=false,land=false){
    float glow=exp(-5.*length(edge));
    c+=vec3(.96,1.,.76)*(.66*spot*exp(-r*.35)+.78*glow);
   }
+  c=mix(c,vec3(.046,.416,.51),smoothstep(42.,70.,range));
  }else c=mix(c,vec3(.79,.91,.97),fog);
  gl_FragColor=vec4(c,a);
  }`})
@@ -570,7 +571,7 @@ function streamBed(p){
  let batch=0
  for(let i=pending.length-1;i>=0;i--){
   const t=pending[i],d=(p.x-t.x)**2+(p.z-t.z)**2
-  if(d>58**2||d>21**2&&batch>=1)continue
+  if(d>94**2||d>21**2&&batch>=1)continue
   prepareBed(t.build())
   pending.splice(i,1)
   batch++
@@ -903,11 +904,13 @@ function ocean(){
 // Portable software path for webviews without WebGL. Reuse the scene graph and indexed mesh data.
 const vp=new T.Matrix4(),mv=new T.Matrix4(),fr=new T.Frustum()
 let tmp=new Float32Array(270000)
+// Match the open-water clear colour to the remote end of the fog.
 function hardware(){
+ gpu.setClearColor(0x0c6a82,under?1:0)
  for(const item of pearls)item.halo.visible=under&&item.model.visible&&item.halo.position.distanceToSquared(cam.position)<625
  for(const tile of seabedTiles){
   // Deep sand is fully hidden by water and haze well before the horizon.
-  const reach=under?47:tile.userData.top< -1.75?26:Infinity
+  const reach=under?76:tile.userData.top< -1.75?26:Infinity
   const sphere=tile.geometry.boundingSphere
   tile.visible=sphere.center.distanceToSquared(cam.position)<(reach+sphere.radius)**2
  }
@@ -945,6 +948,7 @@ const floorCoord=v=>Math.floor(v*512)&511
 function software(){
  const pix=frame.data
  pix.fill(0);zbuf.fill(0)
+ if(under)new Uint32Array(pix.buffer).fill(0xff826a0c)
  vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(vp)
  let focal=H*.5*cam.projectionMatrix.elements[5]
  function draw(obj){
@@ -956,7 +960,7 @@ function software(){
  }
  if(!under&&(obj.userData.top< -1.75||obj.userData.submerged&&cam.position.y<1.24&&bottomDepth(obj.position.x,obj.position.z)>3.6))return
  const g=obj.geometry,U=g.attributes.strand?.array,P=g.attributes.position.array,C=g.attributes.color.array,I=g.index.array,sea=obj===water
- if(under&&obj!==water&&g.boundingSphere&&g.boundingSphere.center.clone().applyMatrix4(obj.matrixWorld).distanceTo(cam.position)>28+g.boundingSphere.radius)return
+ if(under&&obj!==water&&g.boundingSphere&&g.boundingSphere.center.clone().applyMatrix4(obj.matrixWorld).distanceTo(cam.position)>74+g.boundingSphere.radius)return
  let M=mv.multiplyMatrices(cam.matrixWorldInverse,obj.matrixWorld).elements,A=obj.matrixWorld.elements
  // Reflections and far-away otters only need the continuous, textured coat.
  const simple=U&&(mirrorPass||-M[14]>4.7*hypot(A[0],A[1],A[2]))
@@ -1002,9 +1006,14 @@ function software(){
  let hr=.79,hg=.91,hb=.97
  if(under){
   let up=clamp(((Y-cam.position.y)/d+.43)*.83)
-  fog=clamp(1-exp(-max(0,d-1.55)*(.041+deep*.01)))
+  const range=sqrt((M[0]*x+M[4]*y+M[8]*z+M[12])**2+(M[1]*x+M[5]*y+M[9]*z+M[13])**2+d*d)
+  fog=clamp(1-exp(-max(0,range-1.55)*(.025+deep*.006)))
   hr=.018+up*.081;hg=mix(.39,.22,deep)+(.338+deep*.21)*up;hb=mix(.49,.36,deep)+up*.38
   r*=1.14-fog*.25;h*=1.13-fog*.086;b*=1.09
+  const fade=clamp((range-43.55)/28)
+  const u=fade*fade*(3-2*fade)
+  r=mix(mix(r,hr,fog),12/255,u);h=mix(mix(h,hg,fog),106/255,u);b=mix(mix(b,hb,fog),130/255,u)
+  fog=0
  }
  T[j+3]=255*mix(r,hr,fog);T[j+4]=255*mix(h,hg,fog);T[j+5]=255*mix(b,hb,fog)
 

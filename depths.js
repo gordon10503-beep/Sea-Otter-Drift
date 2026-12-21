@@ -87,29 +87,29 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
  }
  // Reuse a handful of colourful planting patterns around the bay.
  const patches=[]
- function bed(i){
+ function bed(i,far=false){
   const g=new Shape(),color=[0xff6369,0xff9243,0xda66ff,0x56ebff][i%4]
   let state=i+211
   const rnd=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
   for(let j=0;j<55;j++){
    const a=j*2.4,r=3*rnd(),x=r*sin(a),z=r*cos(a),h=.24+rnd()*.82
-   g.grid(1,3,(u,v)=>[x+(u-.5)*.17*(1-v)+.35*v*v,v*h-.13,z+.15*v,tint(j%3?0x67d249:0x32d692,.35+v*.86)])
+   if(!far)g.grid(1,3,(u,v)=>[x+(u-.5)*.17*(1-v)+.35*v*v,v*h-.13,z+.15*v,tint(j%3?0x67d249:0x32d692,.35+v*.86)])
   }
   for(let j=0;j<4;j++){
    const a=j*2.4,x=1.4*cos(a),z=1.4*sin(a),h=.54+rnd()*1.18
    for(let d=-2;d<=2;d++){
     const X=x+d*.21,Y=h*(1-.12*Math.abs(d)),Z=z+.17*sin(j+d)
-    g.grid(5,4,(u,v)=>{
+    g.grid(far?3:5,far?1:4,(u,v)=>{
      const r=(.094+.08*v*v)*(v===1?.75:1)
      return [x+(X-x)*v+r*cos(tau*u),v*Y-.15,z+(Z-z)*v+r*sin(tau*u),tint(color,.47+v*.7+.21*cos(u*tau))]
     })
-    g.ball(X,Y-.14,Z,.13,.074,.13,0xffefb3,0,0,0,5)
+    if(!far)g.ball(X,Y-.14,Z,.13,.074,.13,0xffefb3,0,0,0,5)
    }
   }
   for(let j=0;j<3;j++){
    const x=cos(j*2.4)*1.9,z=sin(j*2.4)*1.9,h=1.4+rnd()*3.7
    beam(g,[0,-.14,0],[x,h,z],.055,0x409e68)
-   g.grid(18,3,(u,v)=>{
+   g.grid(far?10:18,far?2:3,(u,v)=>{
     const a=u*5.94+j,r=v*(.86+.17*sin(7*a))
     return [x+r*cos(a),h+v*v*.42+.21*r*cos(a),z+r*sin(a),tint(i%2?0x84db47:0x2ed494,.38+.63*v+.17*cos(11*a))]
    })
@@ -141,7 +141,7 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
   wasUnder=under
   // Stream one shared planting per tick and clone only nearby patches.
   if(p.y<-.12&&patches.length<6){
-   const i=patches.length,model=bed(i)
+   const i=patches.length,model=bed(i),silhouette=bed(i,true).geometry
    patches.push(model)
    for(let j=i;j<600;j+=6){
     const a=j*2.39996,r=108*Math.sqrt(j/600)
@@ -153,12 +153,13 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
     if(j>=60&&j<80){x=-2+sin(j*5)*7;z=4+5*cos(j*2)}
     const y=floor(x,z)
     if(y> -6)continue
-    beds.push({model,x,y,z,j})
+    beds.push({model,silhouette,x,y,z,j})
    }
    school(i)
   }
   for(const b of beds){
-   const show=under&&(p.x-b.x)**2+(p.z-b.z)**2<30**2
+   const range=(eye.x-b.x)**2+(eye.z-b.z)**2
+   const show=under&&range<74**2
    if(show&&!b.mesh){
     const m=b.mesh=b.model.clone()
     m.position.set(b.x,b.y-.22,b.z)
@@ -166,10 +167,14 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
     m.scale.setScalar(.58+.28*(1+sin(b.j*9)))
     b.model.parent.add(m)
    }
-   if(b.mesh)b.mesh.visible=show&&((eye.x-b.x)**2+(eye.z-b.z)**2>2.9||eye.y>b.y+6)
+   if(!b.mesh)continue
+   b.mesh.visible=show&&(range>2.9||eye.y>b.y+6)
+   // Keep the same seeded stems and crowns, thinning only the small details.
+   if(range>32**2)b.mesh.geometry=b.silhouette
+   else if(range<29**2)b.mesh.geometry=b.model.geometry
   }
   for(const {name,x,z,gates,touch,building} of lights){
-   building.visible=under&&hypot(p.x-x,p.z-z)<46
+   building.visible=under&&hypot(eye.x-x,eye.z-z)<86
    touch(null,t)
    gates.forEach((m,j)=>{
     const d=p.distanceTo(m.position)
@@ -198,7 +203,7 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
    })
   }
   for(const {m,X,Y,Z} of drifters){
-   m.visible=under&&hypot(p.x-X,p.z-Z)<29
+   m.visible=under&&hypot(eye.x-X,eye.z-Z)<74
    m.position.set(X+.5*sin(t*.8+Z),Y+.45*sin(t*1.5+Z),Z)
    m.scale.y=1+.15*sin(3*t+Z)
   }
@@ -206,7 +211,7 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
    const [,x,z]=i===4?["Cove",-3,2]:gardens[i%3]
    const a=t*.29+i*3.81
    m.position.set(x+3.3*sin(a),(i===4?-2.1:-4.9)+(i===4?.67:1.64)*sin(a*.7),z+5*cos(a))
-   m.visible=under&&p.distanceTo(m.position)<26
+   m.visible=under&&eye.distanceToSquared(m.position)<74**2
    if(!m.visible)return
    const shape=[.17,0,-.12,-.12,-.214,-.18]
    const attr=m.geometry.attributes.position,B=attr.array
