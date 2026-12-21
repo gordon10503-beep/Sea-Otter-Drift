@@ -9,7 +9,7 @@ import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
 import {outerBay,bells,zones} from './islands.js?v=23'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=23'
-import {waterfront,moorings} from './waterfront.js?v=23'
+import {waterfront,moorings} from './waterfront.js?v=39'
 import {harbor,surfboard} from './harbor.js?v=37'
 import {oldHarbour,knockGoal} from './secrets.js?v=38'
 import {makeMarks} from './marks.js'
@@ -1723,7 +1723,7 @@ const boards=moorings.map((spot,id)=>surfboard({Shape,group,scene,marker:mapMark
 let board=boards[0],visitor=null
 function attended(craft){
  const owner=port.owners[craft.id]
- return owner&&owner.body.position.distanceTo(craft.root.position)<4.2?owner:null
+ return owner&&!owner.theft&&owner.body.position.distanceTo(craft.root.position)<4.2?owner:null
 }
 function meet(a){
  if(!a||a.busy>time)return
@@ -1779,7 +1779,7 @@ function boardRide(){
   if(owner)port.react(owner,time,true)
   patrol.alert(owner?2:1,pos)
  }else sound.collect()
- notice((sneaky?'Clean getaway!':owner?'“Hey! That’s my board!”':'Borrowed the powerboard!')+'  +'+prize,2.15)
+ notice((sneaky?'Clean getaway!':owner?'“Hey! Come back with my board!”':'Borrowed the powerboard!')+'  +'+prize,2.15)
 }
 function boardPose(){
  for(const other of boards)if(other!==board){
@@ -2318,6 +2318,12 @@ function wildlife(){
  nature.detail(cam.position)
  outer.spin(time)
  port.update(time,pos,callTime)
+ for(const owner of port.owners){
+  if(!owner?.theft||!owner.leap||owner.splashed||time-owner.leap<.63)continue
+  owner.splashed=true
+  surf.impulse(owner.body.position,V(0,-1,2),time,false)
+  if(owner.body.position.distanceTo(pos)<14)sound.dash()
+ }
  for(let item of picks)if(item.patAt){
   let t=time-item.patAt
   item.model.rotation.z=.43*sin(t*24)*exp(-4*t)

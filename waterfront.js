@@ -358,7 +358,7 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
   return best
  }
  function react(a,t,theft=false){
-  a.reaction=t;a.busy=t+(theft?4:9);a.theft=theft
+  a.reaction=t;a.last=t;a.leap=null;a.splashed=false;a.busy=t+9;a.theft=theft
   if(theft||a.style==='angler')a.jump=t
   if(a.style==='surfer')a.distracted=theft?0:t+8
   return actions[a.style][1]
@@ -366,10 +366,71 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
  const startle=(p,t)=>{
   for(const a of cast)if(hypot(a.body.position.x-p.x,a.z-p.z)<6)a.jump=t
  }
+ // Run along the quay, or swim a short loop out from a floating platform.
+ // A distracted owner never starts a pursuit.
+ function chase(a,t,pos){
+  const {x,y,z,body,arms,legs,board}=a
+  const raft=moorings[board].raft,age=t-a.reaction
+  const dt=Math.max(0,Math.min(.1,t-a.last))
+  a.last=t
+  const bound=(v,lo,hi)=>Math.max(lo,Math.min(hi,v))
+  const ease=v=>{v=bound(v,0,1);return v*v*(3-2*v)}
+  const returning=age>4.5
+  const loc=body.position
+  let tx=x,tz=z
+  // Wait until the board clears the landing zone before jumping.
+  if(raft&&!a.leap&&age>.37&&age<3.45&&hypot(pos.x-x,pos.z-z)>4.45)a.leap=t
+  const airborne=a.leap?t-a.leap:0
+  if(!returning&&age>.37&&(!raft||a.leap)){
+   if(raft){
+    const dx=pos.x-x,dz=Math.max(0,pos.z-z)
+    const length=hypot(dx,dz)||1
+    const radius=bound(length-2.45,0,6.4)
+    tx=x+radius*dx/length;tz=z+Math.max(1.75,radius*dz/length)
+    if(airborne<.71)tx=x
+   }else if(board===3)tz=bound(pos.z,z-5.7,z+5.7)
+   else tx=board===1?bound(pos.x,6,19.4):bound(pos.x,26.6,35.3)
+  }
+  const dx=tx-loc.x,dz=tz-loc.z,d=hypot(dx,dz)
+  const stride=Math.min(d,dt*(raft?2.53:3.65))
+  const swim=raft?ease((airborne-.32)/.43)*ease((loc.z-z-.75)/.95):0
+  const turn=d>.2?Math.atan2(dx,dz):returning?a.turn:Math.atan2(pos.x-loc.x,pos.z-loc.z)
+  body.rotation.order='YXZ'
+  const delta=turn-body.rotation.y
+  body.rotation.y+=Math.atan2(sin(delta),cos(delta))*(1-Math.exp(-dt*12))
+  if(d>.001){
+   const nx=loc.x+stride*dx/d,nz=loc.z+stride*dz/d
+   if(!raft||returning||nz-z<1.45||!coast.nearest(new T.Vector3(nx,-.28,nz),.52)){
+    loc.x=nx;loc.z=nz
+   }
+  }
+  const run=Math.min(1,d*4),beat=age*(raft?7:13)
+  const wave=!returning?1-run:0
+  const hop=raft?Math.sin(PI*bound(airborne/.69,0,1))*.31:.11*Math.abs(Math.sin(beat))*run
+  loc.y=y+hop+swim*(-y-.56+.055*sin(beat))+.16*sin(PI*bound(age/.39,0,1))
+  body.rotation.x=swim*1.11+.14*run*(1-swim)
+  body.rotation.z=.08*sin(beat)*run
+  for(let i=0;i<2;i++){
+   const sign=i?1:-1
+   legs[i].rotation.x=sign*sin(beat)*(.72-.42*swim)*run
+   arms[i].rotation.x=-sign*sin(beat)*run*1.04-.5*swim
+   arms[i].rotation.z=sign*(.12+wave*(2.29+.39*cos(11*age))+swim*.44)
+  }
+  if(returning&&d<.02){
+   loc.set(x,y,z);body.rotation.set(0,a.turn,0)
+   for(const leg of legs)leg.rotation.x=0
+   a.theft=false;a.busy=t
+  }
+ }
  function update(t,pos,callTime){
   for(const a of cast){
    const {body,x,y,z,arms,legs,walk,style,j}=a
-   const near=hypot(body.position.x-pos.x,z-pos.z)
+   const near=hypot(body.position.x-pos.x,body.position.z-pos.z)
+   if(style==='surfer'&&a.theft){
+    body.visible=near<=48
+    chase(a,t,pos)
+    continue
+   }
    if(near>48){body.visible=false;continue}
    body.visible=true
    const start=t-a.jump,hop=start>=0&&start<.58?sin(start*PI/.58):0
@@ -396,7 +457,6 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
     arms[1].rotation.x=-arms[0].rotation.x
     arms[1].rotation.z=.09+Math.max(wave*(2.54+.28*cos(age*10)),1.41*hop)
     arms[0].rotation.z=-.079-1.43*hop
-    if(reacting&&a.theft)arms[0].rotation.z=-2.55+.26*sin(11*age)
     if(reacting&&style==='crew')arms[1].rotation.z=2.76
    }
   }
