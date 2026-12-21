@@ -22,7 +22,7 @@ export class Surfaces{
  }
  add(s,kind,start=0,limit=s.i.length,x=0,y=0,z=0){
   if(start===limit)return
-  const positions=new Float32Array(s.p),indices=new Uint32Array(s.i.slice(start,limit))
+  const positions=new Float32Array(s.p),indices=new Uint32Array(start===0&&limit===s.i.length?s.i:s.i.slice(start,limit))
   if(x||y||z)for(let j=0;j<positions.length;j+=3){
    positions[j]+=x;positions[j+1]+=y;positions[j+2]+=z
   }

@@ -14,7 +14,7 @@ import {harbor,surfboard} from './harbor.js?v=41'
 import {oldHarbour,knockGoal} from './secrets.js?v=42'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js?v=26'
-import {Surfaces,skin} from './contacts.js?v=21'
+import {Surfaces,skin} from './contacts.js?v=43'
 const V=(...a)=>new T.Vector3(...a),clamp=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,k)=>a+(b-a)*k
 let seed=3432
 const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
@@ -532,27 +532,48 @@ for(let j=0;j<2;j++)s.grid(340,4,(u,v,i,k)=>{
 s.mesh()
 // The collision grid includes the rendered seabed, so sloping beaches and
 // rocks can be approached from above as well as from the side.
+const pending=[]
 for(let x=-50;x<50;x+=10)for(let z=-50;z<50;z+=10){
- s=new Shape()
+ const stones=[]
  let res=abs(x)<22&&abs(z)<22||isles.some(([a,b,r])=>hypot(x+5-a,z+5-b)<r+8)?24:12
+ const build=()=>{
+ const s=new Shape()
  s.grid(res,res,(u,v)=>{
  let X=x+u*10,Z=z+v*10,h=floor(X,Z)
  return [X,h,Z,seabed(X,Z,h,tint)]
  })
  coast.add(s,'sand')
  let sandEnd=s.i.length
+ for(const args of stones)nature.rock(s,...args)
+ coast.add(s,'rock',sandEnd)
+ const tile=s.mesh()
+ tile.userData.bottom=true
+ return tile
+ }
  for(let i=0;i<8;i++){
  let X=x+rand()*10,Z=z+rand()*10,h=floor(X,Z)
  if(h<-1.5&&hypot(X+2.2,Z-6.12)>1.18){
   let width=.25+rand(),height=.22+rand()*.6,length=rand()+.3,rot=rand()
   if(hypot(X+2.2,Z-6.8)>2.15){
-   nature.rock(s,X,h,Z,width,height,length,rot,i%3?0x66787b:0x6e8071,false)
+   stones.push([X,h,Z,width,height,length,rot,i%3?0x66787b:0x6e8071,false])
 
   }
  }
  }
- coast.add(s,'rock',sandEnd)
- s.mesh().userData.bottom=true
+ // Keep all beaches and the opening view ready. Stream deep tiles
+ // before a swimmer or camera can reach them. RNG order stays fixed.
+ if(isles.some(([a,b,r])=>hypot(x+5-a,z+5-b)<r+10)||hypot(x+7,z-2)<20)build()
+ else pending.push({x:x+5,z:z+5,build})
+}
+function streamBed(p){
+ let batch=0
+ for(let i=pending.length-1;i>=0;i--){
+  const t=pending[i],d=(p.x-t.x)**2+(p.z-t.z)**2
+  if(d>58**2||d>21**2&&batch>=1)continue
+  prepareBed(t.build())
+  pending.splice(i,1)
+  batch++
+ }
 }
 const outer=outerBay({Shape,coast,floor,tint,nature,beam,hoop,T,seabed})
 const relics=oldHarbour({Shape,coast,beam,hoop,floor,V,button:$('salvage')})
@@ -639,14 +660,19 @@ const purple=urchin(.125),peach=scallop()
 // Only scale the wild specimens. The gift and the urchin in the paws
 // retain their original proportions.
 const wildModels=[peach.mesh(new T.Group()),purple.mesh(new T.Group())]
+const reefBeds=[]
 for(let [x,z,type] of sites){
- let y=floor(x,z),ground=new Shape()
+ let y=floor(x,z)
+ const variant=picks.length%6
+ let bed=reefBeds[variant]
+ if(!bed){
+ const ground=new Shape()
  nature.rock(ground,0,-.052,0,.56,.194,.44,.25,0x77766e,false)
  for(let j=0;j<8;j++){
   let a=rand()*tau,r=.59+rand()*.66
   nature.rock(ground,cos(a)*r,-.08,sin(a)*r,.15+rand()*.2,.1+rand()*.16,.15+rand()*.22,rand()*2.3,tint(0x8d9080,.61+rand()*.42),false)
  }
- coast.add(ground,'reef',0,ground.i.length,x,y,z)
+ const collision={p:new Float32Array(ground.p),i:new Uint32Array(ground.i)}
  for(let j=0;j<36;j++){
   let a=rand()*tau,r=.62+rand()*.67,X=cos(a)*r,Z=sin(a)*r,l=.11+rand()*.43
   let color=[0x80ad56,0x789b30,0x377657,0xc3b34c][j%4]
@@ -666,7 +692,13 @@ for(let [x,z,type] of sites){
    ground.grid(1,3,(u,t)=>[tx+cos(a)*(.036+t*.068)+.016*(u-.5),.133+l*t,tz+sin(a)*(.036+t*t*.072)+.01*u,tint(rose,1.0+.51*t)])
   }
  }
- let base=ground.mesh();base.position.set(x,y,z);base.userData.submerged=base.userData.relief=true
+ bed=reefBeds[variant]={collision,mesh:ground.mesh(new T.Group())}
+ }else{
+  // Preserve the random stream used by other effects and wildlife.
+  for(let i=0;i<8*7+36*3+36;i++)rand()
+ }
+ coast.add(bed.collision,"reef",0,bed.collision.i.length,x,y,z)
+ const base=bed.mesh.clone();scene.add(base);base.position.set(x,y,z);base.userData.submerged=base.userData.relief=true
  const model=wildModels[type].clone()
  scene.add(model);model.userData.submerged=true
  model.scale.setScalar(type?1.48:1.65)
@@ -755,15 +787,21 @@ wa.position.setUsage(T.DynamicDrawUsage);wa.color.setUsage(T.DynamicDrawUsage)
 const radii=Float32Array.from({length:base.length/3},(_,j)=>hypot(base[3*j],base[3*j+2]))
 const surf=makeSurf(scene,solid,wave,N,base)
 const seabedTiles=[]
-scene.traverse(m=>{
- if(!m.isMesh)return
- if(m.userData.relief||m.userData.bottom)m.material=landscape
- if(m.userData.bottom){
+function prepareBed(m){
+  m.material=landscape
   nature.shade(m)
   m.geometry.computeBoundingSphere()
   seabedTiles.push(m)
   m.geometry.computeBoundingBox()
   m.userData.top=m.geometry.boundingBox.max.y
+  if(m.userData.top<-.05)m.layers.set(1)
+}
+
+scene.traverse(m=>{
+ if(!m.isMesh)return
+ if(m.userData.relief||m.userData.bottom)m.material=landscape
+ if(m.userData.bottom){
+  prepareBed(m)
  }
  if(m.userData.submerged||m.userData.top<-.05||fish.includes(m))m.layers.set(1)
 })
@@ -2429,6 +2467,7 @@ function wildlife(){
 }
 let tiltBias=0,arm=0,detour=0,clearTime=0,framing=1
 function update(dt,pose=true){
+ if(pending.length)streamBed(pos)
  if(pinging&&time-callTime>=8){pinging=false;$('call').setAttribute('data-ping','no')}
  relics.update(time,surf,sound)
  drag.tick(dt)
