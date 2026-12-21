@@ -55,3 +55,19 @@ export function gestures(settings,rotate,zoom){
  }
  return {move,end,reset,tick}
 }
+
+// Unit positions are in camera space. If the pursuer is behind the lens,
+// steer around the horizon rather than inverting a negative projection.
+export function signalPoint(local,projected,aspect,bearing){
+ const x=projected.x,y=projected.y
+ if(local.z<-.05&&Math.abs(x)<.88&&y>-.73&&y<.74)
+  return {x,y:y+.055,turn:0,onScreen:true}
+ let dx=local.x/aspect,dy=local.y
+ if(local.z>=-.05){
+  dx=Math.sin(bearing)/aspect
+  dy=Math.cos(bearing)
+ }
+ if(Math.abs(dx)+Math.abs(dy)<1e-6)dy=-1
+ const k=1/Math.max(Math.abs(dx)/.88,dy/.69,-dy/.59)
+ return {x:dx*k,y:dy*k,turn:Math.atan2(-dx*aspect,-dy),onScreen:false}
+}

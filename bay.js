@@ -1,4 +1,4 @@
-import {preferences,defaults,gestures} from './camera.js?v=34'
+import {preferences,defaults,gestures,signalPoint} from './camera.js?v=41'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=36'
 import {LIMIT} from './world.js'
 import {makeChart} from './chart.js?v=38'
@@ -10,7 +10,7 @@ const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2
 import {outerBay,bells,zones} from './islands.js?v=23'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=23'
 import {waterfront,moorings} from './waterfront.js?v=39'
-import {harbor,surfboard} from './harbor.js?v=37'
+import {harbor,surfboard} from './harbor.js?v=41'
 import {oldHarbour,knockGoal} from './secrets.js?v=38'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js?v=26'
@@ -1336,7 +1336,9 @@ function groupCount(){
  $('roam').textContent=n?'Roam · '+n:'Roam'
 }
 groupCount()
+let joined=0,welcomeGifts=0
 function summon(){
+ if(!family.some(o=>o.invite)){joined=0;welcomeGifts=0}
  callTime=time
  atlas.ping(time);pinging=true;$('call').setAttribute('data-ping','yes')
  let replies=0,near=0
@@ -1369,8 +1371,9 @@ function arrivals(){
  if(!added)return
  saveGear()
  if(gifts)sound.collect()
- const token=gifts?' · +'+gifts+(gifts===1?' shell':' shells'):''
- notice(added+' joined · Swim +'+swimBonus+'%'+token)
+ joined+=added;welcomeGifts+=gifts
+ const token=welcomeGifts?' · +'+welcomeGifts+(welcomeGifts===1?' shell':' shells'):''
+ notice(joined+' joined · Swim +'+swimBonus+'%'+token)
  mischief(0,'friends')
  hint()
 }
@@ -1550,7 +1553,7 @@ function companions(dt,curl,pose){
   placed.push(o.skin)
  })
  if(family.some(o=>o.invite))arrivals()
- if(pose)atlas.update(time,orbit,patrol.heat>0)
+ if(pose)atlas.update(time,orbit+detour,patrol.heat>0)
 }
 
 // Foraging and the ferry use a single context action. Position and inventory determine it.
@@ -1752,18 +1755,20 @@ function pursuitHUD(){
   uniforms.lamp.value.copy(patrol.swimmer.lens)
   uniforms.lampDir.value.copy(patrol.swimmer.aim)
  }
+ // Use the rendered camera, including any detour around an obstacle.
+ const bearing=orbit+detour-atan2(pos.x-unit.position.x,pos.z-unit.position.z)
+ $('bearing').style.transform='rotate('+bearing+'rad)'
  const el=$('signal')
  if(!patrol.heat){el.hidden=true;return}
- const world=unit.position.clone();world.y+=dive?.39:1.89
+ const world=unit.position.clone();world.y+=dive?.18:1.08
  const local=world.clone().applyMatrix4(cam.matrixWorldInverse)
  const projected=world.project(cam)
- const onScreen=local.z<-.05&&abs(projected.x)<.88&&abs(projected.y)<.81
- const x=onScreen?projected.x:(local.x<0?-.88:.88)
- const y=onScreen?projected.y:clamp(local.y/max(1,abs(local.z)),-.12,.38)
+ const {x,y,turn,onScreen}=signalPoint(local,projected,cam.aspect,bearing)
+ el.style.transform='translate(-50%,-50%) rotate('+turn+'rad)'
  el.hidden=false
  el.style.left=(50+x*50)+'%'
  el.style.top=(50-y*50)+'%'
- el.setAttribute('data-at',onScreen?'target':x<0?'left':'right')
+ el.setAttribute('data-at',onScreen?'target':'edge')
  el.setAttribute('data-dive',String(dive))
  if(patrol.dispatches!==lastSignal){
   lastSignal=patrol.dispatches
@@ -2634,7 +2639,7 @@ function update(dt,pose=true){
  if(under)$('light').style.setProperty('--sun',(42+sin(orbit+.4)*33+sin(time*.5)*4)+'%')
  sound.setWater(!riding&&pos.y<-.16)
  opportunities()
- $('dial').style.transform='rotate('+orbit+'rad)'
+ $('dial').style.transform='rotate('+(orbit+detour)+'rad)'
  companions(dt,curl,pose)
  $('depth').textContent=pos.y>-.12?'Surface':(-pos.y).toFixed(1)+' m deep'
  hearts()

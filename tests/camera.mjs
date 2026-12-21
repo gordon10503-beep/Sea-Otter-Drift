@@ -42,3 +42,13 @@ test('drag is consistent across frame rates, with bounded motion after a spike',
   assert.ok(Math.abs(turn-g.read()[0])<=9/fps+.0001)
  }
 })
+
+const {signalPoint}=await import(new URL('camera.js',root))
+test('pursuit marker follows the visible target or points along the correct screen edge',()=>{
+ const p=(x,y,z,angle=0)=>signalPoint({x,y,z},{x,y},.5,angle)
+ assert.equal(p(.2,.2,-2).x,.2)
+ assert.ok(p(0,2,-1).y>0&&p(0,-2,-1).y<0)
+ assert.ok(p(0,0,1,Math.PI).y<0)
+ assert.ok(p(-2,1,-1).x<0&&p(2,1,-1).x>0)
+ assert.ok(!p(0,1,0,Math.PI).onScreen)
+})

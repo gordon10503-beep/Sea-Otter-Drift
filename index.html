@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=40">
+<link rel="modulepreload" href="./bay.js?v=41">
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#1a8399;color:white;font:600 14px system-ui,sans-serif;overflow:hidden;--glass:#092d426b;--rim:1px solid #fff8;--top:max(20px,env(safe-area-inset-top));--foot:max(26px,env(safe-area-inset-bottom))}
@@ -133,8 +133,6 @@ dialog details[open] summary{margin-bottom:9px}
 #signal{position:fixed;transform:translate(-50%,-50%);width:39px;height:39px;border:0;box-shadow:none;background:none;backdrop-filter:none}
 #signal:before{content:"";width:16px;height:16px;border:2px solid white;border-radius:50%;background:#ed433f;box-shadow:0 1px 6px #042f49,0 0 0 5px #ed433f47}
 #signal:after{content:"";position:absolute;top:28px;border:6px solid transparent;border-top-color:white}
-#signal[data-at=left]{rotate:90deg;transform-origin:0 0}
-#signal[data-at=right]{rotate:-90deg;transform-origin:0 0}
 #signal[data-dive=true]:before{background:#ffb42d;box-shadow:0 1px 6px #042f49,0 0 0 5px #ffb42d4d}
 #radio{position:static;width:100%;height:40px;display:flex;justify-content:center;gap:9px;background:#ffcb72;color:#123044;font-weight:800;border:0;border-radius:13px;margin:6px 0 10px}
 
@@ -398,5 +396,5 @@ aside svg{width:26px;height:26px}
 <p>Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=40"></script>
+<script type=module src="./bay.js?v=41"></script>
 </html>

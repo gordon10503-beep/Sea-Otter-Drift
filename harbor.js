@@ -430,7 +430,9 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
   else if(q.distanceTo(b)<.17){returnPath.shift();if(!returnPath.length)nextHome=t}
  }
  function show(p,angle,pleading){
-  closest=wingRange<dist(p)&&wingSight?backup:boat
+  // Use hysteresis when two launches are nearly equidistant.
+  const margin=closest===backup?-.6:.6
+  closest=escort.active&&wingRange+margin<dist(p)?backup:boat
   const agent=diver.visible?diver:closest,location=agent.position
   const distance=Math.round(location.distanceTo(p))
   const limit=diver.visible?5:8-heat
@@ -439,8 +441,6 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
    nearTime>.5?'Spotted · '+Math.ceil(limit-nearTime)+' s':
    (diver.visible?'Diver':!heat?'Patrol':pace>6?'Boost':engaged?'Chase':'Incoming')+' · '+distance+' m')
   if(msg!==text){text=msg;$('watchText').textContent=msg}
-  const bearing=angle-atan2(p.x-location.x,p.z-location.z)
-  $('bearing').style.transform='rotate('+bearing+'rad)'
   $('watch').hidden=false
   $('plead').hidden=!heat||pleading||diver.visible||p.y<=-.12
   $('plead').setAttribute('data-ready',lock?'yes':'no')
