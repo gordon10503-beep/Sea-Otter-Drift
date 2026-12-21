@@ -4,8 +4,8 @@ import {LIMIT} from './world.js'
 import {Vector3} from './three.js'
 const V=(...p)=>new Vector3(...p)
 const {abs,sin,cos,min,max,atan2,hypot,PI,exp}=Math
-export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker,sound}){
- const root=group(scene),icon=marker('diver')
+export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker,sound,id='diver'}){
+ const root=group(scene),icon=marker(id)
  const suit=0x142e43,trim=0x254c60,hose=0x0b2131,gold=0xffb333,lemon=0xffe969,steel=0xc6d9d4
  const p=root.position,legs=[],arms=[]
  root.rotation.order='YXZ'
@@ -89,14 +89,14 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
  }
  // Start directly under the keel. In shallows wait for clearance rather
  // than searching for a convenient spot beside the swimmer.
- let descent=0
+ let descent=0,speed=0,stroke=0
  function deploy(boat,target){
   if(root.visible)return false
   point.set(boat.x,-.72,boat.z)
   if(!clear(point,.47)||point.distanceToSquared(target)<.83**2)return false
   p.copy(point);yaw=atan2(p.x-target.x,p.z-target.z);pitch=0
   root.rotation.set(pitch,yaw,0,'YXZ')
-  root.visible=true;breath=Infinity;stuck=0;descent=.62
+  root.visible=true;breath=Infinity;stuck=0;descent=.43;speed=0
   icon(p.x,p.z,true,yaw)
   sound.bubble();sound.bubble(.145)
   return true
@@ -105,26 +105,30 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
   if(root.visible)icon(p.x,p.z,false)
   root.visible=false
  }
- function swim(dt,t,target,level,tracking,rate=1){
+ function swim(dt,t,target,level,tracking,rate=1,partner=null){
   const dx=target.x-p.x,dz=target.z-p.z,dy=target.y-p.y
-  const heading=atan2(-dx,-dz),tilt=max(-1.1,min(1.1,atan2(dy,hypot(dx,dz))))
+  const heading=atan2(-dx,-dz),tilt=max(-1.54,min(1.35,atan2(dy,hypot(dx,dz))))
   const dist=p.distanceTo(target)
-  const pace=rate*(1.92+.31*level)*min(1,max(0,(dist-1.35)*1.6))
+  // Chase a cruising otter, but give a sprinting otter a way out.
+  const desired=rate*(3.47+.32*level+min(1.7,max(0,dist-5)*.23))
+  if(descent<=0)speed+=max(-dt*10,min(dt*5*rate,desired-speed))
+  const pace=min(speed,max(0,(dist-1.36)*4))
   let turn=heading,lift=tilt,moving=false
   if(descent>0){
    descent=max(0,descent-dt)
    const depth=max(-1.55,floor(p.x,p.z)+.46)
-   point.copy(p);point.y=max(depth,p.y-1.45*dt)
+   point.copy(p);point.y=max(depth,p.y-2.05*dt)
    if(clear(point,.39))p.copy(point)
    lift=-.24;moving=true
    if(!descent)breath=t+.2
   }else if(tracking&&pace>.02){
    // Probe the mask and trailing fins separately to fit under the keel.
    for(let [side,slope] of [[0,0],[0,-.68],[0,.78],[.64,0],[-.64,0],[1.19,-.39],[-1.19,-.39],[1.65,0],[-1.65,0],[0,1.4]]){
-    let a=heading+side,b=max(-1.15,min(1.15,tilt+slope))
+    let a=heading+side,b=max(-1.54,min(1.35,tilt+slope))
     if(p.y>-.88&&b>0)b=0
     aim.set(-sin(a)*cos(b),sin(b),-cos(a)*cos(b))
     point.copy(p).addScaledVector(aim,pace*dt)
+    if(partner&&point.distanceToSquared(partner)<1.65**2&&point.distanceToSquared(partner)<p.distanceToSquared(partner))continue
     if(!clear(point,.37)||!clear(test.copy(point).addScaledVector(aim,.54),.24)||
        !clear(test.copy(point).addScaledVector(aim,-.75),.24))continue
     turn=a;lift=b;p.copy(point);moving=true;break
@@ -133,7 +137,7 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
   stuck=tracking&&!moving&&dist>2.1?stuck+dt:0
   const k=1-exp(-dt*5.8)
   yaw+=atan2(sin(turn-yaw),cos(turn-yaw))*k;pitch+=(lift-pitch)*k
-  const stroke=t*(moving?6.3:3.9)
+  stroke+=dt*(moving?5.4+.9*pace:3.9)
   root.rotation.set(pitch+.023*sin(stroke),yaw,.076*cos(stroke*.5),'YXZ')
   for(let {leg,shin,d} of legs){
    const beat=d*sin(stroke)

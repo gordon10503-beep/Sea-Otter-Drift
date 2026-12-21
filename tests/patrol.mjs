@@ -27,7 +27,7 @@ function fixture(points=()=>0,pursuitRate=()=>1){
   }
  }
  const patrol=harbor({Shape,scene,group,coast,ferryContact:noop,floor:()=>-6,wave:()=>0,$,
-  sound:{whistle:noop,bubble:noop},notify:noop,award:(pts,event)=>events.push([pts,event]),
+  sound:{whistle:noop,bubble:noop,collect:noop},notify:noop,award:(pts,event)=>events.push([pts,event]),
   points,pursuitRate,marker:key=>(x,z,visible)=>{markers[key]={x,z,visible}}})
  const p=new Vector3(-2.2,0,7)
  let t=0
@@ -220,4 +220,34 @@ test('a surface pincer speeds up capture only in two-boat mode',()=>{
  assert.equal(pair.patrol.heat,0)
  assert.ok(solo.patrol.heat>0)
  assert.ok(!pair.patrol.boxed)
+})
+
+test('both divers descend from their own boats and clear together after a gift',()=>{
+ const {patrol,alert,tick,p,markers}=fixture(()=>1000)
+ alert();tick(4.4)
+ p.y=-5.2;tick(.27)
+ const [first,second]=patrol.swimmers
+ for(const [unit,hull] of [[first,patrol.boat],[second,patrol.escort.boat]]){
+  assert.ok(unit.root.visible&&unit.entering)
+  assert.equal(unit.root.position.x,hull.position.x)
+  assert.equal(unit.root.position.z,hull.position.z)
+ }
+ assert.ok(markers.diver.visible&&markers.diver2.visible)
+ for(let i=0;i<150;i++){
+  const before=patrol.swimmers.map(u=>u.root.position.clone())
+  tick(1/60)
+  patrol.swimmers.forEach((u,j)=>assert.ok(u.root.position.distanceTo(before[j])<.12))
+ }
+ assert.ok(second.root.position.distanceTo(p)<3)
+ assert.ok(patrol.canGift(p))
+ patrol.finish(8,'gift')
+ assert.ok(!markers.diver.visible&&!markers.diver2.visible)
+})
+
+test('a diver keeps up on a deep descent and closes faster than normal swimming',()=>{
+ const {patrol,alert,tick,p}=fixture()
+ alert();tick(2.4)
+ p.y=-5;tick(.8)
+ for(let i=0;i<180;i++){p.z+=3.2/60;tick(1/60)}
+ assert.ok(patrol.diver.visible&&patrol.diver.position.distanceTo(p)<3)
 })

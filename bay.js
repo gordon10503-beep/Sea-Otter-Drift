@@ -1,7 +1,7 @@
 import {preferences,defaults,gestures} from './camera.js?v=34'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=36'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=33'
+import {makeChart} from './chart.js?v=37'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
 import * as sound from './sound.js'
 import * as T from './three.js'
@@ -10,7 +10,7 @@ const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2
 import {outerBay,bells,zones} from './islands.js?v=23'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=23'
 import {waterfront,moorings} from './waterfront.js?v=23'
-import {harbor,surfboard} from './harbor.js?v=32'
+import {harbor,surfboard} from './harbor.js?v=37'
 import {oldHarbour,knockGoal} from './secrets.js?v=28'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js?v=26'
@@ -1843,7 +1843,7 @@ function plead(){
   if(!spend(gear))return
   saveGear();stopSprint()
   gift.visible=true
-  sequence={type:'gift',t:0,from:pos.clone(),to:patrol.diver.position.clone()}
+  sequence={type:'gift',t:0,from:pos.clone(),to:patrol.giftTarget(pos).root.position.clone()}
   sound.bubble();vel.set(0,0,0);hint();return
  }
  if(pos.y<=-.12){notice('Surface so the patrol can see you.');return}
@@ -2640,10 +2640,10 @@ function exhale(dt){
  const diving=pos.y<-.45
  if(patrol.diver.visible&&time>regulatorAt){
   regulatorAt=time+1.18
-  for(let i=0;i<7;i++){
+  for(const unit of patrol.swimmers)if(unit.root.visible)for(let i=0;i<5;i++){
    const b=bubbles[nextBubble++%bubbles.length]
    b.birth=time+.038*i;b.size=.013+rand()*.032
-   b.m.position.copy(patrol.swimmer.mouth).x+=rand()*.11-.055
+   b.m.position.copy(unit.mouth).x+=rand()*.11-.055
   }
  }
  if(diving&&time>breathAt){

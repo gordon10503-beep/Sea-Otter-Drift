@@ -82,8 +82,8 @@ function fit(x,y,r,boxes,mini){
 }
 export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  const coast=coastline(),map=$('baymap'),radar=$('chart'),dialog=document.querySelector('dialog')
- const mobile={backup:{name:'Second patrol'},stone:{name:'Stone'},patrol:{name:'Patrol boat'},diver:{name:'Diver'}}
- for(const [id,o] of Object.entries(mobile))Object.assign(o,{kind:id,id,x:0,z:0,active:false})
+ const mobile={backup:{name:'Second patrol'},stone:{name:'Stone'},patrol:{name:'Patrol boat'},diver:{name:'Diver'},diver2:{name:'Second diver'}}
+ for(const [id,o] of Object.entries(mobile))Object.assign(o,{kind:id==='diver2'?'diver':id,id,x:0,z:0,active:false})
  const fleet=moorings.map((spot,i)=>mobile['board'+i]={id:'board'+i,kind:'board',name:spot.name+' board',x:spot.x,z:spot.z,active:true})
  const crew=family.map((o,i)=>({id:'crew'+i,body:o.body,active:true}))
  const buoys=bells.map(([x,z],i)=>({x,z,kind:'bell',id:'bell'+i,name:'Bell buoy '+(i+1)}))
@@ -115,7 +115,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   })
  }
  function targets(mini,chase=false){
-  const list=[mobile.patrol,mobile.diver,mobile.backup,mobile.stone].filter(o=>o.active)
+  const list=[mobile.patrol,mobile.diver,mobile.diver2,mobile.backup,mobile.stone].filter(o=>o.active)
   const nearest=(arr,kind)=>arr.filter(o=>o.kind===kind&&o.active!==false&&!o.item?.until)
    .sort((a,b)=>range(a)-range(b))[0]
   if(mini){
