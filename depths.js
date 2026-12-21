@@ -116,19 +116,30 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
   }
   return put(g)
  }
+ const count=64
  function school(i){
   const g=new Shape()
-  // One dynamic buffer for an entire shoal, including forked tails.
-  for(let j=0;j<112;j++){
-   const c=j%6?0xa6efff:0xffb341
-   const nose=[.17,0,0],tail=[-.12,0,0]
+  // Ring sections along the spine, with a dark back and pale underside.
+  for(let j=0;j<count;j++){
+   const amber=j%7===0,fin=amber?0xf78127:0xd2b865
+   const axis=[.194,.163,.104,.02,-.064,-.139,-.174]
+   const profile=[.006,.036,.063,.074,.052,.022,.012]
+   g.grid(8,6,(u,v,k,l)=>{
+    const a=tau*u,r=profile[l],h=cos(a)
+    const c=h>.62?(amber?0xb84612:0x215376):h<-.25?0xfff1cd:amber?0xffaf28:0x92c8cc
+    return [axis[l],r*h,r*sin(a)*.63,tint(c,.91+.13*sin(l*1.8)+.1*sin(a))]
+   })
    for(const d of [-1,1]){
-    g.tri(nose,[0,d*.068,0],tail,tint(c,d>0?1.16:.78))
-    g.tri(tail,[-.214,d*.067,0],[-.18,0,0],j%6?0x60cbdf:0xff793b)
+    g.tri([-.15,0,0],[-.249,d*.079,0],[-.211,0,0],fin)
+    g.tri([.09,0,d*.033],[-.012,-.043,d*.087],[.022,.012,d*.048],amber?0xffc156:0x537e86)
+    g.ball(.134,.014,d*.031,.015,.015,.006,0x101f29,0,0,0,5)
+    g.ball(.139,.019,d*.037,.005,.005,.003,0xffffff,0,0,0,5)
    }
+   g.tri([.061,.064,0],[-.032,.112,0],[-.084,.034,0],amber?fin:0x315970)
   }
   const m=put(g)
   m.frustumCulled=false
+  m.userData.spines=m.geometry.attributes.position.array.slice()
   schools.push(m)
  }
  let ready=false,wasUnder=false
@@ -213,15 +224,19 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
    m.position.set(x+3.3*sin(a),(i===4?-2.1:-4.9)+(i===4?.67:1.64)*sin(a*.7),z+5*cos(a))
    m.visible=under&&eye.distanceToSquared(m.position)<74**2
    if(!m.visible)return
-   const shape=[.17,0,-.12,-.12,-.214,-.18]
-   const attr=m.geometry.attributes.position,B=attr.array
-   for(let j=0;j<112;j++){
-    const u=j*.13+t*.64,r=2.6+sin(j*27)*.74,dx=cos(u),dz=-sin(u)
-    const X=r*sin(u),Y=(j/112-.5)*4+sin(j*63)*.32,Z=r*dx
-    for(let k=0;k<12;k++){
-     const h=k%6,b=(j*12+k)*3
-     const side=k<6?1:-1,l=shape[h],f=h>=4?.06*sin(t*9+j):0
-     B[b]=X+dx*l-dz*f;B[b+1]=Y+(h===1||h===4?.067*side:0);B[b+2]=Z+dz*l+dx*f
+   const attr=m.geometry.attributes.position,B=attr.array,src=m.userData.spines
+   const stride=B.length/count
+   for(let j=0;j<count;j++){
+    const u=j*.217+t*.53+.15*sin(j*4.1+t),r=2.6+sin(j*27)*.83
+    const dx=cos(u),dz=-sin(u),size=.69+.25*cos(j*11)
+    const X=r*sin(u),Y=(j/count-.5)*3.7+sin(j*63+t)*.36,Z=r*dx
+    const beat=sin(t*(8+j%4)+j*2.4)*.92
+    for(let b=j*stride,end=b+stride;b<end;b+=3){
+     const l=src[b],tail=Math.max(0,.04-l)
+     const side=src[b+2]+tail*tail*beat
+     B[b]=X+size*(dx*l-dz*side)
+     B[b+1]=Y+size*src[b+1]
+     B[b+2]=Z+size*(dz*l+dx*side)
     }
    }
    attr.needsUpdate=true
