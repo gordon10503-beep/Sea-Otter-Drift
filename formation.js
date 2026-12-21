@@ -29,7 +29,7 @@ export function groupFrame(n,aspect){
 
 // A reply reserves no formation slot. Only swimmers that reach the group
 // can grant perks. Repeated calls must not restart their turn or stroke.
-export const callRadius=8
+export const callRadius=10
 export function invite(o,distance,t,order){
  if(distance>callRadius||o.following||o.invite)return false
  o.invite={start:t+.12+.09*Math.min(4,order)}

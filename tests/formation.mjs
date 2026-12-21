@@ -26,11 +26,11 @@ test('swim lanes vary in depth, leave the centre open and come up to rest',()=>{
 })
 
 const {invite,reached,approachSpeed,callRadius}=await import(new URL('formation.js',root))
-test('Call accepts the 8 m boundary, preserves an existing reply and waits for arrival',()=>{
+test('Call accepts the 10 m boundary, preserves an existing reply and waits for arrival',()=>{
  const pup={pup:true}
- assert.equal(callRadius,8)
- assert.equal(invite(pup,8.01,0,0),false)
- assert.ok(invite(pup,8,0,0))
+ assert.equal(callRadius,10)
+ assert.equal(invite(pup,10.01,0,0),false)
+ assert.ok(invite(pup,10,0,0))
  const ticket=pup.invite
  assert.equal(invite(pup,7,1,1),false)
  assert.equal(pup.invite,ticket)

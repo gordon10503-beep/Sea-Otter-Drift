@@ -1,5 +1,5 @@
 import {preferences,defaults,gestures} from './camera.js?v=34'
-import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=33'
+import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=36'
 import {LIMIT} from './world.js'
 import {makeChart} from './chart.js?v=33'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
@@ -339,8 +339,8 @@ for(let side of [-1,1]){
  for(let i=0;i<=9;i++){
  let x=2.18-2.94*i
  posts.push([x,z])
- s.pole(x,-3.36,z,.185,9.96,0x5b4336,.16)
- s.pole(x,-3.98,z,.199,8.26,0x384943,.181)
+ s.pole(x,-8.36,z,.185,19.96,0x5b4336,.16)
+ s.pole(x,-8.98,z,.199,18.26,0x384943,.181)
  for(let h of [.17,.76,1.58])s.pole(x,h,z,.185,.08,iron)
  s.pole(x,1.66,z,.18,.12,0xe1d3b8)
  if(i<9){
@@ -500,7 +500,13 @@ function slope(x,z){
 }
 function floor(x,z){
  let h=-7.3+slope(x,z)+sin(x*.21)*.71+sin(z*.54+x*.21)*.33
- return groundHeight(x,z,h)
+ // Preserve the shoreline and stretch the submerged shelves. Broad
+ // offshore channels run deeper than the nursery and ferry landing.
+ const y=groundHeight(x,z,h)
+ if(y>=-1)return y
+ const fall=-1-y
+ const offshore=clamp((hypot(x,z)-12)/52)
+ return y-fall*fall/(fall+1.6)*(1.14+.63*offshore+.13*sin(x*.081+z*.067))
 }
 const nature=coastModels({Shape,coast,floor,tint,beam,gl})
 isles.forEach((isle,i)=>nature.grove(isle,i))
@@ -614,7 +620,7 @@ function scallop(){
 const sites=[
  [-2.2,6.12,1],[-2.15,3.28,0],[-.67,5.83,0],[-3.8,5.45,0],
  [-2.15,-3.4,1],[-5.3,-5,0],[1,-7,1],[-10.3,-7.4,1],[3,-3.5,0],
- [7,4.5,1],[10,1,0],[14,-2,1],[15,2,0],[17,6,1],[21,-5,1],[25,-1,0],
+ [7,4.5,1],[10,1,0],[14,-2,1],[15,2,0],[17,6,1],[21,-5,1],[23,-2,0],
  [-10,3,1],[-14,8,0],[-13,-16,0],[2,-19,1],[4,-24,0],[-11,-24,1],
  [8,16,1],[13,21,0],[2,29,1],[-4,25,0],[-9,16,1],[-23,11,0],[-20,-3,1],
  [23,-19,0],[29,18,1],[-18,-22,0],[5,32,0],[24,7,0],[-25,-18,1],
@@ -744,7 +750,7 @@ function ocean(){
  shade*=1-.66*clamp(1-hypot(xx*2.8,zz*1.36))*clamp(1+pos.y)
  if(abs(edge)<.16)f+=.42*clamp((w+.09)*4)*clamp(speed)*fall*(1-abs(edge)/.16)
  }
- const depth=bottomDepth(X,Z),shoal=clamp((7.94-depth)/6.4),sand=clamp(1-depth*.55)
+ const depth=bottomDepth(X,Z),shoal=clamp((13.85-depth)/12.3),sand=clamp(1-depth*.55)
  // Green-blue patches mark the kelp canopy. Breakers trace the contours
  // rather than drifting with the camera as the water mesh recentres.
  const canopy=clamp(1-((X-16)**2+(Z-1)**2)*.0081)
@@ -865,7 +871,7 @@ function software(){
  const relief=obj.material===landscape&&!mirrorPass&&cam.position.y> -8
  const normals=U&&g.attributes.coatNormal.array
  const lightX=-.36*A[0]+.71*A[1]-.59*A[2],lightY=-.36*A[4]+.71*A[5]-.59*A[6],lightZ=-.36*A[8]+.71*A[9]-.59*A[10]
- const deep=clamp(-cam.position.y/7.5)
+ const deep=clamp(-cam.position.y/15)
  if(tmp.length<P.length*2)tmp=new Float32Array(P.length*2)
  let T=tmp
  for(let i=0,j=0;i<endP;i+=3,j+=6){
@@ -2582,7 +2588,7 @@ function update(dt,pose=true){
 // A sparse field of suspended plankton reveals depth as the camera moves.
 const specks=new Shape()
 for(let j=0;j<470;j++){
- let x=rand()*15-7.5,y=-rand()*8,z=rand()*15-7.5,k=.003+.009*rand()
+ let x=rand()*15-7.5,y=-rand()*18,z=rand()*15-7.5,k=.003+.009*rand()
  specks.tri([x,y,z],[x+k,y+k,z+k],[x-k,y+k,z],0xc9ffff)
 }
 const dust=specks.mesh()
@@ -2593,7 +2599,7 @@ function weather(){
  g.addColorStop(0,under?'#1aa8ac':'#448fd2');g.addColorStop(.69,under?'#096484':'#9cd9f3');g.addColorStop(1,under?'#065367':'#ffeccf')
  sc.fillStyle=g;sc.fillRect(0,0,W,H)
  if(under){
-  let d=clamp(-cam.position.y/7.5),s=sc.createLinearGradient(0,0,0,H)
+  let d=clamp(-cam.position.y/15),s=sc.createLinearGradient(0,0,0,H)
   s.addColorStop(0,d>.6?'#229aa6':'#51d2c8')
   s.addColorStop(.55,'rgb(5,'+Math.round(114-69*d)+','+Math.round(145-49*d)+')')
   s.addColorStop(1,'#071933');sc.fillStyle=s;sc.fillRect(0,0,W,H)
