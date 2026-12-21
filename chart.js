@@ -1,3 +1,4 @@
+import {gardens} from './depths.js?v=44'
 import {LIMIT,passages} from './world.js'
 // Both maps use north-up world coordinates. The symbols keep a constant screen
 // size at every scale, including when a tracked object is beyond the radar rim.
@@ -41,8 +42,9 @@ const places=[
  ['Ferry Cove',-2,7,-1,10],['Pilot Tug',-16,3,-16,3],['Bait Shed',11,13,11,13],
  ['Signal Tower',-39,-18,-39,-18],['Ice Works',43,-8,43,-8],['Bath House',17,41,17,41],
  ['North Bridge',25.62,-19.64,26,-21],['West Fish Shop',6.78,-11.98,5,-10],['Market Hall',12,-11.98,12,-14],
+ ...gardens.map(([name,x,z])=>[name,x,z,x,z]),
  ...passages.map(([name,x,z])=>[name,x,z,x*1.04,z*1.075])
-].map(([name,x,z,lx,lz],i)=>({name,x,z,lx,lz,id:'place'+i,kind:'place',local:i>=12&&i<23}))
+].map(([name,x,z,lx,lz],i)=>({name,x,z,lx,lz,id:'place'+i,kind:'place',local:i>=12&&i<26}))
 function coastline(){
  let content='<path d="M-5 -96h10M-6 -95v-2M6 -95v-2" stroke="#ff8e64" stroke-width="1.4"/><path d="M-99 0h10" stroke="#e4dcbc" stroke-dasharray="1 .6" stroke-width="2.5"/>'
  for(const [x,z] of [[89,-8],[97,1],[86,9]])content+=dot(x,z,1.19,'#dff9fd')

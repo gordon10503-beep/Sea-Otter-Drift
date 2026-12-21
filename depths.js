@@ -1,0 +1,225 @@
+// Otter Drift · Lantern Gardens. Distances in metres. All three currents
+// work in either direction and can be entered at any of their four lights.
+export const gardens=[
+ ['Lantern Arcade',6,21],['Fan Coral Grove',-13,-4],['Moonfish Steps',34,35]
+]
+export function circuit(){
+ const lit=new Set()
+ let reset=0
+ return (id,t)=>{
+  if(reset&&t>=reset){lit.clear();reset=0}
+  if(id==null||lit.has(id))return 0
+  lit.add(id)
+  if(lit.size===4)reset=t+45
+  return lit.size
+ }
+}
+export function depths({Shape,beam,coast,floor,tint,T,award}){
+ const {sin,cos,PI,hypot}=Math,tau=2*PI
+ const brass=0xf8b544,ink=0x235461,stone=0x41848a,lit=[1.85,1.58,.53]
+ const beds=[],lights=[],schools=[],drifters=[]
+ function put(g){
+  const m=g.mesh()
+  m.layers.set(1);m.visible=false;m.userData.submerged=true
+  return m
+ }
+ function ring(g,x,y,z,r,w,c){
+  g.geom(new T.TorusGeometry(r,w,5,36),x,y,z,c)
+ }
+ // Patinated ribs and a lantern room on a fluted stone base
+ function tower(g,x,z,top,r){
+  const low=floor(x,z)-.6
+  g.pole(x,(low+top)/2,z,r*1.23,top-low,ink,r,12)
+  for(let j=0;j<8;j++){
+   const a=j*PI/4
+   g.pole(x+r*cos(a),(low+top)/2,z+r*sin(a),r*.19,top-low,stone,.09,5)
+  }
+  for(const dy of [-1.4,-.23,0,1.04]){
+   g.pole(x,top+dy,z,r*1.36,.155,dy===0||dy===-1.4?stone:brass,r*1.36,12)
+  }
+  g.pole(x,top+.5,z,r*.82,1,lit,r*.82,10)
+  for(let j=0;j<6;j++)g.pole(x+r*cos(j*PI/3),top+.5,z+r*sin(j*PI/3),.062,1,ink,.065,5)
+  g.ball(x,top+1.08,z,r*1.3,.82*r,r*1.3,0x248381)
+  g.pole(x,top+1.55,z,.14,.84,brass,.014,6)
+ }
+ function build([name,x,z],k){
+  const g=new Shape(),touch=circuit(),gates=[]
+  for(let j=0;j<4;j++){
+   const Z=z-7.5+5*j,y=Math.max(floor(x,Z)+2.4,-7.4+1.14*cos(j*2))
+   for(const d of [-1,1]){
+    const X=x+3.14*d
+    if(k===0||j===0||j===3)tower(g,X,Z,y+.68+d*.38,.58)
+    else g.pole(X,y-2.2,Z,.52,6,stone,.26,9)
+    if(k===1){
+     // Forked red fans grow outwards, leaving the current open.
+     function branch(x,y,a,h,n){
+      const X=x+h*sin(a),Y=y+h*cos(a)
+      beam(g,[x,y,Z],[X,Y,Z],.024*n,n===1?0xffce87:n===2?0xff868a:0xe84a69)
+      if(n>1)for(const sign of [-1,1])branch(X,Y,a+.49*sign,h*.73,n-1)
+     }
+     branch(X,y+.85,d*.38,1.1,5)
+    }
+    if(k===0)for(let i=0;i<8;i++){
+     const p=n=>[x+d*3.14*cos(n*PI/16),y+.6+2.4*sin(n*PI/16),Z]
+     beam(g,p(i),p(i+1),.21,stone)
+     beam(g,p(i).map((v,a)=>a===2?v+.21:v),p(i+1).map((v,a)=>a===2?v+.21:v),.045,brass)
+    }
+   }
+   if(k===2){
+    const bell=new Shape()
+    bell.grid(18,7,(u,v)=>{
+     const a=u*tau,r=.62*sin(v*1.8)
+     return [r*cos(a),.62*cos(v*1.8)+.06*sin(6*a)*v,r*sin(a),tint(0xee81ff,.75+.4*v+.15*sin(8*a))]
+    })
+    for(let a=0;a<6;a++)bell.grid(1,8,(u,v)=>[.39*cos(a)+.13*sin(v*7+a)+(u-.5)*.04,-.09-v*(1+a*.12),.39*sin(a)+.11*v,0xffcfff])
+    drifters.push({m:put(bell),X:x+(-1)**j*1.6,Y:y+2.6,Z})
+   }
+   const halo=new Shape()
+   ring(halo,0,0,0,1.36,.044,lit)
+   for(let i=0;i<12;i++)halo.ball(1.54*cos(i*PI/6),1.54*sin(i*PI/6),0,.057,.11,.056,0xffec88,0,0,i*PI/6,5)
+   const m=put(halo)
+   m.position.set(x,y,Z)
+   gates.push(m)
+  }
+  coast.add(g,'reef')
+  const building=put(g)
+  lights.push({name,x,z,gates,touch,building})
+ }
+ // Reuse a handful of colourful planting patterns around the bay.
+ const patches=[]
+ function bed(i){
+  const g=new Shape(),color=[0xff6369,0xff9243,0xda66ff,0x56ebff][i%4]
+  let state=i+211
+  const rnd=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
+  for(let j=0;j<55;j++){
+   const a=j*2.4,r=3*rnd(),x=r*sin(a),z=r*cos(a),h=.24+rnd()*.82
+   g.grid(1,3,(u,v)=>[x+(u-.5)*.17*(1-v)+.35*v*v,v*h-.13,z+.15*v,tint(j%3?0x67d249:0x32d692,.35+v*.86)])
+  }
+  for(let j=0;j<4;j++){
+   const a=j*2.4,x=1.4*cos(a),z=1.4*sin(a),h=.54+rnd()*1.18
+   for(let d=-2;d<=2;d++){
+    const X=x+d*.21,Y=h*(1-.12*Math.abs(d)),Z=z+.17*sin(j+d)
+    g.grid(5,4,(u,v)=>{
+     const r=(.094+.08*v*v)*(v===1?.75:1)
+     return [x+(X-x)*v+r*cos(tau*u),v*Y-.15,z+(Z-z)*v+r*sin(tau*u),tint(color,.47+v*.7+.21*cos(u*tau))]
+    })
+    g.ball(X,Y-.14,Z,.13,.074,.13,0xffefb3,0,0,0,5)
+   }
+  }
+  for(let j=0;j<3;j++){
+   const x=cos(j*2.4)*1.9,z=sin(j*2.4)*1.9,h=1.4+rnd()*3.7
+   beam(g,[0,-.14,0],[x,h,z],.055,0x409e68)
+   g.grid(18,3,(u,v)=>{
+    const a=u*5.94+j,r=v*(.86+.17*sin(7*a))
+    return [x+r*cos(a),h+v*v*.42+.21*r*cos(a),z+r*sin(a),tint(i%2?0x84db47:0x2ed494,.38+.63*v+.17*cos(11*a))]
+   })
+  }
+  return put(g)
+ }
+ function school(i){
+  const g=new Shape()
+  // One dynamic buffer for an entire shoal, including forked tails.
+  for(let j=0;j<112;j++){
+   const c=j%6?0xa6efff:0xffb341
+   const nose=[.17,0,0],tail=[-.12,0,0]
+   for(const d of [-1,1]){
+    g.tri(nose,[0,d*.068,0],tail,tint(c,d>0?1.16:.78))
+    g.tri(tail,[-.214,d*.067,0],[-.18,0,0],j%6?0x60cbdf:0xff793b)
+   }
+  }
+  const m=put(g)
+  m.frustumCulled=false
+  schools.push(m)
+ }
+ let ready=false,wasUnder=false
+ return (p,t,under,eye)=>{
+  if(!ready){
+   gardens.forEach(build)
+   ready=true
+  }
+  if(!under&&!wasUnder&&p.y>-.15)return
+  wasUnder=under
+  // Stream one shared planting per tick and clone only nearby patches.
+  if(p.y<-.12&&patches.length<6){
+   const i=patches.length,model=bed(i)
+   patches.push(model)
+   for(let j=i;j<600;j+=6){
+    const a=j*2.39996,r=108*Math.sqrt(j/600)
+    let x=cos(a)*r,z=sin(a)*r
+    if(j<60){
+     const [,X,Z]=gardens[j%3]
+     x=X+(j%2?1:-1)*(5.45+1.95*sin(j*14.1));z=Z+12*cos(j*1.72)
+    }
+    if(j>=60&&j<80){x=-2+sin(j*5)*7;z=4+5*cos(j*2)}
+    const y=floor(x,z)
+    if(y> -6)continue
+    beds.push({model,x,y,z,j})
+   }
+   school(i)
+  }
+  for(const b of beds){
+   const show=under&&(p.x-b.x)**2+(p.z-b.z)**2<30**2
+   if(show&&!b.mesh){
+    const m=b.mesh=b.model.clone()
+    m.position.set(b.x,b.y-.22,b.z)
+    m.rotation.y=b.j*1.6
+    m.scale.setScalar(.58+.28*(1+sin(b.j*9)))
+    b.model.parent.add(m)
+   }
+   if(b.mesh)b.mesh.visible=show&&((eye.x-b.x)**2+(eye.z-b.z)**2>2.9||eye.y>b.y+6)
+  }
+  for(const {name,x,z,gates,touch,building} of lights){
+   building.visible=under&&hypot(p.x-x,p.z-z)<46
+   touch(null,t)
+   gates.forEach((m,j)=>{
+    const d=p.distanceTo(m.position)
+    if(d<1.31){
+     const n=touch(j,t)
+     if(n){
+      m.userData.until=t+1
+      m.userData.used=true
+      if(n===4)for(const gate of gates)gate.userData.reset=t+45
+      award(name,n)
+     }
+    }
+    if(t>=m.userData.reset){m.userData.used=d<1.31;delete m.userData.reset}
+    const on=!!m.userData.used
+    if(m.userData.green!==on){
+     const c=m.geometry.attributes.color
+     m.userData.base??=c.array.slice()
+     c.array.set(m.userData.base)
+     if(on)for(let i=0;i<c.count;i++)c.setXYZ(i,.15,1.55,1.21)
+     c.needsUpdate=true
+     m.userData.green=on
+    }
+    m.visible=building.visible
+    m.rotation.z=.48*t+j
+    m.scale.setScalar(1+.035*sin(t*3+j)+Math.max(0,(m.userData.until||0)-t)*.55)
+   })
+  }
+  for(const {m,X,Y,Z} of drifters){
+   m.visible=under&&hypot(p.x-X,p.z-Z)<29
+   m.position.set(X+.5*sin(t*.8+Z),Y+.45*sin(t*1.5+Z),Z)
+   m.scale.y=1+.15*sin(3*t+Z)
+  }
+  schools.forEach((m,i)=>{
+   const [,x,z]=i===4?["Cove",-3,2]:gardens[i%3]
+   const a=t*.29+i*3.81
+   m.position.set(x+3.3*sin(a),(i===4?-2.1:-4.9)+(i===4?.67:1.64)*sin(a*.7),z+5*cos(a))
+   m.visible=under&&p.distanceTo(m.position)<26
+   if(!m.visible)return
+   const shape=[.17,0,-.12,-.12,-.214,-.18]
+   const attr=m.geometry.attributes.position,B=attr.array
+   for(let j=0;j<112;j++){
+    const u=j*.13+t*.64,r=2.6+sin(j*27)*.74,dx=cos(u),dz=-sin(u)
+    const X=r*sin(u),Y=(j/112-.5)*4+sin(j*63)*.32,Z=r*dx
+    for(let k=0;k<12;k++){
+     const h=k%6,b=(j*12+k)*3
+     const side=k<6?1:-1,l=shape[h],f=h>=4?.06*sin(t*9+j):0
+     B[b]=X+dx*l-dz*f;B[b+1]=Y+(h===1||h===4?.067*side:0);B[b+2]=Z+dz*l+dx*f
+    }
+   }
+   attr.needsUpdate=true
+  })
+ }
+}

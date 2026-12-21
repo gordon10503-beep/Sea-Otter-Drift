@@ -1,7 +1,8 @@
+import {depths as makeDepths,gardens} from './depths.js?v=44'
 import {preferences,defaults,gestures,signalPoint} from './camera.js?v=41'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=36'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=42'
+import {makeChart} from './chart.js?v=44'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
 import * as sound from './sound.js'
 import * as T from './three.js'
@@ -2411,7 +2412,13 @@ function showBurst(){
 }
 // Schools swerve around the swimmers as individual fish, even when the
 // centre of the whole school is some distance away.
+const diveLife=makeDepths({Shape,beam,coast,floor,tint,T,award(name,n){
+ score(n===4?85:5);sound.collect()
+ if(n===4){gear.gifts=min(3,gear.gifts+1);saveGear()}
+ notice(name+' · '+(n===4?'Complete! +85 · Gifts '+gear.gifts+'/3':n+'/4 lights · +5'))
+}})
 function wildlife(){
+ diveLife(pos,time,under,cam.position)
  nature.detail(cam.position)
  outer.spin(time)
  port.update(time,pos,callTime)
@@ -2687,6 +2694,8 @@ function update(dt,pose=true){
  hearts()
  let near=(a,b)=>hypot(pos.x-a,pos.z-b)
  let zone=zones.find(([a,b,d])=>near(a,b)<d)
+ const garden=pos.y< -2&&gardens.find(([,x,z])=>near(x,z)<12)
+ if(garden)zone=[0,0,0,garden[0]]
  $('location').textContent=zone?zone[3]:near(officeX,officeZ)<3.85?'Ticket Office':near(0,deck)<7||byDeck(pos.x,pos.z)?'Ferry Pier':near(16,1)<11?'Kelp Forest':near(-4.15,-29)<17?'Beacon Isle':near(-19,28)<19?'Pebble Beach':pos.z>19?'Blue Channel':near(-7,-13)<26?'Ferry Cove':'Open Water'
 }
 // A sparse field of suspended plankton reveals depth as the camera moves.
