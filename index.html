@@ -1,13 +1,13 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=39">
+<link rel="modulepreload" href="./bay.js?v=40">
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#1a8399;color:white;font:600 14px system-ui,sans-serif;overflow:hidden;--glass:#092d426b;--rim:1px solid #fff8;--top:max(20px,env(safe-area-inset-top));--foot:max(26px,env(safe-area-inset-bottom))}
 canvas,#light{position:fixed;inset:0;width:100%;height:100%}
 #light{pointer-events:none;opacity:0;transition:opacity .36s ease;background:
  radial-gradient(ellipse at var(--sun,32%) -20%,#aaffef48 0%,transparent 57%),
- linear-gradient(180deg,#1adac31c,transparent 42%,#00133238 100%)}
+ linear-gradient(180deg,#1adac31c,transparent 42%,#00133212 100%)}
 #light:before{content:"";position:absolute;inset:-15%;background:repeating-linear-gradient(113deg,transparent 0%,#93ffff05 4%,#bfffff17 5.5%,transparent 7%,transparent 10%,#bfffff0d 11%,transparent 16%);mask-image:linear-gradient(#000,transparent 92%);animation:shift 10s ease-in-out infinite alternate}
 @keyframes shift{to{transform:translateX(6%) skew(-3deg)}}
 header{position:fixed;left:5%;top:var(--top);display:flex;align-items:center;gap:12px;text-shadow:0 1px 5px #0529379c;pointer-events:none}
@@ -398,5 +398,5 @@ aside svg{width:26px;height:26px}
 <p>Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=39"></script>
+<script type=module src="./bay.js?v=40"></script>
 </html>

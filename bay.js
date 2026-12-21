@@ -174,12 +174,12 @@ function material(water=false,fur=false,land=false){
  if(wp.y<-.02){
  float y=min(1.,-wp.y*1.8);
  vec2 p=wp.xz+wp.y*vec2(.31,.54);
- float level=clamp(-wp.y*.125,0.,1.);
+ float level=clamp(-wp.y*.063,0.,1.);
  vec3 waves=texture2D(slopeMap,p*.165+vec2(.027,-.019)*clock).rgb;
  vec3 secondary=texture2D(slopeMap,p.yx*.219+(waves.rg-.5)*.036-vec2(.014,.025)*clock).rgb;
  float light=waves.b*.69+secondary.b*.56+waves.b*secondary.b*.29;
- c*=mix(vec3(1.),mix(vec3(.92,1.,1.),vec3(.48,.875,.97),level),y);
- c+=vec3(.25,.288,.174)*y*light*(1.-.45*level);
+ c*=mix(vec3(1.),mix(vec3(.92,1.,1.),vec3(.82,1.01,1.06),level),y);
+ c+=vec3(.34,.39,.225)*y*light*(1.-.22*level);
  if(wet<.5)c=mix(c,vec3(.02,.52,.57),min(.94,-wp.y*.21));
  }`}
  if(wp.x<2.8 && wp.x>-25. && wp.y<.8)c*=1.-.39*(1.-smoothstep(1.1,2.1,abs(wp.z+8.2)));
@@ -187,22 +187,22 @@ function material(water=false,fur=false,land=false){
  float depth=max(0.,-cameraPosition.y);
 
  vec3 ray=normalize(wp-cameraPosition);
- float low=smoothstep(0.,8.,depth);
+ float low=smoothstep(0.,17.,depth);
  float canopy=1.-smoothstep(4.,12.,length(wp.xz-vec2(16.,1.)));
  float lookUp=smoothstep(-.43,.78,ray.y);
- vec3 haze=mix(vec3(.017,.48,.55),vec3(.018,.135,.32),low);
- haze=mix(haze,mix(vec3(.018,.25,.37),vec3(.007,.064,.18),low),.66*(1.-lookUp));
+ vec3 haze=mix(vec3(.017,.48,.55),vec3(.025,.29,.46),low);
+ haze=mix(haze,mix(vec3(.018,.25,.37),vec3(.012,.16,.31),low),.66*(1.-lookUp));
  haze=mix(haze,vec3(.15,.72,.75),lookUp*.86);
  haze=mix(haze,vec3(.075,.36,.33),canopy*.32);
  float fog=smoothstep(8.,127.,d);
  if(wet>.5){
-  float range=max(0.,d-.92);
-  fog=1.-exp(-range*(.083+low*.018+canopy*.026));
-  c*=exp(-vec3(.052,.013,.002)*range);
+  float range=max(0.,d-1.55);
+  fog=1.-exp(-range*(.041+low*.01+canopy*.011));
+  c*=vec3(1.13,1.12,1.09)*exp(-vec3(.021,.008,.002)*range);
   c=mix(c,haze,fog);
   vec2 shafts=wp.xz+wp.y*vec2(.37,.19);
   float beam=noise(shafts*.39+clock*.05)*.7+noise(shafts*1.12-clock*.074)*.3;
-  c+=vec3(.14,.29,.25)*pow(smoothstep(.35,.89,beam),3.)*(1.-fog)*.49;
+  c+=vec3(.14,.29,.25)*pow(smoothstep(.35,.89,beam),3.)*(1.-fog)*.68;
   if(lit>.5){
    vec3 q=wp-lamp;
    float r=length(q),spot=smoothstep(.855,.97,dot(q,lampDir)/max(r,.001));
@@ -612,7 +612,7 @@ function scallop(){
  let g=new Shape()
  for(let j=-6;j<=6;j++){
   let a=j*.175
-  g.ball(sin(a)*.104,.016+.01*cos(a),-cos(a)*.104,.027,.029,.128-.003*abs(j),j%2?0xffaf56:0xffda82,0,-a,0,7)
+  g.ball(sin(a)*.104,.016+.01*cos(a),-cos(a)*.104,.027,.029,.128-.003*abs(j),j%2?[1.6,.81,.24]:[1.74,1.12,.45],0,-a,0,7)
  }
  g.ball(0,0,0,.065,.02,.035,0xea774b)
  return g
@@ -674,6 +674,56 @@ for(let [x,z,type] of sites){
 // Static terrain and food are rebuilt separately so taking one does not remove its reef.
 
 // Water grid uses fine ripples near the animal and coarser swells at the horizon.
+// A world-space glint on each live scallop. Both render paths compare
+// depth, so treasure behind a reef stays hidden.
+const pearls=picks.filter(item=>!item.type)
+const pearlPoint=V()
+if(gl){
+ const quad=new T.PlaneGeometry(1,1)
+ const shine=new T.ShaderMaterial({
+  uniforms:{clock:uniforms.clock},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  vertexShader:`varying vec2 v;varying float gain;uniform float clock;
+  void main(){
+   vec4 center=modelViewMatrix*vec4(0.,0.,0.,1.);
+   float beat=sin(clock*3.3+modelMatrix[3].x*2.8);
+   gain=(.72+.26*beat)*(1.-smoothstep(12.,25.,-center.z));
+   v=uv*2.-1.;
+   center.xy+=position.xy*(1.18+.15*beat);
+   gl_Position=projectionMatrix*center;
+  }`,
+  fragmentShader:`varying vec2 v;varying float gain;
+  void main(){
+   float r=length(v);
+   float star=exp(-min(abs(v.x),abs(v.y))*64.)*max(0.,1.-r*1.6);
+   vec3 light=vec3(1.,.59,.12)*.57*exp(-7.*r*r)+vec3(1.,.95,.63)*(star+exp(-155.*r*r));
+   gl_FragColor=vec4(light,gain);
+  }`
+ })
+ for(const shell of pearls){
+  const halo=shell.halo=new T.Mesh(quad,shine)
+  halo.position.copy(shell.model.position).add(V(0,.16,-.16))
+  halo.frustumCulled=false;halo.layers.set(1);scene.add(halo)
+ }
+}
+function glints(pix,focal){
+ for(const shell of pearls){
+  const p=pearlPoint.copy(shell.model.position).add(V(0,.16,-.16)).applyMatrix4(cam.matrixWorldInverse)
+  const d=-p.z
+  if(!shell.model.visible||d<.45||d>25)continue
+  const beat=sin(time*3.3+shell.model.position.x*2.8)
+  const r=min(H*.21,(.59+.075*beat)*focal/d)
+  const a=W*.5+p.x*focal/d,b=H*.5-p.y*focal/d
+  const gain=(.72+.26*beat)*clamp((25-d)/13)
+  for(let j=max(0,Math.floor(b-r));j<min(H,b+r);j++)for(let i=max(0,Math.floor(a-r));i<min(W,a+r);i++){
+   const idx=j*W+i
+   if(zbuf[idx]>1/d)continue
+   const u=abs(i-a)/r,v=abs(j-b)/r,k=u*u+v*v
+   if(k>1)continue
+   const sun=exp(-7*k)*.57,star=exp(-min(u,v)*64)*max(0,1-sqrt(k)*1.6)+exp(-155*k)
+   pix[4*idx]+=255*gain*(sun+star);pix[4*idx+1]+=255*gain*(sun*.59+star*.95);pix[4*idx+2]+=255*gain*(sun*.12+star*.63)
+  }
+ }
+}
 // Cache the real depth at half-metre intervals. Both renderers use the same
 // contours and colours, including the pale sandbanks and the deep channel.
 // Lazily cache the local half-metre cells instead of evaluating the
@@ -812,6 +862,7 @@ function ocean(){
 const vp=new T.Matrix4(),mv=new T.Matrix4(),fr=new T.Frustum()
 let tmp=new Float32Array(270000)
 function hardware(){
+ for(const item of pearls)item.halo.visible=under&&item.model.visible&&item.halo.position.distanceToSquared(cam.position)<625
  for(const tile of seabedTiles){
   // Deep sand is fully hidden by water and haze well before the horizon.
   const reach=under?47:tile.userData.top< -1.75?26:Infinity
@@ -894,12 +945,12 @@ function software(){
   let up=clamp((Y-cam.position.y)/d)
   r=.045+up*up*.71+r*.44;h=.57+up*.28+h*.11;b=.64+up*.27+b*.11
  }else if(!sea&&Y<-.04){
-  let k=clamp(-Y*1.8),deep=clamp(-Y/8)
-  r*=1-k*(.13+deep*.34);h*=1-k*(.016+deep*.075);b*=1+.04*k
+  let k=clamp(-Y*1.8),deep=clamp(-Y/16)
+  r*=1-k*(.055+deep*.14);h*=1-k*(.016+deep*.075);b*=1+.04*k
   if(under&&obj.userData.bottom){
    const ix=((x+Y*.31)*42+time*6.9)&255,iy=((z+Y*.54)*42-time*4.86)&255
    const sun=ripples.texels[((ix+iy*256)<<2)+2]/255
-   r+=sun*.25;h+=sun*.28;b+=sun*.16
+   r+=sun*.36;h+=sun*.4;b+=sun*.23
   }
   if(!under){
    let haze=clamp(-Y*.24,0,.97)
@@ -909,9 +960,9 @@ function software(){
  let hr=.79,hg=.91,hb=.97
  if(under){
   let up=clamp(((Y-cam.position.y)/d+.43)*.83)
-  fog=clamp(1-exp(-max(0,d-.92)*(.085+deep*.016)))
-  hr=.018+up*.081;hg=mix(.28,.085,deep)+(.338+deep*.21)*up;hb=mix(.39,.235,deep)+up*.38
-  r*=1-fog*.32;h*=1-fog*.074
+  fog=clamp(1-exp(-max(0,d-1.55)*(.041+deep*.01)))
+  hr=.018+up*.081;hg=mix(.39,.22,deep)+(.338+deep*.21)*up;hb=mix(.49,.36,deep)+up*.38
+  r*=1.14-fog*.25;h*=1.13-fog*.086;b*=1.09
  }
  T[j+3]=255*mix(r,hr,fog);T[j+4]=255*mix(h,hg,fog);T[j+5]=255*mix(b,hb,fog)
 
@@ -989,7 +1040,7 @@ function software(){
  if(!mirrorPix||mirrorPix.length!==pix.length)mirrorPix=new Uint8ClampedArray(pix.length)
  mirrorPix.set(pix);zbuf.fill(0);pix.fill(0)
  }
- scene.traverseVisible(draw);cpu.putImageData(frame,0,0)
+ scene.traverseVisible(draw);if(under)glints(pix,focal);cpu.putImageData(frame,0,0)
 }
 let pos=V(-2.2,0,7),yaw=2.61,orbit=0,pitch=.229,zoom=2.56,speed=0,stick=[0,0],keys={},last=0
 const vel=V(),dialog=document.querySelector('dialog')
@@ -2606,9 +2657,9 @@ function weather(){
  sc.fillStyle=g;sc.fillRect(0,0,W,H)
  if(under){
   let d=clamp(-cam.position.y/15),s=sc.createLinearGradient(0,0,0,H)
-  s.addColorStop(0,d>.6?'#229aa6':'#51d2c8')
-  s.addColorStop(.55,'rgb(5,'+Math.round(114-69*d)+','+Math.round(145-49*d)+')')
-  s.addColorStop(1,'#071933');sc.fillStyle=s;sc.fillRect(0,0,W,H)
+  s.addColorStop(0,d>.6?'#37b5b7':'#51d2c8')
+  s.addColorStop(.55,'rgb(5,'+Math.round(143-52*d)+','+Math.round(164-38*d)+')')
+  s.addColorStop(1,'#0c4560');sc.fillStyle=s;sc.fillRect(0,0,W,H)
   return
  }
  const sunAngle=orbit-.47
