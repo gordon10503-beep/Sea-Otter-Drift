@@ -192,7 +192,7 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
      c.needsUpdate=true
      m.userData.green=on
     }
-    m.visible=building.visible
+    m.visible=building.visible&&Math.abs(eye.z-m.position.z)>.84
     m.rotation.z=.48*t+j
     m.scale.setScalar(1+.035*sin(t*3+j)+Math.max(0,(m.userData.until||0)-t)*.55)
    })
