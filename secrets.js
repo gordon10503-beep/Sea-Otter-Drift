@@ -28,10 +28,10 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
   coast.attach(mesh,g,site.kind)
   return mesh
  }
- // Oxide bleeds down around the bolts. The original split branches every
+ // Fractures follow the actual surface. The original split branches every
  // six knocks, including when the player returns on a later visit.
  function joint(s,parent){
-  const z=s.front+.005
+  const z=s.front+.012
   for(let i=0;i<5;i++){
    const g=new Shape(),side=i%2?1:-1
    const a=[0,.27,z],b=[side*(.06+i*.042),.41-i*.048,z],c=[b[0]+side*.033,b[1]-.043,z],d=[c[0]+side*(.13+i*.03),c[1]+(i%3-1)*.12,z]
@@ -41,13 +41,20 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
     beam(g,a,[.086,.57,z],.023,0x321d17)
    }
    beam(g,a,b,.017,0x291915);beam(g,b,c,.015,0x291915);beam(g,c,d,.012,0x291915)
+   // Match the centreline of the tug's tapered hull, including the flare.
+   if(s.boat)for(let j=0;j<g.p.length;j+=3){
+    const w=.72+.28*Math.sqrt(clamp((g.p[j+1]+.69)/1.52)),u=g.p[j]/(2.99*w)
+    g.p[j+2]+=1.049*w*Math.sqrt(1-u*u)*(1-.26*u)-s.front
+   }
+   if(s.style==='span')for(let j=0;j<g.p.length;j+=3)g.p[j]*=.66
    const split=g.mesh(parent)
+   if(!parent)split.position.set(s.x,0,s.z)
    split.visible=s.count>=stage*i
    s.splits.push(split)
   }
  }
  {
-  const s=make('tug','Pilot Tug',-16,1.5,1.072),h=new Shape()
+  const s=make('tug','Pilot Tug',-16,1.5,.98),h=new Shape()
   // Swept prow, keel, rubbing strip and rust-stained riveted waterline.
   h.grid(36,9,(u,v)=>{
    const a=u*2*PI,X=cos(a),w=.72+.28*Math.sqrt(v)
@@ -55,18 +62,11 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
   })
   h.ball(0,-.65,0,2.17,.136,.775,ink,0,0,0,15)
   h.ball(-.05,.804,0,2.976,.082,1.037,wood,0,0,0,22)
-  h.box(0,.19,.995,1.06,.82,.114,rust)
-  h.box(0,.19,1.055,.884,.746,.032,0xd47836)
   for(let d of [-1,1]){
-   for(let y of [.03,.5])h.ball(d*.37,y,1.073,.04,.04,.019,ink,0,0,0,6)
    for(let x of [-1.74,1.53]){
     hoop(h,x,.37,d*(x<0?1:.756),.253,0x20292a)
     beam(h,[x,.89,d*.66],[x,.58,d*(x<0?1:.756)],.028,cream)
    }
-  }
-  for(let j=0;j<13;j++){
-   const x=(j-6)*.072,H=.037+.13*(1+sin(j*12.93))
-   h.box(x,.57-H*.5,1.072,.036,H,.004,j%3?rust:0x803418)
   }
   h.box(.32,1.29,0,1.81,.94,1.51,cream)
   h.box(.32,1.76,0,1.87,.5,1.54,glass)
@@ -88,11 +88,8 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
    if(i<2)beam(pier,[x,.89,z],[x+.96,-.2,z],.06,wood)
   }
   for(let j=0;j<22;j++)pier.box((j-10.5)*.226,1.06,0,.22,.148,3.36,j%3?0xb07b4f:0xc69d6a)
-  pier.box(0,.23,1.417,.91,1.49,.372,0xd6aa72)
-  for(let d of [-1,1]){
-   pier.box(0,.71,1.426,.96,.091,.388,ink)
-   pier.ball(d*.36,.697,1.63,.035,.035,.025,rust)
-  }
+  // Continuous weathered timber sill facing the channel.
+  for(let j=0;j<5;j++)pier.box(0,-.22+j*.26,1.49,4.48,.252,.23,j%2?0xb58459:0x996344)
   joint(s,section(s,pier,0))
   house.box(0,2.11,-.18,3.85,2.03,2.33,sea)
   for(let i=-11;i<=11;i++)house.box(i*.169,2.135,1,.164,2,.06,i%3?0x589481:0x83a98c)
@@ -134,9 +131,8 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
    base.box(0,.96,d*1.47,4.9,.15,.16,ink)
   }
   for(let j=-10;j<=10;j++)base.box(j*.23,1.08,0,.225,.148,3.32,j%3?wood:0xb28860)
-  base.box(0,.1,1.407,.98,1.62,.38,rust)
-  base.box(0,.24,1.597,.86,.93,.014,0xe0a05b)
-  for(const d of [-1,1])for(const y of [-.12,.59])base.ball(.355*d,y,1.61,.047,.047,.025,ink)
+  base.box(0,.22,1.455,4.13,1.42,.30,tower?0xab8d74:ice?0x8eacb0:0xad7759)
+  for(const d of [-1,1])base.box(1.46*d,.19,1.615,.14,1.37,.078,wood)
   joint(s,section(s,base,0))
   walls.box(0,h,-.1,2*w+.38,.14,2.8,cream)
   walls.box(0,h+.94,-.1,w*2,1.88,2.32,paint)
@@ -176,7 +172,41 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
   }
   section(s,walls,1);section(s,cap,2)
  }
+ // Waterfront meshes arrive in world coordinates. Keep the collision
+ // triangles in the same local frame as the rendered masonry.
+ function register(id,name,x,z,geometry,style){
+  const s=make(id,name,x,z,0)
+  s.style=style
+  s.kind=style==='span'?'wood':'office'
+  if(style==='span')s.base=floor(23,z)
+  geometry.forEach((g,i)=>{
+   for(let j=0;j<g.p.length;j+=3){g.p[j]-=x;g.p[j+2]-=z}
+   section(s,g,i)
+  })
+  // The seawall stays standing when the shop above it falls.
+  joint(s,style==='span'?s.parts[0].mesh:undefined)
+  if(s.count===knockGoal){pose(s,9);button.hidden=false}
+  return s
+ }
  function pose(s,t){
+  if(s.style){
+   if(s.style!=='span')for(const split of s.splits)split.visible=false
+   for(const {mesh,part} of s.parts){
+    if(s.style==='span'){
+     const f=smooth((t-part*.16)/3.4)
+     mesh.position.y=(s.base-1.2)*f
+     mesh.rotation.z=(part===0?-.16:.18)*Math.sin(PI*f)
+     mesh.rotation.x=.11*f
+     if(f===1)mesh.layers.set(1)
+    }else{
+     const f=smooth((t-.52-part*.18)/2.4)
+     mesh.position.y=-(s.style==='tall'?6.64:5.04)*f
+     mesh.rotation.z=(part?-.07:.04)*f
+     mesh.position.z=s.z+part*.28*f
+    }
+   }
+   return
+  }
   for(const {mesh,part} of s.parts){
    const f=smooth((t-(s.boat?0:part*.23))/(s.boat?5.35:2.9))
    const fall=smooth((t-part*.18)/1.48)
@@ -222,5 +252,5 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
    if(t>5.4){s.at=null;coast.revision++}
   }
  }
- return {target,strike,update,seams}
+ return {target,strike,update,seams,register,knockGoal}
 }

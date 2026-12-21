@@ -1,7 +1,7 @@
 import {preferences,defaults,gestures,signalPoint} from './camera.js?v=41'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=36'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=38'
+import {makeChart} from './chart.js?v=42'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
 import * as sound from './sound.js'
 import * as T from './three.js'
@@ -9,9 +9,9 @@ import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
 import {outerBay,bells,zones} from './islands.js?v=23'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=23'
-import {waterfront,moorings} from './waterfront.js?v=39'
+import {waterfront,moorings} from './waterfront.js?v=42'
 import {harbor,surfboard} from './harbor.js?v=41'
-import {oldHarbour,knockGoal} from './secrets.js?v=38'
+import {oldHarbour,knockGoal} from './secrets.js?v=42'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js?v=26'
 import {Surfaces,skin} from './contacts.js?v=21'
@@ -556,7 +556,10 @@ for(let x=-50;x<50;x+=10)for(let z=-50;z<50;z+=10){
 }
 const outer=outerBay({Shape,coast,floor,tint,nature,beam,hoop,T,seabed})
 const relics=oldHarbour({Shape,coast,beam,hoop,floor,V,button:$('salvage')})
-const port=waterfront({Shape,group,scene,coast,tint,beam,hoop,T})
+const port=waterfront({relics,splash:(x,z)=>{
+ surf.impulse(V(x,0,z),V(0,-2,1),time,true)
+ if(hypot(x-pos.x,z-pos.z)<18)sound.dash()
+},Shape,group,scene,coast,tint,beam,hoop,T})
 // Scenery uses a separate seed so kelp and wildlife remain in their familiar places.
 seed=2378604042
 const kelp=[],fish=[]
@@ -1723,7 +1726,7 @@ if(gear.missing)newStone()
 else saveGear()
 let canalEntry=0
 function crossCanal(){
- if(progress.has('canal'))return
+ if(progress.has('canal')||relics.seams.some(s=>s.id==='arch'&&s.count===knockGoal))return
  const z=pos.z+13.31
  if(!patrol.heat||abs(pos.x-23)>=3||abs(z)>3.6){canalEntry=0;return}
  if(abs(z)<1.05)return

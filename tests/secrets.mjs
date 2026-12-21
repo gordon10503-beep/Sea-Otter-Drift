@@ -8,6 +8,7 @@ const {Surfaces}=await import(new URL('contacts.js',root))
 const V=(...args)=>new Vector3(...args)
 const noop=()=>{}
 class Shape{
+ constructor(){this.p=[]}
  box(){} grid(){} pole(){} ball(){} tri(){}
  mesh(){return new Mesh()}
 }
@@ -47,4 +48,30 @@ test('surface collisions travel and rotate with a sinking section',()=>{
  mesh.rotation.z=Math.PI/2
  assert.ok(!grid.nearest(V(1,0,0),.02))
  assert.ok(grid.nearest(V(0,-5,0),.02).point.distanceTo(V(0,-5,0))<1e-5)
+})
+test('a destroyed span and a partially damaged shop reload and repair independently',t=>{
+ const button={}
+ let saved
+ globalThis.localStorage={getItem:()=>saved,setItem:(_,value)=>saved=value}
+ t.after(()=>delete globalThis.localStorage)
+ function load(){
+  const port=oldHarbour({Shape,beam:noop,hoop:noop,floor:()=>-16,V,button,coast:{revision:0,attach:noop}})
+  const half=()=>Object.assign(new Shape(),{p:[21,1,-13]})
+  const left=half()
+  const span=port.register('arch','Canal Bridge',20,-13,[left,half()],'span')
+  assert.deepEqual(left.p,[1,1,0])
+  const shop=port.register('stall','West Fish Shop',7,-12,[half(),half()],'shop')
+  return {port,span,shop}
+ }
+ const {port,span,shop}=load()
+ for(let i=0;i<6;i++)assert.ok(port.strike(shop,shop.point,i))
+ for(let i=0;i<30;i++)assert.ok(port.strike(span,span.point,i+6))
+ const state=load()
+ assert.ok(state.span.parts.every(p=>p.mesh.position.y< -10))
+ assert.equal(state.port.target(span.point),undefined)
+ assert.equal(state.shop.splits.filter(m=>m.visible).length,2)
+ button.onclick()
+ const restored=load()
+ assert.equal(restored.span.count,0)
+ assert.equal(restored.shop.count,6)
 })

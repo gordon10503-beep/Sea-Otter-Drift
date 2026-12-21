@@ -11,12 +11,12 @@ export const moorings=[
  {name:'Strait',x:7,z:-89,paint:0xf65b35,owner:[7,.36,-91.5],raft:true},
  {name:'Keys',x:-6,z:87,paint:0x36c99f,owner:[-6,.36,84.5],raft:true}
 ]
-export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
+export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T,relics,splash}){
  const {sin,cos,PI,abs,hypot}=Math
  const white=0xfff3d4,iron=0x243f4a,glass=0x245068,slate=0x335062,wood=0x824826,
        navy=0x144862,red=0xda4930,teal=0x267f80,gold=0xffb641,black=0x182932
- const walls=new Shape(),rims=new Shape(),bridge=new Shape(),shops=new Shape(),station=new Shape()
- const top=1.09
+ const walls=new Shape(),rims=new Shape(),shops=new Shape(),station=new Shape()
+ const top=1.09,sites=[]
  function block(g,x,y,z,w,h,l,c,rx=0){
   g.geom(new T.BoxGeometry(w,h,l),x,y,z,c,rx)
  }
@@ -97,12 +97,14 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
    g.box(x+d*(w*.24+.45),y+.086-i*.17,z+.077,w*.48-1.99,.036,.032,0x61d3cc)
  }
  function market(){
-  const g=shops
+  let g=shops
   quay(g,12,16,-12)
   const face=-15.7
   for(let i=0;i<3;i++){
    const x=6.78+i*5.22,w=5.12,h=[6.13,8.16,5.73][i],c=[0xefc485,0xf6e5c9,0x9ecabb][i]
-   walls.box(x,(h+top)/2,face-2.846,w,h-top,5.69,c)
+   const shell=i<2?new Shape():walls
+   g=i<2?new Shape():shops
+   shell.box(x,(h+top)/2,face-2.846,w,h-top,5.69,c)
    g.box(x,2.49,face,w-.18,2.79,.121,0x4f382c)
    for(let d of [-1,1]){
     g.box(x+d*(w*.5-.155),h*.5+.5,face+.06,.156,h-1,.21,wood)
@@ -148,8 +150,18 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
     }
     g.box(a+.28,2.007,z+.35,.297,.14,.019,gold)
    }
+   if(i<2){
+    // Brickwork split from the awning to the windows above the stall.
+    const X=x+1.96,Z=face+.08
+    beam(g,[X,3.59,Z],[X-.22,4.06,Z],.038,wood)
+    beam(g,[X-.22,4.06,Z],[X+.12,4.52,Z],.031,wood)
+    beam(g,[X+.12,4.52,Z],[X-.16,5.4,Z],.026,wood)
+    if(!i)g.box(4.202,4.69,-18.52,.05,1.4,5.28,glass)
+    sites.push(relics.register(i?'hall':'stall',i?'Market Hall':'West Fish Shop',x,-11.978,[shell,g],i?'tall':'shop'))
+   }
   }
-  for(let d of [-1,1]){
+  g=shops
+  for(let d of [1]){
    let a=12+d*7.798
    for(let k=0;k<3;k++){
     const z=-16.58-k*1.928
@@ -214,18 +226,26 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
   const t=(x-23)/5.6
   return top+1.91*(1-t*t)
  }
- function footbridge(){
+ function footbridge(z,north){
   // The arch is open down to the seabed, even for the patrol launch.
-  const g=bridge,z=-13.31
+  const halves=[new Shape(),new Shape()],paint=north?teal:red
+  const x=north?25.62:20.38
+  // A full-height abutment carries each end of the walkway.
+  for(const [i,X] of [20.38,25.62].entries()){
+   const half=halves[i]
+   half.box(X,.25,z,.76,3.24,1.53,0xaa9780)
+   half.box(X,1.75,z,.85,.29,1.58,iron)
+  }
   for(let i=0;i<24;i++){
+   const g=halves[i<12?0:1]
    const a=17.4+11.2*i/24,b=a+11.2/24,y=span(a),h=span(b)
    const w=hypot(b-a,h-y),r=Math.atan2(h-y,b-a)
    g.box((a+b)*.5,(y+h)*.5-.1,z,w+.028,.195,1.38,0xbc8050,0,r)
    for(let d of [-1,1]){
     const face=z+.68*d
     g.box((a+b)*.5,(y+h)*.5-.231,face,w+.045,.237,.098,0xab3622,0,r)
-    for(let k of [.43,.859])g.box((a+b)*.5,(y+h)*.5+k,face,w+.023,.074,.086,red,0,r)
-    if(i%2===0)g.box(a,y+.39,face,.083,1.054,.085,red)
+    for(let k of [.43,.859])g.box((a+b)*.5,(y+h)*.5+k,face,w+.023,.074,.086,paint,0,r)
+    if(i%2===0)g.box(a,y+.39,face,.083,1.054,.085,paint)
     if(i%4===0){
      g.pole(a,y+.997,face,.094,.21,iron,.044,6)
      if(i===8||i===16){
@@ -236,14 +256,17 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
    }
   }
   for(let d of [-1,1])for(let f of [-1,1]){
+   const g=halves[d<0?0:1]
    const a=23+5.6*d
    g.box(a,top+.406,z+.68*f,.164,1.098,.173,red)
    g.pole(a,top+1.04,z+.68*f,.136,.161,iron,.047,6)
   }
+  if(north)halves.reverse()
+  sites.push(relics.register(north?'north':'arch',north?'North Bridge':'Canal Bridge',x,z+.765,halves,'span'))
  }
- market();rescueHouse();footbridge()
- coast.add(walls,'office');coast.add(rims,'tire');coast.add(bridge,'wood')
- for(const g of [walls,rims,bridge,shops,station])g.mesh().userData.island=true
+ market();rescueHouse();footbridge(-13.31,false);footbridge(-20.4,true)
+ coast.add(walls,'office');coast.add(rims,'tire')
+ for(const g of [walls,rims,shops,station])g.mesh().userData.island=true
 
  // Each person has a small animated skeleton. A vendor will wave back when
  // called. A knock against nearby wood or masonry makes them jump instead.
@@ -315,9 +338,15 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
  person(.997,1.238,-7.77,0xea694d,'traveller',-.61)
  person(-5.17,1.238,-7.597,teal,'traveller',.24)
  person(-13.26,1.238,-7.67,0x397e99,'crew',0,1.39)
- for(let i=0;i<3;i++)person(6.51+i*5.22,top,-14.861,[navy,red,teal][i],'seller',i*.14-.1)
+ for(let i=0;i<3;i++){
+  const vendor=person(6.51+i*5.22,top,-14.861,[navy,red,teal][i],'seller',i*.14-.1)
+  if(i<2)rescueRoute(vendor,sites[i])
+ }
  person(10.35,top,-12.817,0x489ab8,'traveller',0,5.37)
- person(23,span(23),-13.31,gold,'bridge',0,5.05)
+ for(const site of sites.slice(2)){
+  const walker=person(23,span(23),site.z-.765,site.id==='arch'?gold:red,'bridge',0,1.85)
+  rescueRoute(walker,site)
+ }
  person(33.52,7.95,-14.829,red,'crew',-.19)
  person(31.83,top,-13.597,red,'crew',-.67)
  const owners=moorings.map((spot,id)=>{
@@ -351,7 +380,7 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
   let best=null,range=4.9
   for(const a of cast){
    const q=a.body.position
-   if(a.busy>t||q.y>4.5)continue
+   if(a.fall||a.busy>t||q.y>4.5)continue
    const d=hypot(q.x-p.x,q.z-p.z)
    if(d<range){range=d;best=a}
   }
@@ -422,10 +451,71 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
    a.theft=false;a.busy=t
   }
  }
+ // A pedestrian pitches forward, hits the water, then swims to a fixed
+ // shoreline ladder. The landing is also the safe pose for a loaded wreck.
+ function rescueRoute(a,site){
+  const span=site.style==='span',east=site.id==='north'
+  const edge=span?(east?26:20):site.x+1.02
+  const along=span?(east?-17.65:-15.82):-12
+  const dx=span?(east?-1:1):0,dz=span?0:1
+  const ladder=new Shape()
+  const axis=(side,out,y)=>[edge+dx*out+dz*side,y,along+dz*out+dx*side]
+  for(const d of [-1,1])beam(ladder,axis(.26*d,.13,-.82),axis(.26*d,.13,1.47),.037,gold)
+  for(let i=0;i<8;i++)beam(ladder,axis(-.26,.13,-.62+i*.27),axis(.26,.13,-.62+i*.27),.026,white)
+  coast.add(ladder,'ladder');ladder.mesh().userData.island=true
+  a.site=site
+  a.rung=axis(0,.43,0)
+  a.safe=axis(0,-.68,top)
+  if(site.count>=relics.knockGoal)land(a)
+ }
+ function land(a){
+  a.body.position.set(...a.safe)
+  a.x=a.safe[0];a.y=top;a.z=a.safe[2];a.walk=0
+  a.style='traveller';a.turn=0;a.body.rotation.set(0,0,0)
+  for(const limb of a.legs.concat(a.arms))limb.rotation.set(0,0,0)
+  a.site=null;a.fall=null
+ }
+ const sat=v=>Math.max(0,Math.min(1,v))
+ function tumble(a,t){
+  const {site,body,legs,arms,rung,safe}=a
+  const start=a.fall??= {at:site.at,x:body.position.x,y:body.position.y,z:body.position.z}
+  const u=t-start.at,span=site.style==='span'
+  const flight=span?.88:1.12
+  const x=span?23+(start.x-23)*.42:site.x-.68,z=span?start.z+1.85:-10.5
+  const swimTime=Math.max(1.5,hypot(rung[0]-x,rung[2]-z)/1.62)
+  const f=sat(u/flight),k=sat((u-flight)/swimTime),climb=sat((u-flight-swimTime)/1.48)
+  if(climb===1){land(a);return}
+  if(f===1&&!start.wet){
+   start.wet=true
+   splash(x,z)
+  }
+  const step=sat((climb-.65)/.35),swing=sin(u*10)
+  const height=start.y+(-.56-start.y)*f+(span?1.5:5.6)*f*(1-f)
+  body.position.set(start.x+(x-start.x)*f+(rung[0]-x)*k+(safe[0]-rung[0])*step,
+   height+.056*swing*k+1.65*sat(climb/.76)+.18*sin(PI*step),
+   start.z+(z-start.z)*f+(rung[2]-z)*k+(safe[2]-rung[2])*step)
+  const heading=k===1?Math.atan2(safe[0]-rung[0],safe[2]-rung[2]):f<1?Math.atan2(x-start.x,z-start.z):Math.atan2(rung[0]-x,rung[2]-z)
+  const turn=heading-body.rotation.y
+  body.rotation.order='YXZ'
+  body.rotation.y+=Math.atan2(sin(turn),cos(turn))*.37
+  body.rotation.x=1.08*sat((f-.74)/.26)*(1-sat(climb*6))
+  body.rotation.z=.12*swing*(1-climb)
+  for(let j=0;j<2;j++){
+   const d=j?1:-1
+   arms[j].rotation.z=d*(f<1?2.12+.4*swing:.24)
+   arms[j].rotation.x=k===1?1.97+d*.43*swing:f<1?.4:1.52+d*1.32*swing
+   legs[j].rotation.x=d*.44*swing
+  }
+ }
  function update(t,pos,callTime){
   for(const a of cast){
    const {body,x,y,z,arms,legs,walk,style,j}=a
    const near=hypot(body.position.x-pos.x,body.position.z-pos.z)
+   if(a.fall||a.site?.at!=null&&t>=a.site.at){
+    body.visible=near<=48
+    tumble(a,t)
+    continue
+   }
    if(style==='surfer'&&a.theft){
     body.visible=near<=48
     chase(a,t,pos)
@@ -461,5 +551,5 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T}){
    }
   }
  }
- return {update,startle,nearby,react,owners,prompt:a=>actions[a.style][0]}
+ return {residents:cast.filter(a=>a.safe),update,startle,nearby,react,owners,prompt:a=>actions[a.style][0]}
 }
