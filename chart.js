@@ -39,8 +39,9 @@ const places=[
  ['Bell Point',4,-60,4,-74],['Blue Channel',8,34,12,34],
  ['Canal Bridge',23,-13,23,-16],['Ticket Office',-8,-4,-11,-9],
  ['Ferry Cove',-2,7,-1,10],['Pilot Tug',-16,3,-16,3],['Bait Shed',11,13,11,13],
+ ['Signal Tower',-39,-18,-39,-18],['Ice Works',43,-8,43,-8],['Bath House',17,41,17,41],
  ...passages.map(([name,x,z])=>[name,x,z,x*1.04,z*1.075])
-].map(([name,x,z,lx,lz],i)=>({name,x,z,lx,lz,id:'place'+i,kind:'place',local:i>=12&&i<17}))
+].map(([name,x,z,lx,lz],i)=>({name,x,z,lx,lz,id:'place'+i,kind:'place',local:i>=12&&i<20}))
 function coastline(){
  let content='<path d="M-5 -96h10M-6 -95v-2M6 -95v-2" stroke="#ff8e64" stroke-width="1.4"/><path d="M-99 0h10" stroke="#e4dcbc" stroke-dasharray="1 .6" stroke-width="2.5"/>'
  for(const [x,z] of [[89,-8],[97,1],[86,9]])content+=dot(x,z,1.19,'#dff9fd')

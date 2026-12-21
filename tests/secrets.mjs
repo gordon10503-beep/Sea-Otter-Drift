@@ -34,9 +34,9 @@ test('each joint needs 30 local hits, persists independently and can be rebuilt'
  assert.equal(setup().seams[0].count,0)
  memory.set('otter-cove-salvage-v1',JSON.stringify({tug:48,shed:50}))
  const old=setup()
- assert.deepEqual(old.seams.map(s=>s.count),[29,30])
+ assert.deepEqual(old.seams.map(s=>s.count),[29,30,0,0,0])
  assert.ok(old.strike(old.seams[0],player,77))
- assert.deepEqual(setup().seams.map(s=>s.count),[30,30])
+ assert.deepEqual(setup().seams.map(s=>s.count),[30,30,0,0,0])
  delete globalThis.localStorage
 })
 test('surface collisions travel and rotate with a sinking section',()=>{

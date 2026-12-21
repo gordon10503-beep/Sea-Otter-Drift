@@ -1,4 +1,4 @@
-// These two retired structures are local to this save. Damage belongs to
+// These retired structures are local to this save. Damage belongs to
 // one visible joint, not to the whole building or an area around the player.
 export const knockGoal=30
 const key='otter-cove-salvage-v1'
@@ -109,6 +109,72 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
    roof.tri([-2.1,3.055,d*1.296-.18],[2.1,3.055,d*1.296-.18],[0,3.86,d*1.296-.18],wood)
   }
   section(s,house,1);section(s,roof,2)
+ }
+ // Disused waterfront buildings share the cracked south-facing piling.
+ // Keep the foundations, cabin and roof separate so they break in stages.
+ for(const [id,name,x,z,paint] of [
+  ['signal','Signal Tower',-39,-20,0xf2a845],
+  ['ice','Ice Works',43,-10,0x79becd],
+  ['bath','Bath House',17,39,0xb84b42]
+ ]){
+  const s=make(id,name,x,z,1.605)
+  const tower=id==='signal',ice=id==='ice'
+  const base=new Shape(),walls=new Shape(),cap=new Shape()
+  const h=tower?3.5:1.18,w=tower?1.26:2.05
+  for(const d of [-1,1]){
+   for(const e of [-1,1]){
+    base.pole(d*1.86,.5+s.base/2,e*1.21,.16,1.4-s.base,wood,.148,9)
+    base.pole(d*1.86,.27,e*1.21,.174,.16,ink)
+    if(tower){
+     beam(walls,[d*1.86,1,e*1.21],[d*1.1,h,e*.92],.123,cream)
+     beam(walls,[d*1.86,1,e*1.21],[-d*1.1,h,e*.92],.063,wood)
+    }
+   }
+   beam(base,[0,.24,1.34],[d*1.86,1,1.21],.078,wood)
+   base.box(0,.96,d*1.47,4.9,.15,.16,ink)
+  }
+  for(let j=-10;j<=10;j++)base.box(j*.23,1.08,0,.225,.148,3.32,j%3?wood:0xb28860)
+  base.box(0,.1,1.407,.98,1.62,.38,rust)
+  base.box(0,.24,1.597,.86,.93,.014,0xe0a05b)
+  for(const d of [-1,1])for(const y of [-.12,.59])base.ball(.355*d,y,1.61,.047,.047,.025,ink)
+  joint(s,section(s,base,0))
+  walls.box(0,h,-.1,2*w+.38,.14,2.8,cream)
+  walls.box(0,h+.94,-.1,w*2,1.88,2.32,paint)
+  for(let j=-1;j<=1;j++){
+   const cx=j*w*.62
+   walls.box(cx,h+1.08,1.082,w*.54,.99,.08,cream)
+   walls.box(cx,h+1.08,1.13,w*.47,.85,.052,glass)
+   walls.box(cx,h+1.08,1.16,.046,.88,.035,cream)
+  }
+  for(const d of [-1,1]){
+   walls.box(d*w,h+1.08,-.1,.075,.91,1.87,glass)
+   for(let j=-1;j<=1;j++)walls.box(d*w,h+1.08,j*.91-.1,.11,1,.052,cream)
+   walls.box(d*w,h+.93,1.06,.12,1.89,.13,cream)
+  }
+  const y=h+1.92
+  if(tower){
+   cap.box(0,y,-.1,3.2,.22,2.92,ink)
+   cap.pole(0,y+.83,0,.049,1.64,cream)
+   cap.tri([0,y+1.66,0],[0,y+1.1,0],[1.15,y+1.49,0],rust)
+   for(const d of [-1,1])cap.box(0,y+.38*d,-.65,1.59,.068,.06,ink)
+   hoop(walls,0,h+.28,1.22,.28,rust)
+  }else if(ice){
+   cap.box(0,y,0,4.61,.24,2.99,sea)
+   for(const d of [-1,1]){
+    cap.pole(1.32*d,y+.7,0,.49,1.34,cream,.49,12)
+    for(const k of [.29,1.15])cap.pole(1.32*d,y+k,0,.51,.16,sea,.51,12)
+   }
+   for(let j=-1;j<=1;j++)beam(walls,[-.39*cos(j*PI/3),h+.94-.39*sin(j*PI/3),1.24],[.39*cos(j*PI/3),h+.94+.39*sin(j*PI/3),1.24],.052,cream)
+  }else{
+   for(const d of [-1,1]){
+    cap.box(1.14*d,y+.36,0,2.57,.21,3.3,ink,0,-d*.31)
+    cap.tri([-2.21,y,d*1.41],[2.21,y,d*1.41],[0,y+.72,d*1.41],wood)
+    walls.ball(d*1.7,h+1.35,1.29,.17,.27,.17,0xffb445)
+   }
+   cap.pole(-1.1,y+.82,-.64,.2,1.4,wood)
+   cap.pole(-1.1,y+1.5,-.64,.26,.16,cream)
+  }
+  section(s,walls,1);section(s,cap,2)
  }
  function pose(s,t){
   for(const {mesh,part} of s.parts){

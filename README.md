@@ -60,7 +60,7 @@ Face a nearby otter in open water and tap Knock for a friendly boop. Three boops
 <details>
 <summary>Two hidden harbour secrets</summary>
 
-Zoom in near Ferry Cove to find the Pilot Tug and Bait Shed. On the south side of each, look for a rusty plate or split timber at the waterline. Hold Knock or K at the joint. Cracks spread every six knocks and progress saves separately for each spot. Up to two followers within 7 m can swim into position and contribute one extra knock apiece per swing.
+Zoom in on Places to find the Pilot Tug and Bait Shed near Ferry Cove, the Signal Tower east of Gull Village, the Ice Works east of the Rescue Station and the Bath House near Blue Channel. On the south side of each, look for a rusty plate or split timber at the waterline. Hold Knock or K at the joint. Cracks spread every six knocks and progress saves separately for each spot. Up to two followers within 7 m can swim into position and contribute one extra knock apiece per swing.
 
 Knock 30 sinks the tug or collapses the shed. Each gives 400 Naughtiness and refills the three shell slots. Dive down to explore the wreckage. To replay, choose **Rebuild wrecks next visit** in the journal and reload.
 
