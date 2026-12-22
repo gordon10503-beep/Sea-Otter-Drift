@@ -116,12 +116,16 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 2.0 refactor passed 58 automated tests. Strict mode checks nine software-rendered frames against the original pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 2.0 refactor passed 57 automated tests on this branch. Strict mode checks nine software-rendered frames against the original pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 ## Development workflow
 
 Choose a scene and describe the behaviour to preserve. Try one change in the studio, compare the same scene, then run the regression checks before committing.
 
-- [Development guide](docs/DRIFT_GUIDE.md) — module responsibilities and preview presets
-- [Design decisions](docs/DRIFT_DESIGN.md) — visual references and gameplay principles
-- [Behaviour checks](docs/DRIFT_CHECKS.md) — automated tests and hands-on release checks
+- [Development guide](docs/ARCHITECTURE.md) — module responsibilities and preview presets
+- [Design decisions](docs/GAME_DESIGN.md) — visual references and gameplay principles
+- [Behaviour checks](docs/TESTING.md) — automated tests and hands-on release checks
+
+## Project handbook
+
+[Agent instructions](AGENTS.md) · [Game design](docs/GAME_DESIGN.md) · [World lore](docs/WORLD_LORE.md) · [Roadmap](docs/ROADMAP.md) · [Interaction catalogue](docs/INTERACTION_DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Development log](docs/DEVELOPMENT_LOG.md) · [Testing](docs/TESTING.md)

@@ -1,0 +1,28 @@
+# The archipelago
+
+**Approved setting.** The bay is a fictional North Pacific meeting place. Seattle and the Pacific Northwest inform its skyline. Northern Japan informs its coastal gate. British Columbia and California inspire kelp habitats. Alaska, the Aleutians and the Russian Far East inform possible colder shores. Distances and seasons are fictional.
+
+## Working chronology
+
+Era names and the research programme name are provisional. Treat old documents as witnesses with limited knowledge.
+
+1. **The Living Pacific.** Kelp beds shelter fish near early settlements. Families learn to read the tide.
+2. **The Age of Expansion.** A port connects communities. Engineering, tourism and research grow together. Some beds thin as pressures on the coast increase.
+3. **The Great Silence.** Stations close and some settlements empty. The international Project Drift team studies changing habitats and attempts restoration. Its last expedition leaves a research submarine disabled. Keep the cause of the closures and the fate of the crew open.
+4. **The Return.** A little otter arrives. Some quays are busy again. Others still hold silent machinery. A meal changes one tiny patch of reef. The otter owes nobody a rescue mission.
+
+## Reading the existing world
+
+| Evidence in the game | Narrative interpretation |
+| --- | --- |
+| North Quay wheel, clock, working market and rescue crews | An engineering and passenger port with present-day residents. Abandonment was uneven. Old supports and modern tenants coexist. |
+| Vermilion Lantern Gate in Lantern Strait | A torii-inspired threshold where coastal communities marked a relationship with the sea. It is distinct from the sandstone Sun Arch to the east. |
+| Curved light trails and beacon housings | Older survey routes with simple lamps that pilots could follow through suspended sand. Their lights carry information without requiring a screen. |
+| Submarine berth and working tour | The last survey stopped here. Returning power can run an automatic route without explaining the crew's disappearance. Preserve that route in later restoration stories. |
+| Kelp beds, grazers and wrecks | A patchwork of changing habitats. Corroded machinery can become shelter. The bay has more than one possible future. |
+
+Keep mystery local. A stamped ferry ticket can establish a route without explaining an entire culture. Do not identify a villain, single climate cause or final fate without a recorded story decision.
+
+## Ecology constraint
+
+Otters can reduce urchin grazing and help kelp persist in some places. Effects vary with local conditions. Urchins belong here too. A fast, local response compresses time for play and cannot model ocean warming, pollution or recovery across the Pacific. [USGS research on context-dependent kelp forest effects](https://www.usgs.gov/publications/dynamic-and-context-dependent-keystone-species-effects-kelp-forests).

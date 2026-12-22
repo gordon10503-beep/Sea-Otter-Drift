@@ -1,0 +1,18 @@
+# Interaction catalogue
+
+Entries marked planned are approved scope. Proposed entries need evaluation. The log tracks release evidence.
+
+| Category | Interaction and player purpose | Dependencies and feedback | Target / status |
+| --- | --- | --- | --- |
+| Authentic sea otter behaviours | Gather urchins, crack on chest, find stones, collect scallops for gifts, call friends | Paw poses, sound, forage, gear and formation | 2.0 live |
+| Authentic sea otter behaviours | Open shellfish with a stone, groom fur, anchor in kelp, rest with companions in a decorated home cove | Preserve automatic gift collection, add optional poses and safe attachment release | 2.3–4.0 proposed |
+| Playful physics and destruction | Knock cracked supports, ring bells, ride boards and trigger a harmless shock | Existing contact probes, sound, collapse and recovery | 2.0 live |
+| Playful physics and destruction | Trip a chain of old switches, ride floating debris | Bounded impulses, safe dismount and camera clearance | 3.0+ proposed |
+| Historical and landmark discoveries | Read a pier sign, gate memory and survey notes | Near-site checks, optional map journal | 2.1 planned |
+| Historical and landmark discoveries | Recover an artefact and lost equipment, play a survey log | Context button, local cues and unique IDs. Preserve automatic submarine unlock | 2.2 planned |
+| Historical and landmark discoveries | Restore additional research machinery | Persistent switches and route safety | 3.2 proposed |
+| Ecological restoration | Observe kelp, then eat an urchin from a local patch and revisit it | Existing three taps, controlled shoot growth and a field observation | 2.1 observation, 2.2 prototype planned |
+| Ecological restoration | Free snagged nets, retrieve floating litter, observe returning fish and bioluminescent swimming | Habitat state, wildlife limits and light budget | 3.1–4.0 proposed |
+| Weather-dependent interactions | Break sheltered ice, push snowballs, surf storm swells | Regional temperature, safe exit, bounded fragments and wave audio | 3.0 proposed |
+
+Do not replace automatic scallop gifts with mandatory cracking. Defer more rides and physics chains until collision and camera tests cover them. Use natural materials, a nearby action and short feedback. No permanent task markers.
