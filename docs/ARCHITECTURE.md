@@ -57,6 +57,10 @@ Example issue for the tower camera
 
 At 2.0 the world uses metres, Y up, X/Z chart coordinates. The otter position drives action candidates in opportunities and perform dispatches the selected command. The dialog pauses simulation. The current journal is a section of the chart. Sound owns feedback and browser audio preferences. Water shading follows the camera, movement follows the swimmer.
 
-Planned for 2.1 and 2.2, sample sites at a bounded cadence, persist stable identifiers independently of the eight legacy slots, and render notes inside the existing dialog. Feed local actions into the existing prompt after higher-priority actions. Keep growth local and independent of collision geometry, timing and seeded randomness.
+For 2.1 and 2.2, sample sites at a bounded cadence, persist stable identifiers independently of the eight legacy slots, and render notes inside the existing dialog. Feed local actions into the existing prompt after higher-priority actions. Keep growth local and independent of collision geometry, timing and seeded randomness.
 
 Proposed for 3.0, first profile the existing water pass. Sample shared regional conditions at a low frequency and interpolate for water, sound and wildlife. Keep physics independent of frame rate. Limit ice contacts to nearby cells and pool fragments only if measured costs warrant it. No weather runtime yet.
+
+### 2.1 field notes
+
+fieldNotes.js defines sites and depth bands. journal.js samples the player every 150 ms of game time. Its view changes only at startup or on a new entry. The chart uses native disclosure with no extra camera listener. The otter-field-notes slot holds version 1 and a found array. An unversioned ID array upgrades on the next find. Unknown later versions are never overwritten. Missing or denied storage leaves exploration playable.

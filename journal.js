@@ -1,0 +1,45 @@
+import {readSave,writeSave} from './saves.js?v=82'
+import {sites} from './fieldNotes.js?v=85'
+
+export const journalKey='otter-field-notes'
+export function openJournal({entries=sites,read=readSave,write=writeSave,render=()=>{}}={}){
+ const raw=read(journalKey)
+ const future=raw?.version>1
+ const ids=Array.isArray(raw)?raw:raw?.version===1?raw.found:[]
+ const found=new Set(Array.isArray(ids)?ids.filter(id=>typeof id==='string'):[])
+ let next=0, saved=!future
+ function refresh(){render(entries,found,saved)}
+ function unlock(id){
+  if(found.has(id)||!entries.some(e=>e.id===id))return false
+  found.add(id)
+  saved=!future&&write(journalKey,{version:1,found:[...found]})
+  refresh()
+  return true
+ }
+ function visit(p,time){
+  if(time<next)return
+  next=time+.15
+  for(const e of entries){
+   if(!e.r||found.has(e.id)||p.y<e.minY||p.y>e.maxY)continue
+   if((p.x-e.x)**2+(p.z-e.z)**2<=e.r**2&&unlock(e.id))return e.title
+  }
+ }
+ refresh()
+ return {visit,unlock,has:id=>found.has(id)}
+}
+
+// Only authored catalogue text becomes HTML. Persisted IDs never enter markup.
+export function journalView($){
+ return (entries,found,saved)=>{
+  const unlocked=entries.filter(e=>found.has(e.id))
+  $('fieldCount').textContent=unlocked.length+' / '+entries.length
+  const groups=[...new Set(entries.map(e=>e.kind))]
+  $('fieldPages').innerHTML=(saved?'':'<p>New notes are available this session only.</p>')+
+   groups.map(kind=>{
+    const all=entries.filter(e=>e.kind===kind),seen=all.filter(e=>found.has(e.id))
+    return '<section><h3>'+kind+' · '+seen.length+'/'+all.length+'</h3>'+
+     (seen.map(e=>'<article><strong>'+e.title+'</strong><p>'+e.text+'</p></article>').join('')||
+     '<p>'+({Places:'Swim near the ferry pier.',History:'Look for the clock at North Quay.',Nature:'Dive east of Ferry Cove.'}[kind]||'Keep exploring.')+'</p>')+'</section>'
+   }).join('')
+ }
+}

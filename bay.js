@@ -1,3 +1,4 @@
+import {openJournal,journalView} from './journal.js?v=85'
 import {bindDepth,keyboardControls} from './controls.js?v=84'
 import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
@@ -1783,7 +1784,10 @@ function poseActivity(){
   }
  })
 }
+const fieldBook=openJournal({render:journalView($)})
 function opportunities(){
+ const discovery=fieldBook.visit(pos,time)
+ if(discovery&&time>showUntil&&!sequence&&!patrol.heat&&!tram.aboard)notice('Journal · '+discovery,1.65)
  if(time>showUntil)$('notice').style.opacity=0
  if(time>lastWash){sound.wash(speed,time);lastWash=time+(speed>.2?.31+rand()*.21:.56)}
  nearby=null

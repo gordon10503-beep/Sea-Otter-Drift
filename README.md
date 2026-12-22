@@ -1,10 +1,14 @@
-# Sea Otter Drift 2.0 🦦
+# Sea Otter Drift 2.1 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Echoes of the Pacific · 2.1
+
+Open **Bay map → Field journal**. Pass the clock at North Quay, swim between the vermilion posts in Lantern Strait or dive to a survey light. A brief notice marks a first visit. Read the notes whenever you like. They stay in this browser.
 
 ## What's new in 2.0
 
