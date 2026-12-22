@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=88">
+<link rel="modulepreload" href="./bay.js?v=89">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=56">
 <link rel="modulepreload" href="./islands.js?v=67">
@@ -392,6 +392,14 @@ body[data-keyboard=yes] #missions:after{content:"J";font-size:11px;border:1px so
  #destination{right:calc(5% + 220px);max-width:29vw}
 }
 @media(max-width:380px){#missions{gap:3px;font-size:12px}}
+dialog:not([data-view=missions]) #debug{display:none}
+#debug{right:63px;width:70px;height:35px;border-radius:18px;font-size:13px}
+#debugPanel{margin:16px 0 0;padding:16px;background:#092437;border:1px solid #ffda89aa;border-radius:16px}
+#debugPanel strong{color:#ffdc98}
+#debugPanel p{line-height:1.5;font-size:14px;margin:8px 0 14px}
+#debugPanel button{display:inline-block;position:static;width:auto;padding:0 12px;height:42px;border-radius:22px;font-size:13px}
+#resetNotes{background:#ffb69f;color:#341c20}
+#resetStatus:not(:empty){margin-top:12px;color:#ffdc98}
 #fieldBook summary{min-height:36px;line-height:36px;color:#a7f3dc}
 #fieldCount{float:right;color:#ffda83;font-size:13px}
 dialog[data-view=missions] :is(#cameraOptions,#pages,#fieldBook summary){display:none}
@@ -441,6 +449,13 @@ dialog[data-view=missions] #fieldBook{border:0;margin:0}
 <dialog aria-labelledby="mapTitle">
 <button id="close" aria-label="Close map">✕</button>
 <h2 id="mapTitle">Bay map</h2>
+<button id="debug" aria-expanded="false" aria-controls="debugPanel">Debug</button>
+<section id="debugPanel" hidden>
+<strong>Reset all discoveries?</strong>
+<p>Clear this browser’s journal, restore story finds and restart kelp growth. Your points, gear, shell gifts, damage, submarine and settings stay as they are.</p>
+<button id="cancelReset">Cancel</button> <button id="resetNotes">Reset discoveries</button>
+</section>
+<div id="resetStatus" role="status"></div>
 <details id="cameraOptions"><summary>Settings</summary>
 <div id="cameraPanel">
 <label>Look sensitivity <span id="lookValue"></span><input id="look" type="range" min="20" max="120" step="1"></label>
@@ -497,5 +512,5 @@ dialog[data-view=missions] #fieldBook{border:0;margin:0}
 <p>Hold W or push forward and drag to steer. Look down to dive or up to rise. Switch off vertical steering in Settings for level swimming. Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=88"></script>
+<script type=module src="./bay.js?v=89"></script>
 </html>

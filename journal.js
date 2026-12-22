@@ -16,6 +16,17 @@ export function openJournal({entries=sites,read=readSave,write=writeSave,render=
  }
  let next=0, saved=!future
  function refresh(){render(entries,found,saved)}
+ function reset(){
+  if(future||read(journalKey)?.version>1)return 'Newer journal detected. Update the game before resetting.'
+  if(!write(journalKey,{version:1,found:[]}))return 'Storage unavailable. Your journal is unchanged.'
+  found.clear()
+  shown.clear()
+  nearby=undefined
+  next=0
+  saved=true
+  refresh()
+  return null
+ }
  function unlock(id){
   if(found.has(id)||!entries.some(e=>e.id===id))return false
   found.add(id)
@@ -35,7 +46,7 @@ export function openJournal({entries=sites,read=readSave,write=writeSave,render=
   }
  }
  refresh()
- return {visit,cue,unlock,has:id=>found.has(id),complete:()=>entries.every(e=>found.has(e.id))}
+ return {visit,cue,unlock,reset,firstRun:raw==null,has:id=>found.has(id),complete:()=>entries.every(e=>found.has(e.id))}
 }
 
 // Each trail offers one lead at a time. Discovery order is always free.

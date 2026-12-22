@@ -22,3 +22,13 @@ export function restoreForage(picks,stats,saved,now=Date.now()){
   resting[id]=now+item.until*1000
  }
 }
+
+// Restore only mission beds. A carried urchin can still finish its own bed.
+export function resetBeds(patches,stats){
+ for(const {item,id} of patches){
+  if(!item||stats.holding&&stats.bed===id)continue
+  item.until=0
+  item.model.visible=true
+  if(stats.resting)delete stats.resting[key(item)]
+ }
+}

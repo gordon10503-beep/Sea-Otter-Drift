@@ -58,13 +58,14 @@ function record(name) {
 }
 try {
   assert.deepEqual([game.stats.points,game.stats.shells,game.gear.gifts,game.stats.naughty],[27,7,2,127])
-  if(process.argv[3]==='field')game.fieldScenes(record,assert)
+  if(process.argv[3]==='field'){game.fieldScenes(record,assert)}
   else {
     game.runScenes(record,assert)
     assert.equal(JSON.parse(saves.get('otter-gear-v1')).missing,true)
   }
   const report=JSON.stringify({frames,saves:Object.fromEntries(saves)},null,2)
   if(output)writeFileSync(join(output,'report.json'),report+'\n')
+  if(process.argv[3]==='field')game.retryScene(assert)
   console.log(report)
 } catch(e) {
   console.error(e.stack.replace(/data:text\/javascript;base64,[^: )]+/g,'bay.js'))

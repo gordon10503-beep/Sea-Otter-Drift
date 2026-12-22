@@ -133,3 +133,24 @@ export function fieldScenes(record,assert){
  }
  assert.ok(wet&&dry)
 }
+
+export function retryScene(assert){
+ const original=localStorage.getItem('otter-field-notes')
+ const points=stats.points,n=stats.naughty,gifts=gear.gifts
+ sequence=null
+ $('missions').onclick()
+ $('debug').onclick()
+ $('cancelReset').onclick()
+ $('resetNotes').onclick()
+ assert.equal(localStorage.getItem('otter-field-notes'),original)
+ $('debug').onclick()
+ $('resetNotes').onclick()
+ assert.equal($('fieldCount').textContent,'0 / 15')
+ assert.deepEqual(JSON.parse(localStorage.getItem('otter-field-notes')).found,[])
+ assert.deepEqual([stats.points,stats.naughty,gear.gifts],[points,n,gifts])
+ assert.ok(forest.patches.every(b=>!b.plant?.visible&&b.start===null&&b.item.model.visible))
+ const [token]=survey.objects
+ survey.draw(token.point,time)
+ assert.ok(token.mesh.visible)
+ assert.equal(survey.use(token,token.point),token.title)
+}

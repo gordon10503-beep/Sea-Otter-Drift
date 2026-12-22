@@ -1,8 +1,8 @@
 import {finds,surveyObjects} from './finds.js?v=88'
-import {nursery,observations} from './nursery.js?v=86'
-import {recordPickup,restoreForage} from './forage.js?v=86'
+import {nursery,observations} from './nursery.js?v=89'
+import {recordPickup,restoreForage,resetBeds} from './forage.js?v=89'
 import {sites as landmarks} from './fieldNotes.js?v=87'
-import {openJournal,journalView,loadPictures} from './journal.js?v=88'
+import {openJournal,journalView,loadPictures} from './journal.js?v=89'
 import {bindDepth,keyboardControls} from './controls.js?v=84'
 import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
@@ -20,7 +20,7 @@ import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './dept
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=81'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=86'
+import {makeChart} from './chart.js?v=89'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=82'
 import * as sound from './sound.js?v=86'
 import * as T from './three.js'
@@ -606,6 +606,8 @@ $('fieldBook').ontoggle=()=>{
 function openPanel(missions){
  if(dialog.open||sequence)return
  clearControls()
+ debugPanel(false)
+ setP('resetStatus','')
  dialog.dataset.view=missions?'missions':'map'
  setP('mapTitle',missions?'Missions':'Bay map')
  $('close').setAttribute('aria-label',missions?'Close missions':'Close map')
@@ -616,6 +618,33 @@ function openPanel(missions){
  if(!missions)atlas.open()
  dialog.scrollTop=0
  hint()
+}
+function debugPanel(open){
+ $('debugPanel').hidden=!open
+ $('debug').setAttribute('aria-expanded',String(open))
+}
+$('debug').onclick=()=>{
+ setP('resetStatus','')
+ debugPanel($('debugPanel').hidden)
+}
+$('cancelReset').onclick=()=>debugPanel(false)
+$('resetNotes').onclick=()=>{
+ if(!dialog.open||dialog.dataset.view!=='missions'||$('debugPanel').hidden)return
+ const error=fieldBook.reset()
+ if(!error){
+  forest.reset()
+  resetBeds(forest.patches,stats)
+  score()
+  atlas.clearField()
+  survey.draw(pos,time)
+  targetFind=null
+  showUntil=0
+  $('notice').style.opacity=0
+  fieldPage('leads')
+ }
+ debugPanel(false)
+ setP('resetStatus',error||'Discoveries reset. Swim back to a site to start again.')
+ $('debug').focus?.()
 }
 $('missions').onclick=()=>openPanel(true)
 $('chart').onclick=()=>openPanel(false)
@@ -1076,7 +1105,7 @@ for(const patch of forest.patches)if(patch.item)glow(patch.item.model,.46)
 let targetFind=null
 const stats=loadStats()
 restoreForage(picks,stats,readSave(slots.forage))
-if(stats.shells)fieldBook.unlock('gift')
+if(stats.shells&&fieldBook.firstRun)fieldBook.unlock('gift')
 const gear=restore(readSave(slots.gear),stats.shells)
 function saveGear(){
  writeSave(slots.gear,gear)

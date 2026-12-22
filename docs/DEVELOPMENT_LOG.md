@@ -35,3 +35,7 @@ Verified the public 2.2 map opened with a collapsed journal at 0/15. Replaced br
 The map and the dedicated Missions shortcut share one journal and the existing pause gate. Explore shows one lead per trail. Journal shows recovered records with game captures. All 15 save IDs remain unchanged. Three non-solid scenes mark the old crossing, hydrophone and berth. A shared depth-tested glint marks finds and both recovery urchins as well as scallops.
 
 All 66 strict playback and module tests passed, including all nine baseline frames, the J shortcut, tracking, retained scenery and collection. Reviewed the field sequence and card captures. A trial 32 m activation distance changed splash pixels in the clock replay. Restored 24 m and kept original baselines. Device checks should focus on touch, small landscape layout and reflections.
+
+### Discovery replay
+
+Missions → Debug → Reset discoveries clears the local field slot after confirmation. The two meal beds reset, preserving carried food and unrelated cooldowns. The empty slot suppresses legacy shell import on reload. Tested cancel, reset, re-collection, future saves and storage denial. All 67 strict checks passed.

@@ -10,6 +10,8 @@ A 3D browser game about a small sea otter with a stone, two paws and a talent fo
 
 Tap **Missions** below the minimap controls or press **J**. Explore offers one pictured lead per trail. Choose **Track** for a waypoint, or switch to **Journal** to read recovered notes. Follow the gold glints underwater. Look for the gate and wheel on the same sign, then compare the two faces of the token. The clues stay in the bay even after you collect the portable objects.
 
+To retry after an update, open **Missions → Debug → Reset discoveries**. This clears local journal progress and kelp growth. Your other progress stays intact. A nearby landmark can unlock again as soon as you resume.
+
 ## Lost and Found · 2.2
 
 **Be curious. Be naughty. Be an otter.**

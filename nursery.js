@@ -63,5 +63,11 @@ export function nursery({Shape,floor,book,picks}){
    if(f===1&&p.y< -1&&d<16&&book.unlock('return'))return true
   }
  }
- return {eat,draw,patches}
+ function reset(){
+  for(const patch of patches){
+   patch.start=null
+   if(patch.plant)patch.plant.visible=false
+  }
+ }
+ return {eat,draw,patches,reset}
 }

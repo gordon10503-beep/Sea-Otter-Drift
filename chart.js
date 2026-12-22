@@ -379,5 +379,9 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   last=-10
   label()
  }
- return {update,open,marker,pinField,ping(t){echoesUntil=t+8;last=-10},follow(id){track=all[id]??null;last=-10;label()}}
+ function clearField(){
+  if(track?.id==='fieldPin'){track=null;last=-10;label()}
+  delete all.fieldPin
+ }
+ return {update,open,marker,pinField,clearField,ping(t){echoesUntil=t+8;last=-10},follow(id){track=all[id]??null;last=-10;label()}}
 }

@@ -146,3 +146,18 @@ test('the four mission trails cover every record and respect prerequisites',asyn
  assert.equal(saved.size,15)
  assert.deepEqual(next(),[])
 })
+
+test('debug reset persists an empty slot, preserves unrelated saves and retries cues',()=>{
+ let raw={version:1,found:['gift','gate']}
+ const opts={read:()=>raw,write:(id,value)=>{assert.equal(id,'otter-field-notes');raw=value;return true}}
+ const b=openJournal(opts),p={x:0,y:0,z:-96}
+ b.visit(p,1);assert.ok(b.cue())
+ assert.equal(b.reset(),null)
+ assert.equal(openJournal(opts).firstRun,false)
+ assert.ok(!openJournal(opts).has('gift'))
+ assert.ok(b.visit(p,1.01));assert.ok(b.cue())
+ assert.ok(openJournal({...opts,write:()=>false}).reset())
+ raw={version:2,found:['future']}
+ assert.ok(b.reset())
+ assert.equal(raw.version,2)
+})
