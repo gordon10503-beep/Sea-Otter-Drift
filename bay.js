@@ -1,10 +1,16 @@
+import {createCameraRig} from './cameraRig.js?v=83'
+import {createFrameLoop} from './frameLoop.js?v=83'
+import {geometryKit} from './geometry.js?v=83'
+import {createMaterials} from './materials.js?v=83'
+import {buildLanding} from './landing.js?v=83'
+import {createRenderer} from './renderer.js?v=83'
 import {movementRules as speeds,companionRules,patrolRules,rewards} from './tuning.js?v=82'
 import {slots,readText,readSave,writeSave,loadStats,loadMischief} from './saves.js?v=82'
 import {northQuay} from './skyline.js?v=78'
 import {plush} from './shoal.js?v=71'
 import {seaTram} from './tram.js?v=82'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=82'
-import {followLens,preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=81'
+import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=81'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT} from './world.js'
 import {makeChart} from './chart.js?v=82'
@@ -21,7 +27,7 @@ import {oldHarbour,knockGoal} from './secrets.js?v=82'
 import {makeMarks} from './marks.js?v=82'
 import {makeSurf,waveField} from './surf.js?v=54'
 import {Surfaces,skin} from './contacts.js?v=48'
-const V=(...a)=>new T.Vector3(...a),clamp=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,k)=>a+(b-a)*k
+import {V,clamp,mix,ease} from './math.js?v=83'
 let seed=3432
 const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
 const canvas=$('world'),sky=$('sky'),sc=sky.getContext('2d'),gl=canvas.getContext('webgl2',{alpha:true,antialias:true}),cpu=gl?null:canvas.getContext('2d')
@@ -51,515 +57,20 @@ function resize(){
  cam.fov=baseFov+lensKick;cam.updateProjectionMatrix()
 }
 onresize=resize;resize()
-const reflectedCam=new T.PerspectiveCamera(),flipY=new T.Matrix4().makeScale(1,-1,1)
-const targetRT=gl?new T.WebGLRenderTarget(1,1):null
 const undercoat=growUndercoat(),ripples=waveField()
 const grainMap=coastalGrain(T)
-const uniforms={towerFade:{value:0},spine:{value:new T.Vector4()},sight:{value:new T.Vector2()},reliefMap:{value:grainMap.texture},pile:{value:undercoat.texture},slopeMap:{value:ripples.texture},mirror:{value:0},reflection:{value:null},screenSize:{value:new T.Vector2()},wet:{value:0},clock:{value:0},
- lamp:{value:V()},lampDir:{value:V()},lit:{value:0}}
-function material(water=false,fur=false,land=false,player=false){
- return new T.ShaderMaterial({defines:fur?{FUR:1}:land?{COAST:1}:{},side:T.DoubleSide,uniforms,vertexColors:true,transparent:water,depthWrite:!water,
- vertexShader:`varying vec3 col,wp;varying float d;
- ${water?'attribute vec2 seaInfo;varying vec2 waterData;':''}
- #ifdef TOWER
- varying vec2 deck;
- #endif
- #ifdef FUR
- attribute vec3 strand,coatNormal;
- varying vec3 hair;
- varying vec4 furLight;
- uniform float clock;
- #endif
- void main(){
- vec3 localPos=position;
- #ifdef TOWER
- deck=position.yz;
- #endif
- ${water?'waterData=seaInfo;':''}
- #ifdef FUR
- hair=strand;
- vec3 normalW=normalize(mat3(modelMatrix)*coatNormal);
- vec3 along=normalize(mat3(modelMatrix)*vec3(0.,0.,1.));
- vec3 tangent=normalize(along-normalW*.986*dot(normalW,along));
- vec3 sight=normalize(cameraPosition-(modelMatrix*vec4(position,1.)).xyz);
- vec3 sun=normalize(vec3(-.46,.73,-.87));
- vec3 halfDir=normalize(sight+sun);
- float sheen=dot(halfDir,tangent);
- furLight=vec4(dot(normalW,sun),normalW.y,abs(dot(normalW,sight)),exp(-29.*sheen*sheen));
- float sway=sin(position.z*24.+clock*3.+strand.x*6.28);
- float below=1.-smoothstep(-.08,.052,(modelMatrix*vec4(position,1.)).y);
- localPos+=strand.z*vec3(.085*sway,.053*cos(clock*2.9+position.x*20.),.08+below*.16);
- localPos-=coatNormal*strand.z*(.19*below);
- #endif
- wp=(modelMatrix*vec4(localPos,1.)).xyz;col=color;vec4 p=viewMatrix*vec4(wp,1.);d=-p.z;gl_Position=projectionMatrix*p;}`,
- fragmentShader:`varying vec3 col,wp;varying float d;uniform float wet,clock,mirror;uniform sampler2D reflection,slopeMap;uniform vec2 screenSize;
- ${water?'varying vec2 waterData;':''}
- #ifdef TOWER
- uniform float towerFade;
- varying vec2 deck;
- #endif
- uniform vec2 sight;uniform vec4 spine;
- uniform vec3 lamp,lampDir;uniform float lit;
- #ifdef COAST
- uniform sampler2D reliefMap;
- #endif
- #ifdef FUR
- varying vec3 hair;
- varying vec4 furLight;
- uniform sampler2D pile;
- #endif
- float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
- float noise(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);
- return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);}
- void main(){
- if(mirror>.5 && wp.y<-.015)discard;vec3 c=col;float a=1.;float viewAlpha=1.;
- ${player?'':`
- // Only cut pixels between the viewer and swimmer. Merged reefs and the
- // rest of a passing animal stay visible outside this feathered aperture.
- if(mirror<.5 && d<sight.x){
-  vec2 px=gl_FragCoord.xy-screenSize*.5;
-  vec2 axis=spine.zw-spine.xy;
-  vec2 v=px-spine.xy;
-  float t=clamp(dot(v,axis)/max(1.,dot(axis,axis)),0.,1.);
-  float r=length(v-axis*t)/sight.y;
-  float feather=1.62+.84*(1.-smoothstep(.35,2.2,d));
-  float cover=(1.-smoothstep(.47,feather,r))*smoothstep(0.,.36,sight.x-d);
-  cover=max(cover,1.-smoothstep(.09,.76,d));
-  #ifdef TOWER
-  if(deck.y>1.32)cover=max(cover,towerFade*smoothstep(.94,1.25,deck.x));
-  #endif
-  ${water?'viewAlpha=1.-cover;':'if(cover>0. && cover>fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584)))))discard;'}
- }`}
- #ifdef COAST
- vec2 coord=(wp.xz+wp.y*vec2(.37,1.12))*.315;
- float grain=texture2D(reliefMap,coord).r-.5;
- float mottling=texture2D(reliefMap,wp.xz*.187+wp.y*vec2(-.14,.07)).r-.5;
- float stone=1.-smoothstep(.051,.23,abs(c.r-c.b));
- c*=1.+grain*mix(.46,.91,stone)+.39*mottling;
- c*=1.-.21*(1.-smoothstep(.016,.213,wp.y+grain*.11))*smoothstep(-.75,-.17,wp.y);
- #endif
- #ifdef FUR
- float grain=texture2D(pile,hair.xy).r-.51;
- float roots=1.-smoothstep(.001,.013,hair.z);
- float damp=1.-smoothstep(-.025,.105,wp.y+grain*.028);
- float tips=smoothstep(.004,.021,hair.z);
- float key=smoothstep(-.41,.97,furLight.x);
- float skyLight=clamp(.54+.45*furLight.y,0.,1.);
- float rim=pow(clamp(1.-furLight.z,0.,1.),3.);
- c*=1.+grain*(.51+.21*roots)-damp*.128-.064*roots;
- c*=vec3(.732,.794,.831)+skyLight*vec3(.108,.118,.139)+key*vec3(.208,.16,.102);
- c+=vec3(.051,.079,.078)*(1.-skyLight)*(1.-roots*.7);
- // Broken, narrow highlights run along damp guard hairs and pick up sky light.
- float sheen=furLight.w*(.16+.84*key)*(.6+.4*damp);
- c+=vec3(.997,.985,.953)*(sheen*.18+rim*.12)*(.17+tips)*(.72+grain);
- c+=vec3(.064,.085,.11)*rim*skyLight;
- #endif
- ${water?`
- // Three bands of wind ripples, transported in different directions.
- // The broad slope comes from the displaced mesh, including boat wakes.
- vec2 p=wp.xz,wind=vec2(.035,.017)*clock;
- vec4 drift=texture2D(slopeMap,p*vec2(.061,.103)+wind*.41);
- vec2 field=(drift.rg-.5)*.048;
- vec4 chop=texture2D(slopeMap,p*vec2(.203,.323)-wind+field);
- vec4 grain=texture2D(slopeMap,p.yx*vec2(.58,.91)+wind.yx*1.72+(chop.gr-.5)*.043);
- vec2 wrinkle=(drift.rg-.5)*.32+(chop.rg-.5)*.30+(grain.gr-.5)*.16;
- vec3 geometryNormal=normalize(cross(dFdx(wp),dFdy(wp)));
- if(geometryNormal.y<0.)geometryNormal=-geometryNormal;
- vec3 n=normalize(vec3(wrinkle.x,1.,wrinkle.y)+.46*geometryNormal);
- vec3 eye=normalize(cameraPosition-wp);
- float cosine=clamp(abs(dot(n,eye)),.0,1.);
- float grazing=1.-cosine;
- float fr=.022+.978*grazing*grazing*grazing*grazing*grazing;
- float deep=smoothstep(.04,7.6,waterData.x);
- float light=dot(vec3(drift.a,chop.a,grain.a)-.5,vec3(.67,.38,.19));
- float foamy=smoothstep(.038,.41,waterData.y*(.53+.96*grain.a+.55*chop.b));
- float crest=smoothstep(.69,.94,drift.a*.49+chop.a*.31+grain.a*.2);
- float roughness=.034+.12*abs(chop.a-.5)+.17*foamy;
- vec2 uv=gl_FragCoord.xy/screenSize;
- uv+=(wrinkle+.18*geometryNormal.xz)*vec2(.058,.169)*(.4+.6*smoothstep(.25,5.,d));
- vec4 reflected=texture2D(reflection,clamp(uv,.003,.997));
- vec3 sky=mix(vec3(.24,.54,.73),vec3(.74,.87,.91),pow(1.-abs(eye.y),3.));
- vec3 image=mix(sky,reflected.rgb,reflected.a);
- // Longer paths absorb more red. At a grazing angle even clear turquoise
- // shallows give way to a hazy reflection, with limited direct glare.
- float path=max(0.,waterData.x)/(.26+.74*cosine);
- vec3 transmission=exp(-vec3(.39,.12,.075)*min(18.,path));
- c*=.88+.12*transmission;
- c+=vec3(.084,.159,.151)*light+vec3(.012,.028,.036)*crest;
- c+=vec3(.047,.106,.079)*(chop.b+grain.b)*(1.-deep);
- float gloss=clamp(.054+fr*.63+reflected.a*.118-roughness*.51,.045,.60);
- c=mix(c,image,gloss);
- vec3 sun=normalize(vec3(-.45,.46,-.89));
- float align=max(0.,dot(reflect(-eye,n),sun));
- float sparkle=pow(align,328.)*(.043+.065*grain.a)+.013*pow(align,38.);
- c+=vec3(1.,.94,.78)*sparkle;
- c=mix(c,vec3(.806,.963,.94),foamy*(.48+.31*grain.a));
- a=clamp(.207+.66*fr+.083*deep+.038*d+.55*foamy,.24,.997);
- if(wet>.5){
-  // Total internal reflection outside the underwater window.
-  float windowLight=smoothstep(.63,.707,cosine);
-  float beam=pow(max(0.,dot(-eye,normalize(vec3(-.29,.808,-.54)))),34.);
-  vec3 scatter=mix(vec3(.01,.17,.235),vec3(.064,.524,.57),abs(eye.y));
-  c=mix(scatter,vec3(.69,.93,.91),windowLight*(.69+.25*drift.a));
-  c+=vec3(.46,.56,.42)*beam*(chop.a+.36*grain.b)+vec3(.185,.24,.213)*light;
-  c=mix(c,vec3(.67,.91,.915),foamy*.46);
-  a=.965;
- }`:`
- if(wp.y<-.02){
- float y=min(1.,-wp.y*1.8);
- vec2 p=wp.xz+wp.y*vec2(.31,.54);
- float level=clamp(-wp.y*.063,0.,1.);
- vec3 waves=texture2D(slopeMap,p*.165+vec2(.027,-.019)*clock).rgb;
- vec3 secondary=texture2D(slopeMap,p.yx*.219+(waves.rg-.5)*.036-vec2(.014,.025)*clock).rgb;
- float light=waves.b*.69+secondary.b*.56+waves.b*secondary.b*.29;
- c*=mix(vec3(1.),mix(vec3(.92,1.,1.),vec3(.82,1.01,1.06),level),y);
- c+=vec3(.34,.39,.225)*y*light*(1.-.22*level);
- c=mix(c,vec3(.02,.52,.57),(1.-wet)*min(.94,-wp.y*.21));
- }`}
- if(wp.x<2.8 && wp.x>-25. && wp.y<.8)c*=1.-.39*(1.-smoothstep(1.1,2.1,abs(wp.z+8.2)));
- // Light is absorbed by travelled distance and by the depth of the lit object.
- float depth=max(0.,-cameraPosition.y);
-
- vec3 ray=normalize(wp-cameraPosition);
- float low=smoothstep(0.,17.,depth);
- float canopy=1.-smoothstep(4.,12.,length(wp.xz-vec2(16.,1.)));
- float lookUp=smoothstep(-.43,.78,ray.y);
- vec3 haze=mix(vec3(.017,.48,.55),vec3(.025,.29,.46),low);
- haze=mix(haze,mix(vec3(.018,.25,.37),vec3(.012,.16,.31),low),.66*(1.-lookUp));
- haze=mix(haze,vec3(.15,.72,.75),lookUp*.86);
- haze=mix(haze,vec3(.075,.36,.33),canopy*.32);
- float fog=smoothstep(8.,127.,d);
- vec3 dry=mix(c,vec3(.79,.91,.97),fog);
- if(wet>0.){
-  float range=max(0.,length(wp-cameraPosition)-1.55);
-  fog=1.-exp(-range*(.025+low*.006+canopy*.006));
-  c*=vec3(1.13,1.12,1.09)*exp(-vec3(.021,.008,.002)*range);
-  c=mix(c,haze,fog);
-  vec2 shafts=wp.xz+wp.y*vec2(.37,.19);
-  float beam=noise(shafts*.39+clock*.05)*.7+noise(shafts*1.12-clock*.074)*.3;
-  c+=vec3(.14,.29,.25)*pow(smoothstep(.35,.89,beam),3.)*(1.-fog)*.68;
-  if(lit>.5){
-   vec3 q=wp-lamp;
-   float r=length(q),spot=smoothstep(.855,.97,dot(q,lampDir)/max(r,.001));
-   vec3 edge=cameraPosition-lamp+ray*clamp(dot(lamp-cameraPosition,ray),.0,length(wp-cameraPosition));
-   float glow=exp(-5.*length(edge));
-   c+=vec3(.96,1.,.76)*(.66*spot*exp(-r*.35)+.78*glow);
-  }
-  c=mix(c,vec3(.046,.416,.51),smoothstep(42.,70.,range));
- }
- c=mix(dry,c,wet);
- gl_FragColor=vec4(c,a*viewAlpha);
- }`})
-}
-const landscape=material(false,false,true),solid=material(),liquid=material(true),coat=material(false,true)
-const rgb=h=>Array.isArray(h)?h:[(h>>16)/255,((h>>8)&255)/255,(h&255)/255]
-function tint(a,k){
- if(Array.isArray(a))return [a[0]*k,a[1]*k,a[2]*k]
- return [(a>>16)/255*k,((a>>8)&255)/255*k,(a&255)/255*k]
-}
-const sphereCache=[],poleCache=new Map(),unitBox=new T.BoxGeometry()
-const rotation=new T.Matrix4(),euler=new T.Euler()
-const group=(parent=scene,x=0,y=0,z=0)=>{let g=new T.Group();parent.add(g);g.position.set(x,y,z);return g}
-class Shape{
- constructor(){this.p=[];this.c=[];this.i=[]}
- v(x,y,z,color){this.p.push(x,y,z);if(Array.isArray(color))this.c.push(color[0],color[1],color[2]);else this.c.push((color>>16)/255,((color>>8)&255)/255,(color&255)/255);return this.p.length/3-1}
- tri(a,b,c,color){let i=this.v(...a,color);this.v(...b,color);this.v(...c,color);this.i.push(i,i+1,i+2)}
- grid(nx,ny,fn){
- let i=this.p.length/3
- for(let j=0;j<=ny;j++)for(let k=0;k<=nx;k++,i++){
- this.v(...fn(k/nx,j/ny,k,j))
- if(j*k)this.i.push(i-nx-2,i-nx-1,i,i-nx-2,i,i-1)
- }}
- // Reuse the tessellation of repeated fittings. Transform vertices on
- // insertion without cloning, walking and rotating each Three.js primitive.
- geom(g,x,y,z,color,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){
-  const p=g.attributes.position.array,n=g.attributes.normal.array,b=this.p.length/3
-  const m=rotation.makeRotationFromEuler(euler.set(rx,ry,rz,'ZYX')).elements
-  const [red,green,blue]=rgb(color)
-  const ax=-.16*m[0]+.32*m[1]+.09*m[2],ay=-.16*m[4]+.32*m[5]+.09*m[6],az=-.16*m[8]+.32*m[9]+.09*m[10]
-  for(let i=0;i<p.length;i+=3){
-   const u=p[i]*sx,v=p[i+1]*sy,w=p[i+2]*sz
-   const dx=n[i]/sx,dy=n[i+1]/sy,dz=n[i+2]/sz
-   const shade=.77+(ax*dx+ay*dy+az*dz)/sqrt(dx*dx+dy*dy+dz*dz||1)
-   this.p.push(x+m[0]*u+m[4]*v+m[8]*w,y+m[1]*u+m[5]*v+m[9]*w,z+m[2]*u+m[6]*v+m[10]*w)
-   this.c.push(red*shade,green*shade,blue*shade)
-  }
-  const idx=g.index.array
-  for(let i=0;i<idx.length;i++)this.i.push(b+idx[i])
- }
- ball(x,y,z,w,h,l,color,rx=0,ry=0,rz=0,n=10){
-  const g=sphereCache[n]??=new T.SphereGeometry(1,n,n<=6?4:max(5,n>>1))
-  this.geom(g,x,y,z,color,rx,ry,rz,w,h,l)
- }
- box(x,y,z,w,h,l,color,ry=0,rz=0){this.geom(unitBox,x,y,z,color,0,ry,rz,w,h,l)}
- pole(x,y,z,r,h,color,top=r,n=10){
-  const key=n+':'+top/r
-  let g=poleCache.get(key)
-  if(!g){g=new T.CylinderGeometry(top/r,1,1,n);poleCache.set(key,g)}
-  this.geom(g,x,y,z,color,0,0,0,r,h,r)
- }
- mesh(parent=scene,mat=solid){
- let g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));g.setIndex(this.i)
- let m=new T.Mesh(g,mat);parent.add(m);return m
- }}
+const {uniforms,material,landscape,solid,liquid,coat}=createMaterials({undercoat,ripples,grainMap})
+const {Shape,group,beam,hoop,tint}=geometryKit(scene,solid)
 const {otter,head,limbs,eyes,tail,chin}=makeOtter({Shape,group,tint,coat,gl})
 // Keep the original kelp, rocks and ferry layout independent of coat detail.
 seed=3627823853
 let s
 // Coastal ferry and cabin fittings
-const coast=new Surfaces(), hull=new Surfaces(), toFerry=new T.Matrix4()
-const ferry=group(scene,-7.6,0,-13)
-s=new Shape()
-const ivory=0xfff9e9,navy=0x173650,red=0xf36039,glass=0x204563
-s.grid(42,5,(v,u,i,j)=>{
- let a=tau*v,[y,r,c]=[[-1.4,.65,navy],[-.15,.96,navy],[.55,1,navy],[.56,1,ivory],[1.15,1,ivory],[1.16,0,ivory]][j]
- return [r*7.3*cos(a),y,r*1.94*Math.sign(sin(a))*abs(sin(a))**.5,tint(c,.8+.2*sin(a))]
-})
-// Closed keel, including the underside you can reach by diving.
-s.grid(42,1,(u,v)=>{
- let a=tau*u,r=v*.65
- return [r*7.3*cos(a),-1.4,r*1.94*Math.sign(sin(a))*sqrt(abs(sin(a))),navy]
-})
-hull.add(s,'hull')
-for(let i=0;i<2;i++){
- let y=1.8+i*1.33,l=10-2*i
- s.box(-.3,y,0,l,1.31,3.14,ivory)
- s.box(-.3,y+.66,0,l+.58,.14,3.55,ivory)
- s.box(-.3,y+.57,0,l+.59,.09,3.56,i?red:navy)
- for(let d of [-1,1]){
- for(let j=0;j<l;j++){
- s.box(j-l/2+.22,y+.04,d*1.578,.82,.74,.05,glass)
- s.box(j-l/2+.22,y+.28,d*1.609,.82,.09,.012,0x638ea5)
- }
- s.box(-.3+d*l/2,y+.06,0,.035,.74,2.83,glass)
- }
-}
-for(let i=-11;i<=11;i++)for(let d of [-1,1]){
- let r=d*(1.9-.014*i*i*.46)
- s.box(i*.53,1.4,r,.028,.54,.028,ivory)
- for(let y of [1.45,1.68])s.box(i*.53,y,r,.57,.028,.028,ivory,d*i*.024)
- if(i%4==0)s.ball(i*.51,.69,d*1.96,.145,.145,.06,navy)
-}
-s.box(-2.3,4.34,0,1.45,1.24,1.3,red,0,.18);s.box(-2.43,4.98,0,1.5,.22,1.33,navy,0,.18)
-s.pole(.8,4.82,0,.055,2.5,ivory);s.box(.8,5.42,0,1.32,.07,.07,ivory)
-s.box(.53,5.91,0,.57,.31,.035,red)
-s.ball(2,4,0,.38,.37,.38,ivory)
-for(let i of [-3.8,3.4]){s.ball(i,1.84,1.76,.29,.29,.08,red);s.ball(i,1.84,1.806,.158,.158,.07,ivory)}
-// Twin navigation lights, ventilator grilles and slanting window reflections.
-for(const d of [-1,1]){
- s.box(3.8,3.93,d*1.65,.26,.13,.14,d<0?0xe14137:0x25c798)
- for(let k=0;k<4;k++)s.box(-2.32,4.22+.12*k,d*.66,.82,.055,.026,navy)
- for(let k=0;k<8;k++)s.box(k-3.83,3.11,d*1.607,.083,.48,.008,0x50859a,0,-.4)
-}
-s.mesh(ferry);ferry.rotation.y=.17
-// Ferry landing. The decking is high enough for the swimmer to pass below it.
-const pier=group(),posts=[],deck=-8.2,wood=0x966548,iron=0x314450,paint=0xe8e9d7
-function beam(g,a,b,r,col){
- let from=V(...a),delta=V(...b).sub(from),mid=from.addScaledVector(delta,.5)
- const length=delta.length()
- if(!length)return
- const turn=euler.setFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),delta.normalize()),'ZYX')
- const cylinder=poleCache.get('7:1')??new T.CylinderGeometry(1,1,1,7)
- poleCache.set('7:1',cylinder)
- g.geom(cylinder,mid.x,mid.y,mid.z,col,turn.x,turn.y,turn.z,r,length,r)
-}
-function hoop(g,x,y,z,r,col){
- g.geom(new T.TorusGeometry(r,.24*r,7,22),x,y,z,col)
-}
-// Cast each footing into the local sand. Collars, algae and flared
-// stone shoes share the parent geometry and collision transform.
-function footing(g,x,z,top,r,paint=0x445e60,X=x,Z=z){
- const bed=floor(X,Z),low=min(bed-.88,top-.3)
- g.pole(x,(top+low)*.5,z,r*1.09,top-low,paint,r,9)
- if(bed>=top-.3)return
- g.pole(x,bed+.12,z,r*1.72,1.14,0x536c70,r*1.31,8)
- g.pole(x,bed+.62,z,r*1.32,.17,0x618059,r*1.28,8)
- for(let y=top-.25;y>bed+.84;y-=2.65){
-  g.pole(x,y,z,r*1.14,.15,0x283e47,r*1.14,8)
-  g.pole(x,y-.13,z,r*1.13,.094,0x86734b,r*1.11,8)
- }
-}
-function trestle(g,x,z,width,depth,top){
- for(const d of [-1,1]){
-  const Z=z+d*depth
-  for(const sign of [-1,1])footing(g,x+sign*width,Z,top,.21)
-  const low=max(floor(x-width,Z),floor(x+width,Z))+.6
-  for(let h=top-.28;h>low+1.6;h-=3.45){
-   const b=max(low,h-3.45)
-   for(const sign of [-1,1])beam(g,[x+sign*width,h,Z],[x-sign*width,b,Z],.078,0x76614b)
-   g.box(x,b,Z,width*2,.18,.2,0x3c5057)
-  }
- }
-}
+const coast=new Surfaces(), hull=new Surfaces()
 const pierSeed=seed
-let pierPart=0
-s=new Shape()
-for(let i=0;i<136;i++){
- let x=-24.6+i*.2
- s.box(x,1.17,deck,.196,.13,3.2,tint(0xb78e65,.86+rand()*.2))
- if(i%5==0)s.box(x,1.24,deck,.028,.008,3.15,wood)
-}
-for(let side of [-1,1]){
- let z=deck+side*1.36
- s.box(-11.1,1.01,z,27.22,.24,.2,wood)
- s.box(-11.1,.932,z+side*.101,27.2,.05,.02,0x49352a)
- for(let i=0;i<=9;i++){
- let x=2.18-2.94*i
- posts.push([x,z])
- s.pole(x,-8.36,z,.185,19.96,0x5b4336,.16)
- s.pole(x,-8.98,z,.199,18.26,0x384943,.181)
- for(let h of [.17,.76,1.58])s.pole(x,h,z,.185,.08,iron)
- s.pole(x,1.66,z,.18,.12,0xe1d3b8)
- if(i<9){
- beam(s,[x,.85,z],[x-1.02,-.34,z],.071,wood)
- beam(s,[x-2.94,.85,z],[x-1.91,-.34,z],.071,wood)
- }
- if(side>0&&i%2==0){
- coast.add(s,'wood',pierPart)
- pierPart=s.i.length
- hoop(s,x,.57,z+.22,.322,0x252831)
- coast.add(s,'tire',pierPart)
- pierPart=s.i.length
- for(let d of [-1,1])beam(s,[x+d*.18,.82,z+.2],[x,1.39,z+.17],.023,0x978664)
- }
- if(i>2&&!(i==3&&side<0)){
- s.pole(x,1.77,z,.045,1.07,paint)
- if(i<9)for(let h of [1.8,2.27])s.box(x-1.47,h,z,2.98,.053,.05,paint)
- }
- }
-}
-// Covered waiting area with a ridged green roof, bench and boarding sign.
-for(let x of [-1.94,1.94])for(let d of [-1,1]){
- let z=deck+1.12*d
- s.box(x,2.49,z,.132,2.52,.132,paint)
- s.box(x,1.57,z,.17,.63,.17,0x25565b)
- beam(s,[x,3.1,z],[x-Math.sign(x)*.55,3.68,z],.068,paint)
-}
-for(let d of [-1,1]){
- let z=deck+d*.838
- s.geom(new T.BoxGeometry(4.96,.12,1.81),0,3.95,z,0x276b6d,d*.34)
- s.box(0,3.62,deck+d*1.71,5.03,.116,.11,0x205053)
- for(let i=-10;i<=10;i++)beam(s,[i*.241,4.315,deck],[i*.241,3.72,deck+d*1.71],.023,0x428080)
- s.box(0,3.59,deck+d*1.1,4.42,.14,.15,paint)
-}
-s.box(0,4.305,deck,5.05,.1,.11,0x214f5c)
-s.box(0,3.25,deck+1.12,1.04,.57,.09,ivory)
-s.box(0,3.25,deck+1.17,.96,.5,.025,0x1d5468)
-s.box(.04,3.24,deck+1.19,.074,.35,.02,ivory)
-s.box(-.022,3.36,deck+1.19,.166,.056,.02,ivory,0,.46)
-for(let j=0;j<5;j++)s.box(0,1.7+j*.124,deck-.65,2.9,.095,.082,wood)
-s.box(0,1.67,deck-.45,2.92,.09,.46,wood)
-for(let x of [-1.2,1.2])s.box(x,1.43,deck-.43,.09,.48,.36,iron)
-for(let x of [-4.12,2.36,-11.4,-18.3]){
- let z=deck+1.27
- s.pole(x,2.94,z,.061,3.44,iron)
- s.pole(x,4.6,z,.17,.084,iron)
- s.pole(x,4.84,z,.13,.42,0xffeca6,.2)
- s.pole(x,5.12,z,.295,.184,iron,.03)
- for(let d of [-1,1])s.pole(x+.129*d,4.83,z,.017,.45,iron)
- s.pole(x,1.5,z,.12,.52,iron)
-}
-for(let x of [-1.94,-9.56,-15.44]){
- let z=deck+1.59
- hoop(s,x,2.12,z,.335,0xff602d)
- for(let a=0;a<4;a++)s.box(x+.335*cos(a*PI/2),2.12+.335*sin(a*PI/2),z,.174,.113,.164,ivory,0,a*PI/2)
-}
-for(let x of [-5.4,-7.1]){
- beam(s,[x,1.17,-9.7],[x,1.17,-11.6],.07,iron)
- beam(s,[x,2.06,-9.7],[x,2.06,-11.6],.035,paint)
- for(let z of [-9.7,-10.6,-11.5])s.pole(x,1.63,z,.03,.9,paint)
-}
-s.box(-6.25,1.18,-10.62,1.78,.12,1.94,wood)
-coast.add(s,'wood',pierPart)
-pierPart=s.i.length
-for(let x of [-3.72,-3.18]){
- s.pole(x,.87,-6.45,.032,1.76,0xc2c7bb)
- for(let j=0;j<6;j++)s.box(-3.45,.06+j*.27,-6.45,.56,.043,.05,0xb5b9ac)
-}
-coast.add(s,'ladder',pierPart)
-s.mesh(pier)
-// A public counter at deck level with a concrete caisson down to the water.
-// The front wall stays open to swimmers on the south side of the pier.
-const officeX=-8.15,officeZ=-6.31
-{
- const x=officeX,z=officeZ,g=new Shape(),front=z+1.28
- const cream=0xffebc7,siding=0xdf7050,trim=0x205361
- // A weathered foundation with a damp tide line and a darker foot.
- trestle(g,x,z,1.83,1.02,-2.18)
- g.box(x,-.625,z,4.26,3.45,2.56,0xc5bea9)
- g.box(x,-1.325,z,4.282,2.05,2.582,0x627d75)
- g.box(x,.96,z,4.41,.13,2.66,0x80786e)
- g.box(x,1.13,z,4.58,.21,2.78,0xead4ad)
- for(let d of [-1,1]){
-  let edge=x+1.86*d
-  g.box(edge,.43,front+.034,.14,1.12,.088,wood)
-  g.box(edge,.66,front+.106,.195,.13,.102,iron)
-  g.box(edge,.094,front+.106,.194,.12,.101,iron)
- }
- // Painted clapboards, framed ticket windows and a wraparound ledge.
- for(let i=0;i<16;i++){
-  g.box(x,1.29+i*.133,z,4.25,.127,2.54,tint(siding,.89+.045*sin(i*5)))
- }
- g.box(x,2.27,z,4.192,2.11,2.5,0x8c4336)
- for(let d of [-1,1]){
-  for(let k of [-1,1])g.box(x+2.09*d,2.28,z+1.25*k,.115,2.14,.128,cream)
-  g.box(x+d*2.14,2.45,z,.076,1.15,1.54,cream)
-  for(let i of [-1,1])g.box(x+d*2.19,2.45,z+.352*i,.035,1.02,.663,glass)
-  g.box(x+d*2.18,1.88,z,.212,.085,1.67,trim)
- }
- for(let i=-1;i<=1;i++){
-  let a=x+.857*i
-  g.box(a,2.42,front,.863,1.18,.108,cream)
-  g.box(a,2.42,front+.07,.775,1.064,.04,0x244d62)
-  g.box(a,2.78,front+.098,.775,.311,.019,0x6791a0)
-  g.box(a,2.63,front+.113,.81,.035,.024,cream)
-  g.box(a-.28,2.28,front+.1,.074,.58,.014,0x3a6677)
- }
- g.box(x,1.824,front+.094,2.84,.09,.38,trim)
- g.box(x,1.879,front+.102,2.85,.036,.36,cream)
- for(let i=-8;i<=8;i++){
-  const c=i%2?cream:0xd84e35
-  g.geom(new T.BoxGeometry(.18,.059,.65),x+.18*i,3.116,front+.234,c,.335)
-  g.box(x+.18*i,2.961,front+.534,.18,.122,.034,c)
- }
- hoop(g,x-1.715,2.34,front+.115,.262,red)
- for(let i=0;i<4;i++)g.box(x-1.715+.264*sin(i*PI/2),2.34+.264*cos(i*PI/2),front+.122,.101,.14,.148,cream,0,i*PI/2)
- g.box(x+1.695,2.52,front+.055,.49,.742,.086,trim)
- g.box(x+1.695,2.52,front+.11,.4,.65,.035,cream)
- for(let i=0;i<6;i++)g.box(x+1.695,2.74-.085*i,front+.14,.31-i*.023,.022,.027,i?trim:red)
- // Gabled zinc roof.
- for(let side of [-1,1]){
-  const y=3.641
-  g.geom(new T.BoxGeometry(4.87,.135,1.72),x,y,z+side*.773,trim,.412*side)
-  for(let i=-11;i<=11;i++)beam(g,[x+.207*i,4.06,z],[x+.207*i,3.38,z+side*1.55],.019,0x50808a)
-  g.tri([x+2.125*side,3.26,z-1.28],[x+2.125*side,3.26,z+1.28],[x+2.125*side,3.94,z],cream)
-  g.box(x,3.274,z+1.557*side,4.94,.115,.11,cream)
- }
- g.box(x,4.04,z,4.97,.098,.112,trim)
- coast.add(g,'office')
- g.mesh(pier)
-}
-
-// Salt stains, intertidal barnacles and short ribbons of eelgrass.
-s=new Shape()
-for(let [x,z] of posts){
- for(let j=0;j<22;j++){
- let a=rand()*tau,y=.36-rand()**1.7*2.8,r=.016+rand()*.029
- s.ball(x+.182*cos(a),y,z+.182*sin(a),r,r*.78,r,tint(j%3?0xbcb399:0x52564c,.62+.38*rand()),0,0,0,5)
- }
- for(let j=0;j<8;j++){
- let a=j*PI*.25,l=.41+rand()*.81
- s.grid(1,7,(v,u)=>{
- let w=.18+u*.25+.08*sin(7*u),b=.074*(v-.5)*(1-u)
- return [x+w*sin(a)+b*cos(a),-.27-u*l,z+w*cos(a)-b*sin(a),tint(0x91a242,.45+.32*v+.25*u)]
- })
- }
-}
-s.mesh()
-
+const {ferry,pier,footing,trestle,deck,posts,officeX,officeZ,byDeck,ferryContact,moveFerry,ivory,red,navy}=
+ buildLanding({Shape,group,scene,coast,hull,floor,tint,beam,hoop,rand})
 seed=pierSeed
-const byDeck=(x,z)=>x>-24.7&&x<2.55&&abs(z-deck)<1.76
 function slope(x,z){
  // Broken shelves around the shallow nursery and the deeper kelp gully.
  return 4.78*exp(-((x+2.32)**2/11.8+(z-5.6)**2/19.7))
@@ -984,215 +495,7 @@ function ocean(){
  surf.wakes(pos,time,wa)
  wa.seaInfo.needsUpdate=wa.position.needsUpdate=wa.color.needsUpdate=true
 }
-// Portable software path for webviews without WebGL. Reuse the scene graph and indexed mesh data.
-const vp=new T.Matrix4(),mv=new T.Matrix4(),fr=new T.Frustum()
-let tmp=new Float32Array(270000)
-// Match the open-water clear colour to the remote end of the fog.
-function hardware(){
- gpu.setClearColor(0x0c6a82,under?1:0)
- for(const item of pearls)item.halo.visible=under&&item.model.visible&&item.halo.position.distanceToSquared(cam.position)<625
- for(const tile of seabedTiles){
-  // Deep sand is fully hidden by water and haze well before the horizon.
-  const reach=under?76:tile.userData.top< -1.75?26:Infinity
-  const sphere=tile.geometry.boundingSphere
-  tile.visible=sphere.center.distanceToSquared(cam.position)<(reach+sphere.radius)**2
- }
- if(refreshMirror()){
- // Mirror the world across sea level. The mirrored pass only contains objects above water.
- let w=Math.ceil(W*.41),h=Math.ceil(H*.41)
- targetRT.setSize(w,h)
- reflectedCam.matrixWorldAutoUpdate=false
- reflectedCam.projectionMatrix.copy(cam.projectionMatrix)
- reflectedCam.matrixWorld.multiplyMatrices(flipY,cam.matrixWorld)
- reflectedCam.matrixWorldInverse.copy(reflectedCam.matrixWorld).invert()
- water.visible=false;uniforms.mirror.value=1;uniforms.reflection.value=null
- gpu.setRenderTarget(targetRT);gpu.render(scene,reflectedCam)
- water.visible=true;uniforms.mirror.value=0;uniforms.reflection.value=targetRT.texture
- gpu.setRenderTarget(null)
- }
- uniforms.screenSize.value.set(W,H)
- gpu.render(scene,cam)
-}
-let mirrorPix,mirrorPass=false
-// Reuse a reflection briefly while the lens is still. As soon as the
-// camera moves, turns or zooms, reproject it in the same frame.
-let reflectedAt=-1,mirrorWidth=0,mirrorHeight=0,mirrorFov=0
-const mirrorPos=V(),mirrorDir=new T.Quaternion()
-function refreshMirror(){
- if(under){reflectedAt=-1;return false}
- if(time-reflectedAt<(gl?.032:.14)&&W===mirrorWidth&&H===mirrorHeight&&
-    abs(cam.fov-mirrorFov)<.15&&cam.position.distanceToSquared(mirrorPos)<.0016&&
-    abs(mirrorDir.dot(cam.quaternion))>.999985)return false
- mirrorWidth=W;mirrorHeight=H;mirrorFov=cam.fov;reflectedAt=time
- mirrorPos.copy(cam.position);mirrorDir.copy(cam.quaternion)
- return true
-}
-const floorCoord=v=>Math.floor(v*512)&511
-function software(){
- const pix=frame.data
- pix.fill(0);zbuf.fill(0)
- if(under)new Uint32Array(pix.buffer).fill(0xff826a0c)
- vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(vp)
- let focal=H*.5*cam.projectionMatrix.elements[5]
- function draw(obj){
- if(!obj.isMesh||!obj.visible||obj!==water&&!fr.intersectsObject(obj))return
- const mask=!mirrorPass&&obj.material!==heroBody&&obj.material!==heroFur&&uniforms.sight.value.x>0
- if(mirrorPass&&obj.userData.fine)return
- if(mirrorPass&&obj.userData.island){
-  const sphere=obj.geometry.boundingSphere
-  if(sphere&&sphere.center.distanceToSquared(cam.position)>(45+sphere.radius+obj.position.length())**2)return
- }
- if(!under&&(obj.userData.top< -1.75||obj.userData.submerged&&cam.position.y<1.24&&bottomDepth(obj.position.x,obj.position.z)>3.6))return
- const g=obj.geometry,U=g.attributes.strand?.array,P=g.attributes.position.array,C=g.attributes.color.array,I=g.index.array,sea=obj===water
- if(under&&obj!==water&&g.boundingSphere&&g.boundingSphere.center.clone().applyMatrix4(obj.matrixWorld).distanceTo(cam.position)>74+g.boundingSphere.radius)return
- let M=mv.multiplyMatrices(cam.matrixWorldInverse,obj.matrixWorld).elements,A=obj.matrixWorld.elements
- // Reflections and far-away otters only need the continuous, textured coat.
- const simple=U&&(mirrorPass||-M[14]>4.7*hypot(A[0],A[1],A[2]))
- const endP=simple?obj.userData.underfur:P.length,endI=simple?obj.userData.skin:min(I.length,g.drawRange.count)
- const relief=obj.material===landscape&&!mirrorPass&&cam.position.y> -8
- const normals=U&&g.attributes.coatNormal.array
- const lightX=-.36*A[0]+.71*A[1]-.59*A[2],lightY=-.36*A[4]+.71*A[5]-.59*A[6],lightZ=-.36*A[8]+.71*A[9]-.59*A[10]
- const deep=clamp(-cam.position.y/15)
- if(tmp.length<P.length*2)tmp=new Float32Array(P.length*2)
- let T=tmp
- for(let i=0,j=0;i<endP;i+=3,j+=6){
- let x=P[i],y=P[i+1],z=P[i+2],d=-(M[2]*x+M[6]*y+M[10]*z+M[14])
- if(d<.025||mirrorPass&&A[1]*x+A[5]*y+A[9]*z+A[13]<-.03){T[j+2]=-1;continue}
- let k=focal/d
- T[j]=W*.5+(M[0]*x+M[4]*y+M[8]*z+M[12])*k
- T[j+1]=H*.5-(M[1]*x+M[5]*y+M[9]*z+M[13])*k;T[j+2]=1/d
- let Y=A[1]*x+A[5]*y+A[9]*z+A[13]
-
- let fog=clamp((d-13)*.01)
- let r=C[i],b=C[i+2],h=C[i+1]
- if(normals){
-  const key=clamp(.55+(lightX*normals[i]+lightY*normals[i+1]+lightZ*normals[i+2])*.005)
-  const dim=.84+.206*key-.132*clamp((.078-Y)*8)
-  r*=dim;h*=dim+.016;b*=dim+.032
- }
- if(!sea&&Y<.77&&abs(A[14]+z-deck)<1.74&&A[12]+x<2.6&&A[12]+x>-25){r*=.66;h*=.72;b*=.78}
- if(sea&&under){
-  let up=clamp((Y-cam.position.y)/d)
-  r=.045+up*up*.71+r*.44;h=.57+up*.28+h*.11;b=.64+up*.27+b*.11
- }else if(!sea&&Y<-.04){
-  let k=clamp(-Y*1.8),deep=clamp(-Y/16)
-  r*=1-k*(.055+deep*.14);h*=1-k*(.016+deep*.075);b*=1+.04*k
-  if(under&&obj.userData.bottom){
-   const ix=((x+Y*.31)*42+time*6.9)&255,iy=((z+Y*.54)*42-time*4.86)&255
-   const sun=ripples.texels[((ix+iy*256)<<2)+2]/255
-   r+=sun*.36;h+=sun*.4;b+=sun*.23
-  }
-  if(!under){
-   let haze=clamp(-Y*.24,0,.97)
-   r=mix(r,.022,haze);h=mix(h,.37,haze);b=mix(b,.46,haze)
-  }
- }
- let hr=.79,hg=.91,hb=.97
- if(under){
-  let up=clamp(((Y-cam.position.y)/d+.43)*.83)
-  const range=sqrt((M[0]*x+M[4]*y+M[8]*z+M[12])**2+(M[1]*x+M[5]*y+M[9]*z+M[13])**2+d*d)
-  fog=clamp(1-exp(-max(0,range-1.55)*(.025+deep*.006)))
-  hr=.018+up*.081;hg=mix(.39,.22,deep)+(.338+deep*.21)*up;hb=mix(.49,.36,deep)+up*.38
-  r*=1.14-fog*.25;h*=1.13-fog*.086;b*=1.09
-  const fade=clamp((range-43.55)/28)
-  const u=fade*fade*(3-2*fade)
-  r=mix(mix(r,hr,fog),12/255,u);h=mix(mix(h,hg,fog),106/255,u);b=mix(mix(b,hb,fog),130/255,u)
-  fog=0
- }
- T[j+3]=255*mix(r,hr,fog);T[j+4]=255*mix(h,hg,fog);T[j+5]=255*mix(b,hb,fog)
-
- }
- for(let i=0;i<endI;i+=3){
- let a=I[i]*6,b=I[i+1]*6,c=I[i+2]*6
- if(T[a+2]<0||T[b+2]<0||T[c+2]<0)continue
- let ax=T[a],ay=T[a+1],bx=T[b],by=T[b+1],cx=T[c],cy=T[c+1]
- let x0=max(0,Math.ceil(min(ax,bx,cx))),x1=min(W-1,max(ax,bx,cx)),y0=max(0,Math.ceil(min(ay,by,cy))),y1=min(H-1,max(ay,by,cy))
- if(x1<x0||y1<y0)continue
- let dx=bx-ax,dy=by-ay,ex=cx-ax,ey=cy-ay,det=dx*ey-dy*ex
- if(abs(det)<1e-7)continue
- let du=ey/det,dv=-dy/det
- for(let y=y0;y<=y1;y++){
- let u=(x0-ax)*du-(y-ay)*ex/det,v=(x0-ax)*dv+(y-ay)*dx/det
- for(let x=x0,j=y*W+x0;x<=x1;x++,j++,u+=du,v+=dv){
- let w=1-u-v
- if(u<0||v<0||w<0)continue
- let iz=w*T[a+2]+u*T[b+2]+v*T[c+2]
- if(iz<=zbuf[j])continue
- if(mask&&iz*uniforms.sight.value.x>1){
-  const r=uniforms.sight.value.y
-  const s=uniforms.spine.value,dx=s.z-s.x,dy=s.w-s.y
-  const X=x-W*.5-s.x,Y=H*.5-y-s.y,t=clamp((X*dx+Y*dy)/max(1,dx*dx+dy*dy))
-  const edge=((X-t*dx)**2+(Y-t*dy)**2)/(r*r)
-  const depth=1/iz,feather=1.62+.84*(1-ease((depth-.35)/1.85))
-  let cover=max(1-ease((depth-.09)/.67),(1-ease((sqrt(edge)-.47)/(feather-.47)))*ease((uniforms.sight.value.x-depth)/.36))
-  if(obj.material===towerMaterial&&uniforms.towerFade.value){
-   const height=P[a/2+1]*w+P[b/2+1]*u+P[c/2+1]*v
-   if(P[a/2+2]*w+P[b/2+2]*u+P[c/2+2]*v>1.32)
-    cover=max(cover,uniforms.towerFade.value*ease((height-.94)/.31))
-  }
-  const noise=52.982*((x*.06711+y*.00584)%1)
-  if(cover>noise%1)continue
- }
- let alpha=sea&&zbuf[j]&&!under?.39+.61*clamp((1/zbuf[j]-1/iz)*.69):1
- zbuf[j]=iz
- let q=j*4
- if(alpha===1){
-  pix[q]=w*T[a+3]+u*T[b+3]+v*T[c+3]
-  pix[q+1]=w*T[a+4]+u*T[b+4]+v*T[c+4]
-  pix[q+2]=w*T[a+5]+u*T[b+5]+v*T[c+5]
- }else for(let l=0;l<3;l++)pix[q+l]=mix(pix[q+l],w*T[a+3+l]+u*T[b+3+l]+v*T[c+3+l],alpha)
- if(relief&&iz>.045){
-  const X=(P[a/2]+P[a/2+1]*.37)*w+(P[b/2]+P[b/2+1]*.37)*u+(P[c/2]+P[c/2+1]*.37)*v
-  const Z=(P[a/2+2]+P[a/2+1]*1.12)*w+(P[b/2+2]+P[b/2+1]*1.12)*u+(P[c/2+2]+P[c/2+1]*1.12)*v
-  const grain=grainMap.pixels[(Math.floor(X*80.64)&255)+((Math.floor(Z*80.64)&255)<<8)]
-  const f=1+(grain-128)*.0032*clamp((iz-.045)*12)
-  pix[q]*=f;pix[q+1]*=f;pix[q+2]*=f
- }
- if(U){
- let tx=U[a/2]*w+U[b/2]*u+U[c/2]*v,ty=U[a/2+1]*w+U[b/2+1]*u+U[c/2+1]*v
- let f=1+(undercoat.texels[((floorCoord(ty))<<9)+floorCoord(tx)]-131)*.00235
- pix[q]*=f;pix[q+1]*=f;pix[q+2]*=f
- }
- if(sea){
-  // Perspective-correct world samples keep the ripples fixed to the sea
-  // when the camera orbits or the otter swims across the bay.
-  const u0=w*T[a+2]/iz,u1=u*T[b+2]/iz,u2=1-u0-u1
-  const X=P[a/2]*u0+P[b/2]*u1+P[c/2]*u2,Z=P[a/2+2]*u0+P[b/2+2]*u1+P[c/2+2]*u2
-  const k=4*(((X*43-time*8.96+8192)&255)+(((Z*68-time*4.35+8192)&255)<<8))
-  const k2=4*(((Z*103+time*6.3+16384)&255)+(((X*150+time*11+24576)&255)<<8))
-  const slope=ripples.texels
-  const gloss=clamp(iz*7)
-  const wave=((slope[k+3]-128)*.005+(slope[k2+3]-128)*.002*gloss)*gloss
-  const fleck=wave*(under?34:12)+max(0,wave-.45)*14
-  if(!under){
-   const xx=clamp(Math.round(x+(slope[k]-128)*W*.00015*gloss),0,W-1)
-   const yy=clamp(Math.round(y+((slope[k+1]-128)*.00046+wave*.013)*H*gloss),0,H-1)
-   const n=(yy*W+xx)*4
-   const edge=1-clamp(cam.position.y*iz)
-   const strength=(.048+.249*edge**4+(mirrorPix[n+3]?.109:0))*alpha
-   for(let l=0;l<3;l++)pix[q+l]=mix(pix[q+l],mirrorPix[n+3]?mirrorPix[n+l]:117+48*l,strength)+fleck
-  }else{
-   pix[q]+=fleck;pix[q+1]+=fleck;pix[q+2]+=fleck*.87
-  }
- }
- pix[q+3]=255
- }}}
- }
- if(refreshMirror()){
- mirrorPass=true
- cam.matrixWorldInverse.multiply(flipY)
- fr.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
- pier.traverse(draw);ferry.traverse(draw);for(let cutter of cutters)cutter.boat.traverseVisible(draw);for(let craft of boards)craft.root.traverseVisible(draw);otter.traverseVisible(draw);for(let friend of family){friend.root.traverseVisible(draw);draw(friend.distant)}
- for(let m of scene.children)if(m.userData.island)draw(m)
- mirrorPass=false
- cam.matrixWorldInverse.multiply(flipY)
- fr.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
- if(!mirrorPix||mirrorPix.length!==pix.length)mirrorPix=new Uint8ClampedArray(pix.length)
- mirrorPix.set(pix);zbuf.fill(0);pix.fill(0)
- }
- scene.traverseVisible(draw);if(under)glints(pix,focal);cpu.putImageData(frame,0,0)
-}
-let pos=V(-2.2,0,7),yaw=2.61,orbit=0,pitch=.229,zoom=2.56,speed=0,stick=[0,0],keys={},last=0
+let pos=V(-2.2,0,7),yaw=2.61,orbit=0,pitch=.229,zoom=2.56,speed=0,stick=[0,0],keys={}
 const vel=V(),dialog=document.querySelector('dialog')
 let manual=false,autoFrame=true,frameScale=1,aimZoom=zoom,zoomPress=0,faceUntil=0
 function changeZoom(step){
@@ -1334,21 +637,6 @@ function clearControls(){
  stopSprint()
 }
 onblur=clearControls
-function ferryContact(p,r){
- if(abs(p.x+7.6)>7.65+r||abs(p.z+13)>3.35+r||p.y< -1.58-r)return
- const local=p.clone().applyMatrix4(toFerry)
- // A pup pushed past the moving wall by another swimmer must always be
- // separated toward open water. The hull tapers from waterline to keel.
- let {x,y,z}=local
- let scale=y<-.15?mix(.65,.96,clamp((y+1.4)/1.25)):mix(.96,1,clamp((y+.15)/.7))
- let inside=y>=-1.4&&y<1.16&&(x/(7.3*scale))**2+(z/(1.94*scale))**4<.996
- let hit=hull.nearest(local,inside?2.1:r)
- if(hit){
-  hit.point.applyMatrix4(ferry.matrixWorld)
-  if(inside)hit.range=-hit.range
- }
- return hit
-}
 function contact(p,r){
  let hit=coast.nearest(p,r)
  let boat=ferryContact(p,hit?.range??r)
@@ -1876,38 +1164,9 @@ const tram=seaTram({Shape,group,scene,coast,floor,marker:mapMarker,V,courses})
 const towerMaterial=material()
 towerMaterial.defines.TOWER=1
 tram.body.material=tram.stages[0].material=towerMaterial
-const lens=followLens(),probePoint=V()
-function swimView(target,dt,want,angle){
- const ride=tram.aboard
- if(ride&&!manual){
-  const turn=yaw+1.06-orbit
-  orbit+=atan2(sin(turn),cos(turn))*(1-exp(-dt*3))
-  pitch=mix(pitch,.29-.16*ease((pos.y+1.7)/1.6),1-exp(-dt*4))
- }
- if(ride){want=clamp(autoFrame?5.4:zoom,2,10);angle=pitch}
- if(manual&&target.y<0&&pitch>0){
-  // Move closer to stay underwater while there is room above the swimmer.
-  want=mix(want,min(want,max(1.42,(-target.y-.14)/sin(pitch))),ease(-target.y/1.6))
- }
- const ceiling=Math.asin(clamp((-target.y-.18)/want,0,1))+.16*ease((pos.y+.24)/.48)
- function reach(delta,tilt){
-  const dx=sin(orbit+delta)*cos(tilt),dy=sin(tilt),dz=cos(orbit+delta)*cos(tilt)
-  // Overlapping spheres cover the near plane and the width of the otter.
-  for(let r=.23;;r=min(want,r+.2)){
-   const p=probePoint.set(target.x+dx*r,target.y+dy*r,target.z+dz*r)
-   const pad=min(.38,.135+.063*r)
-   const hit=coast.nearest(p,pad)
-   // Orbit through the lantern's sightline without zooming into the rider.
-   const lantern=manual&&ride&&hit?.moving===tram.body&&p.y>tram.body.position.y+1.48
-   if(p.y<floor(p.x,p.z)+pad||hit&&!lantern||ferryContact(p,pad))
-    return max(.1,r-pad)
-   if(r>=want)return want
-  }
- }
- const view=lens.solve(dt,want,manual?pitch:angle,min(1.48,ceiling),reach,arm,manual)
- arm=view.arm;detour=view.side
- cam.position.setFromSphericalCoords(arm,PI/2-view.angle,orbit+detour).add(target)
-}
+const lens=createCameraRig({
+ cam,tram,coast,floor,contact,ferryContact,byDeck,family,otter,uniforms,pos,reduceMotion
+})
 function exitTour(){
  tram.aboard=false
  vel.set(0,0,0)
@@ -2408,7 +1667,7 @@ function answer(q,job=null){
 // The two sound onsets are 235 ms apart. A longer wind-up lets both paws
 // visibly settle around the stone before the quick pair of beats.
 const firstBeat=.66,echoBeat=firstBeat+.235,tapEnd=1.34
-const ease=x=>{x=clamp(x);return x*x*(3-2*x)}
+
 const pulse=(t,onset,width)=>exp(-(((t-onset)/width)**2))
 function tickActivity(dt){
  if(!sequence)return
@@ -2780,7 +2039,7 @@ function wildlife(){
   P.needsUpdate=true
  })
 }
-let tiltBias=0,arm=0,detour=0,clearTime=0,framing=1
+let tiltBias=0,detour=0
 // Let the impact dunk the swimmer, then kick out past a free edge.
 let tumble=null
 function catchCollapse(){
@@ -2848,9 +2107,7 @@ function update(dt,pose=true){
  const frameTarget=autoFrame&&prefs.groupZoom?groupFrame(followers,cam.aspect):1
  frameScale=mix(frameScale,frameTarget,1-exp(-dt*2.36))
  zoom=mix(zoom,min(14,aimZoom*frameScale),1-exp(-dt*13))
- ferry.position.y=sin(time*.74)*.069;ferry.rotation.z=.012*sin(time)
- ferry.updateMatrixWorld()
- toFerry.copy(ferry.matrixWorld).invert()
+ moveFerry(time)
  const input=sequence?V():movement()
  if(riding&&input.y<0)dismount()
  const offering=sequence?.type==='gift'
@@ -2997,85 +2254,10 @@ function update(dt,pose=true){
  poseActivity()
  tail.rotation.x=.11+.068*sin(beat-.7)+.195*effort*cos(beat-1.1)
  tail.rotation.y=(.089+.119*effort)*sin(beat-.85)-.42*bank*swim
- // Keep the lens on the same side of the surface as the swimmer.
- let target=pos.clone();target.y+=(riding?.34:.206)+bob*.4-.18*clamp(-pos.y/2)
-
- let bias=!manual?.21*clamp(-pos.y/2.2)+min(.156,(frameScale-1)*.18):0
- if(!manual&&pos.y>-.42&&byDeck(pos.x,pos.z))bias=min(bias,.15-pitch)
- tiltBias=mix(tiltBias,bias,1-exp(-dt*9))
- let angle=clamp(pitch+tiltBias,-1.548,1.548)
- let offset=V(sin(orbit)*cos(angle),sin(angle),cos(orbit)*cos(angle))
- let side=abs(sin(yaw-orbit))
- let factor=manual||!autoFrame?1:max(1,(.38+.48*side)/max(.34,cam.aspect)/1.12/frameScale)
- framing=mix(framing,factor,1-exp(-dt*7))
- let dist=zoom*framing
- if(tram.aboard||target.y<-.3||manual&&(pos.y<-.12||diveMode))swimView(target,dt,min(14,dist),angle)
- else{
- lens.reset()
- // Shorten the boom at real geometry. At a wall, swing to a free angle
- // rather than leaving the lens inside the snout or a swimming companion.
- function freeLength(dir,want){
-  for(let r=.18;r<want+.102;r+=.128){
-   const p=target.clone().addScaledVector(dir,min(want,r))
-   const obstacle=contact(p,.119)
-   if(obstacle||byDeck(p.x,p.z)&&p.y>.76&&p.y<4.35)return max(.08,r-.154)
-   if(r>.62&&r>want-.45)for(let o of family){
-    if(o.body.distanceToSquared(p)<1.1&&o.skin.beads.some(b=>p.distanceToSquared(b.p)<(b.r+.072)**2))return r-.155
-   }
-  }
-  return want
- }
- let desired=min(14,dist)
- const straight=freeLength(offset,desired)
- // Keep the same escape side near a wall. Wait for clearance before
- // returning, and check the intermediate angle on every physics step.
- if(straight<.99){
-  clearTime=0
-  const sign=detour<0?-1:1
-  let best=straight,goal=0
-  for(const turn of [.48,-.48,.96,-.96,1.48,-1.48,2.1,-2.1,PI]){
-   if(detour&&turn<0)continue
-   const delta=sign*turn
-   const alt=V(sin(orbit+delta)*cos(angle),sin(angle),cos(orbit+delta)*cos(angle))
-   const d=freeLength(alt,min(desired,1.23))
-   if(d>best+.025){goal=delta;best=d}
-   if(best>=1.06)break
-  }
-  detour+=clamp(goal-detour,-dt*3.6,dt*3.6)
- }else if((clearTime+=dt)>.16)detour-=clamp(detour,-dt*2.8,dt*2.8)
- if(detour)offset.set(sin(orbit+detour)*cos(angle),sin(angle),cos(orbit+detour)*cos(angle))
- const safe=detour?freeLength(offset,desired):straight
- // Retract immediately to avoid clipping. Ease back out after a post passes.
- arm=arm?min(safe,mix(arm,safe,1-exp(-dt*6))):safe
- dist=arm
- cam.position.copy(target).addScaledVector(offset,dist)
- if(!manual){
- // Ease out excess boom height on a dive, without pinning the lens.
- const q=ease((-pos.y-.08)/.54)
- const ceiling=mix(pos.y+.33,-.23,q)
- cam.position.y-=q*max(0,cam.position.y-ceiling)
- }
- if(contact(cam.position,.072))cam.position.copy(target).addScaledVector(offset,dist)
- }
- // A small, damped change in field of view keeps the user's zoom and orbit intact.
- const widen=!prefs.fx||reduceMotion?.matches?0:kick*4.7+clamp(speed-1)*.87
- lensKick=mix(lensKick,widen,1-exp(-dt*(widen>lensKick?24:6)))
- if(abs(cam.fov-baseFov-lensKick)>.01){
-  cam.fov=baseFov+lensKick;cam.updateProjectionMatrix()
- }
- cam.lookAt(target);cam.updateMatrixWorld()
- const range=cam.position.distanceTo(target)
- // Fade the entire lantern as its silhouette crosses the rider.
- const aft=cos(orbit+detour-tram.body.rotation.y)
- uniforms.towerFade.value=tram.aboard?ease((aft-.72)/.19):0
- const protect=tram.aboard||pos.y<-.12||cam.position.y<0
- uniforms.sight.value.set(protect?range:0,.445*H*.5*cam.projectionMatrix.elements[5]/max(1,range))
- if(protect){
-  // Project the animated spine, keeping the deck and nearby floor intact.
-  const a=otter.localToWorld(V(0,.10,-.51)).project(cam)
-  const b=otter.localToWorld(V(0,.04,.55)).project(cam)
-  uniforms.spine.value.set(a.x*W*.5,a.y*H*.5,b.x*W*.5,b.y*H*.5)
- }
+ ;({orbit,pitch,tiltBias,detour,lensKick}=lens.place({
+  dt,bob,riding,diveMode,manual,orbit,pitch,tiltBias,detour,yaw,frameScale,
+  autoFrame,zoom,prefs,kick,speed,lensKick,baseFov,W,H
+ }))
  if(pose)pursuitHUD()
  // Only culling uses hysteresis. Lens travel and shading stay continuous.
  const wetness=immersion(cam.position.y)
@@ -3242,18 +2424,32 @@ function revealFrame(dt){
  else{scene.updateMatrixWorld();software()}
 }
 
-function animate(ms){
- let dt=min(.21,(ms-last)*.001);last=ms
- if(reveal){revealFrame(dt)}else if(!dialog.open){
- balanceFrameTime(dt)
- // Keep the controls responsive at lower frame rates without tunnelling through supports.
- const bursting=sprinting&&time-dashAt<dashDuration
- let count=max(1,Math.ceil(dt/(bursting?.008:riding?.012:.019)))
- for(let i=0;i<count;i++){time+=dt/count;update(dt/count,i===count-1)}
- wildlife();showBurst();exhale(dt);surf.draw(time,cam);ocean();weather()
- dust.visible=under;dust.position.set(Math.round(pos.x/6)*6,0,Math.round(pos.z/6)*6);dust.position.y=.15*sin(time*.5);if(gl)hardware()
- else{scene.updateMatrixWorld();software()}
+const renderer=createRenderer({
+ gl,gpu,cpu,scene,cam,uniforms,water,seabedTiles,pearls,landscape,heroBody,heroFur,
+ towerMaterial,grainMap,undercoat,ripples,deck,pier,ferry,cutters,boards,otter,family,
+ bottomDepth,glints
+})
+function hardware(){renderer.hardware({W,H,time,under})}
+function software(){renderer.software({W,H,time,under,frame,zbuf})}
+
+const animate=createFrameLoop({
+ revealing:()=>!!reveal,
+ revealFrame,
+ paused:()=>dialog.open,
+ balanceFrameTime,
+ bursting:()=>sprinting&&time-dashAt<dashDuration,
+ boarding:()=>!!riding,
+ advance(dt,pose){
+  time+=dt
+  update(dt,pose)
+ },
+ draw(dt){
+  wildlife();showBurst();exhale(dt);surf.draw(time,cam);ocean();weather()
+  dust.visible=under
+  dust.position.set(Math.round(pos.x/6)*6,0,Math.round(pos.z/6)*6)
+  dust.position.y=.15*sin(time*.5)
+  if(gl)hardware()
+  else{scene.updateMatrixWorld();software()}
  }
- requestAnimationFrame(animate)
-}
+})
 requestAnimationFrame(animate)
