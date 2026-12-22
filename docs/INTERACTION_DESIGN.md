@@ -9,10 +9,14 @@ Entries marked planned are approved scope. Proposed entries need evaluation. The
 | Playful physics and destruction | Knock cracked supports, ring bells, ride boards and trigger a harmless shock | Existing contact probes, sound, collapse and recovery | 2.0 live |
 | Playful physics and destruction | Trip a chain of old switches, ride floating debris | Bounded impulses, safe dismount and camera clearance | 3.0+ proposed |
 | Historical and landmark discoveries | Read a pier sign, gate memory and survey notes | Near-site checks, optional map journal | 2.1 implemented |
-| Historical and landmark discoveries | Recover an artefact and lost equipment, play a survey log | Context button, local cues and unique IDs. Preserve automatic submarine unlock | 2.2 planned |
+| Historical and landmark discoveries | Recover an artefact and lost equipment, play a survey log | Context button, local cues and unique IDs. Preserve automatic submarine unlock | 2.2 implemented |
 | Historical and landmark discoveries | Restore additional research machinery | Persistent switches and route safety | 3.2 proposed |
-| Ecological restoration | Observe kelp, then eat an urchin from a local patch and revisit it | Existing three taps, controlled shoot growth and a field observation | 2.1 observation implemented, 2.2 prototype planned |
+| Ecological restoration | Observe kelp, then eat an urchin from a local patch and revisit it | Existing three taps, controlled shoot growth and a field observation | 2.1 observation implemented, 2.2 prototype implemented |
 | Ecological restoration | Free snagged nets, retrieve floating litter, observe returning fish and bioluminescent swimming | Habitat state, wildlife limits and light budget | 3.1–4.0 proposed |
 | Weather-dependent interactions | Break sheltered ice, push snowballs, surf storm swells | Regional temperature, safe exit, bounded fragments and wave audio | 3.0 proposed |
 
 Do not replace automatic scallop gifts with mandatory cracking. Defer more rides and physics chains until collision and camera tests cover them. Use natural materials, a nearby action and short feedback. No permanent task markers.
+
+### 2.2 behaviour
+
+Track a single optional lead from the journal. Existing boarding, stone recovery, forage, diver and NPC actions retain priority. A token explains a crossing. The orange receiver opens Tape 06 at a fixed recorder, even if the vessel has already left. Its signal is a sequence of synthesised pings with a written transcript. The ordinary shell gift also records a first find. Urchin gathering remains worth 10 points and the three-strike meal earns the original 40. Only the first meal from each nursery bed starts growth. One return visit unlocks a further observation.

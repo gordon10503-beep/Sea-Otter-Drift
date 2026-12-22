@@ -1,4 +1,8 @@
-import {openJournal,journalView} from './journal.js?v=85'
+import {finds,surveyObjects} from './finds.js?v=86'
+import {nursery,observations} from './nursery.js?v=86'
+import {recordPickup,restoreForage} from './forage.js?v=86'
+import {sites as landmarks} from './fieldNotes.js?v=85'
+import {openJournal,journalView} from './journal.js?v=86'
 import {bindDepth,keyboardControls} from './controls.js?v=84'
 import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
@@ -16,9 +20,9 @@ import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './dept
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=81'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=82'
+import {makeChart} from './chart.js?v=86'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=82'
-import * as sound from './sound.js?v=82'
+import * as sound from './sound.js?v=86'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
@@ -1035,7 +1039,13 @@ for(let j=0;j<12;j++){
  piece.tri([0,.016,-.008],[.013,-.011,.005],[-.019,-.007,.004],j%2?0xc78ade:0xffba6d)
  let chip=piece.mesh(otter);chip.visible=false;shellChips.push(chip)
 }
+const fieldBook=openJournal({entries:[...landmarks,...finds,...observations],render:journalView($)})
+const survey=surveyObjects({Shape,floor,book:fieldBook,sound})
+const forest=nursery({Shape,floor,book:fieldBook,picks})
+let targetFind=null
 const stats=loadStats()
+restoreForage(picks,stats,readSave(slots.forage))
+if(stats.shells)fieldBook.unlock('gift')
 const gear=restore(readSave(slots.gear),stats.shells)
 function saveGear(){
  writeSave(slots.gear,gear)
@@ -1058,6 +1068,7 @@ function notice(str,seconds=2){
  setP('notice',str);$('notice').style.opacity=1
 }
 function take(item,duration){
+ recordPickup(stats,item,duration)
  item.until=time+duration
  item.model.visible=false
 
@@ -1123,6 +1134,17 @@ function mischief(n=0,event){
 }
 mischief()
 const atlas=makeChart({$,pos,picks,family,notice,callRadius,moorings})
+$('fieldPages').onclick=e=>{
+ const id=e.target.closest('[data-field]')?.dataset.field
+ if(!id)return
+ const target=survey.objects.find(o=>o.id===id)
+ const patch=forest.patches.find(o=>o.id===id)
+ const point=target?.point??patch?.item?.model.position
+ if(!point)return
+ atlas.pinField(target?.title??'Kelp bed',point)
+ $('fieldBook').open=false
+ dialog.close()
+}
 const mapMarker=atlas.marker
 const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker,onCaught:confiscate,points:()=>stats.naughty,pursuitRate:p=>(1-slowBonus*.01)*(hajNearby(p,companionRules.hajSlowRadius)?companionRules.hajPursuitScale:1)})
 const tram=seaTram({Shape,group,scene,coast,floor,marker:mapMarker,V,courses})
@@ -1521,6 +1543,14 @@ knockButton.onpointerup=knockButton.onpointercancel=knockButton.onlostpointercap
 function perform(){
  if(dialog.open||sequence)return
  hint()
+ if(action==='find'){
+  const result=survey.use(targetFind,pos)
+  if(result)notice(result,2.4)
+  targetFind=null
+  action=''
+  $('do').hidden=true
+  return
+ }
  if(action==='tour'){
   if(tram.aboard)exitTour()
   else {tram.aboard=true;lens.reset();drag.reset();manual=false;detour=0;showPose=0;floating=false;stopSprint();notice('Sightseeing · F to hop off')}
@@ -1542,8 +1572,8 @@ function perform(){
  else if(gear.missing&&action!=='pick'&&action!=='board')return
  else if(action==='board'){boardRide()}else if(action==='pick'&&nearby){
   take(nearby,76)
-  stats.holding=true;score(10)
-  sound.collect();notice('Urchin collected  +10   ·   Rise to crack it',2.7)
+  score(10)
+  sound.collect();notice(nearby.bed?'Kelp bed urchin +10 · Rise to eat':'Urchin collected  +10   ·   Rise to crack it',2.7)
  }else if(action==='crack'&&stats.holding&&pos.y>=-.1){
   if(!floating)rest()
   sequence={type:'crack',t:0,count:0}
@@ -1654,8 +1684,10 @@ function tickActivity(dt){
   if(t>=0&&q.count<3&&t>=.38*q.count+.21){
    sound.knock(false,q.count===2);q.count++
    if(q.count===3){
+    const growth=forest.eat(stats.bed,time)
+    delete stats.bed
     stats.holding=false;stats.cracked++;score(40)
-    notice('Cracked open!   +40');sound.call(true,.24,.1,.55)
+    notice(growth?'Dinner! +40 · Revisit the kelp bed':'Cracked and eaten! +40',2.4);sound.call(true,.24,.1,.55)
    }
   }
   if(t>1.55)sequence=null
@@ -1722,7 +1754,9 @@ function brace(){
  head.rotation.z=mix(head.rotation.z,.064-.094*reach,w)
  chin.rotation.x-=.10*w*reach
 }
+let morsel
 function poseActivity(){
+ if(morsel)morsel.visible=false
  const q=sequence,crack=q?.type==='crack',tap=q?.type==='tap',t=q?.t||0
  let grip=0
  pocket.visible=stats.holding&&(!tap||t<.08||t>1.26)
@@ -1731,6 +1765,17 @@ function poseActivity(){
  if(crack){
   const strike=pulse(t,1.15,.078)+pulse(t,1.53,.078)+pulse(t,1.91,.078)
   grip=ease((t-.62)/.27)*ease((2.46-t)/.31)
+  // After the last strike, bring a small orange bite to the mouth.
+  if(!morsel){
+   const crumb=new Shape()
+   crumb.ball(0,0,0,.05,.033,.055,0xffb74a)
+   morsel=crumb.mesh(otter)
+  }
+  const bite=clamp((t-1.92)/.36)
+  morsel.visible=bite>0&&bite<1
+  morsel.position.set(0,-.25-.12*sin(PI*bite),-.13-.38*bite)
+  morsel.scale.setScalar(1-.75*bite)
+  head.rotation.x-=.14*sin(PI*bite)
   // Balanced on the chest, the urchin is directly under the shared stone.
   pebble.position.set(0,-.423+.104*strike,-.162+.053*strike)
   pebble.rotation.set(PI-.16+.16*strike,0,.045*sin(8*t))
@@ -1784,7 +1829,6 @@ function poseActivity(){
   }
  })
 }
-const fieldBook=openJournal({render:journalView($)})
 function opportunities(){
  const discovery=fieldBook.visit(pos,time)
  if(discovery&&time>showUntil&&!sequence&&!patrol.heat&&!tram.aboard)notice('Journal · '+discovery,1.65)
@@ -1802,7 +1846,7 @@ function opportunities(){
   if(item.type){
    if(!stats.holding&&range<closest&&pos.y<-.28){nearby=item;closest=range}
   }else if(range<1.18&&pos.y<-.45&&!sequence){
-   take(item,62);stats.shells++;gear.gifts=min(rewards.maxGifts,gear.gifts+1);saveGear();score(15);sound.collect()
+   take(item,62);fieldBook.unlock('gift');stats.shells++;gear.gifts=min(rewards.maxGifts,gear.gifts+1);saveGear();score(15);sound.collect()
    notice('Scallop +15 · Shell gifts '+gear.gifts+'/'+rewards.maxGifts)
   }
  }
@@ -1816,8 +1860,11 @@ function opportunities(){
   time-(v.waveAt??-10)>2.6&&pos.distanceToSquared(v.u.root.position)<9&&v.u.line(pos))
  action=sequence?'':tram.aboard||tram.active&&!riding&&pos.distanceTo(tram.seat)<2.25?'tour':inReach()?'stone':selectBoard()?'board':nearby?'pick':diverFriend?'wave':
   !gear.missing&&stats.holding&&pos.y>=-.1?'crack':visitor?'meet':!gear.missing&&hull?'hull':''
+ targetFind=action||sequence||riding?null:survey.nearest(pos)
+ if(targetFind)action='find'
  $('do').hidden=!action
- if(action)setP('do',action==='wave'?'Wave to diver':action==='tour'?tram.aboard?'Hop off':'Ride submarine':action==='meet'?port.prompt(visitor):action==='stone'?'Test stone · '+chance():action==='board'?riding?'Jump off':attended(board)?attended(board).distracted>time?'Sneak aboard':'Steal board':'Ride powerboard':action==='pick'?'Gather urchin   +10':action==='crack'?'Crack urchin   +40':hornPaid?'Knock on ferry   +7':'Knock on ferry   +25')
+ if(targetFind)setP('do',survey.label(targetFind))
+ else if(action)setP('do',action==='wave'?'Wave to diver':action==='tour'?tram.aboard?'Hop off':'Ride submarine':action==='meet'?port.prompt(visitor):action==='stone'?'Test stone · '+chance():action==='board'?riding?'Jump off':attended(board)?attended(board).distracted>time?'Sneak aboard':'Steal board':'Ride powerboard':action==='pick'?'Gather urchin   +10':action==='crack'?'Crack & eat   +40':hornPaid?'Knock on ferry   +7':'Knock on ferry   +25')
  if(action||sequence)$('hint').style.opacity=0
  else if(gear.missing){
   const depth=-replacement.position.y
@@ -1913,6 +1960,8 @@ function beginArrival(){
  }
 }
 function wildlife(){
+ survey.draw(pos,time)
+ if(forest.draw(pos,time)&&time>showUntil&&!patrol.heat&&!tram.aboard)notice('Journal · Room for both')
  if(progress.has('bells')){
   if(!shark)beginArrival()
   const p=shark.position,dt=min(.1,time-lastSharkTime),age=time-sharkStart

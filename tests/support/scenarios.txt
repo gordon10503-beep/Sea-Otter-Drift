@@ -26,3 +26,94 @@ export function runScenes(record,assert){
  step(65);assert.ok(patrol.heat>0);record('09-pursuit')
  confiscate();boost();assert.ok(gear.missing&&!sprinting)
 }
+
+// Separate run from a clean start. Exercise the actual prompt, both input
+// paths and the post-meal world, outside the unchanged 2.0 reference route.
+export function fieldScenes(record,assert){
+ const step=n=>{for(let i=0;i<n;i++){time+=1/60;update(1/60)}}
+ const go=(point,dz=1.55)=>{
+  clearControls();vel.set(0,0,0);pos.copy(point);pos.y+=1.05;pos.z+=dz;pos.x-=.55
+  manual=true;orbit=0;pitch=.48;diveMode=true
+  step(14)
+ }
+ const touch=()=>$('do').onpointerdown({button:0,preventDefault(){}})
+ const key=()=>{onkeydown({key:'f'});onkeyup({key:'f'})}
+ releaseFamily()
+ const [coin,radio,tape]=survey.objects
+ for(const o of [tape,coin,radio,tape]){
+  go(o.point)
+  assert.equal(action,'find',o.id+' at '+pos.toArray()+' got '+action)
+  assert.equal(targetFind,o)
+  assert.ok(!contact(o.point,.12),o.id+' embedded in geometry')
+  const locked=o===tape&&!fieldBook.has(radio.id)
+  record(locked?'locked':o.id)
+  assert.ok(o.mesh.visible)
+  if(o===radio)touch()
+  else key()
+  assert.equal(fieldBook.has(o.id),!locked)
+  step(2)
+  if(!locked)assert.notEqual(action,'find')
+ }
+ assert.ok(!tram.active)
+ const food=picks.find(q=>q.bed==='fronds')
+ go(food.model.position,1.12)
+ assert.equal(action,'pick')
+ record('before')
+ touch()
+ assert.equal(stats.bed,'fronds')
+ assert.ok(!fieldBook.has('fronds'))
+ pos.y=0;vel.set(0,0,0);step(5)
+ assert.equal(action,'crack')
+ key();step(128)
+ assert.ok(fieldBook.has('fronds'))
+ assert.ok(!stats.holding&&morsel.visible)
+ record('meal')
+ step(38)
+ if(floating)rest()
+ go(food.model.position,1.12)
+ record('young')
+ const first=forest.patches[0].plant.scale.y
+ time+=13
+ go(food.model.position,1.12)
+ record('grown')
+ assert.ok(forest.patches[0].plant.scale.y>first)
+ assert.ok(fieldBook.has('return'))
+ assert.ok(!fieldBook.has('shelter'))
+ assert.equal(stats.cracked,1)
+ assert.ok(!food.model.visible)
+ assert.ok($('fieldPages').innerHTML.includes('Tape 06'))
+ const south=picks.find(q=>q.bed==='shelter')
+ go(south.model.position,1.12)
+ assert.equal(action,'pick')
+ key()
+ assert.equal(stats.bed,'shelter')
+ pos.y=0;vel.set(0,0,0);step(5)
+ touch();step(160)
+ assert.equal(stats.cracked,2)
+ assert.ok(fieldBook.has('shelter'))
+ if(floating)rest()
+ const pearl=picks.find(q=>!q.type&&q.model.position.x===15)
+ pos.copy(pearl.model.position);pos.y+=.65
+ vel.set(0,0,0);step(3)
+ assert.equal(gear.gifts,3)
+ assert.equal(stats.shells,8)
+ assert.ok(!pearl.model.visible)
+ // Sample the whole itinerary with manual orbit, including water crossings.
+ courses.forEach(c=>c.done=true)
+ tram.aboard=true
+ let wet=false,dry=false
+ for(let i=0;i<80;i++){
+  tram.seek(7+tram.travel*i/80)
+  pos.copy(tram.seat)
+  const requested=orbit=i*Math.PI/10
+  pitch=.52*Math.cos(requested)
+  step(2)
+  assert.ok(tram.aboard&&Math.abs(requested-orbit)<1e-6)
+  assert.ok(cam.position.toArray().every(Number.isFinite))
+  assert.ok(cam.position.distanceTo(pos)<16)
+  assert.ok(uniforms.towerFade.value>=0&&uniforms.towerFade.value<=1)
+  wet||=under
+  dry||=!under
+ }
+ assert.ok(wet&&dry)
+}

@@ -26,3 +26,7 @@ Keep mystery local. A stamped ferry ticket can establish a route without explain
 ## Ecology constraint
 
 Otters can reduce urchin grazing and help kelp persist in some places. Effects vary with local conditions. Urchins belong here too. A fast, local response compresses time for play and cannot model ocean warming, pollution or recovery across the Pacific. [USGS research on context-dependent kelp forest effects](https://www.usgs.gov/publications/dynamic-and-context-dependent-keystone-species-effects-kelp-forests).
+
+## In-world evidence through 2.2
+
+The crossing token pairs the wheel with the gate. The berth tag and service record share a leaf insignia. A receiver salvaged beside the trawler decodes Tape 06, a three-ping call and a distant reply. The transcript describes the original guidance circuit. The identity of the respondent, fate of the crew and cause of the outage remain open.

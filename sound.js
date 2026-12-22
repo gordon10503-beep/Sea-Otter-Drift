@@ -204,3 +204,11 @@ export function beacon(stage){
  note(f/2,1.06,.06,.065,'sine',.063)
  if(stage===4){note(93,1.83,.13,0,'noise',.18);bubble(.21);bubble(.57)}
 }
+
+// Project Drift's recorded call and distant reply. Uses the normal mute and water mix.
+export function surveySignal(){
+ for(const [i,f] of [330,440,660,330].entries()){
+  note([f*.98,f,f],.46,i===3?.052:.095,[0,.24,.48,1.28][i],'sine',.017)
+ }
+ bubble(.84)
+}

@@ -44,3 +44,9 @@ Use the ordinary game for persistence checks. The local studio intentionally sta
 ## Discovery release gates
 
 Compare the legacy save subset independently of new keys. Preserve the original nine image hashes and positions for unchanged scenes. Check the chart closed and open, keyboard and held mobile inputs, early exit and reload, duplicate pickups, future save versions, and denied storage. Run the same guided route past the pier, underwater gate, collapsing clock and submarine. Manually orbit through an obstruction and back, watch for hard fade edges, test surface crossing and check the entire tour. Record missing browser or hardware coverage. Compare elapsed playback time on the same runtime as a smoke check only.
+
+### Lost and Found
+
+Run `node tests/support/playback.mjs /tmp/drift-field field` for a second sequence. The test places the swimmer near each location, then advances real simulation ticks. Inspect the receiver, token, locked and unlocked recorder, meal and before/young/grown images. Check that both beds respond separately, that an ordinary scallop still supplies a gift and that a second interaction cannot collect a find. The route test samples 80 positions on the submarine loop, changing orbit and pitch and checking the mount, camera distance, fade bounds and both sides of the surface. It does not establish subjective smoothness.
+
+On a phone, open Bay map → Field journal, track an object and close the map. Check that only one optional pin appears. Try a locked recorder, fetch the receiver and return with sound enabled. Repeat muted. Reload the normal game before and after a meal. Confirm the journal and plant survive. The local studio intentionally forgets progress.

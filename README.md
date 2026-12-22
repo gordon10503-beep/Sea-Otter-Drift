@@ -1,10 +1,18 @@
-# Sea Otter Drift 2.1 🦦
+# Sea Otter Drift 2.2 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Lost and Found · 2.2
+
+**Be curious. Be naughty. Be an otter.**
+
+Open **Bay map → Field journal** for optional leads. Pick **Track** to follow one lead on the map. Dive close and tap the action button or press **F**. A crossing token connects two shores. An orange receiver at Wreck Reef can play a signal from the old submarine berth. This mystery is separate from the sightseeing unlock.
+
+In Kelp Forest, gather a purple urchin from a marked bed. Rise to the surface and use **Crack & eat**. Dive back after about 12 seconds to see new fronds. Both beds can recover independently. Grazers still return. No hunger bar, deadline or required reading.
 
 ## Echoes of the Pacific · 2.1
 
@@ -121,6 +129,8 @@ node tests/support/playback.mjs /tmp/drift-review
 ```
 
 The 2.0 refactor passed 57 automated tests on this branch. Strict mode checks nine software-rendered frames against the original pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+
+To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 
 ## Development workflow
 

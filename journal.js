@@ -34,7 +34,14 @@ export function journalView($){
   const unlocked=entries.filter(e=>found.has(e.id))
   $('fieldCount').textContent=unlocked.length+' / '+entries.length
   const groups=[...new Set(entries.map(e=>e.kind))]
-  $('fieldPages').innerHTML=(saved?'':'<p>New notes are available this session only.</p>')+
+  const grown=entries.find(e=>e.goal&&e.kind==='Nature'&&e.x!==undefined&&found.has(e.id))
+  const goals=entries.filter(e=>e.goal&&!found.has(e.id)&&(!e.needs||found.has(e.needs))&&(!e.revisit||grown))
+  function goalRow(e){
+   const target=e.revisit?grown:e
+   const track=target.x===undefined?'':' <button type="button" data-field="'+target.id+'" aria-label="Track '+target.title+'">Track</button>'
+   return '<li>'+e.goal+track+'</li>'
+  }
+  $('fieldPages').innerHTML=(goals.length?'<section><h3>Explore at your pace</h3><ul>'+goals.map(goalRow).join('')+'</ul></section>':'')+(saved?'':'<p>New notes are available this session only.</p>')+
    groups.map(kind=>{
     const all=entries.filter(e=>e.kind===kind),seen=all.filter(e=>found.has(e.id))
     return '<section><h3>'+kind+' · '+seen.length+'/'+all.length+'</h3>'+

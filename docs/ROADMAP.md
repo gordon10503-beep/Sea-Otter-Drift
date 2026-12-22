@@ -15,3 +15,7 @@
 ## Candidate regional activities
 
 Pacific City combines ferry routes and urban exploration. Eastern Sanctuary uses tide windows around heritage sites. Frozen Frontier opens paths through sheltered ice. Kelp Kingdom follows returning wildlife. Research Island reconnects abandoned instruments. The Abyss uses light and sound to navigate wrecks. Test one activity per region before extending terrain.
+
+## Current handoff
+
+2.1 and 2.2 have working implementations. See [the log](DEVELOPMENT_LOG.md) for test limits. Proposed next milestone is a short device and accessibility pass on journal scrolling, waypoint clarity, sound and camera motion. Decide on additional local ecosystem activities only after that review. No 3.0 runtime work is included.

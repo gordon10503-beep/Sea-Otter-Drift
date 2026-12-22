@@ -58,8 +58,11 @@ function record(name) {
 }
 try {
   assert.deepEqual([game.stats.points,game.stats.shells,game.gear.gifts,game.stats.naughty],[27,7,2,127])
-  game.runScenes(record,assert)
-  assert.equal(JSON.parse(saves.get('otter-gear-v1')).missing,true)
+  if(process.argv[3]==='field')game.fieldScenes(record,assert)
+  else {
+    game.runScenes(record,assert)
+    assert.equal(JSON.parse(saves.get('otter-gear-v1')).missing,true)
+  }
   const report=JSON.stringify({frames,saves:Object.fromEntries(saves)},null,2)
   if(output)writeFileSync(join(output,'report.json'),report+'\n')
   console.log(report)

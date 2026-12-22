@@ -11,7 +11,7 @@ test('real game playback preserves camera, movement, saves and rendered scenes',
  ],{encoding:'utf8'}))
  const {'otter-field-notes':notes,...legacy}=actual.saves
  assert.deepEqual(legacy,expected.saves)
- assert.deepEqual(JSON.parse(notes),{version:1,found:['lamps','clock']})
+ assert.deepEqual(JSON.parse(notes),{version:1,found:['gift','lamps','clock']})
  assert.deepEqual(Object.keys(actual.frames),Object.keys(expected.frames))
  for(const [name,frame] of Object.entries(actual.frames)){
   const reference=expected.frames[name]
@@ -24,4 +24,14 @@ test('real game playback preserves camera, movement, saves and rendered scenes',
   if(process.env.STRICT_FRAMES==='1')assert.equal(frame.sha256,reference.sha256,name)
   else if(frame.sha256!==reference.sha256)t.diagnostic(name+' pixels changed. Review playback before shipping.')
  }
+})
+
+test('field trip uses touch and keyboard, opens the recorder, eats and revisits a bed',()=>{
+ const result=JSON.parse(execFileSync(process.execPath,[
+  fileURLToPath(new URL('./support/playback.mjs',import.meta.url)),'','field'
+ ],{encoding:'utf8'}))
+ const ids=JSON.parse(result.saves['otter-field-notes']).found
+ for(const id of ['receiver','token','tape','fronds','return','shelter'])assert.ok(ids.includes(id))
+ assert.notEqual(result.frames.young.sha256,result.frames.grown.sha256)
+ assert.equal(JSON.parse(result.saves['otter-forage-v1']).points,142)
 })

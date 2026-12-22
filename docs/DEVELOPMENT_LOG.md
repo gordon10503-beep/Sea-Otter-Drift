@@ -13,3 +13,13 @@ Known limits include a large coordinator, fixed map, no browser binary in the ch
 After docs commit 92bfba4, added eight optional discoveries covering harbour, gate, clock, survey lights, submarine berth and habitats. Existing sites and fittings serve as records. No new cutscene or map markers. Read via Bay map → Field journal. The separate versioned slot preserves old saves.
 
 Node 24 syntax checks and 60 strict tests passed in about 3 seconds, including nine identical reference frames and unchanged legacy save payloads. The studio returned HTTP 200 locally but the cloud browser refused loopback. Physical touch, GPU fades and complete manual orbit remain unverified. Next, add contextual finds and a small local response to eating an urchin.
+
+## 2.2 · Lost and Found
+
+Built on verified 2.1 commit 395eaa0. The journal now contains 15 entries. Track one lead, collect a crossing token and a receiver, and use the receiver to hear a short synthesised survey signal with a readable record. The original tram unlock remains independent. Kept automatic shell gifts and stone replacement. Separate shell cracking remains a proposal.
+
+Two local urchin beds grow kelp after a surface meal. Progress, carried bed and respawn cooldowns survive normal local saves. Recovery is illustrative, with returning grazers. A reload shows mature fronds immediately. The new action selector yields to existing interactions. Field playback exposed a buried recorder and a map framing issue. Moved the recorder to clear seabed and adjusted the tracked view.
+
+Node 24 syntax checks and all 64 strict tests passed, including nine unchanged reference frames, the field sequence and 80 camera samples along the tram route. Three short software playback runs had median elapsed times of 2.657 s for 2.1 and 2.778 s for 2.2. This small sample cannot establish real GPU performance.
+
+Next milestone is device validation. Check the regular game in iOS Safari, Android Chrome and desktop WebGL using TESTING.md. Verify persistent reloads, touch and keyboard navigation, audible playback and mute, held Dive, free orbit, surface crossings, obstruction fades and frame times on the tram. The browser could not reach the local preview. Live deployment and those manual checks remain unconfirmed. Keep weather and regional expansion in design until those checks are complete.

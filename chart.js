@@ -193,7 +193,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   if(time-last<.09)return
   last=time;view=-orbit*180/PI;animals()
   if(track){
-   if(track.active===false||track.item?.until)track=null
+   if(track.active===false||track.item?.until||track.id==='fieldPin'&&range(track)<2.1&&abs(track.y-pos.y)<1.7)track=null
    else if(track!==mobile.tram&&track.kind!=='stone'&&(!track.y||abs(track.y-pos.y)<1.4)&&range(track)<(track.kind==='place'?2.9:.93)){
     notice('Reached '+track.name,1.5);track=null
    }
@@ -256,6 +256,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   if(inside(px,py))boxes.push([px,py,12,12])
   const targetsHere=mode==='trails'?[]:targets(false)
   if(mobile.tram.active)targetsHere.unshift(mobile.tram)
+  if(track?.id==="fieldPin")targetsHere.unshift(track)
   const mark=o=>{
    const x=dx(o.x),y=dy(o.z)
    if(!inside(x,y))return
@@ -362,7 +363,21 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  map.onpointercancel=()=>{drag=null}
  map.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(e.target)}}
  function open(){
-  dialog.scrollTop=0;step=0;if(pos.y<-.7){mode='trails';step=1;centerX=8;centerZ=13}else if(mode==='trails')mode='places';drag=null;animals();redraw()
+  dialog.scrollTop=0
+  step=0
+  if(pos.y<-.7){
+   mode='trails'
+   if(track?.id!=='fieldPin'){step=1;centerX=8;centerZ=13}
+  }else if(mode==='trails')mode='places'
+  drag=null
+  animals()
+  redraw()
  }
- return {update,open,marker,ping(t){echoesUntil=t+8;last=-10},follow(id){track=all[id]??null;last=-10;label()}}
+ // Only a deliberately selected field goal gets a marker.
+ function pinField(name,{x,y,z}){
+  track=all.fieldPin={id:'fieldPin',kind:'goal',name,x,y,z}
+  last=-10
+  label()
+ }
+ return {update,open,marker,pinField,ping(t){echoesUntil=t+8;last=-10},follow(id){track=all[id]??null;last=-10;label()}}
 }

@@ -64,3 +64,10 @@ Proposed for 3.0, first profile the existing water pass. Sample shared regional 
 ### 2.1 field notes
 
 fieldNotes.js defines sites and depth bands. journal.js samples the player every 150 ms of game time. Its view changes only at startup or on a new entry. The chart uses native disclosure with no extra camera listener. The otter-field-notes slot holds version 1 and a found array. An unversioned ID array upgrades on the next find. Unknown later versions are never overwritten. Missing or denied storage leaves exploration playable.
+
+### 2.2 interactions
+
+- finds.js owns small survey models and a proximity selector. Supply an ID, world point, optional range and prerequisite ID, action labels and a collection callback. Use rechecks distance and ownership. The normal button and F dispatch through perform. The player can pin one point via chart.pinField.
+- journal.js merges authored catalogues. A found ID represents a unique pickup, an observation or a completed local recovery. Adding an ID keeps the 2.1 schema compatible. Save only stable identifiers. The goal view derives remaining leads from the same IDs.
+- forage.js extends the legacy forage payload with optional bed and resting fields. Old saves default to an unassigned meal and available food. Reordered sites are matched by species and location. Reload restores bounded remaining seconds using the local clock. The save remains local and editable.
+- nursery.js connects two selected reef beds to meal completion. A shared mesh grows over 12 game seconds. Reloading restores the recovered state immediately. No time-stepped food web, collision changes or ambient randomness. Models appear on demand with a bounded count. The acoustic recording uses sound.js and the existing audio mix.

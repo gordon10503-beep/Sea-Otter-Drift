@@ -47,5 +47,12 @@ test('quiet radar, timed directional replies, independent chart layers and track
  chart.update(11,0)
  assert.match(radar(),/crew1/)
  assert.ok(!$('destination').hidden)
+ chart.pinField("Brass token",{x:-3,y:-5,z:-99})
+ chart.update(12,0)
+ chart.open()
+ assert.match(map(),/fieldPin/)
+ assert.match($("destination").textContent,/Brass token · 5.0 m deep/)
+ $("unpin").onclick()
+ assert.ok($("destination").hidden)
  delete globalThis.document
 })
