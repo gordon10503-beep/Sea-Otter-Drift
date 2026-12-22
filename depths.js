@@ -46,6 +46,7 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
   }
   g.pole(x,top+.5,z,r*.82,1,lit,r*.82,10)
   for(let j=0;j<6;j++)g.pole(x+r*cos(j*PI/3),top+.5,z+r*sin(j*PI/3),.062,1,ink,.065,5)
+  for(const d of [-1,1])g.pole(x,top+.5+.34*d,z,r*1.04,.052,brass,r*1.04,10)
   g.ball(x,top+1.08,z,r*1.3,.82*r,r*1.3,0x248381)
   g.pole(x,top+1.55,z,.14,.84,brass,.014,6)
  }

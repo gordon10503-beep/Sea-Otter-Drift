@@ -109,7 +109,9 @@ export function coastModels({Shape,coast,floor,tint,beam,gl}){
      let t=p[1],paint=base
      if(wet&&t<.33+scatter(p[0],p[2])*.15)paint=t<-.18?0x50636a:0x465351
      if(wet&&q>.55&&t>.38&&scatter(p[0]*.41,p[2]*.41)>.22)paint=0x839148
-     const band=wet&&q===.47?.72:1
+     const seam=wet&&q===.47
+     const band=seam?.63:q===.56?1.11:q<0?.89:1
+     if(wet&&q===.79&&t>.6&&u*v>.24)paint=0x999d67
      g.v(...p,tint(paint,sun*grain*band*(.964+.076*rand())))
     }
     if(prev[0][0]!==prev[1][0])g.i.push(first,first+1,first+2)
@@ -121,7 +123,7 @@ export function coastModels({Shape,coast,floor,tint,beam,gl}){
  // Crowns built from planes of tapered boughs. Low poly silhouettes are
  // switched in across the bay, in both the view and the water reflection.
  function crown(g,x,y,z,w,h,c,phase,count,detail){
-  const mid=[x,y+h,z],bottom=[x,y-h*.17,z]
+  const mid=[x+w*.13*cos(phase),y+h,z+w*.11*sin(phase)],bottom=[x,y-h*.17,z]
   const ends=Array.from({length:count},(_,i)=>{
    const a=turn*i/count+phase,r=w*(.92+.145*sin(18.7*i+phase))
    return [x+cos(a)*r,y+h*(.22+.094*cos(11*i+phase)),z+sin(a)*r]
@@ -135,7 +137,7 @@ export function coastModels({Shape,coast,floor,tint,beam,gl}){
     const ridge=[x+.57*w*cos(a),y+h*.68,z+.57*w*sin(a)]
     const j=g.v(...mid,tint(c,tone*1.18))
     g.v(...u,tint(c,tone*.82));g.v(...v,tint(c,tone*.75))
-    g.v(...tip,tint(c,tone*1.12));g.v(...ridge,tint(c,tone))
+    g.v(...tip,tint(c,tone*(1.08+.18*sin(i*4+phase))));g.v(...ridge,tint(c,tone))
     g.v(...bottom,tint(c,.55))
     g.i.push(j,j+1,j+4,j,j+4,j+2,j+4,j+1,j+3,j+4,j+3,j+2,j+5,j+3,j+1,j+5,j+2,j+3)
    }else{

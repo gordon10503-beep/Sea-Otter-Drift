@@ -39,6 +39,11 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
  }
  s.ball(0,-.019,-.601,.052,.043,.038,hose)
  s.ball(0,-.019,-.633,.032,.028,.011,steel)
+ for(let k=-2;k<=2;k++)s.box(.009*k,-.019,-.644,.004,.031,.005,hose)
+ for(let d of [-1,1]){
+  s.box(d*.122,.057,-.49,.014,.039,.128,trim)
+  s.box(d*.13,.056,-.521,.019,.026,.034,gold)
+ }
  s.grid(8,19,(v,u)=>{
   let a=2*PI*v
   return [.19*sin(u*PI)+.01*cos(a),-.019+.218*u-.09*sin(2*u*PI)+.01*sin(a),-.602+.208*u,0x202b31]

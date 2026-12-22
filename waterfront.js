@@ -297,6 +297,13 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T,relics,spla
     tint(k===0||k===4&&style==='crew'?style==='crew'?gold:navy:coat,.841+.12*cos(a)+.138*v)]
   })
   g.box(0,1.128,.12,.017,.531,.031,white)
+  // Jacket seams, folded lapels and a small chest pocket.
+  for(const d of [-1,1]){
+   g.tri([0,1.302,.15],[.105*d,1.386,.098],[.056*d,1.418,.068],white)
+   g.box(d*.056,1.629,.138,.051,.009,.01,hair,0,d*.12)
+   g.box(.018*d,1.525,.137,.04,.007,.008,0x873e36,0,d*.22)
+  }
+  g.box(-.089,1.24,.123,.094,.013,.015,style==='crew'?gold:white)
   g.pole(0,1.441,0,.07,.142,skin,.077,7)
   g.ball(0,1.58,.012,.126,.152,.131,skin,0,0,0,9)
   g.ball(0,1.657,-.012,.138,.113,.138,hair,.21,0,0,9)

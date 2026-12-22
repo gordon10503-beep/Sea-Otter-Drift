@@ -12,6 +12,11 @@ export function seaTram({Shape,group,scene,coast,floor,marker,V,courses}){
  hull.box(0,0,2.25,2.21,.12,.46,ochre)
  hull.box(0,0,2.25,.11,1.47,.45,ochre)
  hull.ball(0,.07,-2.05,.75,.63,.7,0x14435a,0,0,0,18)
+ for(let k=-4;k<=4;k++)hull.box(0,.968,.177*k,1.08,.012,.019,trim)
+ for(const d of [-1,1]){
+  hull.box(.282*d,.96,1.51,.038,.082,.77,trim)
+  for(let j=0;j<5;j++)hull.box(.279*d,1.16,1.31+j*.092,.024,.124,.041,0x537985)
+ }
  const lights=new Shape()
  for(const d of [-1,1]){
   hull.box(d*.96,-.22,-.96,1.09,.12,.6,navy)

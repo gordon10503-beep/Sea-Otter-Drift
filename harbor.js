@@ -1,5 +1,5 @@
 import {LIMIT} from './world.js'
-import {rescueSwimmer} from './rescue.js?v=50'
+import {rescueSwimmer} from './rescue.js?v=56'
 import {Vector3} from './three.js'
 const V=(...v)=>new Vector3(...v)
 const {sin,cos,PI,atan2,min,max,abs,hypot}=Math
@@ -158,6 +158,10 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
  s.box(0,.28,1.25,.44,.65,.273,black)
  s.pole(.26,1.323,.58,.016,.7,cream)
  s.box(.114,1.55,.58,.284,.174,.02,red)
+ for(const d of [-1,1]){
+  s.box(d*.43,.35,.08,.036,.039,1.14,cream)
+  s.box(d*.46,.51,-.186,.024,.16,.062,red,0,0)
+ }
  s.mesh(boat)
  const lights=[0xff3521,0x51d7ff].map((c,i)=>{
   const lamp=group(boat,(i-.5)*.317,1.143,.2)
@@ -653,6 +657,10 @@ export function surfboard({Shape,group,scene,marker,spot,id}){
   const a=u*PI*2,r=[0,.91,1,.99,.91,0][j],z=cos(a)*.987*r
   return [sin(a)*.328*r,[-.071,-.069,-.038,.014,.036,.039][j]+.063*max(0,-z)**4,z,[0xc72e1b,0xc72e1b,0xffca60,spot.paint,spot.paint,spot.paint][j]]
  })
+ for(const d of [-1,1]){
+  s.tri([0,.092,-.91],[.146*d,.057,-.677],[0,.069,-.764],0xffefb2)
+  s.tri([0,.053,.69],[.123*d,.047,.78],[0,.051,.84],0x163c53)
+ }
  s.box(0,.046,0,.453,.019,1.31,0x274557)
  for(let i=-5;i<=5;i++)s.box(0,.058,i*.11,.407,.01,.024,0x446679)
  for(let d of [-1,1]){

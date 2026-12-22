@@ -1,5 +1,5 @@
-import {seaTram} from './tram.js?v=52'
-import {depths as makeDepths,gardens,courses} from './depths.js?v=51'
+import {seaTram} from './tram.js?v=56'
+import {depths as makeDepths,gardens,courses} from './depths.js?v=56'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=53'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=36'
 import {LIMIT} from './world.js'
@@ -10,9 +10,9 @@ import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
 import {outerBay,bells,zones} from './islands.js?v=23'
-import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=23'
-import {waterfront,moorings} from './waterfront.js?v=49'
-import {harbor,surfboard} from './harbor.js?v=50'
+import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=56'
+import {waterfront,moorings} from './waterfront.js?v=56'
+import {harbor,surfboard} from './harbor.js?v=56'
 import {oldHarbour,knockGoal} from './secrets.js?v=55'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js?v=54'
@@ -256,7 +256,7 @@ class Shape{
   for(let i=0;i<idx.length;i++)this.i.push(b+idx[i])
  }
  ball(x,y,z,w,h,l,color,rx=0,ry=0,rz=0,n=10){
-  const g=sphereCache[n]??=new T.SphereGeometry(1,n,max(5,n>>1))
+  const g=sphereCache[n]??=new T.SphereGeometry(1,n,n<=6?4:max(5,n>>1))
   this.geom(g,x,y,z,color,rx,ry,rz,w,h,l)
  }
  box(x,y,z,w,h,l,color,ry=0,rz=0){this.geom(unitBox,x,y,z,color,0,ry,rz,w,h,l)}
@@ -314,6 +314,12 @@ s.pole(.8,4.82,0,.055,2.5,ivory);s.box(.8,5.42,0,1.32,.07,.07,ivory)
 s.box(.53,5.91,0,.57,.31,.035,red)
 s.ball(2,4,0,.38,.37,.38,ivory)
 for(let i of [-3.8,3.4]){s.ball(i,1.84,1.76,.29,.29,.08,red);s.ball(i,1.84,1.806,.158,.158,.07,ivory)}
+// Twin navigation lights, ventilator grilles and slanting window reflections.
+for(const d of [-1,1]){
+ s.box(3.8,3.93,d*1.65,.26,.13,.14,d<0?0xe14137:0x25c798)
+ for(let k=0;k<4;k++)s.box(-2.32,4.22+.12*k,d*.66,.82,.055,.026,navy)
+ for(let k=0;k<8;k++)s.box(k-3.83,3.11,d*1.607,.083,.48,.008,0x50859a,0,-.4)
+}
 s.mesh(ferry);ferry.rotation.y=.17
 // Ferry landing. The decking is high enough for the swimmer to pass below it.
 const pier=group(),posts=[],deck=-8.2,wood=0x966548,iron=0x314450,paint=0xe8e9d7
@@ -611,9 +617,20 @@ for(let j=0;j<6;j++){
  for(let i=0;i<13;i++){
  let x=rand()*3,y=rand()*1.6,z=rand()*2
  school.push({center:V(x,y,z),start:s.p.length,point:V()})
- s.ball(x,y,z,.2,.076,.049,i%4?0xb3dce6:0xffb632,0,0,0,7)
- s.tri([x-.14,y,z],[x-.28,y+.08,z],[x-.28,y-.08,z],0xffcb66)
- for(let d of [-1,1])s.ball(x+.13,y+.017,z+.036*d,.016,.016,.014,0x182333,0,0,0,5)
+ // Tapered peduncle, countershading and a forked caudal fin.
+ const gold=i%4===0,fin=gold?0xe76c21:0x538da1
+ const axis=[.19,.148,.072,-.03,-.116,-.184],radii=[.005,.043,.072,.066,.032,.009]
+ s.grid(8,5,(u,v,k,l)=>{
+  const h=cos(tau*u),r=radii[l]
+  const paint=h>.55?(gold?0xba4216:0x174162):h<-.3?0xffedc3:gold?0xffb53a:0x9cd8df
+  return [x+axis[l],y+r*h,z+.64*r*sin(tau*u),tint(paint,l===2?1.14:.95)]
+ })
+ for(const d of [-1,1]){
+  s.tri([x-.156,y,z],[x-.272,y+d*.078,z],[x-.214,y,z],fin)
+  s.tri([x+.08,y,z+d*.041],[x-.028,y-.042,z+d*.082],[x+.02,y+.012,z+d*.048],fin)
+  s.ball(x+.128,y+.015,z+.034*d,.012,.012,.007,0x122536,0,0,0,5)
+ }
+ s.tri([x+.04,y+.058,z],[x-.054,y+.096,z],[x-.091,y+.034,z],fin)
  }
  let mesh=s.mesh()
  mesh.userData.school=school
@@ -629,7 +646,7 @@ function urchin(size){
   const y=rand()*1.87-.87,h=sqrt(1-y*y),a=i*2.39996,n=V(h*cos(a),y,h*sin(a))
   const base=n.clone().multiplyScalar(.86*size),end=n.clone().multiplyScalar(size*(1.26+rand()*.58))
   const cross=V(-sin(a),0,cos(a)).multiplyScalar(size*.075)
-  const color=tint(i%5?0x7a408f:0xe3a0f6,.74+rand()*.4)
+  const color=tint(i%5?(i%3?0x824598:0x5346a2):0xf5b8ff,.74+rand()*.4)
   let j=g.v(...base.clone().sub(cross),0x2c1736)
   g.v(...base.clone().add(cross),0x422054)
   g.v(...end,color)
@@ -639,11 +656,15 @@ function urchin(size){
 }
 function scallop(){
  let g=new Shape()
- for(let j=-6;j<=6;j++){
-  let a=j*.175
-  g.ball(sin(a)*.104,.016+.01*cos(a),-cos(a)*.104,.027,.029,.128-.003*abs(j),j%2?[1.6,.81,.24]:[1.74,1.12,.45],0,-a,0,7)
- }
- g.ball(0,0,0,.065,.02,.035,0xea774b)
+ // One folded fan, with continuous ribs and a pale nacre lip.
+ g.grid(48,6,(u,v,k,j)=>{
+  const angle=(u-.5)*2.34,rib=.5+.5*cos(u*tau*12)
+  const r=.012+v*(.214+.013*rib-.08*(u-.5)**2)
+  const c=j===6?[1.75,1.39,.77]:j===5?[1.55,.67,.29]:[1.69,.92,.32]
+  return [sin(angle)*r,.014+sin(v*PI)*.042+v*rib*.019,-cos(angle)*r,tint(c,.83+.28*rib)]
+ })
+ for(const d of [-1,1])g.tri([0,.025,-.068],[d*.074,.013,.018],[0,.013,.018],0xff9552)
+ g.ball(0,.014,0,.045,.019,.023,0xffbb78,0,0,0,7)
  return g
 }
 const sites=[
@@ -1283,7 +1304,7 @@ function dress(m,pup,local){
  m.geometry=g
 }
 function silhouette(pup){
- const g=new Shape(),back=pup?0x403c3c:0x554e4c,cap=pup?0x837970:0xc3b6a3
+ const g=new Shape(),back=pup?0x34343b:0x514d50,cap=pup?0x807974:0xc9c8bf
  g.ball(0,-.031,.04,.18,.169,.531,back,0,0,0,9)
  g.ball(0,.06,-.279,.148,.14,.217,cap,.36,0,0,7)
  g.ball(0,.11,-.462,.169,.145,.182,cap,0,0,0,9)
@@ -1291,6 +1312,8 @@ function silhouette(pup){
  g.ball(0,.095,-.69,.042,.031,.027,0x211e20,0,0,0,5)
  g.ball(0,-.056,.65,.059,.055,.25,back,0,0,0,6)
  for(let d of [-1,1]){
+  g.ball(d*.152,-.066,-.225,.043,.056,.129,back,-.4,d*.2,0,5)
+  g.ball(d*.052,.086,-.628,.061,.053,.058,pup?0xaa9989:0xeee1ca,0,0,0,5)
   g.ball(d*.092,.137,-.601,.024,.023,.021,0x1c191a,0,0,0,5)
   g.ball(d*.148,.171,-.421,.028,.03,.02,back,0,0,0,5)
   g.ball(d*.113,-.062,.476,.057,.036,.171,back,0,d*.22,0,6)
@@ -2521,10 +2544,11 @@ function wildlife(){
    point.y=clamp(point.y,floor(point.x,point.z)+.27,-.31)
    const shift=point.clone().sub(orig).applyQuaternion(turn)
    let end=swim[j+1]?.start??B.length
+   const flick=.06*sin(time*11+j*1.67+i)
    for(let k=part.start;k<end;k+=3){
     P.array[k]=B[k]+shift.x
     P.array[k+1]=B[k+1]+shift.y
-    P.array[k+2]=B[k+2]+shift.z
+    P.array[k+2]=B[k+2]+shift.z+flick*max(0,(part.center.x-B[k])/.272)**2
    }
   }
   P.needsUpdate=true
