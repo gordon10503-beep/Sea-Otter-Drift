@@ -189,6 +189,67 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
   if(s.count===knockGoal){pose(s,9);button.hidden=false}
   return s
  }
+ // Cut the existing indexed panels on demand. Keep the original colours
+ // and give each half its own pivot and matching collision triangles.
+ function fracture(site,part){
+  const src=part.mesh.geometry,xyz=src.attributes.position?.array
+  if(!xyz||!src.index)return []
+  const colors=src.attributes.color.array,index=src.index.array
+  const halves=[new Shape(),new Shape()]
+  for(let i=0;i<index.length;i+=3){
+   const triangle=[]
+   for(let j=i;j<i+3;j++){
+    const k=index[j]*3
+    triangle.push([xyz[k],xyz[k+1],xyz[k+2],colors[k],colors[k+1],colors[k+2]])
+   }
+   const plane=v=>v[0]+.19*v[2]-.09*v[1]+.26
+   for(let side=0;side<2;side++){
+    const g=halves[side],poly=[]
+    let a=triangle[2],u=plane(a)
+    for(const b of triangle){
+     const v=plane(b)
+     if((u<0)!==(v<0))poly.push(a.map((n,k)=>n+(b[k]-n)*u/(u-v)))
+     if((v>=0)===!!side)poly.push(b)
+     a=b;u=v
+    }
+    if(poly.length<3)continue
+    const base=g.p.length/3
+    for(const [x,y,z,r,b,c] of poly)g.v(x,y,z,[r,b,c])
+    for(let j=2;j<poly.length;j++)g.i.push(base,base+j-1,base+j)
+   }
+  }
+  return halves.map((g,i)=>{
+   const mesh=g.mesh()
+   mesh.userData.island=true
+   coast.attach(mesh,g,site.kind)
+   mesh.geometry.computeBoundingBox()
+   const pivot=mesh.geometry.boundingBox.getCenter(V())
+   return {mesh,pivot,side:i?1:-1}
+  })
+ }
+ function scatter(site,part,t){
+  const land=!!site.style
+  const age=t-(land?.64:.33+.18*part.part)
+  if(age<0)return
+  const halves=part.halves??=fracture(site,part)
+  if(!halves.length)return
+  const root=part.mesh
+  root.visible=false
+  for(const {mesh,pivot,side} of halves){
+   const k=smooth((age-(side>0?.09:0))/(land?1.09:1.9))
+   mesh.rotation.copy(root.rotation)
+   mesh.rotation.z+=side*k*(land?.17:.64)
+   mesh.rotation.x+=side*k*(land?.086:.46)
+   mesh.rotation.y+=side*k*.25
+   mesh.position.copy(root.position)
+    .add(pivot.clone().applyQuaternion(root.quaternion))
+    .sub(pivot.clone().applyQuaternion(mesh.quaternion))
+   mesh.position.x+=side*k*(land?.28:.67)
+   mesh.position.z+=side*k*(land?.32:.72)
+   mesh.position.y+=Math.sin(k*PI)*.22
+   mesh.layers.mask=root.layers.mask
+  }
+ }
  function pose(s,t){
   if(s.style){
    if(s.style!=='span')for(const split of s.splits)split.visible=false
@@ -221,6 +282,7 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
      }
     }
    }
+   if(s.style!=='span')scatter(s,s.parts[2],t)
    return
   }
   for(const {mesh,part} of s.parts){
@@ -232,6 +294,7 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
    mesh.rotation.x=s.boat?-.18*smooth(t/1.64):.17*part*fall
    if(f===1)mesh.layers.set(1)
   }
+  if(!s.boat)for(const piece of s.parts)scatter(s,piece,t)
  }
  for(const s of seams)if(s.count===knockGoal)pose(s,9)
  function target(p){
