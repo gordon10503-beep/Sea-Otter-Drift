@@ -101,6 +101,7 @@ export function plush(Shape,beam,tint,material,gl){
  const body=g.mesh(undefined,material),color=body.geometry.attributes.color,coat=color.array.slice()
  body.geometry.setAttribute('strand',new T.Float32BufferAttribute(coords,3))
  body.geometry.setAttribute('coatNormal',new T.Int8BufferAttribute(normals,3,true))
+ body.scale.set(.90,.84,1.04)
  Object.assign(body.userData,{skin,underfur})
  const lights=[]
  for(let j=0;j<3;j++){

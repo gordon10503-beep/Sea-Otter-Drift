@@ -1,7 +1,25 @@
 // North Quay. Only the water-facing foundations enter the contact index.
 export function northQuay({Shape,coast,beam,T,relics}){
  const quay=new Shape(),g=new Shape(),white=0xf8f4df,steel=0x2e4656
- quay.box(24,-8.42,-41,38,19,14,0x637373)
+ // Two tidal tunnels sit between the existing piers. The beams still
+ // block surface vessels, but leave an uninterrupted path along the bed.
+ for(const [left,right] of [[5,13.6],[18.4,26.9],[31.9,43]]){
+  quay.box((left+right)/2,-8.42,-41,right-left,19,14,0x637373)
+ }
+ for(const [x,width] of [[16,4.8],[29.4,5]]){
+  quay.box(x,-.16,-41,width,2.48,14,0x547078)
+  for(const side of [-1,1]){
+   const edge=x+side*(width/2-.08)
+   for(const z of [-48,-44.5,-41,-37.5,-34]){
+    quay.box(edge,-4.2,z,.19,5.7,.21,steel)
+    quay.box(edge-side*.11,-3.54,z,.06,2.28,.14,[.32,1.48,1.36])
+    beam(quay,[edge,-2.42,z],[edge-side*.91,-1.43,z],.12,steel)
+   }
+   for(const z of [-48.04,-33.96]){
+    quay.box(x+side*.72,.22,z,1.56,.12,.11,0xffcb4c,0,side*.34)
+   }
+  }
+ }
  quay.box(24,1.05,-41,38,.29,14,0xc9bb9f)
  for(const x of [10,22,37]){
   quay.box(x,.87,-31,6,.48,7,0x825740)
@@ -57,7 +75,8 @@ export function northQuay({Shape,coast,beam,T,relics}){
  }
  jetty(10,-53,7);jetty(22,-57,8);jetty(36,-53,7)
  for(let x=5.6;x<43;x+=2.18){
-  timber.pole(x,-6.8,-48.06,.125,16,0x513b30)
+  const lintel=Math.abs(x-16)<2.55||Math.abs(x-29.4)<2.65
+  timber.pole(x,lintel?-.04:-6.8,-48.06,.125,lintel?2.48:16,0x513b30)
   timber.geom(new T.TorusGeometry(.31,.087,5,14),x,.46,-48.24,0x233343)
  }
  // Two rusted footings face open water.

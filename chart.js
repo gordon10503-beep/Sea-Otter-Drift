@@ -61,6 +61,10 @@ function coastline(){
   content+='<g transform="translate('+a+' '+b+')"><path d="'+d+'Z" fill="#ddc78a" stroke="#55bec0" stroke-opacity=".5" stroke-width="2.4"/><path d="'+d+'Z" fill="#7baa76" stroke="#f7d899" stroke-width=".91"/><path transform="scale(.66)" d="'+d+'Z" fill="#528d70"/></g>'
  }
  content+='<path fill="#c5b399" d="M5 -48h38v14H5Z M6.5 -53h7v5h-7Z M18 -57h8v9h-8Z M32.5 -53h7v5h-7Z M7 -34h6v6.5H7Z M19 -34h6v6.5H19Z M34 -34h6v6.5H34Z"/>'
+ for(const x of [16,29.4]){
+  content+=line(x,-48,x,-34,'#368e9d',2.7)
+  for(const z of [-47,-41,-35])content+=dot(x,z,.58,'#b9fff7')
+ }
  // The arch leaves a continuous channel between its stone supports.
  for(const side of [-1,1])content+=dot(54+4.78*side,-23,2.1,'#edba82')
  content+=stroke('M49 -23H59','#d5a568',.73)
