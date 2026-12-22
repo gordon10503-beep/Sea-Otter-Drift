@@ -1,11 +1,35 @@
 // Otter Drift · Lantern Gardens. Distances in metres. All three currents
 // work in either direction and can be entered at any of their four lights.
+// Surveyed lanes, with seven metres of open water beyond both ends.
 export const gardens=[
- ['Lantern Arcade',6,21],['Fan Coral Grove',-13,-4],['Moonfish Steps',34,33]
+ ['Lantern Arcade',3,17],['Fan Coral Grove',-48,19],['Moonfish Steps',51,24]
 ]
-export const courses=gardens.map(([name,x,z],i)=>({
- name,done:false,rings:Array.from({length:4},(_,j)=>({x,z:z-12+8*j,id:'ring'+i+j,kind:'place',name:name+' '+(j+1)}))
+const paths=[
+ [[8,5],[3,12],[1,21],[5,30]],
+ [[-55,8],[-53,16],[-43,20],[-41,30]],
+ [[40,26],[47,21],[56,22],[62,30]]
+]
+export const courses=gardens.map(([name],i)=>({
+ name,done:false,rings:paths[i].map(([x,z],j,path)=>{
+  const a=path[Math.max(0,j-1)],b=path[Math.min(3,j+1)]
+  const angle=Math.atan2(b[0]-a[0],b[1]-a[1])
+  return {x,y:[-5,-6,-5.5,-6.5][j],z,angle,id:'ring'+i+j,kind:'place',name:name+' '+(j+1)}
+ })
 }))
+export function laneDistance(x,z){
+ let best=Infinity
+ for(const {rings} of courses)for(let j=0;j<3;j++){
+  const a=rings[j],b=rings[j+1],dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz)
+  const t=Math.max(j?0:-7/L,Math.min(j===2?1+7/L:1,((x-a.x)*dx+(z-a.z)*dz)/(L*L)))
+  best=Math.min(best,(x-a.x-t*dx)**2+(z-a.z-t*dz)**2)
+ }
+ return Math.sqrt(best)
+}
+export function gateExit(rings,j,vx,vz){
+ const g=rings[j],x=Math.sin(g.angle),z=Math.cos(g.angle)
+ const d=vx*x+vz*z<0?-1:1
+ return rings[j+d]||{x:g.x+8*x*d,y:g.y,z:g.z+8*z*d}
+}
 try{
  const saved=JSON.parse(localStorage.getItem('cove-trails-v2'))
  for(const c of courses)c.done=!!saved?.includes(c.name)
@@ -34,8 +58,7 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
   g.geom(new T.TorusGeometry(r,w,5,36),x,y,z,c)
  }
  // Patinated ribs and a lantern room on a fluted stone base
- function tower(g,x,z,top,r){
-  const low=floor(x,z)-.6
+ function tower(g,x,z,top,r,low){
   g.pole(x,(low+top)/2,z,r*1.23,top-low,ink,r,12)
   for(let j=0;j<8;j++){
    const a=j*PI/4
@@ -50,16 +73,15 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
   g.ball(x,top+1.08,z,r*1.3,.82*r,r*1.3,0x248381)
   g.pole(x,top+1.55,z,.14,.84,brass,.014,6)
  }
- function build([name,x,z],k){
+ function build([name,cx,z],k){
   const g=new Shape(),touch=circuit(),gates=[]
   for(let j=0;j<4;j++){
-   const ringInfo=courses[k].rings[j],Z=ringInfo.z
-   const y=Math.min(-3.7,Math.max(floor(x,Z)+2.65,-6.5+.63*cos(j*2)))
-   ringInfo.y=y
+   const {x,y,z:Z,angle}=courses[k].rings[j],start=g.p.length
+   const C=cos(angle),S=sin(angle)
    for(const d of [-1,1]){
-    const X=x+3.14*d
-    if(k===0||j===0||j===3)tower(g,X,Z,y+.68+d*.38,.58)
-    else g.pole(X,y-2.2,Z,.52,6,stone,.26,9)
+    const X=x+3.65*d,low=floor(x+3.65*d*C,Z-3.65*d*S)-.94
+    if(k===0||j===0||j===3)tower(g,X,Z,y+.68+d*.38,.58,low)
+    else g.pole(X,(low+y+.8)/2,Z,.52,y+.8-low,stone,.26,9)
     if(k===1){
      // Forked red fans grow outwards, leaving the current open.
      function branch(x,y,a,h,n){
@@ -70,10 +92,15 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
      branch(X,y+.85,d*.38,1.1,5)
     }
     if(k===0)for(let i=0;i<8;i++){
-     const p=n=>[x+d*3.14*cos(n*PI/16),y+.6+2.4*sin(n*PI/16),Z]
+     const p=n=>[x+d*3.65*cos(n*PI/16),y+.6+2.4*sin(n*PI/16),Z]
      beam(g,p(i),p(i+1),.21,stone)
      beam(g,p(i).map((v,a)=>a===2?v+.21:v),p(i+1).map((v,a)=>a===2?v+.21:v),.045,brass)
     }
+   }
+   // Rotate scenery and its contact triangles together into the bend.
+   for(let n=start;n<g.p.length;n+=3){
+    const dx=g.p[n]-x,dz=g.p[n+2]-Z
+    g.p[n]=x+dx*C+dz*S;g.p[n+2]=Z+dz*C-dx*S
    }
    if(k===2){
     const bell=new Shape()
@@ -82,18 +109,19 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
      return [r*cos(a),.62*cos(v*1.8)+.06*sin(6*a)*v,r*sin(a),tint(0xee81ff,.75+.4*v+.15*sin(8*a))]
     })
     for(let a=0;a<6;a++)bell.grid(1,8,(u,v)=>[.39*cos(a)+.13*sin(v*7+a)+(u-.5)*.04,-.09-v*(1+a*.12),.39*sin(a)+.11*v,0xffcfff])
-    drifters.push({m:put(bell),X:x+(-1)**j*1.6,Y:y+2.6,Z})
+    drifters.push({m:put(bell),X:x+(-1)**j*5*C,Y:y+2.6,Z:Z-(-1)**j*5*S})
    }
    const halo=new Shape()
    ring(halo,0,0,0,1.36,.044,lit)
    for(let i=0;i<12;i++)halo.ball(1.54*cos(i*PI/6),1.54*sin(i*PI/6),0,.057,.11,.056,0xffec88,0,0,i*PI/6,5)
    const m=put(halo)
    m.position.set(x,y,Z)
+   m.rotation.y=angle
    gates.push(m)
   }
   coast.add(g,'reef')
   const building=put(g)
-  lights.push({name,x,z,gates,touch,building})
+  lights.push({name,x:cx,z,gates,touch,building})
  }
  // Reuse a handful of colourful planting patterns around the bay.
  const patches=[]
@@ -173,7 +201,7 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
     }
     if(j>=60&&j<80){x=-2+sin(j*5)*7;z=4+5*cos(j*2)}
     const y=floor(x,z)
-    if(y> -6)continue
+    if(y> -6||laneDistance(x,z)<5.4)continue
     beds.push({model,silhouette,x,y,z,j})
    }
    school(i)
@@ -225,7 +253,7 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
      c.needsUpdate=true
      m.userData.green=on
     }
-    m.visible=building.visible&&Math.abs(eye.z-m.position.z)>.84
+    m.visible=building.visible&&(eye.distanceToSquared(m.position)>7||Math.abs((eye.x-m.position.x)*sin(m.rotation.y)+(eye.z-m.position.z)*cos(m.rotation.y))>.84)
     m.rotation.z=.48*t+j
     m.scale.setScalar(1+.035*sin(t*3+j)+Math.max(0,(m.userData.until||0)-t)*.55)
    })

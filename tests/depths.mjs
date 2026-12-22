@@ -15,3 +15,19 @@ test('garden progress is independent and repeated rings pay only once per round'
  assert.equal(a(0,50),1)
  assert.equal(b(0,50),2)
 })
+
+test('bent trails have reversible boosts, clear approaches and sufficient spacing',async()=>{
+ const {courses,gateExit,laneDistance}=await import(new URL('depths.js',root))
+ for(const {rings} of courses){
+  assert.ok(Math.abs(rings[0].angle-rings[1].angle)>.1)
+  for(let i=0;i<4;i++){
+   const g=rings[i]
+   for(const sign of [-1,1]){
+    const next=gateExit(rings,i,sign*Math.sin(g.angle),sign*Math.cos(g.angle))
+    if(rings[i+sign])assert.equal(next,rings[i+sign])
+    assert.ok(Math.hypot(next.x-g.x,next.z-g.z)>=7.99)
+    assert.ok(laneDistance((g.x+next.x)/2,(g.z+next.z)/2)<.001)
+   }
+  }
+ }
+})

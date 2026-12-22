@@ -1,9 +1,9 @@
 import {seaTram} from './tram.js?v=56'
-import {depths as makeDepths,gardens,courses} from './depths.js?v=56'
+import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=57'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=53'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=36'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=52'
+import {makeChart} from './chart.js?v=57'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
 import * as sound from './sound.js'
 import * as T from './three.js'
@@ -610,7 +610,7 @@ for(let i=0;i<52;i++){
  return [x+q*cos(a)-w*sin(a),y+len*(t*.81+.1*sin(6*t)+.04*v),z+q*sin(a)+w*cos(a),tint(n==1?0x9eaa39:0x6f9636,(.35+u*.6+v*.36))]
  })
  }}
- let g=group(scene,x,y,z);s.mesh(g);g.userData.height=h;kelp.push(g)
+ let g=group(scene,x,y,z);s.mesh(g);g.userData.height=h;if(laneDistance(x,z)<3.1)scene.remove(g);else kelp.push(g)
 }
 for(let j=0;j<6;j++){
  s=new Shape();let school=[]
@@ -2485,10 +2485,10 @@ function showBurst(){
 // centre of the whole school is some distance away.
 const diveLife=makeDepths({Shape,beam,coast,floor,tint,T,award(name,n,j,final){
  const course=courses.find(c=>c.name===name)
- const sign=Math.abs(vel.z)>.18?Math.sign(vel.z):Math.cos(yaw)>0?-1:1
- const next=course.rings[j+sign]
+ const moving=hypot(vel.x,vel.z)>.18
+ const next=gateExit(course.rings,j,moving?vel.x:-sin(yaw),moving?vel.z:-cos(yaw))
  if(!sequence&&!gear.missing){
-  dashVelocity.set((course.rings[j].x-pos.x)*1.25,next?(next.y-pos.y)*1.25:0,sign*11.8)
+  dashVelocity.set(next.x-pos.x,next.y-pos.y,next.z-pos.z).setLength(11.8)
   dashAt=time;sprinting=true;neutralTime=0
   surf.impulse(pos,dashVelocity,time,false);sound.dash()
  }

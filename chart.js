@@ -1,4 +1,4 @@
-import {gardens,courses} from './depths.js?v=51'
+import {gardens,courses} from './depths.js?v=57'
 import {LIMIT,passages} from './world.js'
 // Both maps use north-up world coordinates. The symbols keep a constant screen
 // size at every scale, including when a tracked object is beyond the radar rim.
@@ -261,12 +261,12 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
    if(mobile.tram.active)labels+=group('tram','<text x="'+dx(mobile.tram.x)+'" y="'+(dy(mobile.tram.z)+23)+'" font-size="11" stroke="#072636" stroke-width="3" fill="#ffd95c" paint-order="stroke">Submarine</text>')
    for(const c of courses){
     const a=c.rings[0],b=c.rings[3],x=dx(a.x),y=dy(a.z)
-    links+=line(x,y,x,dy(b.z),'#8ac6ce',2)
+    for(let j=1;j<c.rings.length;j++)links+=line(dx(c.rings[j-1].x),dy(c.rings[j-1].z),dx(c.rings[j].x),dy(c.rings[j].z),'#8ac6ce',2)
     const right=a.x>0
     const labelX=clamp(x+(right?54:-54),57,343)
-    labels+='<text x="'+labelX+'" y="'+(y+(a.x===6?50:-10))+'" fill="white" font-size="11" stroke="#062c44" stroke-width="3" paint-order="stroke">'+c.name+(c.done?' ✓':'')+'</text>'
+    labels+='<text x="'+labelX+'" y="'+(y+(c===courses[0]?50:-10))+'" fill="white" font-size="11" stroke="#062c44" stroke-width="3" paint-order="stroke">'+c.name+(c.done?' ✓':'')+'</text>'
     for(const g of c.rings){
-     const v=dy(g.z)
+     const x=dx(g.x),v=dy(g.z)
      pins+=group(g.id,dot(x,v,step?8:5,g.lit?'#54ffce':'#ffcd54')+(step?'<text x="'+(x+25)+'" y="'+(v+4)+'" font-size="11" fill="white">'+(-g.y).toFixed(1)+'m</text>':''))
     }
    }
