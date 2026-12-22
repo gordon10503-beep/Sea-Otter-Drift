@@ -7,9 +7,13 @@
 | 2.0 baseline | Protect physics, camera, companions, patrol, trail unlock and tourist route | Replay reference scenes and compare movement, pixels and original saves |
 | 2.1 Echoes of the Pacific | First. Add optional site notes and environmental records to the existing map using stable IDs | Discover from player position, read three categories, revisit without spam, recover after reload or denied storage. Keep HUD, frame hashes and legacy keys intact |
 | 2.2 Lost and Found | After verified 2.1. Use its journal for contextual finds and a small kelp patch | Touch and F share an action. No duplicate unique rewards. Objects have uses or stories. A meal encourages visible local regrowth with grazers remaining. Recheck travel, camera and cost |
-| 3.0 The Changing Pacific | Proposed after measuring 2.2 and defining regional environment sampling | Clear skies, rain, storms, fog and snow transition smoothly. Wind and currents affect routes. Temperature affects wildlife, animation and sound. Test sheltered breakable ice, bounded floating pieces and feasible snow accumulation. At least one weather-dependent opportunity. Protect waterline and device budgets |
-| 3.1 Beyond the Horizon | Proposed after regional conditions and streaming budgets | Each region adds a distinct activity, navigable entrances and map support |
-| 3.2 Into the Abyss | Proposed after deep travel and camera clearance tests | Optional restoration and upgrades extend the existing tour. Discover recordings, bioluminescent life, caves and wrecks. Keep an unobstructed return path |
+| 2.2.1 Visibility | Build on the journal | Surface story cues and test old saves. Device validation pending |
+| 2.3 Living habitats | After mobile checks | Returning wildlife and otter behaviours make a recovered patch worth revisiting |
+| 2.4 Project Drift | After local observations | Compare old and recent recordings. A station counts nearby otters on return visits |
+| 3.0 The Changing Pacific | Proposed after measuring 2.2 and defining regional environment sampling | Clear skies, rain, storms, fog and snow transition smoothly. Wind and currents affect routes. Temperature affects wildlife, animation and sound. At least one weather-dependent opportunity. Protect waterline and device budgets |
+| 3.1 Frozen Frontier | After temperature and currents | Test regional snow, sheltered breakable ice, safe exits and bounded floating pieces |
+| 3.2 Beyond the Horizon | Proposed after regional conditions and streaming budgets | Each region adds a distinct activity, navigable entrances and map support |
+| 3.3 Into the Abyss | Proposed after deep travel and camera clearance tests | Optional restoration and upgrades extend the existing tour. Discover recordings, bioluminescent life, caves and wrecks. Keep an unobstructed return path |
 | 4.0 A World Reclaimed | Proposed after local habitat responses prove readable | Link ecosystem changes, wildlife journal, photography, resting cove decoration, social otters and dynamic events. Resolve Project Drift while keeping every sandbox activity playable |
 
 ## Candidate regional activities

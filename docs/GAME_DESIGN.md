@@ -36,3 +36,7 @@ For a release trailer, agree on the shot sequence and caption timing against a r
 “Even the smallest paws can change the world.” Make players care first. Teach them through discovery afterwards. No compulsory reading, deadlines, hunger meters or permanent end state. Old structures can be funny to topple. Damage to living habitat should never be a restoration objective.
 
 Use Subnautica for the idea of finding history in place, ABZÛ for ocean atmosphere, A Short Hike for a relaxed pace and Goat Simulator for physical comedy. Keep the art, writing and mechanics original. See [lore](WORLD_LORE.md) and [milestones](ROADMAP.md) for the boundary between direction and implementation.
+
+## Independent progression
+
+Naughtiness drives pursuit. Habitat recovery changes local life. Discovery opens records. Never deduct ecological progress for harbour mischief or require good behaviour to hear the story.

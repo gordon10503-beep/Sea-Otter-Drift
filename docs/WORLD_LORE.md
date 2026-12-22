@@ -8,8 +8,8 @@ Era names and the research programme name are provisional. Treat old documents a
 
 1. **The Living Pacific.** Kelp beds shelter fish near early settlements. Families learn to read the tide.
 2. **The Age of Expansion.** A port connects communities. Engineering, tourism and research grow together. Some beds thin as pressures on the coast increase.
-3. **The Great Silence.** Stations close and some settlements empty. The international Project Drift team studies changing habitats and attempts restoration. Its last expedition leaves a research submarine disabled. Keep the cause of the closures and the fate of the crew open.
-4. **The Return.** A little otter arrives. Some quays are busy again. Others still hold silent machinery. A meal changes one tiny patch of reef. The otter owes nobody a rescue mission.
+3. **The Great Silence.** Underwater calls grow scarce in the archive even as ferries still cross the bay. Offshore stations close. Residents, surfers, crews and patrols remain. The silence refers to the recordings. The international Project Drift team studies changing habitats and attempts restoration. Its last expedition leaves a research submarine disabled. Keep the cause of the closures and the fate of the crew open.
+4. **The Return.** A little otter arrives. The working harbour carries on. Others still hold silent machinery. A meal changes one tiny patch of reef. The otter owes nobody a rescue mission.
 
 ## Reading the existing world
 
@@ -30,3 +30,7 @@ Otters can reduce urchin grazing and help kelp persist in some places. Effects v
 ## In-world evidence through 2.2
 
 The crossing token pairs the wheel with the gate. The berth tag and service record share a leaf insignia. A receiver salvaged beside the trawler decodes Tape 06, a three-ping call and a distant reply. The transcript describes the original guidance circuit. The identity of the respondent, fate of the crew and cause of the outage remain open.
+
+## Approved direction for later scenes
+
+Compare recordings from the same reef years apart. Let a station count the otters actually present, including companions. Report sightings locally, never a census of the whole population. The comparison and counter are planned for 2.4. The existing Tape 06 plays a synthesised signal with a written transcript.

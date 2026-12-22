@@ -2,13 +2,13 @@ import {V} from './math.js?v=83'
 // Model centres above the seabed. These objects are small, non-solid and
 // optional. The old guidance circuit and its unlock state stay independent.
 export const finds=[
- {id:'token',kind:'Finds',model:'coin',x:-3,z:-99,label:'Lift ferry token',title:'Brass crossing token',
+ {id:'token',kind:'Finds',model:'coin',cue:'A gate on one side. A wheel on the other. One fare for both shores.',x:-3,z:-99,label:'Lift ferry token',title:'Brass crossing token',
   goal:'Search the seabed just north of Lantern Gate.',
   text:'The worn side shows the gate. The other shows North Quay’s wheel. One ticket once paid for the whole crossing.'},
- {id:'receiver',kind:'Finds',model:'radio',x:-36,z:56,label:'Fetch receiver',title:'Lost hydrophone receiver',
+ {id:'receiver',kind:'Finds',model:'radio',cue:'Three pings. The receiver points to the old submarine berth. Check the journal.',x:-36,z:56,label:'Fetch receiver',title:'Lost hydrophone receiver',
   goal:'Look for an orange case south of the trawler at Wreck Reef.',
   text:'Sand pours out of the speaker. Three green bars flicker towards the submarine’s old berth in Blue Channel.'},
- {id:'tape',kind:'History',model:'deck',x:17,z:37,needs:'receiver',label:'Play survey tape',locked:'Inspect recorder',title:'Project Drift • Tape 06',
+ {id:'tape',kind:'History',model:'deck',cue:'Tape 06 · “Leave the lights on the old circuit. If we lose contact, she still knows her way home.”',x:17,z:37,needs:'receiver',label:'Play survey tape',locked:'Inspect recorder',title:'Project Drift • Tape 06',
   goal:'Use the receiver at the striped recorder just southwest of the submarine’s original berth.',
   text:'[Three rising pings. A fourth answers.] “Leave the lights on the old circuit. If we lose contact, she still knows her way home.”'}
 ]
@@ -56,6 +56,14 @@ export function surveyObjects({Shape,floor,book,sound}){
     s.pole(-.22,.41,0,.018,.62,ink)
     s.ball(-.22,.72,0,.048,.048,.048,mint)
    }else for(const x of [-.125,.125])s.pole(x,.22,0,.10,.05,brass)
+  }
+  if(f.model==='deck'){
+   // Striped survey staff with a caged lantern above the reel deck.
+   s.pole(0,.74,-.18,.055,1.1,ink)
+   for(const y of [.43,.73,1.03])s.pole(0,y,-.18,.06,.13,brass)
+   s.pole(0,1.48,-.18,.14,.36,mint)
+   for(const y of [1.28,1.68])s.pole(0,y,-.18,.21,.075,brass)
+   for(const x of [-.135,.135])s.pole(x,1.48,-.18,.024,.4,ink)
   }
   const mesh=s.mesh()
   mesh.layers.set(1)

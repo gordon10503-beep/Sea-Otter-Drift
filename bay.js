@@ -1,8 +1,8 @@
-import {finds,surveyObjects} from './finds.js?v=86'
+import {finds,surveyObjects} from './finds.js?v=87'
 import {nursery,observations} from './nursery.js?v=86'
 import {recordPickup,restoreForage} from './forage.js?v=86'
-import {sites as landmarks} from './fieldNotes.js?v=85'
-import {openJournal,journalView} from './journal.js?v=86'
+import {sites as landmarks} from './fieldNotes.js?v=87'
+import {openJournal,journalView} from './journal.js?v=87'
 import {bindDepth,keyboardControls} from './controls.js?v=84'
 import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
@@ -1139,9 +1139,10 @@ $('fieldPages').onclick=e=>{
  if(!id)return
  const target=survey.objects.find(o=>o.id===id)
  const patch=forest.patches.find(o=>o.id===id)
- const point=target?.point??patch?.item?.model.position
+ const site=landmarks.find(o=>o.id===id)
+ const point=target?.point??patch?.item?.model.position??(site&&V(site.x,site.maxY??0,site.z))
  if(!point)return
- atlas.pinField(target?.title??'Kelp bed',point)
+ atlas.pinField(target?.title??site?.title??'Kelp bed',point)
  $('fieldBook').open=false
  dialog.close()
 }
@@ -1545,7 +1546,7 @@ function perform(){
  hint()
  if(action==='find'){
   const result=survey.use(targetFind,pos)
-  if(result)notice(result,2.4)
+  if(result)notice(result===targetFind.title?targetFind.cue:result,5)
   targetFind=null
   action=''
   $('do').hidden=true
@@ -1830,8 +1831,11 @@ function poseActivity(){
  })
 }
 function opportunities(){
- const discovery=fieldBook.visit(pos,time)
- if(discovery&&time>showUntil&&!sequence&&!patrol.heat&&!tram.aboard)notice('Journal · '+discovery,1.65)
+ fieldBook.visit(pos,time)
+ if(time>showUntil&&!sequence&&!patrol.heat&&!tram.aboard&&!dialog.open){
+  const line=fieldBook.cue()
+  if(line)notice(line,5)
+ }
  if(time>showUntil)$('notice').style.opacity=0
  if(time>lastWash){sound.wash(speed,time);lastWash=time+(speed>.2?.31+rand()*.21:.56)}
  nearby=null

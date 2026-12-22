@@ -23,3 +23,9 @@ Two local urchin beds grow kelp after a surface meal. Progress, carried bed and 
 Node 24 syntax checks and all 64 strict tests passed, including nine unchanged reference frames, the field sequence and 80 camera samples along the tram route. Three short software playback runs had median elapsed times of 2.657 s for 2.1 and 2.778 s for 2.2. This small sample cannot establish real GPU performance.
 
 Next milestone is device validation. Check the regular game in iOS Safari, Android Chrome and desktop WebGL using TESTING.md. Verify persistent reloads, touch and keyboard navigation, audible playback and mute, held Dive, free orbit, surface crossings, obstruction fades and frame times on the tram. The browser could not reach the local preview. Live deployment and those manual checks remain unconfirmed. Keep weather and regional expansion in design until those checks are complete.
+
+## 2.2.1 · History in view
+
+Verified the public 2.2 map opened with a collapsed journal at 0/15. Replaced brief title notices with five-second story lines, available once per session per landmark even on existing saves. Added a trackable clock lead, a striped lantern mast on the survey recorder and in-play excerpts for finds. Retained all 15 identifiers. The Great Silence concerns quieter marine recordings in a working port.
+
+65 strict tests passed including existing saves, delayed cues, departure, original reference frames and tour checks. Check the new version label, mast visibility, small screens and audio on devices after deployment. Further habitat and recording features remain planned.

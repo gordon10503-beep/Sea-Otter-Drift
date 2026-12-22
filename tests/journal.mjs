@@ -110,3 +110,17 @@ test('one meal per patch grows a bounded canopy and reload restores only that pa
  assert.equal(saved.patches[1].start,null)
  assert.equal(saved.eat('fronds',0),false)
 })
+
+test('story cues wait for a free notice, stay local and work on existing saves',()=>{
+ const book=openJournal({read:()=>({version:1,found:['pier']}),write:()=>true})
+ const p={x:-6,z:-8,y:0}
+ assert.equal(book.visit(p,1),undefined)
+ book.visit({x:100,z:100,y:0},2)
+ assert.equal(book.cue(),undefined)
+ book.visit(p,3)
+ assert.match(book.cue(),/survey boats/)
+ book.visit(p,4)
+ assert.equal(book.cue(),undefined)
+ book.visit({x:37,z:-53,y:0},5)
+ assert.match(book.cue(),/clock running/)
+})

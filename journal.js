@@ -1,5 +1,5 @@
 import {readSave,writeSave} from './saves.js?v=82'
-import {sites} from './fieldNotes.js?v=85'
+import {sites} from './fieldNotes.js?v=87'
 
 export const journalKey='otter-field-notes'
 export function openJournal({entries=sites,read=readSave,write=writeSave,render=()=>{}}={}){
@@ -7,6 +7,13 @@ export function openJournal({entries=sites,read=readSave,write=writeSave,render=
  const future=raw?.version>1
  const ids=Array.isArray(raw)?raw:raw?.version===1?raw.found:[]
  const found=new Set(Array.isArray(ids)?ids.filter(id=>typeof id==='string'):[])
+ const shown=new Set()
+ let nearby
+ function cue(){
+  if(!nearby?.cue||shown.has(nearby.id))return
+  shown.add(nearby.id)
+  return nearby.title+' · '+nearby.cue
+ }
  let next=0, saved=!future
  function refresh(){render(entries,found,saved)}
  function unlock(id){
@@ -19,13 +26,16 @@ export function openJournal({entries=sites,read=readSave,write=writeSave,render=
  function visit(p,time){
   if(time<next)return
   next=time+.15
+  nearby=undefined
   for(const e of entries){
-   if(!e.r||found.has(e.id)||p.y<e.minY||p.y>e.maxY)continue
-   if((p.x-e.x)**2+(p.z-e.z)**2<=e.r**2&&unlock(e.id))return e.title
+   if(!e.r||p.y<e.minY||p.y>e.maxY)continue
+   if((p.x-e.x)**2+(p.z-e.z)**2>e.r**2)continue
+   if(!shown.has(e.id)&&(!nearby||e.r<nearby.r))nearby=e
+   if(unlock(e.id))return e.title
   }
  }
  refresh()
- return {visit,unlock,has:id=>found.has(id)}
+ return {visit,cue,unlock,has:id=>found.has(id)}
 }
 
 // Only authored catalogue text becomes HTML. Persisted IDs never enter markup.
