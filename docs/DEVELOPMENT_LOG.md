@@ -39,3 +39,9 @@ All 66 strict playback and module tests passed, including all nine baseline fram
 ### Discovery replay
 
 Missions → Debug → Reset discoveries clears the local field slot after confirmation. The two meal beds reset, preserving carried food and unrelated cooldowns. The empty slot suppresses legacy shell import on reload. Tested cancel, reset, re-collection, future saves and storage denial. All 67 strict checks passed.
+
+## 2.3 · Living habitats
+
+The old patch reached roughly two metres on a much deeper reef. Both beds now grow to local water level over 12 seconds. Shoots, Growing and Canopy share the location display with a height in metres. Eight fish swim into each recovering patch. Float among the golden bulbs for a loose kelp wrap, a resting pose and a sixteenth journal entry. The original 15 IDs and all other saves remain intact. Missions can track the new surface spot, including from a completed 2.2 journal.
+
+Compared the original and revised field captures and reviewed additional views at the roots, in midwater and on the surface. Added two game captures to the journal and two studio presets. Node 24 syntax checks and both normal and strict suites passed all 70 tests. Coverage includes nine unchanged baseline images, both meal beds, touch and keyboard Float, Dive release, camera orbit, the 80-sample tour, reload and reset. Rendering checks used the software renderer. Physical touch, WebGL and phone performance still need device review. Project Drift recording comparisons remain planned for 2.4.

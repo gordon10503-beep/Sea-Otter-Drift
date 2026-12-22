@@ -20,14 +20,26 @@ export function tune(group,defaults,params=new URLSearchParams(location.search))
 
 const scenes={
  pier:'Ferry Cove',
+ bed:'Kelp bed · gather',
+ canopy:'Kelp bed · Float',
  rings:'Lantern Arcade',
  clock:'North Quay clock',
  patrol:'Captain chase',
  ride:'Submarine ride',
  surface:'Surface tour'
 }
-export function startScene(id,{pos,vel,courses,tram,patrol,mischief,relics,look}){
- if(id==='rings'){
+export function startScene(id,{pos,vel,courses,tram,patrol,mischief,relics,forest,look}){
+ if(id==='bed'||id==='canopy'){
+  const bed=forest.patches[0]
+  if(id==='canopy'){
+   forest.eat(bed.id,-12)
+   pos.set(bed.x,0,bed.z+.35)
+   look(0,.68)
+  }else{
+   pos.set(bed.x-.55,bed.y+1.38,bed.z+1.2)
+   look(0,.42)
+  }
+ }else if(id==='rings'){
   const {x,y,z,angle}=courses[0].rings[0]
   pos.set(x-4*Math.sin(angle),y,z-4*Math.cos(angle))
   look(angle+Math.PI,.06)

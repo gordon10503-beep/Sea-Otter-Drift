@@ -14,6 +14,8 @@ Entries marked planned are approved scope. Proposed entries need evaluation. The
 | Historical and landmark discoveries | Restore additional research machinery | Persistent switches and route safety | 3.3 proposed |
 | Ecological restoration | Observe kelp, then eat an urchin from a local patch and revisit it | Existing three taps, controlled shoot growth and a field observation | 2.1 observation implemented, 2.2 prototype implemented |
 | Ecological restoration | Free snagged nets, retrieve floating litter, observe returning fish and bioluminescent swimming | Habitat state, wildlife limits and light budget | 3.1–4.0 proposed |
+| Ecological restoration | Watch kelp rise to the surface and swim beside returning fish | First meal per bed, local height display and a shoal that veers around the swimmer | 2.3 implemented |
+| Authentic sea otter behaviours | Float among the golden bulbs to rest in a loose blade | Empty paws, calm water away from pursuit and a mature bed. Movement or Dive ends the pose | 2.3 implemented |
 | Weather-dependent interactions | Break sheltered ice, push snowballs, surf storm swells | Regional temperature, safe exit, bounded fragments and wave audio | 3.0 storms, 3.1 ice and snow proposed |
 
 Do not replace automatic scallop gifts with mandatory cracking. Defer more rides and physics chains until collision and camera tests cover them. Use natural materials, a nearby action and short feedback. No permanent task markers.

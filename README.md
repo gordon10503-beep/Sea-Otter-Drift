@@ -1,10 +1,18 @@
-# Sea Otter Drift 2.2.2 🦦
+# Sea Otter Drift 2.3 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Living habitats · 2.3
+
+1. Open **Missions → A forest returns → Track**. Dive to the glowing purple urchin. Choose **Gather bed urchin**, rise above the same rock and **Crack & eat**.
+2. Look at the location display for **Shoots → Growing → Canopy** and the height in metres. Dive beside the new stems to meet eight orange fish. The canopy reaches the water in 12 seconds of play.
+3. Rise among the golden bulbs. Tap **Float** or press **Space** and stay still for about two seconds. Your otter wraps up in kelp and closes its eyes. Swim or dive to slip free.
+
+If you finished all 15 earlier entries, track **A blanket of kelp** directly. Your beds are already grown. To watch them grow again, use the optional discovery reset below.
 
 ## Missions · 2.2.2
 
@@ -124,7 +132,7 @@ From the repository root, use Node.js 24 to start the preview.
 node tools/studio.mjs
 ```
 
-Open [Local preview](http://127.0.0.1:4173/), choose one of six scenes and adjust swimming, diving, dash, captain or tour speed. Select **Restart with settings** to try the change. Copy the address to repeat the setup. Progress resets on reload and stays separate from normal saves.
+Open [Local preview](http://127.0.0.1:4173/), choose one of eight scenes and adjust swimming, diving, dash, captain or tour speed. Select **Restart with settings** to try the change. Copy the address to repeat the setup. Progress resets on reload and stays separate from normal saves.
 
 ## Testing
 
@@ -134,7 +142,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 2.0 refactor passed 57 automated tests on this branch. Strict mode checks nine software-rendered frames against the original pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 2.3 suite includes 70 automated tests. Strict mode checks nine software-rendered frames against the original pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

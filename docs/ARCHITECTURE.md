@@ -11,6 +11,8 @@ Run `node tools/studio.mjs` and open [Local preview](http://127.0.0.1:4173/). Ex
 | Starting point | Useful for |
 | --- | --- |
 | Ferry Cove | Surface motion, new game feel and pier clearance |
+| Kelp bed · gather | Swim beside the northern urchin before the first meal |
+| Kelp bed · Float | Start above a mature northern bed and try Float |
 | Lantern Arcade | Steering from four metres before the first gate |
 | North Quay clock | Two-paw knocks, collapse and getting free |
 | Captain chase | Three-ship behaviour at 2,500 points |
@@ -74,6 +76,12 @@ fieldNotes.js defines sites and depth bands. journal.js samples the player every
 
 ### Mission presentation
 
-The journal derives four optional leads from the existing IDs. Never use trail order as a pickup gate. The map and Missions views share fieldPages, one waypoint and the pause dialog. The postcard module contains 14 compressed 320 × 160 WebP frames from the game's software renderer. It loads when the field book opens. The return visit reuses the kelp scene. Keep text and navigation usable without the pictures.
+The journal derives four optional leads from the existing IDs. Never use trail order as a pickup gate. The map and Missions views share fieldPages, one waypoint and the pause dialog. The postcard module contains 16 compressed 320 × 160 WebP frames from the game's software renderer. It loads when the field book opens. Keep text and navigation usable without the pictures.
 
 finds.js batches each persistent fixture into one mesh, created within 24 m. Portable items hide on use. Reuse the shared scallop glint path for both renderers and register each halo only once.
+
+### Living habitats · 2.3
+
+nursery.js owns growth, proximity, culling and the rest timer. kelp.js builds one stalk mesh, one floating canopy and one animated school per bed on demand. At most two beds and one belly wrap exist. Bed geometry uses the local depth and no world randomness. A school uses one vertex buffer for all eight fish. The rest pose changes no velocity, contacts or camera targets.
+
+The mission catalogue adds raft to the original field slot. The two bed IDs still restore mature kelp on load. Journal tracking pins the surface for resting and the original rock for gathering. Two more 320 × 160 in-game captures illustrate the return and rest entries. Reset hides all associated meshes for reuse.

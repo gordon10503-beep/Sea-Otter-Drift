@@ -89,7 +89,13 @@ export function fieldScenes(record,assert){
  go(food.model.position,1.12)
  record('young')
  const first=forest.patches[0].plant.scale.y
- time+=13
+ assert.match($('location').textContent,/Shoots/)
+ time+=5
+ go(food.model.position,1.12)
+ record('growing')
+ assert.match($('location').textContent,/Growing/)
+ assert.ok(!forest.patches[0].crown.visible)
+ time+=8
  go(food.model.position,1.12)
  record('grown')
  assert.ok(forest.patches[0].plant.scale.y>first)
@@ -98,6 +104,29 @@ export function fieldScenes(record,assert){
  assert.equal(stats.cracked,1)
  assert.ok(!food.model.visible)
  assert.ok($('fieldPages').innerHTML.includes('Tape 06'))
+ assert.ok(forest.patches[0].school.mesh.visible)
+ assert.match($('location').textContent,/Canopy/)
+ assert.ok(!fieldBook.has('raft'))
+ $('missions').onclick()
+ $('fieldPages').onclick({target:{closest:()=>({dataset:{field:'raft'}})}})
+ assert.match($('destination').textContent,/Float in kelp/)
+ assert.doesNotMatch($('destination').textContent,/deep/)
+ pos.set(14,0,-1.6);vel.set(0,0,0);step(8)
+ assert.match($('hint').textContent,/Float/)
+ const float=()=>{onkeydown({key:' ',preventDefault(){}});onkeyup({key:' '})}
+ const angle=orbit
+ float();step(145)
+ assert.ok(floating&&fieldBook.has('raft'))
+ assert.equal(orbit,angle)
+ record('blanket')
+ float();step(60)
+ assert.ok(!floating)
+ const finger={pointerId:3,button:0,preventDefault(){}}
+ $('up').onpointerdown(finger);$('up').onpointerup(finger);step(145)
+ assert.ok(floating&&eyes.every(eye=>eye.scale.y<.1))
+ keys.q=true;step(25)
+ assert.ok(!floating&&pos.y<-.1)
+ keys.q=false
  const south=picks.find(q=>q.bed==='shelter')
  go(south.model.position,1.12)
  assert.equal(action,'pick')
@@ -145,10 +174,10 @@ export function retryScene(assert){
  assert.equal(localStorage.getItem('otter-field-notes'),original)
  $('debug').onclick()
  $('resetNotes').onclick()
- assert.equal($('fieldCount').textContent,'0 / 15')
+ assert.equal($('fieldCount').textContent,'0 / 16')
  assert.deepEqual(JSON.parse(localStorage.getItem('otter-field-notes')).found,[])
  assert.deepEqual([stats.points,stats.naughty,gear.gifts],[points,n,gifts])
- assert.ok(forest.patches.every(b=>!b.plant?.visible&&b.start===null&&b.item.model.visible))
+ assert.ok(forest.patches.every(b=>!b.plant?.visible&&!b.crown?.visible&&!b.school?.mesh.visible&&b.start===null&&b.item.model.visible))
  const [token]=survey.objects
  survey.draw(token.point,time)
  assert.ok(token.mesh.visible)

@@ -8,7 +8,7 @@ const defaults=await import(new URL('tuning.js',root))
 const instrument=`
 import {mount} from './panel.mjs'
 mount({
-  pos,vel,courses,tram,patrol,mischief,relics,
+  pos,vel,courses,tram,patrol,mischief,relics,forest,
   look(angle,tilt){manual=true; orbit=yaw=angle; pitch=tilt; diveMode=pos.y<0}
 })
 `

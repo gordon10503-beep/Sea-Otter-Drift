@@ -45,3 +45,18 @@ test('the preview serves all linked game modules and isolates saves and tooling'
  assert.match(files['tuning.js'],/export const movementRules=tune/)
  assert.equal((await fetch(url+'/tests/support/baseline.json')).status,404)
 })
+
+test('the kelp presets start at the pickup and above its recovered canopy',async()=>{
+ const {Vector3}=await import(new URL('three.js',root))
+ const pos=new Vector3(),vel=new Vector3(1,2,3)
+ const bed={id:'fronds',x:14,y:-12,z:-2}
+ const meals=[]
+ const game={pos,vel,look(){},forest:{patches:[bed],eat:(...args)=>meals.push(args)}}
+ startScene('bed',game)
+ assert.ok(pos.distanceTo(new Vector3(bed.x,bed.y+.392,bed.z+.1))<1.94)
+ assert.equal(meals.length,0)
+ startScene('canopy',game)
+ assert.equal(pos.y,0)
+ assert.equal(vel.length(),0)
+ assert.deepEqual(meals,[['fronds',-12]])
+})

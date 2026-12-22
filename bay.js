@@ -1,8 +1,8 @@
 import {finds,surveyObjects} from './finds.js?v=88'
-import {nursery,observations} from './nursery.js?v=89'
+import {nursery,observations} from './nursery.js?v=90'
 import {recordPickup,restoreForage,resetBeds} from './forage.js?v=89'
 import {sites as landmarks} from './fieldNotes.js?v=87'
-import {openJournal,journalView,loadPictures} from './journal.js?v=89'
+import {openJournal,journalView,loadPictures} from './journal.js?v=90'
 import {bindDepth,keyboardControls} from './controls.js?v=84'
 import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
@@ -1100,7 +1100,7 @@ for(let j=0;j<12;j++){
 }
 const fieldBook=openJournal({entries:[...landmarks,...finds,...observations],render:journalView($)})
 const survey=surveyObjects({Shape,floor,book:fieldBook,sound,glow})
-const forest=nursery({Shape,floor,book:fieldBook,picks})
+const forest=nursery({Shape,floor,book:fieldBook,picks,otter,wave})
 for(const patch of forest.patches)if(patch.item)glow(patch.item.model,.46)
 let targetFind=null
 const stats=loadStats()
@@ -1199,12 +1199,15 @@ $('fieldPages').onclick=e=>{
  if(!id)return
  const target=survey.objects.find(o=>o.id===id)
  const patch=forest.patches.find(o=>o.id===id)
+ const canopy=id==='raft'&&forest.patches.filter(b=>b.start!==null)
+  .sort((a,b)=>Number(forest.mature(b,time))-Number(forest.mature(a,time))||
+   hypot(pos.x-a.x,pos.z-a.z)-hypot(pos.x-b.x,pos.z-b.z))[0]
  const site=landmarks.find(o=>o.id===id)
  const shell=id==='gift'&&picks.filter(q=>!q.type&&q.model.visible)
   .sort((a,b)=>pos.distanceToSquared(a.model.position)-pos.distanceToSquared(b.model.position))[0]
- const point=target?.point??patch?.item?.model.position??shell?.model?.position??(site&&V(site.x,site.maxY??0,site.z))
+ const point=canopy?V(canopy.x,0,canopy.z):target?.point??patch?.item?.model.position??shell?.model?.position??(site&&V(site.x,site.maxY??0,site.z))
  if(!point)return
- atlas.pinField(target?.title??site?.title??(shell?'Scallop shell':'Kelp bed'),point)
+ atlas.pinField(target?.title??site?.title??(canopy?'Float in kelp':shell?'Scallop shell':'Kelp bed'),point)
  $('fieldBook').open=false
  dialog.close()
 }
@@ -1750,7 +1753,7 @@ function tickActivity(dt){
     const growth=forest.eat(stats.bed,time)
     delete stats.bed
     stats.holding=false;stats.cracked++;score(40)
-    notice(growth?'Dinner! +40 · Revisit the kelp bed':'Cracked and eaten! +40',2.4);sound.call(true,.24,.1,.55)
+    notice(growth?'Dinner! +40 · Watch the kelp grow below':'Cracked and eaten! +40',2.4);sound.call(true,.24,.1,.55)
    }
   }
   if(t>1.55)sequence=null
@@ -1892,7 +1895,7 @@ function poseActivity(){
   }
  })
 }
-function opportunities(){
+function opportunities(bed){
  fieldBook.visit(pos,time)
  if(time>showUntil&&!sequence&&!patrol.heat&&!tram.aboard&&!dialog.open){
   const line=fieldBook.cue()
@@ -1930,7 +1933,7 @@ function opportunities(){
  if(targetFind)action='find'
  $('do').hidden=!action
  if(targetFind)setP('do',survey.label(targetFind))
- else if(action)setP('do',action==='wave'?'Wave to diver':action==='tour'?tram.aboard?'Hop off':'Ride submarine':action==='meet'?port.prompt(visitor):action==='stone'?'Test stone · '+chance():action==='board'?riding?'Jump off':attended(board)?attended(board).distracted>time?'Sneak aboard':'Steal board':'Ride powerboard':action==='pick'?'Gather urchin   +10':action==='crack'?'Crack & eat   +40':hornPaid?'Knock on ferry   +7':'Knock on ferry   +25')
+ else if(action)setP('do',action==='wave'?'Wave to diver':action==='tour'?tram.aboard?'Hop off':'Ride submarine':action==='meet'?port.prompt(visitor):action==='stone'?'Test stone · '+chance():action==='board'?riding?'Jump off':attended(board)?attended(board).distracted>time?'Sneak aboard':'Steal board':'Ride powerboard':action==='pick'?nearby.bed?'Gather bed urchin   +10':'Gather urchin   +10':action==='crack'?'Crack & eat   +40':hornPaid?'Knock on ferry   +7':'Knock on ferry   +25')
  if(action||sequence)$('hint').style.opacity=0
  else if(gear.missing){
   const depth=-replacement.position.y
@@ -1938,6 +1941,9 @@ function opportunities(){
   $('hint').style.opacity='1'
  }else if(stats.holding&&pos.y<-.1){
   setP('hint','Urchin in paw   ·   Hold Rise to surface')
+  $('hint').style.opacity='1'
+ }else if(!patrol.heat&&forest.mature(bed,time)&&pos.y>=-.1&&!floating){
+  setP('hint','Float to wrap up in kelp')
   $('hint').style.opacity='1'
  }else if(guide&&time<13){
   setP('hint','Hold Dive to find the urchin below')
@@ -2027,7 +2033,7 @@ function beginArrival(){
 }
 function wildlife(){
  survey.draw(pos,time)
- if(forest.draw(pos,time)&&time>showUntil&&!patrol.heat&&!tram.aboard)notice('Journal · Room for both')
+ if(forest.draw(pos,time)&&time>showUntil&&!patrol.heat&&!tram.aboard)notice('Fish have returned · Float above the canopy',4)
  if(progress.has('bells')){
   if(!shark)beginArrival()
   const p=shark.position,dt=min(.1,time-lastSharkTime),age=time-sharkStart
@@ -2306,7 +2312,19 @@ function update(dt,pose=true){
  $('light').style.opacity=wetness*clamp(.74-.04*cam.position.y)
  if(under)$('light').style.setProperty('--sun',(42+sin(orbit+.4)*33+sin(time*.5)*4)+'%')
  sound.setWater(!riding&&pos.y<-.16)
- opportunities()
+ const bed=forest.near(pos)
+ const canRest=floating&&roll===1&&pos.y>=-.1&&!sequence&&!stats.holding&&!riding&&!tram.aboard&&!patrol.heat
+ const tucked=forest.rest(bed,time,canRest)
+ if(tucked===1&&fieldBook.unlock('raft')&&time>showUntil)notice('Journal · A blanket of kelp',3)
+ if(tucked){
+  for(const eye of eyes)eye.scale.y*=1-.94*tucked
+  head.rotation.z+=.16*tucked
+  for(const {limb,d,back} of limbs)if(!back){
+   limb.rotation.x=mix(limb.rotation.x,1.73+.05*sin(time*2),tucked)
+   limb.rotation.y=mix(limb.rotation.y,-d*.68,tucked)
+  }
+ }
+ opportunities(bed)
  $('dial').style.transform='rotate('+(orbit+detour)+'rad)'
  companions(dt,curl,pose)
  $('depth').textContent=pos.y>-.12?'Surface':(-pos.y).toFixed(1)+' m deep'
@@ -2315,7 +2333,8 @@ function update(dt,pose=true){
  let zone=pos.x>4&&pos.x<44&&pos.z< -25&&pos.z> -65?[24,-48,22,"North Quay"]:zones.find(([a,b,d])=>near(a,b)<d)
  const garden=pos.y< -2&&gardens.find(([,x,z])=>near(x,z)<12)
  if(garden)zone=[0,0,0,garden[0]]
- $('location').textContent=zone?zone[3]:near(officeX,officeZ)<3.85?'Ticket Office':near(0,deck)<7||byDeck(pos.x,pos.z)?'Ferry Pier':near(16,1)<11?'Kelp Forest':near(-4.15,-29)<17?'Beacon Isle':near(-19,28)<19?'Pebble Beach':pos.z>19?'Blue Channel':near(-7,-13)<26?'Ferry Cove':'Open Water'
+ if(bed&&!riding&&!tram.aboard)setP('location',forest.label(bed,time))
+ else $('location').textContent=zone?zone[3]:near(officeX,officeZ)<3.85?'Ticket Office':near(0,deck)<7||byDeck(pos.x,pos.z)?'Ferry Pier':near(16,1)<11?'Kelp Forest':near(-4.15,-29)<17?'Beacon Isle':near(-19,28)<19?'Pebble Beach':pos.z>19?'Blue Channel':near(-7,-13)<26?'Ferry Cove':'Open Water'
 }
 // A sparse field of suspended plankton reveals depth as the camera moves.
 const specks=new Shape()

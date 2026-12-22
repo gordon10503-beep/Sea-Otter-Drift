@@ -53,7 +53,7 @@ export function openJournal({entries=sites,read=readSave,write=writeSave,render=
 const trails=[
  ['The lost crossing',['token','gate','quay','clock']],
  ['Project Drift',['receiver','tape','berth','lamps']],
- ['A forest returns',['fronds','return','shelter','kelp']],
+ ['A forest returns',['fronds','return','raft','shelter','kelp']],
  ['Along the shore',['pier','gift','coral']]
 ]
 const directions={
@@ -72,7 +72,7 @@ export function leads(entries,found){
   const next=steps.find(e=>!found.has(e.id)&&(!e.needs||found.has(e.needs))&&(!e.revisit||grown))
   if(!next)return []
   const progress=steps.filter(e=>found.has(e.id)).length
-  return [{name,next,target:next.revisit?grown:next,progress,total:steps.length}]
+  return [{name,next,target:next.revisit&&!next.surface?grown:next,progress,total:steps.length}]
  })
 }
 
@@ -81,14 +81,14 @@ export function leads(entries,found){
 let pictures
 export function loadPictures(panel){
  if(panel.dataset.photos)return
- pictures??=import('./postcards.js?v=88')
+ pictures??=import('./postcards.js?v=90')
  pictures.then(({default:images})=>{
   panel.dataset.photos="ready"
   for(const [id,url] of Object.entries(images))panel.style.setProperty('--photo-'+id,'url("'+url+'")')
  }).catch(()=>{pictures=null})
 }
 function photo(id){
- return '<div class="still" aria-hidden="true" style="background-image:var(--photo-'+(id==='return'?'kelp':id)+')"></div>'
+ return '<div class="still" aria-hidden="true" style="background-image:var(--photo-'+id+')"></div>'
 }
 function button(e){
  return '<button type="button" data-field="'+e.id+'" aria-label="Track '+e.title+'">Track ↗</button>'
@@ -107,7 +107,7 @@ export function journalView($){
    const all=entries.filter(e=>e.kind===kind),seen=all.filter(e=>found.has(e.id))
    return '<section><h3>'+kind+' · '+seen.length+'/'+all.length+'</h3><div class="cards">'+
     (seen.map(e=>'<article>'+photo(e.id)+'<div><strong>'+e.title+'</strong><p>'+e.text+'</p>'+
-     (e.r?button(e):'')+'</div></article>').join('')||'<p>Follow a lead to add notes here.</p>')+'</div></section>'
+     (e.r||e.surface||e.id==='fronds'||e.id==='shelter'?button(e):'')+'</div></article>').join('')||'<p>Follow a lead to add notes here.</p>')+'</div></section>'
   }).join('')
   $('fieldPages').innerHTML=(saved?'':'<p>New notes are available this session only.</p>')+
    '<div class="cards leads">'+(cards||'<p>All trails explored. Revisit your discoveries in the journal.</p>')+'</div><div class="records">'+records+'</div>'

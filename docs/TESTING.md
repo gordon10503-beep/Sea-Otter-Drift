@@ -54,3 +54,12 @@ On a phone, open Bay map → Field journal, track an object and close the map. C
 ### Missions
 
 Open Missions under the minimap or press J while swimming. Check scrolling, both tabs, close, resume and the ordinary map. Track the token, inspect the sign, collect, then reload and revisit. The sign should persist without the token or glint. Check the radio before the recorder and try the opposite order on a fresh save. Confirm that terrain occludes glints, that only one waypoint is active and that progress still appears with postcards.js unavailable. Check a narrow portrait phone and short landscape with and without a destination.
+
+### Living habitats
+
+Use the studio at [the northern rock](http://127.0.0.1:4173/?scene=bed) and [the mature canopy](http://127.0.0.1:4173/?scene=canopy). Test the regular game separately for saves.
+
+- Compare before, young, growing, grown and blanket in the field playback. Check the silhouette from the side and above. Confirm that one bed can be tall while the other is still bare.
+- Swim through the returning fish. Rise under the golden bulbs. Try Float, Space, a manual orbit, then Dive or steer away. Check that resting never holds the otter in place, steals the stone action or moves a requested camera angle.
+- Load a 15-entry journal. Track the new note to the surface. Confirm 16/16 after resting. Reset discoveries and verify both beds can grow again. Check that points and shell gifts survive.
+- On phone hardware, check height text beside the depth display, thumb reach, card scrolling, frame pacing through both schools and reflections when crossing the waterline.
