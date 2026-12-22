@@ -10,6 +10,7 @@ const ink='#082d42',paper='#fff9e7'
 const paw='<ellipse cx="-5" cy="-1.8" rx="1.8" ry="2.35"/><ellipse cx="-1.9" cy="-4.25" rx="1.8" ry="2.4"/><ellipse cx="1.9" cy="-4.25" rx="1.8" ry="2.4"/><ellipse cx="5" cy="-1.8" rx="1.8" ry="2.35"/><path d="M0 0C4 0 7 6 3.7 6.4Q0 5.4-3.7 6.4C-7 6-4 0 0 0"/>'
 const art={
  you:['You','#1999fa',paper,'<path d="M0-8 7 6 0 3-7 6Z"/>'],
+ captain:['Captain','#151922','#ff5946','<path d="M-7-1H7L4 4H-4Z M-4-2V-5H4V-2Z" fill="#ff493a"/><path d="M-4 5L0 7 4 5M-4 -7L0 -5 4 -7" fill="none" stroke="#ffdc75" stroke-width="1.45"/>'],
  backup:['Backup','#aa254b',paper,'<path d="M-7-1H7L4 4H-4Z M-4-2V-5H-1V-7H2V-5H4V-2Z"/><path d="M-6 6Q-3 4 0 6Q3 4 6 6" fill="none" stroke="white" stroke-width="1.3"/><circle cx="6" cy="-5" r="2" fill="#ffda43"/>'],
  patrol:['Patrol','#e74044',paper,'<path d="M-7-1H7L4 4H-4Z M-4-2V-5H-1V-7H2V-5H4V-2Z"/><path d="M-6 6Q-3 4 0 6Q3 4 6 6" fill="none" stroke="white" stroke-width="1.3"/>'],
  diver:['Diver','#ffb74a',ink,'<path d="M-7 -4H5V1Q3 5 0 2L-1 1-2 2Q-6 5-7 1ZM7-6V3Q6 7 0 7V5Q5 5 5 3V-6Z"/><path d="M-5-2H-2V0H-5ZM0-2H3V0H0Z" fill="#ffb74a"/>'],
@@ -94,8 +95,8 @@ function fit(x,y,r,boxes,mini){
 }
 export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  const coast=coastline(),map=$('baymap'),radar=$('chart'),dialog=document.querySelector('dialog')
- const mobile={tram:{name:'Blue Channel submarine'},backup3:{name:'Third patrol'},diver3:{name:'Third diver'},backup:{name:'Second patrol'},stone:{name:'Stone'},patrol:{name:'Patrol boat'},diver:{name:'Diver'},diver2:{name:'Second diver'}}
- for(const [id,o] of Object.entries(mobile))Object.assign(o,{kind:id==='backup3'?'backup':id==='diver3'||id==='diver2'?'diver':id,id,x:0,z:0,active:false})
+ const mobile={tram:{name:'Blue Channel submarine'},backup3:{name:'Captain'},diver3:{name:'Third diver'},backup:{name:'Second patrol'},stone:{name:'Stone'},patrol:{name:'Patrol boat'},diver:{name:'Diver'},diver2:{name:'Second diver'}}
+ for(const [id,o] of Object.entries(mobile))Object.assign(o,{kind:id==='backup3'?'captain':id==='diver3'||id==='diver2'?'diver':id,id,x:0,z:0,active:false})
  const fleet=moorings.map((spot,i)=>mobile['board'+i]={id:'board'+i,kind:'board',name:spot.name+' board',x:spot.x,z:spot.z,active:true})
  const crew=family.map((o,i)=>({id:'crew'+i,body:o.body,active:true}))
  const buoys=bells.map(([x,z],i)=>({x,z,kind:'bell',id:'bell'+i,name:'Bell buoy '+(i+1)}))
@@ -213,8 +214,8 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
    if(count>=3&&o!==track&&!Object.values(mobile).includes(o))continue
    if(count>=3&&o.kind==='board'&&o!==track)continue
    const pin=o===track,kind=pin&&o.kind==='place'?'goal':o.kind
-   const d=range(o),r=pin?10:kind==='patrol'||kind==='backup'||kind==='diver'?10:kind==='board'||kind==='bell'?8.6:7.65
-   if(d>13.6&&!pin&&kind!=='patrol'&&kind!=='backup'&&kind!=='diver'&&kind!=='stone')continue
+   const d=range(o),r=pin?10:kind==='patrol'||kind==='backup'||kind==='captain'||kind==='diver'?10:kind==='board'||kind==='bell'?8.6:7.65
+   if(d>13.6&&!pin&&kind!=='patrol'&&kind!=='backup'&&kind!=='captain'&&kind!=='diver'&&kind!=='stone')continue
    const k=min(s,(64-r)/max(.001,d)),x=68+(o.x-pos.x)*k,y=68+(o.z-pos.z)*k
    let slot
    if(kind==='patrol'){

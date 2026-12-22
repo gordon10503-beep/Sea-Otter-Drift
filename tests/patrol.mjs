@@ -264,3 +264,23 @@ test('third cutter sails from its mooring only at 2500 and carries a diver',()=>
  p.y=-4;tick(.9)
  assert.ok(patrol.swimmers[2].root.visible)
 })
+test('captain accelerates from astern and closes the opposite lane without crossing the swimmer',()=>{
+ const {p,patrol,tick,alert}=fixture(()=>2500)
+ p.set(0,0,15);alert()
+ const cap=patrol.reserve.boat.position
+ const allies=[patrol.boat.position,patrol.escort.boat.position]
+ let top=0,closed=false
+ for(let i=0;i<480&&patrol.heat;i++){
+  const start=cap.clone()
+  p.x-=3/60;tick(1/60)
+  top=Math.max(top,cap.distanceTo(start)*60)
+  assert.ok(cap.distanceTo(p)>2)
+  for(const mate of allies){
+   assert.ok(cap.distanceTo(mate)>=2.64)
+   if(mate.distanceTo(p)<5.6&&cap.distanceTo(p)<5.6&&
+      cap.clone().sub(p).normalize().dot(mate.clone().sub(p).normalize())<-.5)closed=true
+  }
+ }
+ assert.ok(top>16&&top<=21.001)
+ assert.ok(closed)
+})
