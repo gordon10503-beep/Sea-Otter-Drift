@@ -1,3 +1,37 @@
+// East, north, west and south passages, then home through Blue Channel.
+// Heights are hull centres. At -.98 the boarding deck clears the waves.
+const stops=[
+ [19,-10.5,34],[33,-5,32],[51,-4,31],[73,-6,30],
+ [80,-.98,12],[82,-.98,0],[86,-5,-17],[76,-8,-39],
+ [56,-7,-60],[37,-.98,-70],[16,-.98,-81],[0,-.98,-88],
+ [-21,-8,-78],[-43,-8,-59],[-71,-.98,-44],[-82,-.98,-21],
+ [-85,-4,0],[-77,-9,19],[-57,-8,34],[-34,-4,42],
+ [-22,-.98,67],[0,-.98,80],[10,-6,76],[5,-8,55],
+ [7,-7,42],[11,-9,36]
+]
+function itinerary(V){
+ const points=[],n=stops.length
+ let length=0
+ for(let j=0;j<=n*48;j++){
+  const i=Math.floor(j/48),u=j/48-i
+  const [a,b,c,d]=[-1,0,1,2].map(k=>stops[(i+n+k)%n])
+  const p=V(...b.map((v,k)=>k===1?v+(c[k]-v)*u*u*(3-2*u):
+   v+.5*u*(c[k]-a[k]+u*(2*a[k]-5*v+4*c[k]-d[k]+u*(3*(v-c[k])+d[k]-a[k])))))
+  if(j)length+=p.distanceTo(points[j-1].p)
+  points.push({p,length})
+ }
+ function sample(m){
+  let lo=0,hi=points.length-1
+  while(hi-lo>1){
+   const mid=(lo+hi)>>1
+   if(points[mid].length<m)lo=mid
+   else hi=mid
+  }
+  const a=points[lo],b=points[hi]
+  return a.p.clone().lerp(b.p,(m-a.length)/(b.length-a.length))
+ }
+ return {length,sample}
+}
 // Blue Channel sightseeing service. One continuous loop with a slow boarding stop.
 export function seaTram({Shape,group,scene,coast,floor,marker,V,courses}){
  const {sin,cos,atan2,max,min,PI}=Math
@@ -65,24 +99,26 @@ export function seaTram({Shape,group,scene,coast,floor,marker,V,courses}){
  coast.attach(body,hull,'wreck')
  const icon=marker('tram')
  const smooth=u=>{u=max(0,min(1,u));return u*u*(3-2*u)}
+ // Former ellipse averaged 1.24 m/s while underway.
+ const route=itinerary(V),speed=1.24*1.18,travel=route.length/speed
  let age=0
- const service={body,lamp,stages,seat:V(),active:false,aboard:false,tick,get age(){return age},seek(t){age=t;tick(0)}}
+ const service={travel,body,lamp,stages,seat:V(),active:false,aboard:false,tick,get age(){return age},seek(t){age=t;tick(0)}}
  function tick(dt){
   const active=service.active=courses.every(c=>c.done)
   if(active){
    age+=dt
-   const phase=max(0,age-7)%52
-   const a=min(1,phase/46)*2*PI
-   const x=19+5.6*sin(a),z=22+12*cos(a)
-   const h=max(floor(x,z)+3.7,-7-3.5*cos(a))
-   const f=smooth((age-2.15)/3.65)
-   p.set(x,berth.y+(h-berth.y)*f,z)
-   body.rotation.y=atan2(-5.6*cos(a),12*sin(a))
+   const phase=max(0,age-7)%(travel+6)
+   const m=min(route.length,phase*speed)
+   const at=route.sample(m)
+   const ahead=route.sample((m+1)%route.length)
+   const behind=route.sample((m+route.length-1)%route.length)
+   p.copy(berth).lerp(at,smooth((age-2.15)/3.65))
+   body.rotation.y=atan2(behind.x-ahead.x,behind.z-ahead.z)
    prop.rotation.z+=dt*6*smooth((age-1.62)/1.1)
   }
   stages.forEach((m,i)=>{m.visible=active&&age>=[.54,1.05,1.31,1.57,2.06][i]})
   service.seat.copy(p);service.seat.y+=1.17*scale
-  icon(p.x,p.z,active)
+  icon(p.x,p.z,active,p.y)
  }
  tick(0)
  return service

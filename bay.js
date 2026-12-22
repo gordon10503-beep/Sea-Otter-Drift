@@ -1,6 +1,6 @@
 import {northQuay} from './skyline.js?v=78'
 import {plush} from './shoal.js?v=71'
-import {seaTram} from './tram.js?v=62'
+import {seaTram} from './tram.js?v=79'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=58'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=76'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=64'
@@ -1829,6 +1829,46 @@ const atlas=makeChart({$,pos,picks,family,notice,callRadius,moorings})
 const mapMarker=atlas.marker
 const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker,onCaught:confiscate,points:()=>stats.naughty,pursuitRate:p=>(1-slowBonus*.01)*(hajNearby(p,12)?.9:1)})
 const tram=seaTram({Shape,group,scene,coast,floor,marker:mapMarker,V,courses})
+// Ride off the aft lantern's centreline. Keep manual look and zoom available.
+function tourView(target,dt){
+ const surface=ease((pos.y+1.7)/1.6)
+ if(!manual){
+  const turn=yaw+1.06-orbit
+  orbit+=atan2(sin(turn),cos(turn))*(1-exp(-dt*3))
+  pitch=mix(pitch,.29-.16*surface,1-exp(-dt*4))
+ }
+ const want=clamp(autoFrame?5.4:zoom,2,10)
+ const ceiling=Math.asin(clamp((-target.y-.2)/want,0,1))+.13*ease((pos.y+.24)/.48)
+ const angle=manual?clamp(pitch,-.18,1.38):min(pitch,ceiling)
+ const probe=V()
+ function reach(delta){
+  const dir=V(sin(orbit+delta)*cos(angle),sin(angle),cos(orbit+delta)*cos(angle))
+  for(let r=.23;r<want+.19;r+=.19){
+   probe.copy(target).addScaledVector(dir,min(want,r))
+   const pad=min(.4,.12+.054*r)
+   if(probe.y<floor(probe.x,probe.z)+pad||coast.nearest(probe,pad)||ferryContact(probe,pad)||patrol.touch(probe,pad)||
+      shark&&shark.position.distanceToSquared(probe)<1.25||
+      r>1&&family.some(o=>o.root.visible&&o.body.distanceToSquared(probe)<.53))
+    return max(.12,r-pad)
+  }
+  return want
+ }
+ const direct=reach(0)
+ let goal=0,best=direct
+ if(direct<want*.82){
+  const sign=detour<0?-1:1
+  for(const shift of [.44,-.44,.88,-.88,1.36,-1.36,2,-2,PI]){
+   const length=reach(sign*shift)
+   if(length>best+.15){best=length;goal=sign*shift}
+   if(best>=want*.96)break
+  }
+ }
+ detour+=clamp(goal-detour,-dt*3,dt*3)
+ let safe=detour?reach(detour):direct
+ if(safe<1.25&&best>2){detour=goal;safe=best}
+ arm=arm?min(safe,mix(arm,safe,1-exp(-dt*4))):safe
+ cam.position.setFromSphericalCoords(arm,PI/2-angle,orbit+detour).add(target)
+}
 function exitTour(){
  tram.aboard=false
  vel.set(0,0,0)
@@ -2220,7 +2260,7 @@ function perform(){
  hint()
  if(action==='tour'){
   if(tram.aboard)exitTour()
-  else {tram.aboard=true;floating=false;stopSprint();notice('Sightseeing · F to hop off')}
+  else {tram.aboard=true;drag.reset();manual=false;detour=0;showPose=0;floating=false;stopSprint();notice('Sightseeing · F to hop off')}
   return
  }
  if(action==='wave'){
@@ -2834,7 +2874,7 @@ function update(dt,pose=true){
   sound.tap('tire',2);notice('BZZZT! Try swimming below 4 m.',1.6)
   surf.impulse(pos,V(0,2,0),time,true)
  }
- resolve(pos,riding?1.04:.84)
+ if(!tram.aboard)resolve(pos,riding?1.04:.84)
  if(pos.y==0&&vel.y>0||vel.y<0&&pos.y<=floor(pos.x,pos.z)+.4601)vel.y=0
  if(tram.aboard){
   if(gear.missing||dashing||input.lengthSq()>.01)exitTour()
@@ -2851,7 +2891,7 @@ function update(dt,pose=true){
   yaw+=steer*(1-exp(-dt*(6+kick*16)))
  }
  bank=mix(bank,clamp(steer,-1,1)*clamp(speed),1-exp(-dt*8))
- let bob=wave(pos.x,pos.z)*.84*clamp(1+pos.y*2)
+ let bob=tram.aboard?0:wave(pos.x,pos.z)*.84*clamp(1+pos.y*2)
  otter.position.copy(pos);otter.position.y+=bob+.001+.007*sin(time*2)
  const drive=clamp(vel.length()*.24),swim=riding||sequence?0:(1-curl)
  beat+=dt*(2.48+drive*6.3+kick*3.2)
@@ -2862,7 +2902,7 @@ function update(dt,pose=true){
  const hind=effort*(sin(beat-.4)*.73+.27*sin(2*beat-.7))
  const heel=effort*(.34*cos(beat-.9)+.13*sin(2*beat))
  const dx=.37*sin(yaw),dz=.37*cos(yaw)
- const slope=(wave(pos.x-dx,pos.z-dz)-wave(pos.x+dx,pos.z+dz))*clamp(1+pos.y*3)
+ const slope=tram.aboard?0:(wave(pos.x-dx,pos.z-dz)-wave(pos.x+dx,pos.z+dz))*clamp(1+pos.y*3)
  otter.position.y+=curl*.033
  for(let eye of eyes)eye.scale.y=clamp(abs(time%4.77-3.2)*10,.065,1)*(1-.38*kick)
  const divePitch=clamp(vel.y*.245,-1.22,1.22)*clamp((pos.y-floor(pos.x,pos.z)-.46)*1.8)
@@ -2920,6 +2960,8 @@ function update(dt,pose=true){
  tail.rotation.y=(.089+.119*effort)*sin(beat-.85)-.42*bank*swim
  // Keep the lens on the same side of the surface as the swimmer.
  let target=pos.clone();target.y+=(riding?.34:.206)+bob*.4-.18*clamp(-pos.y/2)
+ if(tram.aboard)tourView(target,dt)
+ else{
  let bias=!manual?.21*clamp(-pos.y/2.2)+min(.156,(frameScale-1)*.18):0
  if(!manual&&pos.y>-.42&&byDeck(pos.x,pos.z))bias=min(bias,.15-pitch)
  tiltBias=mix(tiltBias,bias,1-exp(-dt*9))
@@ -3009,6 +3051,7 @@ function update(dt,pose=true){
  cam.position.y-=q*max(0,cam.position.y-ceiling)
  }
  if(contact(cam.position,.072))cam.position.copy(target).addScaledVector(offset,dist)
+ }
  // A small, damped change in field of view keeps the user's zoom and orbit intact.
  const widen=!prefs.fx||reduceMotion?.matches?0:kick*4.7+clamp(speed-1)*.87
  lensKick=mix(lensKick,widen,1-exp(-dt*(widen>lensKick?24:6)))

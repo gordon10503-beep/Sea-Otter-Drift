@@ -22,7 +22,20 @@ test('lantern starts only after all trails, then windows, lights and lift',()=>{
  service.tick(.6);assert.equal(lights(),5);assert.equal(p.y,bed)
  service.tick(4.88);assert.ok(p.y>bed)
  const start=p.clone()
- service.tick(23);assert.ok(p.z<start.z-20)
- service.tick(29);assert.ok(p.distanceTo(start)<1e-6)
+ let distance=0,visits=0,above=false
+ const passages=[[0,-96],[93,-1],[1,94],[-94,1]]
+ for(let j=1;j<=2000;j++){
+  const prev=p.clone()
+  service.seek(7+j*service.travel/2000)
+  distance+=prev.distanceTo(p)
+  assert.ok(prev.distanceTo(p)<.31)
+  if(!above&&service.seat.y>0)visits++
+  above=service.seat.y>0
+  for(const q of passages)if(Math.hypot(p.x-q[0],p.z-q[1])<19)q[2]=true
+ }
+ assert.ok(passages.every(q=>q[2]))
+ assert.equal(visits,4)
+ assert.ok(Math.abs(distance/service.travel-1.24*1.18)<.002)
+ service.tick(6);assert.ok(p.distanceTo(start)<1e-6)
  assert.ok(service.seat.y>p.y+1.5)
 })
