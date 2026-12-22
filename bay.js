@@ -1,9 +1,9 @@
 import {seaTram} from './tram.js?v=56'
-import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=57'
+import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=58'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=53'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=36'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=57'
+import {makeChart} from './chart.js?v=58'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
 import * as sound from './sound.js'
 import * as T from './three.js'
@@ -12,7 +12,7 @@ const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2
 import {outerBay,bells,zones} from './islands.js?v=23'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=56'
 import {waterfront,moorings} from './waterfront.js?v=56'
-import {harbor,surfboard} from './harbor.js?v=56'
+import {harbor,surfboard} from './harbor.js?v=58'
 import {oldHarbour,knockGoal} from './secrets.js?v=55'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js?v=54'
@@ -1883,7 +1883,7 @@ function pursuitHUD(){
  }
 }
 const boards=moorings.map((spot,id)=>surfboard({Shape,group,scene,marker:mapMarker,spot,id}))
-let board=boards[0],visitor=null
+let board=boards[0],visitor=null,diverFriend=null
 function attended(craft){
  const owner=port.owners[craft.id]
  return owner&&!owner.theft&&owner.body.position.distanceTo(craft.root.position)<4.2?owner:null
@@ -2160,6 +2160,17 @@ function perform(){
   else {tram.aboard=true;floating=false;stopSprint();notice('Sightseeing · F to hop off')}
   return
  }
+ if(action==='wave'){
+  if(!diverFriend||!diverFriend.u.line(pos)||pos.distanceTo(diverFriend.u.root.position)>3.3)return
+  diverFriend.waveAt=time
+  sound.call(false,0,0,.52);sound.bubble(.28)
+  if(!diverFriend.met&&gear.gifts<3){
+   gear.gifts++;saveGear();sound.collect()
+   notice('The diver waves back · +1 shell gift')
+  }else notice('The diver waves back!')
+  diverFriend.met=true
+  return
+ }
  if(action==='meet')meet(visitor)
  else if(action==='stone')tryStone()
  else if(gear.missing&&action!=='pick'&&action!=='board')return
@@ -2417,10 +2428,12 @@ function opportunities(){
   spark.quaternion.copy(cam.quaternion)
  }
  visitor=riding?null:port.nearby(pos,time)
- action=sequence?'':tram.aboard||tram.active&&!riding&&pos.distanceTo(tram.seat)<2.25?'tour':inReach()?'stone':selectBoard()?'board':nearby?'pick':
+ diverFriend=pos.y<-.55&&patrol.visitors.find(v=>v.u.root.visible&&
+  time-(v.waveAt??-10)>2.6&&pos.distanceToSquared(v.u.root.position)<9&&v.u.line(pos))
+ action=sequence?'':tram.aboard||tram.active&&!riding&&pos.distanceTo(tram.seat)<2.25?'tour':inReach()?'stone':selectBoard()?'board':nearby?'pick':diverFriend?'wave':
   !gear.missing&&stats.holding&&pos.y>=-.1?'crack':visitor?'meet':!gear.missing&&hull?'hull':''
  $('do').hidden=!action
- if(action)setP('do',action==='tour'?tram.aboard?'Hop off':'Ride submarine':action==='meet'?port.prompt(visitor):action==='stone'?'Test stone · '+chance():action==='board'?riding?'Jump off':attended(board)?attended(board).distracted>time?'Sneak aboard':'Steal board':'Ride powerboard':action==='pick'?'Gather urchin   +10':action==='crack'?'Crack urchin   +40':hornPaid?'Knock on ferry   +7':'Knock on ferry   +25')
+ if(action)setP('do',action==='wave'?'Wave to diver':action==='tour'?tram.aboard?'Hop off':'Ride submarine':action==='meet'?port.prompt(visitor):action==='stone'?'Test stone · '+chance():action==='board'?riding?'Jump off':attended(board)?attended(board).distracted>time?'Sneak aboard':'Steal board':'Ride powerboard':action==='pick'?'Gather urchin   +10':action==='crack'?'Crack urchin   +40':hornPaid?'Knock on ferry   +7':'Knock on ferry   +25')
  if(action||sequence)$('hint').style.opacity=0
  else if(gear.missing){
   const depth=-replacement.position.y
@@ -2487,11 +2500,12 @@ const diveLife=makeDepths({Shape,beam,coast,floor,tint,T,award(name,n,j,final){
  const course=courses.find(c=>c.name===name)
  const moving=hypot(vel.x,vel.z)>.18
  const next=gateExit(course.rings,j,moving?vel.x:-sin(yaw),moving?vel.z:-cos(yaw))
- if(!sequence&&!gear.missing){
+ if(!sequence&&!tram.aboard&&!gear.missing){
   dashVelocity.set(next.x-pos.x,next.y-pos.y,next.z-pos.z).setLength(11.8)
   dashAt=time;sprinting=true;neutralTime=0
   surf.impulse(pos,dashVelocity,time,false);sound.dash()
  }
+ if(!n)return
  if(final){gear.gifts=3;saveGear();score(300);tram.tick(0);atlas.follow('tram')}
 
  score(n===4?85:5);sound.collect()

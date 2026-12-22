@@ -165,5 +165,10 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
   const width=along>.39?.176:.283,gap=q.distanceTo(near)-width
   if(gap<r)return {point:near.lerp(q,min(.998,width/(width+gap||1))),kind:'patrol',range:gap}
  }
- return {root,deploy,swim,leave,line,touch,lens,aim,mouth,get stuck(){return stuck},get entering(){return descent>0&&root.visible}}
+ function wave(age){
+  const lift=min(1,age*4,max(0,2.4-age)*3)
+  arms[1].rotation.z=lift*(2.24+.4*sin(age*12))
+  arms[1].rotation.x+=lift*.54
+ }
+ return {root,wave,deploy,swim,leave,line,touch,lens,aim,mouth,get stuck(){return stuck},get entering(){return descent>0&&root.visible}}
 }

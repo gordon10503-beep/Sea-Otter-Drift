@@ -1,5 +1,5 @@
 import {LIMIT} from './world.js'
-import {rescueSwimmer} from './rescue.js?v=56'
+import {rescueSwimmer} from './rescue.js?v=58'
 import {Vector3} from './three.js'
 const V=(...v)=>new Vector3(...v)
 const {sin,cos,PI,atan2,min,max,abs,hypot}=Math
@@ -241,7 +241,10 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
    if(!u.root.visible)return
    const a=.23*t+i
    const q=V(x+3.5*sin(a),y+.7*cos(a*2),z+2.7*cos(a))
-   u.swim(dt,t,q,0,true,.28,p)
+   const elapsed=t-(visitors[i].waveAt??-10)
+   const waving=elapsed<2.4
+   u.swim(dt,t,waving?p:q,0,true,waving?0:.28,p)
+   u.wave(waving?elapsed:0)
   })
  }
  const homes=[boat,backup,third],idle={visible:false}

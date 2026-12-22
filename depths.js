@@ -227,10 +227,14 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
    touch(null,t)
    gates.forEach((m,j)=>{
     const d=p.distanceTo(m.position)
-    if(d<1.31){
+    // Award progress only once per lap, but fire the jet on every entry.
+    if(d>1.82)m.userData.inside=false
+    if(d<1.31&&!m.userData.inside){
+     m.userData.inside=true
+     m.userData.until=t+1
      const n=touch(j,t)
-     if(n){
-      m.userData.until=t+1
+     if(!n)award(name,0,j,false)
+     else{
       m.userData.used=true
       if(n===4)for(const gate of gates)gate.userData.reset=t+45
       const course=courses.find(c=>c.name===name)
