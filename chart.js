@@ -13,6 +13,7 @@ const art={
  backup:['Backup','#aa254b',paper,'<path d="M-7-1H7L4 4H-4Z M-4-2V-5H-1V-7H2V-5H4V-2Z"/><path d="M-6 6Q-3 4 0 6Q3 4 6 6" fill="none" stroke="white" stroke-width="1.3"/><circle cx="6" cy="-5" r="2" fill="#ffda43"/>'],
  patrol:['Patrol','#e74044',paper,'<path d="M-7-1H7L4 4H-4Z M-4-2V-5H-1V-7H2V-5H4V-2Z"/><path d="M-6 6Q-3 4 0 6Q3 4 6 6" fill="none" stroke="white" stroke-width="1.3"/>'],
  diver:['Diver','#ffb74a',ink,'<path d="M-7 -4H5V1Q3 5 0 2L-1 1-2 2Q-6 5-7 1ZM7-6V3Q6 7 0 7V5Q5 5 5 3V-6Z"/><path d="M-5-2H-2V0H-5ZM0-2H3V0H0Z" fill="#ffb74a"/>'],
+ tram:['Submarine','#49d9d3',ink,'<rect x="-7" y="-2" width="14" height="7" rx="3.5"/><path d="M-2-1V-4H0V-7H4V-5H2V-1Z"/><path d="M-4 1.5H4" stroke="#ffdf70" stroke-width="2" stroke-linecap="round" stroke-dasharray=".2 3.7"/>'],
  board:['Powerboard','#ff7b38',ink,'<path d="M-1 7Q-7-3 0-8Q7-3 1 7Z" transform="rotate(38)" stroke="#fff5dc" stroke-width="1.15"/><path d="M-2 1 3-4-1 2Z" fill="white"/>'],
  follow:['Following','#ffe269',ink,paw],
  local:['Roaming','#76eabe',ink,paw],
@@ -31,6 +32,7 @@ const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
 const stroke=(d,c,w)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'
 const line=(x,z,u,v,c,w)=>stroke('M'+fmt(x)+' '+fmt(z)+'L'+fmt(u)+' '+fmt(v),c,w)
 const places=[
+ ['North Quay',22,-26,19,-47],
  // Label offsets keep the dense ferry district legible at whole-bay scale.
  ['Beacon Isle',-4,-21,-13,-39],['Ferry Pier',-6,-5,-24,-9],
  ['Fish Market',11,-11,3,-20],['Rescue Station',31,-11,24,-32],
@@ -57,6 +59,7 @@ function coastline(){
   }
   content+='<g transform="translate('+a+' '+b+')"><path d="'+d+'Z" fill="#ddc78a" stroke="#55bec0" stroke-opacity=".5" stroke-width="2.4"/><path d="'+d+'Z" fill="#7baa76" stroke="#f7d899" stroke-width=".91"/><path transform="scale(.66)" d="'+d+'Z" fill="#528d70"/></g>'
  }
+ content+='<path fill="#c5b399" d="M5 -48h38v14H5Z M7 -34h6v6.5H7Z M19 -34h6v6.5H19Z M34 -34h6v6.5H34Z"/>'
  // The arch leaves a continuous channel between its stone supports.
  for(const side of [-1,1])content+=dot(54+4.78*side,-23,2.1,'#edba82')
  content+=stroke('M49 -23H59','#d5a568',.73)
@@ -87,7 +90,7 @@ function fit(x,y,r,boxes,mini){
 export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  const coast=coastline(),map=$('baymap'),radar=$('chart'),dialog=document.querySelector('dialog')
  const mobile={tram:{name:'Blue Channel submarine'},backup3:{name:'Third patrol'},diver3:{name:'Third diver'},backup:{name:'Second patrol'},stone:{name:'Stone'},patrol:{name:'Patrol boat'},diver:{name:'Diver'},diver2:{name:'Second diver'}}
- for(const [id,o] of Object.entries(mobile))Object.assign(o,{kind:id==='tram'?'board':id==='backup3'?'backup':id==='diver3'||id==='diver2'?'diver':id,id,x:0,z:0,active:false})
+ for(const [id,o] of Object.entries(mobile))Object.assign(o,{kind:id==='backup3'?'backup':id==='diver3'||id==='diver2'?'diver':id,id,x:0,z:0,active:false})
  const fleet=moorings.map((spot,i)=>mobile['board'+i]={id:'board'+i,kind:'board',name:spot.name+' board',x:spot.x,z:spot.z,active:true})
  const crew=family.map((o,i)=>({id:'crew'+i,body:o.body,active:true}))
  const buoys=bells.map(([x,z],i)=>({x,z,kind:'bell',id:'bell'+i,name:'Bell buoy '+(i+1)}))
@@ -107,8 +110,13 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  // Keep live positions separate from the paused, zoomable chart.
  function marker(id){
   const o=mobile[id]
-  return (x,z,active)=>{
+  return (x,z,active,depth)=>{
    o.x=x;o.z=z;o.active=active
+   if(id==='tram'){
+    // The berth is a destination even when the ride is offline.
+    o.active=true;o.y=depth
+    o.name=active?'Submarine · Online':'Submarine · Dormant'
+   }
   }
  }
  function animals(){
@@ -180,7 +188,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   last=time;view=-orbit*180/PI;animals()
   if(track){
    if(track.active===false||track.item?.until)track=null
-   else if(track.kind!=='stone'&&(!track.y||abs(track.y-pos.y)<1.4)&&range(track)<(track.kind==='place'?2.9:.93)){
+   else if(track!==mobile.tram&&track.kind!=='stone'&&(!track.y||abs(track.y-pos.y)<1.4)&&range(track)<(track.kind==='place'?2.9:.93)){
     notice('Reached '+track.name,1.5);track=null
    }
    label()
@@ -241,7 +249,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   const inside=(x,y)=>x>0&&y>0&&x<400&&y<400
   if(inside(px,py))boxes.push([px,py,12,12])
   const targetsHere=mode==='trails'?[]:targets(false)
-  if(mobile.tram.active)targetsHere.push(mobile.tram)
+  if(mobile.tram.active)targetsHere.unshift(mobile.tram)
   const mark=o=>{
    const x=dx(o.x),y=dy(o.z)
    if(!inside(x,y))return
@@ -258,7 +266,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   // Give each outer label space in its own compass quadrant first.
   const labelsInOrder=step?places:[...places.slice(-passages.length),...places.slice(0,-passages.length)]
   if(mode==='trails'){
-   if(mobile.tram.active)labels+=group('tram','<text x="'+dx(mobile.tram.x)+'" y="'+(dy(mobile.tram.z)+23)+'" font-size="11" stroke="#072636" stroke-width="3" fill="#ffd95c" paint-order="stroke">Submarine</text>')
+   if(mobile.tram.active)labels+=group('tram','<text x="'+dx(mobile.tram.x)+'" y="'+(dy(mobile.tram.z)+23)+'" font-size="11" stroke="#072636" stroke-width="3" fill="#ffd95c" paint-order="stroke">'+mobile.tram.name+'</text>')
    for(const c of courses){
     const a=c.rings[0],b=c.rings[3],x=dx(a.x),y=dy(a.z)
     for(let j=1;j<c.rings.length;j++)links+=line(dx(c.rings[j-1].x),dy(c.rings[j-1].z),dx(c.rings[j].x),dy(c.rings[j].z),'#8ac6ce',2)

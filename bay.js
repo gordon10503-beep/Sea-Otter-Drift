@@ -1,10 +1,11 @@
+import {northQuay} from './skyline.js'
 import {plush} from './shoal.js'
 import {seaTram} from './tram.js?v=62'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=58'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=53'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=64'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=62'
+import {makeChart} from './chart.js?v=65'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
 import * as sound from './sound.js?v=63'
 import * as T from './three.js'
@@ -613,6 +614,7 @@ function streamBed(p){
   batch++
  }
 }
+const city=northQuay({Shape,coast,beam,T})
 const outer=outerBay({footing,trestle,Shape,coast,floor,tint,nature,beam,hoop,T,seabed})
 const relics=oldHarbour({footing,Shape,coast,beam,hoop,floor,V,button:$('salvage')})
 const port=waterfront({floor,footing,relics,splash:(x,z)=>{
@@ -2584,6 +2586,7 @@ function wildlife(){
  diveLife(pos,time,under,cam.position)
  nature.detail(cam.position)
  outer.spin(time)
+ city(time)
  port.update(time,pos,callTime)
  for(const owner of port.owners){
   if(!owner?.theft||!owner.leap||owner.splashed||time-owner.leap<.63)continue
@@ -2908,7 +2911,7 @@ function update(dt,pose=true){
  $('depth').textContent=pos.y>-.12?'Surface':(-pos.y).toFixed(1)+' m deep'
  hearts()
  let near=(a,b)=>hypot(pos.x-a,pos.z-b)
- let zone=zones.find(([a,b,d])=>near(a,b)<d)
+ let zone=pos.x>4&&pos.x<44&&pos.z< -25&&pos.z> -52?[24,-32,22,"North Quay"]:zones.find(([a,b,d])=>near(a,b)<d)
  const garden=pos.y< -2&&gardens.find(([,x,z])=>near(x,z)<12)
  if(garden)zone=[0,0,0,garden[0]]
  $('location').textContent=zone?zone[3]:near(officeX,officeZ)<3.85?'Ticket Office':near(0,deck)<7||byDeck(pos.x,pos.z)?'Ferry Pier':near(16,1)<11?'Kelp Forest':near(-4.15,-29)<17?'Beacon Isle':near(-19,28)<19?'Pebble Beach':pos.z>19?'Blue Channel':near(-7,-13)<26?'Ferry Cove':'Open Water'
