@@ -1,7 +1,8 @@
+import {plush} from './shoal.js'
 import {seaTram} from './tram.js?v=62'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=58'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=53'
-import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=36'
+import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=64'
 import {LIMIT} from './world.js'
 import {makeChart} from './chart.js?v=62'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
@@ -1540,7 +1541,7 @@ function familyGoal(o,i,curl){
    const dx=p.x-other.body.x,dz=p.z-other.body.z
    const r2=dx*dx+dz*dz+(p.y-other.body.y)**2
    if(r2>=1.21||r2<.00001)continue
-   const f=.46*(1.1/sqrt(r2)-1)
+   const f=(1-curl)*.46*(1.1/sqrt(r2)-1)
    dest.x+=f*dx;dest.z+=f*dz
   }
  }
@@ -1624,6 +1625,10 @@ function companions(dt,curl,pose){
   let heading=atan2(-delta.x,-delta.z)
   let relax=atan2(p.x-pos.x,p.z-pos.z)+.39*sin(sway)
   heading+=atan2(sin(relax-heading),cos(relax-heading))*stance
+  if(follows&&len<1.25){
+   const turn=travel+.117*sin(sway)-heading
+   heading+=atan2(sin(turn),cos(turn))*curl
+  }
   if(job&&len<.68)heading=job.heading
   if(!watching)o.angle+=atan2(sin(heading-o.angle),cos(heading-o.angle))*(1-exp(-dt*(job?8:3)))
   let advance=min(len*(1-exp(-dt*(3.7+.29*(i%4)))),dt*(follows?min(11,7.2+max(0,len-2)*.63):2.25))
@@ -2281,7 +2286,8 @@ function answer(q,job=null){
   patrol.alert(kind==='patrol'?2:1,pos,time,orbit)
   if(kind==='hull')score()
  }else if(bonus)score(bonus)
- if(first)notice(voices[kind][2]+'  +'+bonus+(naughty?'':' collection'),1.76)
+ if(first&&kind==='bell'&&progress.has('bells'))notice('Five bells! A plush shark heard you.',4)
+ else if(first)notice(voices[kind][2]+'  +'+bonus+(naughty?'':' collection'),1.76)
  else if(n===2)notice(kind==='rock'?'Yep. Still a rock.':kind==='otter'?'You started a squeak choir.':'A very small percussionist.',1.5)
  if(kind==='otter'&&n%3===2)family.filter(o=>o.body.distanceTo(pos)<=callRadius).forEach((o,i)=>{
   o.patAt=time+.43+i*.14
@@ -2555,7 +2561,26 @@ const diveLife=makeDepths({Shape,beam,coast,floor,tint,T,award(name,n,j,final){
  if(n===4){gear.gifts=min(3,gear.gifts+1);saveGear()}
  notice(final?'All trails! +300 bonus · Gifts full · A light stirs in Blue Channel':name+' · '+(n===4?'Complete! +85 · Gifts '+gear.gifts+'/3':n+'/4 lights · +5'))
 }})
+let shark,lastSharkTime=0
 function wildlife(){
+ if(progress.has('bells')){
+  if(!shark){
+   shark=plush(Shape,beam,tint)
+   shark.position.copy(pos);shark.position.y-=2
+  }
+  const p=shark.position,dt=min(.1,time-lastSharkTime),a=.49*time
+  lastSharkTime=time
+  const target=V(pos.x+3.15*cos(a),min(-.23,pos.y+.48)+.12*sin(2*a),pos.z+3.15*sin(a))
+  resolve(target,.84)
+  const delta=target.sub(p),d=delta.length()
+  p.addScaledVector(delta,min(1-exp(-dt*2),dt*9/max(.001,d)))
+  resolve(p,.84)
+  const turn=atan2(-delta.x,-delta.z)-shark.rotation.y
+  shark.rotation.y+=atan2(sin(turn),cos(turn))*(1-exp(-dt*5))
+  shark.rotation.order='YXZ'
+  shark.rotation.x=clamp(delta.y,-.34,.34)
+  shark.rotation.z=.14*sin(time*4)
+ }
  diveLife(pos,time,under,cam.position)
  nature.detail(cam.position)
  outer.spin(time)

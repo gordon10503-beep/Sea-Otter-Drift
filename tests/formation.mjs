@@ -54,3 +54,12 @@ test('responders turn first and paddle continuously even when the leader swims a
   assert.ok(t>4&&t<10)
  }
 })
+test('floating neighbours settle side by side with clear space for their tails',()=>{
+ const raft=[{side:0,lead:0}]
+ for(let i=0;i<19;i++){
+  const p=station(i,1,0,0,1,false)
+  for(const q of raft)assert.ok(Math.abs(p.side-q.side)>.48||Math.abs(p.lead-q.lead)>1.5)
+  raft.push(p)
+ }
+ assert.ok(Math.abs(raft[1].side)<.6)
+})

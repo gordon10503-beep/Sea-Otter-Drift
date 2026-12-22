@@ -20,7 +20,11 @@ export function station(rank,t,speed,depth,rest,pup){
  const band=[.26,-.64,.76,-.19][rank%4]+.24*sin(phase)
  const submerged=min(1,max(0,-depth/1.1))
  const y=min(0,depth+band*submerged-(1-submerged)*dip)*(1-rest)
- return {side,lead,y}
+ // Six neighbours beside the leader, then two staggered rows.
+ const pair=rank>>1, row=pair%3, lane=1+Math.floor(pair/3)
+ const across=(rank%2?1:-1)*(.55*lane+(row?.09:0))+.021*sin(phase)
+ const along=[0,1.72,-1.72][row]+.09*cos(phase)
+ return {side:side+(across-side)*rest,lead:lead+(along-lead)*rest,y}
 }
 export function groupFrame(n,aspect){
  const growth=max(0,sqrt(n)-1)
