@@ -2,7 +2,7 @@ import {northQuay} from './skyline.js?v=72'
 import {plush} from './shoal.js?v=71'
 import {seaTram} from './tram.js?v=62'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=58'
-import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=53'
+import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=75'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=64'
 import {LIMIT} from './world.js'
 import {makeChart} from './chart.js?v=74'
@@ -1401,7 +1401,7 @@ function movement(){
  const z=stick[1]+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)
  const h=(keys.e||keys.up?1:0)-(keys.q||keys.down?1:0)
  const tilt=manual&&prefs.steerDepth&&!riding&&!floating?pitch:0
- return V(...swimVector(x,z,h,orbit+detour,tilt))
+ return V(...swimVector(x,z,h,orbit+detour,tilt,pos.y))
 }
 function stopSprint(){
  if(!sprinting)return
@@ -1413,7 +1413,7 @@ function boost(){
  // Snapshot the live stick direction, even if this tap falls between two frames.
  const input=movement()
  if(input.y>0&&pos.y>=-.01)input.y=0
- if(!input.lengthSq())input.set(...swimVector(0,-1,0,orbit+detour,manual&&prefs.steerDepth&&!riding?pitch:0))
+ if(!input.lengthSq())input.set(...swimVector(0,-1,0,orbit+detour,manual&&prefs.steerDepth&&!riding?pitch:0,pos.y))
  dashVelocity.copy(input).normalize().multiplyScalar(riding&&input.y>=0?14.5:11.8)
  dashVelocity.y*=.52
  dashAt=time;sprinting=true;neutralTime=0

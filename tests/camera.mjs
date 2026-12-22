@@ -70,3 +70,17 @@ test('water blend is continuous and monotone through the surface',()=>{
  }
  assert.equal(prev,0)
 })
+
+test('underwater pitch gains 15% smoothly without reversing or overriding depth buttons',()=>{
+ for(const sign of [-1,1]){
+  const steer=(depth,p=.6,h=0)=>swimVector(0,-1,h,0,sign*p,-depth)
+  for(const depth of [0,.5,1,6]){
+   const [,y,z]=steer(depth)
+   const angle=(.6-.26)*1.14*(1+.15*Math.min(1,depth))
+   assert.ok(Math.abs(Math.atan2(-sign*y,-z)-angle)<1e-10)
+   assert.ok(steer(depth,1.548)[2]<=0)
+   assert.ok(steer(depth,.25)[1]===0)
+   assert.deepEqual(steer(depth,.88,sign),[0,sign,-1])
+  }
+ }
+})
