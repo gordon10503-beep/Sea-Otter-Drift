@@ -119,3 +119,18 @@ test('reef clearance uses pitch first and respects the waterline',()=>{
  lens.reset()
  assert.equal(lens.solve(.02,3,1,.15,()=>.1,0).arm,1.48)
 })
+test('manual orbit immediately takes over a detour and permits steep looks in both directions',()=>{
+ const lens=followLens()
+ let arm=5
+ for(let i=0;i<40;i++)arm=lens.solve(.02,5,0,.1,side=>side?5:1,arm).arm
+ for(const pitch of [-1.47,-.7,0,.65,1.48]){
+  const view=lens.solve(.016,5,pitch,.1,()=>.3,arm,true)
+  assert.equal(view.side,0)
+  assert.equal(view.angle,pitch)
+  assert.ok(view.arm>=1.42)
+  arm=view.arm
+ }
+ const auto=lens.solve(.016,5,.8,.1,()=>5,arm)
+ assert.equal(auto.side,0)
+ assert.equal(auto.angle,.1)
+})

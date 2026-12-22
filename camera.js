@@ -94,7 +94,16 @@ export function immersion(y){
 export function followLens(){
  let side=0,lift=0,hold=0,recheck=0,goal=0,up=0
  function reset(){side=lift=hold=recheck=goal=up=0}
- function solve(dt,want,pitch,upper,probe,previous){
+ function solve(dt,want,pitch,upper,probe,previous,manual=false){
+  if(manual){
+   // A drag owns both axes. Only shorten the boom, never counter-rotate.
+   reset()
+   const clear=probe(0,pitch)
+   const distance=Math.max(Math.min(want,1.42),clear)
+   const rate=distance<previous?12:3.6
+   const arm=previous?previous+(distance-previous)*(1-Math.exp(-rate*dt)):distance
+   return {side:0,angle:pitch,arm}
+  }
   const limit=x=>clamp(x,-1.48,upper)
   const base=limit(pitch),direct=probe(0,base)
   const threshold=Math.min(3.8,want*.84)
