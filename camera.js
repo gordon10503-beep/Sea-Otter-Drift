@@ -88,3 +88,45 @@ export function immersion(y){
  const t=Math.min(1,Math.max(0,.5-y/.48))
  return t*t*(3-2*t)
 }
+
+// Keep small, persistent corrections separate from the player's orbit.
+// The probe returns the safe distance along an azimuth and elevation.
+export function followLens(){
+ let side=0,lift=0,hold=0,recheck=0,goal=0,up=0
+ function reset(){side=lift=hold=recheck=goal=up=0}
+ function solve(dt,want,pitch,upper,probe,previous){
+  const limit=x=>clamp(x,-1.48,upper)
+  const base=limit(pitch),direct=probe(0,base)
+  const threshold=Math.min(3.8,want*.84)
+  recheck-=dt
+  if(direct>=threshold){
+   hold-=dt
+   if(hold<=0)goal=up=0
+  }else if(recheck<=0){
+   hold=.32;recheck=.115
+   const sign=side<0?-1:1
+   let best=direct
+   goal=up=0
+   // Try lifting first to retain the player's heading at shelves.
+   for(const [turn,tilt] of [[0,.36],[0,.76],[0,-.37],[.52,.12],[-.52,.12],[.96,.16],[-.96,.16],[1.48,.28],[-1.48,.28],[2.1,.12],[-2.1,.12],[0,1.28]]){
+    const a=limit(base+tilt),delta=turn*sign
+    if(!turn&&a===base)continue
+    const score=probe(delta,a)-Math.abs(delta-side)*.34-Math.abs(a-base-lift)*.22
+    if(score>best+.08){best=score;goal=delta;up=a-base}
+    if(best>=want-.18)break
+   }
+  }
+  const step=(delta,rate)=>clamp(delta*(1-Math.exp(-8*dt)),-rate*dt,rate*dt)
+  side+=step(goal-side,2.9);lift+=step(up-lift,2.2)
+  if(Math.abs(side)<.001&&!goal)side=0
+  if(Math.abs(lift)<.001&&!up)lift=0
+  const angle=limit(base+lift)
+  const safe=side||lift?probe(side,angle):direct
+  // Preserve headroom even inside a narrow opening. The foreground mask
+  // covers the few frames when the lens must pass through a solid object.
+  const distance=Math.max(Math.min(1.48,want),safe)
+  const arm=previous?Math.min(want,previous+(distance-previous)*(1-Math.exp(-dt*(distance<previous?14:4)))):distance
+  return {side,angle,arm}
+ }
+ return {solve,reset}
+}

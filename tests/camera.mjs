@@ -93,3 +93,29 @@ test('surface swimming stays level even at extreme camera angles until Dive',()=
   assert.equal(swimVector(0,-1,-1,1,pitch,y)[1],-1)
  }
 })
+const {followLens}=await import(new URL('camera.js',root))
+test('submarine lantern produces a gradual sidestep and delayed return',()=>{
+ const lens=followLens()
+ let prev=0,arm=5.4,v
+ for(let i=0;i<90;i++){
+  v=lens.solve(1/60,5.4,.1,.24,(side)=>Math.abs(side)<.46?1.3:5.4,arm)
+  assert.ok(Math.abs(v.side-prev)<=.049)
+  assert.ok(v.arm>=1.48)
+  prev=v.side;arm=v.arm
+ }
+ assert.ok(v.side>.46&&arm>5)
+ for(let i=0;i<10;i++)v=lens.solve(1/60,5.4,.1,.24,()=>5.4,v.arm)
+ assert.ok(v.side>.46)
+ for(let i=0;i<90;i++)v=lens.solve(1/60,5.4,.1,.24,()=>5.4,v.arm)
+ assert.equal(v.side,0)
+})
+test('reef clearance uses pitch first and respects the waterline',()=>{
+ const lens=followLens()
+ let view
+ for(let i=0;i<50;i++)view=lens.solve(.02,3,0,.43,(_,a)=>a>.29?3:1,view?.arm)
+ assert.ok(view.angle>.29&&view.angle<=.43)
+ assert.equal(view.side,0)
+ assert.ok(view.arm>2.8)
+ lens.reset()
+ assert.equal(lens.solve(.02,3,1,.15,()=>.1,0).arm,1.48)
+})

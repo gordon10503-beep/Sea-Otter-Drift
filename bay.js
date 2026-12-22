@@ -2,7 +2,7 @@ import {northQuay} from './skyline.js?v=78'
 import {plush} from './shoal.js?v=71'
 import {seaTram} from './tram.js?v=79'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=58'
-import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=76'
+import {followLens,preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=80'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=64'
 import {LIMIT} from './world.js'
 import {makeChart} from './chart.js?v=74'
@@ -53,9 +53,9 @@ const reflectedCam=new T.PerspectiveCamera(),flipY=new T.Matrix4().makeScale(1,-
 const targetRT=gl?new T.WebGLRenderTarget(1,1):null
 const undercoat=growUndercoat(),ripples=waveField()
 const grainMap=coastalGrain(T)
-const uniforms={reliefMap:{value:grainMap.texture},pile:{value:undercoat.texture},slopeMap:{value:ripples.texture},mirror:{value:0},reflection:{value:null},screenSize:{value:new T.Vector2()},wet:{value:0},clock:{value:0},
+const uniforms={spine:{value:new T.Vector4()},sight:{value:new T.Vector2()},reliefMap:{value:grainMap.texture},pile:{value:undercoat.texture},slopeMap:{value:ripples.texture},mirror:{value:0},reflection:{value:null},screenSize:{value:new T.Vector2()},wet:{value:0},clock:{value:0},
  lamp:{value:V()},lampDir:{value:V()},lit:{value:0}}
-function material(water=false,fur=false,land=false){
+function material(water=false,fur=false,land=false,player=false){
  return new T.ShaderMaterial({defines:fur?{FUR:1}:land?{COAST:1}:{},side:T.DoubleSide,uniforms,vertexColors:true,transparent:water,depthWrite:!water,
  vertexShader:`varying vec3 col,wp;varying float d;
  ${water?'attribute vec2 seaInfo;varying vec2 waterData;':''}
@@ -86,6 +86,7 @@ function material(water=false,fur=false,land=false){
  wp=(modelMatrix*vec4(localPos,1.)).xyz;col=color;vec4 p=viewMatrix*vec4(wp,1.);d=-p.z;gl_Position=projectionMatrix*p;}`,
  fragmentShader:`varying vec3 col,wp;varying float d;uniform float wet,clock,mirror;uniform sampler2D reflection,slopeMap;uniform vec2 screenSize;
  ${water?'varying vec2 waterData;':''}
+ uniform vec2 sight;uniform vec4 spine;
  uniform vec3 lamp,lampDir;uniform float lit;
  #ifdef COAST
  uniform sampler2D reliefMap;
@@ -100,6 +101,19 @@ function material(water=false,fur=false,land=false){
  return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);}
  void main(){
  if(mirror>.5 && wp.y<-.015)discard;vec3 c=col;float a=1.;
+ ${player||water?'':`
+ // Only cut pixels between the viewer and swimmer. Merged reefs and the
+ // rest of a passing animal stay visible outside this feathered aperture.
+ if(mirror<.5 && d<sight.x){
+  vec2 px=gl_FragCoord.xy-screenSize*.5;
+  vec2 axis=spine.zw-spine.xy;
+  vec2 v=px-spine.xy;
+  float t=clamp(dot(v,axis)/max(1.,dot(axis,axis)),0.,1.);
+  float r=length(v-axis*t)/sight.y;
+  float cover=1.-smoothstep(.67,1.,r);
+  cover=max(cover,1.-smoothstep(.13,.42,d));
+  if(cover>0. && cover>fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584)))))discard;
+ }`}
  #ifdef COAST
  vec2 coord=(wp.xz+wp.y*vec2(.37,1.12))*.315;
  float grain=texture2D(reliefMap,coord).r-.5;
@@ -1006,6 +1020,7 @@ function software(){
  let focal=H*.5*cam.projectionMatrix.elements[5]
  function draw(obj){
  if(!obj.isMesh||!obj.visible||obj!==water&&!fr.intersectsObject(obj))return
+ const mask=!mirrorPass&&obj!==water&&obj.material!==heroBody&&obj.material!==heroFur&&uniforms.sight.value.x>0
  if(mirrorPass&&obj.userData.fine)return
  if(mirrorPass&&obj.userData.island){
   const sphere=obj.geometry.boundingSphere
@@ -1087,6 +1102,13 @@ function software(){
  if(u<0||v<0||w<0)continue
  let iz=w*T[a+2]+u*T[b+2]+v*T[c+2]
  if(iz<=zbuf[j])continue
+ if(mask&&iz*uniforms.sight.value.x>1){
+  const r=uniforms.sight.value.y
+  const s=uniforms.spine.value,dx=s.z-s.x,dy=s.w-s.y
+  const X=x-W*.5-s.x,Y=H*.5-y-s.y,t=clamp((X*dx+Y*dy)/max(1,dx*dx+dy*dy))
+  const edge=((X-t*dx)**2+(Y-t*dy)**2)/(r*r)
+  if(iz>7||edge<.45||edge<1&&((x*3+y*5)&15)>(edge-.45)*29)continue
+ }
  let alpha=sea&&zbuf[j]&&!under?.39+.61*clamp((1/zbuf[j]-1/iz)*.69):1
  zbuf[j]=iz
  let q=j*4
@@ -1266,7 +1288,7 @@ for(const key in defaults){
 }
 $('cameraReset').onclick=()=>{Object.assign(prefs,defaults);autoFrame=true;showPose=0;syncCamera(true)}
 syncCamera(false)
-$('focus').onclick=()=>{drag.reset();manual=false;autoFrame=true;showPose=0;faceUntil=0;orbit=yaw;pitch=.27;aimZoom=2.93;hint()}
+$('focus').onclick=()=>{lens.reset();drag.reset();manual=false;autoFrame=true;showPose=0;faceUntil=0;orbit=yaw;pitch=.27;aimZoom=2.93;hint()}
 $('chart').onclick=()=>{clearControls();setP('radio',patrol.heat?'Face the pursuer':'Prank call the patrol · +5');dialog.showModal();atlas.open();dialog.scrollTop=0;hint()}
 $('close').onclick=()=>dialog.close()
 $('score').onclick=$('chart').onclick
@@ -1409,7 +1431,7 @@ function movement(){
  if(h<0)diveMode=true
  else if(pos.y>=0||(pos.y>-.12&&vel.y>=0))diveMode=false
  const tilt=swimPitch()
- return V(...swimVector(x,z,h,orbit+detour,tilt,pos.y))
+ return V(...swimVector(x,z,h,orbit+(pos.y<-.3?0:detour),tilt,pos.y))
 }
 function stopSprint(){
  if(!sprinting)return
@@ -1421,7 +1443,7 @@ function boost(){
  // Snapshot the live stick direction, even if this tap falls between two frames.
  const input=movement()
  if(input.y>0&&pos.y>=-.01)input.y=0
- if(!input.lengthSq())input.set(...swimVector(0,-1,0,orbit+detour,swimPitch(),pos.y))
+ if(!input.lengthSq())input.set(...swimVector(0,-1,0,orbit+(pos.y<-.3?0:detour),swimPitch(),pos.y))
  dashVelocity.copy(input).normalize().multiplyScalar(riding&&input.y>=0?14.5:11.8)
  dashVelocity.y*=.52
  dashAt=time;sprinting=true;neutralTime=0
@@ -1718,6 +1740,11 @@ function companions(dt,curl,pose){
 // Foraging and the ferry use a single context action. Position and inventory determine it.
 const pocket=urchin(.043).mesh(otter)
 const {stone:pebble,hold}=makeGrip({Shape,otter,limbs,tint})
+// Companions already share the original materials. Exempt just the hero.
+const heroBody=material(false,false,false,true),heroFur=material(false,true,false,true)
+otter.traverse(m=>{
+ if(m.isMesh)m.material=m.material===coat?heroFur:heroBody
+})
 pocket.visible=pebble.visible=false
 const shellChips=[]
 for(let j=0;j<12;j++){
@@ -1829,45 +1856,30 @@ const atlas=makeChart({$,pos,picks,family,notice,callRadius,moorings})
 const mapMarker=atlas.marker
 const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker,onCaught:confiscate,points:()=>stats.naughty,pursuitRate:p=>(1-slowBonus*.01)*(hajNearby(p,12)?.9:1)})
 const tram=seaTram({Shape,group,scene,coast,floor,marker:mapMarker,V,courses})
-// Ride off the aft lantern's centreline. Keep manual look and zoom available.
-function tourView(target,dt){
- const surface=ease((pos.y+1.7)/1.6)
- if(!manual){
+const lens=followLens(),probePoint=V()
+function swimView(target,dt,want,angle){
+ const ride=tram.aboard
+ if(ride&&!manual){
   const turn=yaw+1.06-orbit
   orbit+=atan2(sin(turn),cos(turn))*(1-exp(-dt*3))
-  pitch=mix(pitch,.29-.16*surface,1-exp(-dt*4))
+  pitch=mix(pitch,.29-.16*ease((pos.y+1.7)/1.6),1-exp(-dt*4))
  }
- const want=clamp(autoFrame?5.4:zoom,2,10)
- const ceiling=Math.asin(clamp((-target.y-.2)/want,0,1))+.13*ease((pos.y+.24)/.48)
- const angle=manual?clamp(pitch,-.18,1.38):min(pitch,ceiling)
- const probe=V()
- function reach(delta){
-  const dir=V(sin(orbit+delta)*cos(angle),sin(angle),cos(orbit+delta)*cos(angle))
-  for(let r=.23;r<want+.19;r+=.19){
-   probe.copy(target).addScaledVector(dir,min(want,r))
-   const pad=min(.4,.12+.054*r)
-   if(probe.y<floor(probe.x,probe.z)+pad||coast.nearest(probe,pad)||ferryContact(probe,pad)||patrol.touch(probe,pad)||
-      shark&&shark.position.distanceToSquared(probe)<1.25||
-      r>1&&family.some(o=>o.root.visible&&o.body.distanceToSquared(probe)<.53))
-    return max(.12,r-pad)
-  }
-  return want
- }
- const direct=reach(0)
- let goal=0,best=direct
- if(direct<want*.82){
-  const sign=detour<0?-1:1
-  for(const shift of [.44,-.44,.88,-.88,1.36,-1.36,2,-2,PI]){
-   const length=reach(sign*shift)
-   if(length>best+.15){best=length;goal=sign*shift}
-   if(best>=want*.96)break
+ if(ride){want=clamp(autoFrame?5.4:zoom,2,10);angle=manual?max(-.18,pitch):pitch}
+ const ceiling=Math.asin(clamp((-target.y-.18)/want,0,1))+.16*ease((pos.y+.24)/.48)
+ function reach(delta,tilt){
+  const dx=sin(orbit+delta)*cos(tilt),dy=sin(tilt),dz=cos(orbit+delta)*cos(tilt)
+  // Overlapping spheres cover the near plane and the width of the otter.
+  for(let r=.23;;r=min(want,r+.2)){
+   const p=probePoint.set(target.x+dx*r,target.y+dy*r,target.z+dz*r)
+   const pad=min(.38,.135+.063*r)
+   if(p.y<floor(p.x,p.z)+pad||coast.nearest(p,pad)||ferryContact(p,pad))
+    return max(.1,r-pad)
+   if(r>=want)return want
   }
  }
- detour+=clamp(goal-detour,-dt*3,dt*3)
- let safe=detour?reach(detour):direct
- if(safe<1.25&&best>2){detour=goal;safe=best}
- arm=arm?min(safe,mix(arm,safe,1-exp(-dt*4))):safe
- cam.position.setFromSphericalCoords(arm,PI/2-angle,orbit+detour).add(target)
+ const view=lens.solve(dt,want,angle,min(1.48,ceiling),reach,arm)
+ arm=view.arm;detour=view.side
+ cam.position.setFromSphericalCoords(arm,PI/2-view.angle,orbit+detour).add(target)
 }
 function exitTour(){
  tram.aboard=false
@@ -2260,7 +2272,7 @@ function perform(){
  hint()
  if(action==='tour'){
   if(tram.aboard)exitTour()
-  else {tram.aboard=true;drag.reset();manual=false;detour=0;showPose=0;floating=false;stopSprint();notice('Sightseeing · F to hop off')}
+  else {tram.aboard=true;lens.reset();drag.reset();manual=false;detour=0;showPose=0;floating=false;stopSprint();notice('Sightseeing · F to hop off')}
   return
  }
  if(action==='wave'){
@@ -2741,7 +2753,7 @@ function wildlife(){
   P.needsUpdate=true
  })
 }
-let reefLift=0,tiltBias=0,arm=0,detour=0,clearTime=0,framing=1
+let tiltBias=0,arm=0,detour=0,clearTime=0,framing=1
 // Let the impact dunk the swimmer, then kick out past a free edge.
 let tumble=null
 function catchCollapse(){
@@ -2960,8 +2972,7 @@ function update(dt,pose=true){
  tail.rotation.y=(.089+.119*effort)*sin(beat-.85)-.42*bank*swim
  // Keep the lens on the same side of the surface as the swimmer.
  let target=pos.clone();target.y+=(riding?.34:.206)+bob*.4-.18*clamp(-pos.y/2)
- if(tram.aboard)tourView(target,dt)
- else{
+
  let bias=!manual?.21*clamp(-pos.y/2.2)+min(.156,(frameScale-1)*.18):0
  if(!manual&&pos.y>-.42&&byDeck(pos.x,pos.z))bias=min(bias,.15-pitch)
  tiltBias=mix(tiltBias,bias,1-exp(-dt*9))
@@ -2971,60 +2982,27 @@ function update(dt,pose=true){
  let factor=manual||!autoFrame?1:max(1,(.38+.48*side)/max(.34,cam.aspect)/1.12/frameScale)
  framing=mix(framing,factor,1-exp(-dt*7))
  let dist=zoom*framing
+ if(tram.aboard||target.y<-.3)swimView(target,dt,min(14,dist),angle)
+ else{
+ lens.reset()
  // Shorten the boom at real geometry. At a wall, swing to a free angle
  // rather than leaving the lens inside the snout or a swimming companion.
  function freeLength(dir,want){
   for(let r=.18;r<want+.102;r+=.128){
    const p=target.clone().addScaledVector(dir,min(want,r))
-   const obstacle=deepView?coast.nearest(p,.119)||ferryContact(p,.119)||p.y<floor(p.x,p.z)+.16:contact(p,.119)
+   const obstacle=contact(p,.119)
    if(obstacle||byDeck(p.x,p.z)&&p.y>.76&&p.y<4.35)return max(.08,r-.154)
-   if(!deepView&&r>.62&&r>want-.45)for(let o of family){
+   if(r>.62&&r>want-.45)for(let o of family){
     if(o.body.distanceToSquared(p)<1.1&&o.skin.beads.some(b=>p.distanceToSquared(b.p)<(b.r+.072)**2))return r-.155
    }
   }
   return want
  }
  let desired=min(14,dist)
- const deepView=target.y<-.56
- // Fit the camera to a rising seabed before shortening its arm. Preserve
- // the intended swimming pitch independently of temporary lens corrections.
- let straight
- if(deepView){
-  const sx=sin(orbit),sz=cos(orbit)
-  let lower=-1.548
-  for(let r=.38;r<=desired+.38;r+=.38){
-   const d=min(r,desired)
-   const y=floor(target.x+sx*d,target.z+sz*d)+.32
-   lower=max(lower,atan2(y-target.y,d))
-  }
-  const upper=manual?1.548:Math.asin(clamp((-target.y-.23)/desired,0,1))
-  const preferred=clamp(angle,lower,max(lower,upper))
-  const axis=a=>V(sx*cos(a),sin(a),sz*cos(a))
-  let best=preferred
-  straight=freeLength(axis(best),desired)
-  // A shoulder-height rock often has clear water immediately above it.
-  const goal=min(desired,2.64)
-  if(straight<goal*.94){
-   for(const da of [.24,.52,-.32,.88,-.7,1.28]){
-    const a=preferred+da
-    if(a<lower||a>1.49||(!manual&&target.y+goal*sin(a)>-.09))continue
-    const reach=freeLength(axis(a),desired)
-    if(reach>straight+.16){best=a;straight=reach}
-    if(straight>=goal)break
-   }
-  }
-  const next=mix(reefLift,best-preferred,1-exp(-dt*7))
-  const eased=clamp(preferred+next,lower,1.52)
-  const smoothReach=abs(eased-best)<.00001?straight:freeLength(axis(eased),desired)
-  if(smoothReach>=min(straight,goal)*.88){best=eased;straight=smoothReach}
-  reefLift=best-preferred;angle=best
-  offset.copy(axis(angle))
- }else{
-  reefLift=0;straight=freeLength(offset,desired)
- }
+ const straight=freeLength(offset,desired)
  // Keep the same escape side near a wall. Wait for clearance before
  // returning, and check the intermediate angle on every physics step.
- if(straight<(deepView?min(desired,1.65):.99)){
+ if(straight<.99){
   clearTime=0
   const sign=detour<0?-1:1
   let best=straight,goal=0
@@ -3032,9 +3010,9 @@ function update(dt,pose=true){
    if(detour&&turn<0)continue
    const delta=sign*turn
    const alt=V(sin(orbit+delta)*cos(angle),sin(angle),cos(orbit+delta)*cos(angle))
-   const d=freeLength(alt,min(desired,deepView?2.45:1.23))
+   const d=freeLength(alt,min(desired,1.23))
    if(d>best+.025){goal=delta;best=d}
-   if(best>=(deepView?1.85:1.06))break
+   if(best>=1.06)break
   }
   detour+=clamp(goal-detour,-dt*3.6,dt*3.6)
  }else if((clearTime+=dt)>.16)detour-=clamp(detour,-dt*2.8,dt*2.8)
@@ -3044,7 +3022,7 @@ function update(dt,pose=true){
  arm=arm?min(safe,mix(arm,safe,1-exp(-dt*6))):safe
  dist=arm
  cam.position.copy(target).addScaledVector(offset,dist)
- if(!manual&&!deepView){
+ if(!manual){
  // Ease out excess boom height on a dive, without pinning the lens.
  const q=ease((-pos.y-.08)/.54)
  const ceiling=mix(pos.y+.33,-.23,q)
@@ -3059,6 +3037,15 @@ function update(dt,pose=true){
   cam.fov=baseFov+lensKick;cam.updateProjectionMatrix()
  }
  cam.lookAt(target);cam.updateMatrixWorld()
+ const range=cam.position.distanceTo(target)
+ const protect=tram.aboard||pos.y<-.12||cam.position.y<0
+ uniforms.sight.value.set(protect?range:0,.445*H*.5*cam.projectionMatrix.elements[5]/max(1,range))
+ if(protect){
+  // Project the animated spine, keeping the deck and nearby floor intact.
+  const a=otter.localToWorld(V(0,.10,-.51)).project(cam)
+  const b=otter.localToWorld(V(0,.04,.55)).project(cam)
+  uniforms.spine.value.set(a.x*W*.5,a.y*H*.5,b.x*W*.5,b.y*H*.5)
+ }
  if(pose)pursuitHUD()
  // Only culling uses hysteresis. Lens travel and shading stay continuous.
  const wetness=immersion(cam.position.y)
@@ -3193,6 +3180,7 @@ function endReveal(){
 }
 wakeScreen.onclick=endReveal
 function revealFrame(dt){
+ uniforms.sight.value.set(0,0)
  const before=tram.age
  tram.tick(dt)
  const t=tram.age
