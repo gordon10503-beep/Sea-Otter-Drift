@@ -1,6 +1,16 @@
-# Sea Otter Drift
+# Sea Otter Drift 2.0 🦦
+
+**Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
+
+**[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## What's new in 2.0
+
+- Swim past the waterfront wheel at North Quay and look for cracks in the harbour landmarks.
+- Dive through Lantern Arcade, Fan Coral Grove and Moonfish Steps. Each ring gives you a burst of speed. Finish all three trails to discover a submarine tour.
+- At 2,500 Naughtiness, the captain joins the chase in a third patrol boat. Watch for divers below each vessel.
 
 ## Run locally
 
@@ -31,6 +41,8 @@ Open [localhost on port 8000](http://localhost:8000/) in a browser. The game use
 
 Dash gives you a short burst, then double swimming speed while you keep steering. Release the stick to slow down. You can dash again when the white ring clears.
 
+At the surface, looking down keeps you level. Press **Dive** to submerge. Underwater, swim forward and tilt the camera to steer vertically when depth steering is enabled.
+
 ## Bay map
 
 Tap the minimap to open **Places**, **Otters** or **Forage**. Select a name or symbol to track it, then follow the yellow ring and distance readout. Zoom and drag to see the smaller landmarks, or tap **Find me** to see your surroundings. The chart faces north. The blue arrow shows which way the camera looks.
@@ -43,7 +55,7 @@ There are 19 other sea otters, including the pup that starts beside you. **Call*
 
 Each follower adds 2% swim speed, up to 10%. Friends within 8 m slow pursuing boats and divers by 3% each, up to 12%. See your active bonuses in the map journal. Each new friend has a 15% chance of offering a shell on their first invitation. Releasing and calling the same friend preserves the first result.
 
-Open **Bay map → Camera** to tune look sensitivity (60% by default) and pinch or scroll sensitivity (75%). Both range from 20% to 120% of the original sensitivity. Toggle smoothing, automatic Float and patrol turns, group zoom and the dash field of view effect. Settings are saved in this browser. The camera widens as more friends join by default. Drag to orbit, or zoom manually to keep your preferred distance. Tap the crosshair to restore automatic framing. Friends spread out, make short dives and swim at different depths underwater.
+Open **Settings** to tune look sensitivity (60% by default) and pinch or scroll sensitivity (75%). Both range from 20% to 120% of the original sensitivity. Toggle smoothing, automatic Float and patrol turns, group zoom and the dash field of view effect. Settings are saved in this browser. The camera widens as more friends join by default. Drag to orbit, or zoom manually to keep your preferred distance. Tap the compass below the minimap to restore automatic framing. Friends spread out, make short dives and swim at different depths underwater.
 
 ## What to try
 
@@ -58,7 +70,7 @@ Open **Bay map → Camera** to tune look sensitivity (60% by default) and pinch 
 Face a nearby otter in open water and tap Knock for a friendly boop. Three boops start a chorus. Boats and other physical objects take priority. Friendly boops never start a chase.
 
 <details>
-<summary>Two hidden harbour secrets</summary>
+<summary>Hidden harbour secrets</summary>
 
 Zoom in on Places to find the Pilot Tug and Bait Shed near Ferry Cove, the Signal Tower east of Gull Village, the Ice Works east of the Rescue Station and the Bath House near Blue Channel. Look for branching cracks on the south face at the waterline. In the city, try the seawall beneath West Fish Shop and Market Hall, the west support of the red Canal Bridge and the east support of the teal North Bridge. Watch the vendors and pedestrians swim for a ladder after a collapse. Hold Knock or K at the joint. Cracks spread every six knocks and progress saves separately for each spot. Up to two followers within 7 m can swim into position and contribute one extra knock apiece per swing.
 
@@ -70,12 +82,46 @@ Your rank changes at 100, 250, 500, 1,000 and 2,000 Naughtiness. Divers accelera
 
 Scores, challenge progress, gear and impact marks are stored locally in the browser.
 
-## Project layout
+## Technology and architecture
 
-`index.html` contains the controls and map. `bay.js` runs the world, camera, input, animation and rendering. `coast.js` provides shorelines, rock formations and forests. `world.js` defines the bay limits, `formation.js` handles companion spacing and framing, and `secrets.js` manages breakable structures. `chart.js` draws the map and tracks waypoints. `otter.js` builds the otters. `surf.js` handles spray, wakes and wave lighting. `harbor.js` handles both launches and powerboards. `recovery.js` handles shell gifts and the replacement stone. `rescue.js` handles the diving pursuit. `waterfront.js` builds the market, bridge, rescue station and people on shore. `islands.js`, `contacts.js`, `marks.js` and `sound.js` handle scenery, collisions, damage and audio.
+Sea Otter Drift is an AI-assisted development project built with HTML, CSS and JavaScript ES modules. The game uses procedural geometry, custom shaders and WebGL 2, with a lower-detail software renderer. Three.js r170 is bundled under the [MIT licence](three-LICENSE.txt).
 
-Three.js r170 is bundled in `three.js` under the [MIT license](three-LICENSE.txt). The game uses WebGL 2 where available and includes a lower-detail software renderer.
+| Modules | Responsibility |
+| --- | --- |
+| `bay.js`, `frameLoop.js` | World coordination and simulation timing |
+| `camera.js`, `cameraRig.js`, `controls.js` | Steering, input, framing and obstruction handling |
+| `renderer.js`, `materials.js`, `surf.js` | Rendering, shaders, reflections and wakes |
+| `tuning.js`, `saves.js` | Gameplay balance and browser storage |
+| `contacts.js`, `secrets.js`, `collapse.js`, `marks.js` | Collisions, damage and escape from falling structures |
+| `otter.js`, `formation.js`, `recovery.js`, `shoal.js` | Characters, companions and gear |
+| `harbor.js`, `rescue.js` | Patrols, boards and divers |
+| `depths.js`, `tram.js`, `chart.js` | Underwater trails, sightseeing and navigation |
+| `landing.js`, `coast.js`, `waterfront.js`, `skyline.js`, `islands.js` | Ferry, coastline and city scenery |
 
-## Game tests
+## Developer studio
 
-With Node.js 22.7 or newer, run `node --test tests/*.mjs` from the repository root. The tests cover routine patrols, repeat alerts, continuous movement around obstacles, distance-based pursuit speed, the diver, forgiveness, kelp escapes, shell gifts, stone recovery, companion bonuses, camera framing, map layers, Call bearings and persistent wrecks. They run without a browser or graphics hardware.
+From the repository root, use Node.js 24 to start the preview.
+
+```sh
+node tools/studio.mjs
+```
+
+Open [Local preview](http://127.0.0.1:4173/), choose one of six scenes and adjust swimming, diving, dash, captain or tour speed. Select **Restart with settings** to try the change. Copy the address to repeat the setup. Progress resets on reload and stays separate from normal saves.
+
+## Testing
+
+```sh
+node --test tests/*.mjs
+STRICT_FRAMES=1 node --test tests/*.mjs
+node tests/support/playback.mjs /tmp/drift-review
+```
+
+The 2.0 refactor passed 58 automated tests. Strict mode checks nine software-rendered frames against the original pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+
+## Development workflow
+
+Choose a scene and describe the behaviour to preserve. Try one change in the studio, compare the same scene, then run the regression checks before committing.
+
+- [Development guide](docs/DRIFT_GUIDE.md) — module responsibilities and preview presets
+- [Design decisions](docs/DRIFT_DESIGN.md) — visual references and gameplay principles
+- [Behaviour checks](docs/DRIFT_CHECKS.md) — automated tests and hands-on release checks
