@@ -15,7 +15,7 @@ import {waterfront,moorings} from './waterfront.js?v=49'
 import {harbor,surfboard} from './harbor.js?v=50'
 import {oldHarbour,knockGoal} from './secrets.js?v=49'
 import {makeMarks} from './marks.js'
-import {makeSurf,waveField} from './surf.js?v=26'
+import {makeSurf,waveField} from './surf.js?v=54'
 import {Surfaces,skin} from './contacts.js?v=48'
 const V=(...a)=>new T.Vector3(...a),clamp=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,k)=>a+(b-a)*k
 let seed=3432
@@ -1413,6 +1413,7 @@ function arrivals(){
   if(!o.invite)continue
   if(reached(o,time,o.body.distanceTo(pos))){
    o.rank=followers+added++;o.following=true
+   o.shakeAt=time;o.sprayStep=0
    if(welcome(gear,o.friendId))gifts++
   }else if(time-o.invite.start>18){
    o.home.copy(o.body);o.home.y=0
@@ -1541,7 +1542,11 @@ function companions(dt,curl,pose){
   const far=p.distanceToSquared(pos)
   const prior=p.clone()
   const active=far<58**2
-  o.root.visible=active&&(far<2.4**2||p.distanceToSquared(cam.position)<(gl?8:5.1)**2)
+  // Keep the same coat around the distance boundary. Cover a switch to
+  // close detail during an approach with spray from the leading stroke.
+  const detailed=o.root.visible,margin=detailed?1.15:0
+  o.root.visible=active&&(far<(2.4+margin)**2||p.distanceToSquared(cam.position)<((gl?8:5.1)+margin)**2)
+  if(!detailed&&o.root.visible&&o.invite&&!reduceMotion?.matches)surf.shake(p,o.angle,time,o.root.scale.x)
   o.distant.visible=active&&!o.root.visible
   if(!active&&!follows&&!o.invite)return
   if(o.root.visible&&!o.spine)o.spine=o.prepare()
@@ -1596,6 +1601,20 @@ function companions(dt,curl,pose){
    for(let e of o.eyes)e.scale.y*=clamp(reaction*6,.05,1)
    for(let {limb,d,back} of o.feet)if(!back)limb.rotation.y+=wiggle*d*1.1
   }else o.head.rotation.z=0
+  const age=time-(o.shakeAt??-10)
+  if(age>=0&&age<.72&&!job){
+   const amp=sin(PI*age/.72)**2*(reduceMotion?.matches?.16:1)
+   const phase=age*34
+   o.head.rotation.z+=.38*amp*sin(phase)
+   o.head.rotation.y+=.25*amp*cos(phase)
+   o.root.rotation.z+=.33*amp*sin(phase-1.25)
+   o.tail.rotation.y+=.31*amp*sin(phase-2.5)
+   for(const e of o.eyes)e.scale.y*=1-.93*amp
+   if(o.sprayStep<3&&age>.1+.17*o.sprayStep){
+    if(!reduceMotion?.matches)surf.shake(p,o.angle,time,o.root.scale.x)
+    o.sprayStep++
+   }
+  }
   workPose(o,job,sequence?.t,pose)
   if(pose&&o.root.visible)o.spine(.019*rate*kick,.021*rate*cos(o.phase-.15))
   o.skin.clear(placed,contact,.057)

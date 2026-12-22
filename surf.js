@@ -148,7 +148,18 @@ export function makeSurf(scene,solid,wave,grid,base){
    geometry.boundingSphere=null
   }
  }
- return {impulse,move,draw,wakes,first}
+ // A collar of droplets thrown outward from the rolling shoulders.
+ function shake(p,yaw,t,size){
+  const wet=p.y<-.14
+  if(!wet)ripple(p.x,p.z,t,.48*size)
+  for(let i=0;i<26;i++){
+   const angle=i*2.4,side=cos(angle)*size,back=(sin(angle)*.34-.12)*size
+   const x=p.x+cos(yaw)*side*.16+sin(yaw)*back,z=p.z-sin(yaw)*side*.16+cos(yaw)*back
+   const speed=(.58+rand()*1.25)*size
+   bead(x,wet?p.y+.06:wave(x,z)+.064,z,(x-p.x)*speed*4,wet?.18+.45*rand():1.18+rand()*1.44,(z-p.z)*speed*3,(.01+rand()*.018)*size,t,wet)
+  }
+ }
+ return {impulse,move,draw,wakes,first,shake}
 }
 
 // A repeating patch of short waves. Red and green encode the slope. Trace a
