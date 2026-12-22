@@ -1,0 +1,54 @@
+# Sea Otter Drift · Development guide
+
+[Design and art direction](DRIFT_DESIGN.md) · [Behaviour checks](DRIFT_CHECKS.md)
+
+The game runs as browser ES modules with a bundled copy of Three.js r170. No bundler or dependency installation is needed. The GitHub checkout has the game at the root. The private site checkout serves the same files under `dist/`. Run development commands from the checkout root. Node 24 was used for the checks below.
+
+## Try an idea without publishing it
+
+Run `node tools/studio.mjs` and open [Local preview](http://127.0.0.1:4173/). Expand the panel, pick a scene, adjust a value and press **Restart with settings**. The address stores the starting scene and trial settings. Save it alongside feedback. Changing a value restarts the scene so even values read once at startup take effect.
+
+| Starting point | Useful for |
+| --- | --- |
+| Ferry Cove | Surface motion, new game feel and pier clearance |
+| Lantern Arcade | Steering from four metres before the first gate |
+| North Quay clock | Two-paw knocks, collapse and getting free |
+| Captain chase | Three-ship behaviour at 2,500 points |
+| Submarine ride | Underwater view and tower occlusion |
+| Surface tour | The waterline and skyline |
+
+The server binds to loopback. It substitutes an in-memory save store and a copy of the rules in its HTTP responses. Reloading resets progress. **Restore defaults** also clears the trial settings. The normal game imports no panel code. A preset reproduces the starting conditions. For fixed input and timing, use the playback test.
+
+## Where changes belong
+
+| Concern | First file to open |
+| --- | --- |
+| World setup, action selection and simulation order | `bay.js` |
+| Frame timing, pause, cutscenes and physics substeps | `frameLoop.js` |
+| Keyboard actions and vertical touch controls | `controls.js` |
+| Gestures, preferences, steering maths and camera solver | `camera.js` |
+| Surface and dive camera placement, sightline, framing and projection | `cameraRig.js` |
+| Movement, companion bonuses, pursuit thresholds, rewards and tour speeds | `tuning.js` |
+| Storage keys, safe access and score loading | `saves.js` |
+| Geometry builders and numeric helpers | `geometry.js`, `math.js` |
+| Materials, GLSL, WebGL reflection pass and CPU fallback | `materials.js`, `renderer.js` |
+| Ferry, pier, ticket office and ferry contact checks | `landing.js` |
+| Contact probes, collapsible landmarks, marks and post-impact escape | `contacts.js`, `secrets.js`, `marks.js`, `collapse.js` |
+| Otter models, formation, gear and shark | `otter.js`, `formation.js`, `recovery.js`, `shoal.js` |
+| Patrols, divers, arcade, sightseeing and map | `harbor.js`, `rescue.js`, `depths.js`, `tram.js`, `chart.js` |
+
+## Boundaries worth keeping
+
+- The main loop samples travel mode once per frame. Physics advances in substeps. The last step poses the character, then the renderer draws. Pausing and cutscenes consume frame time.
+- The camera rig retains its own boom length and recovery timing. Input supplies the requested view. The simulation supplies position, travel state and nearby geometry. A camera crossing the surface must never initiate a dive.
+- Preserve the order of seeded world construction. The pier restores the previous random seed before generation continues.
+- `saves.js` owns the eight existing keys. Domain-specific migration stays with the feature. A broken or inaccessible slot must leave unrelated progress intact.
+- Browser module identity includes the URL query. Keep references to shared state such as `depths.js` consistent across imports. When updating a versioned dependency, refresh its importers up to the module preload and script in `index.html`.
+
+## Keep revisions small
+
+Start from a player observation. Record one scene, one desired change and one behaviour to preserve. Try the smallest change locally. Compare the same scene and the [checks](DRIFT_CHECKS.md), then commit one coherent change. A branch helps when comparing two designs. A structural pass should keep the reference playback unchanged.
+
+Example issue for the tower camera
+
+> On the submarine ride, drag behind the lantern, then reverse slowly. Record where the orbit stalls. Keep the player's chosen zoom and the tour route. Compare both directions on desktop and on a phone. Attach the preset URL, device, build and a short clip.
