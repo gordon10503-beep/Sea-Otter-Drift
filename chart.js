@@ -1,4 +1,4 @@
-import {gardens} from './depths.js?v=47'
+import {gardens,courses} from './depths.js?v=51'
 import {LIMIT,passages} from './world.js'
 // Both maps use north-up world coordinates. The symbols keep a constant screen
 // size at every scale, including when a tracked object is beyond the radar rim.
@@ -92,7 +92,8 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  const crew=family.map((o,i)=>({id:'crew'+i,body:o.body,active:true}))
  const buoys=bells.map(([x,z],i)=>({x,z,kind:'bell',id:'bell'+i,name:'Bell buoy '+(i+1)}))
  const food=picks.map(item=>({id:'food'+item.site,x:item.model.position.x,z:item.model.position.z,kind:item.type?'urchin':'shell',name:item.type?'Sea urchin':'Scallop shell',item}))
- const records=[...Object.values(mobile),...food,...buoys,...crew,...places]
+ const gates=courses.flatMap(c=>c.rings)
+ const records=[...gates,...Object.values(mobile),...food,...buoys,...crew,...places]
  const all=Object.fromEntries(records.map(o=>[o.id,o]))
  let track=null,step=0,centerX=0,centerZ=0,mode='places',view=0,last=-10,drag=null
  const range=o=>hypot(o.x-pos.x,o.z-pos.z)
@@ -169,7 +170,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  $('pinIcon').innerHTML=badge('goal')
  const guide=$('destination'),sheet=$('route'),clear=$('unpin')
  function label(){
-  const name=track?track.name+' · '+round(range(track))+' m':'Tap a name or symbol to track it.'
+  const name=track?track.name+(track.y<0?' · '+(-track.y).toFixed(1)+' m deep':'')+' · '+round(range(track))+' m':'Tap a name or symbol to track it.'
   if(sheet.textContent!==name)sheet.textContent=name
   if(track&&guide.textContent!==name)guide.textContent=name
   guide.hidden=clear.hidden=!track
@@ -179,7 +180,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   last=time;view=-orbit*180/PI;animals()
   if(track){
    if(track.active===false||track.item?.until)track=null
-   else if(track.kind!=='stone'&&range(track)<(track.kind==='place'?2.9:.93)){
+   else if(track.kind!=='stone'&&(!track.y||abs(track.y-pos.y)<1.4)&&range(track)<(track.kind==='place'?2.9:.93)){
     notice('Reached '+track.name,1.5);track=null
    }
    label()
@@ -188,6 +189,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   $('closeLand').setAttribute('transform','translate('+fmt(68-pos.x*s)+' '+fmt(68-pos.z*s)+') scale('+s+')')
   const boxes=[[68,68,11,11],[68,10,6,8]]
   let marks='',leaders=''
+  if(pos.y<-.6)for(const g of gates)if(range(g)<14)marks+=dot(68+(g.x-pos.x)*s,68+(g.z-pos.z)*s,4,g.lit?'#59ffdc':'#ffd453')
   const items=targets(true,chase)
   if(track)items.unshift(track)
   // Reserve the boat's true bearing before placing other symbols. Ordinary
@@ -238,7 +240,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   for(let i=-LIMIT;i<=LIMIT;i+=20)grid+='M'+dx(i)+' 0v400M0 '+dy(i)+'h400'
   const inside=(x,y)=>x>0&&y>0&&x<400&&y<400
   if(inside(px,py))boxes.push([px,py,12,12])
-  const targetsHere=targets(false)
+  const targetsHere=mode==='trails'?[]:targets(false)
   const mark=o=>{
    const x=dx(o.x),y=dy(o.z)
    if(!inside(x,y))return
@@ -254,6 +256,19 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   for(const o of targetsHere)if(o.kind!=='bell'&&!o.item)mark(o)
   // Give each outer label space in its own compass quadrant first.
   const labelsInOrder=step?places:[...places.slice(-passages.length),...places.slice(0,-passages.length)]
+  if(mode==='trails'){
+   for(const c of courses){
+    const a=c.rings[0],b=c.rings[3],x=dx(a.x),y=dy(a.z)
+    links+=line(x,y,x,dy(b.z),'#8ac6ce',2)
+    const right=a.x>0
+    const labelX=clamp(x+(right?54:-54),57,343)
+    labels+='<text x="'+labelX+'" y="'+(y+(a.x===6?50:-10))+'" fill="white" font-size="11" stroke="#062c44" stroke-width="3" paint-order="stroke">'+c.name+(c.done?' ✓':'')+'</text>'
+    for(const g of c.rings){
+     const v=dy(g.z)
+     pins+=group(g.id,dot(x,v,step?8:5,g.lit?'#54ffce':'#ffcd54')+(step?'<text x="'+(x+25)+'" y="'+(v+4)+'" font-size="11" fill="white">'+(-g.y).toFixed(1)+'m</text>':''))
+    }
+   }
+  }
   if(mode==='places')for(const o of labelsInOrder){
    if(!step&&o.local)continue
    const x=dx(o.x),y=dy(o.z)
@@ -284,6 +299,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   map.setAttribute('data-zoom',String(step))
   $('mapPlus').disabled=step===3;$('mapMinus').disabled=step===0
   $('mapHome').textContent=step?'Recenter':'Find me'
+  $('trails').setAttribute('aria-pressed',String(mode==='trails'))
   $('places').setAttribute('aria-pressed',String(mode==='places'))
   $('otters').setAttribute('aria-pressed',String(mode==='otters'))
   $('food').setAttribute('aria-pressed',String(mode==='food'))
@@ -302,7 +318,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  $('mapPlus').onclick=()=>zoom(1)
  $('mapMinus').onclick=()=>zoom(-1)
  $('mapHome').onclick=()=>{if(!step)step=1;home()}
- for(const id of ['places','otters','food'])$(id).onclick=()=>{mode=id;redraw()}
+ for(const id of ['places','otters','food','trails'])$(id).onclick=()=>{mode=id;if(id==='trails'){step=1;centerX=8;centerZ=13}redraw()}
  function choose(el){
   const key=el.closest('[data-key]')?.getAttribute('data-key')
   if(!key)return
@@ -330,7 +346,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  map.onpointercancel=()=>{drag=null}
  map.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(e.target)}}
  function open(){
-  dialog.scrollTop=0;step=0;drag=null;animals();redraw()
+  dialog.scrollTop=0;step=0;if(pos.y<-.7){mode='trails';step=1;centerX=8;centerZ=13}else if(mode==='trails')mode='places';drag=null;animals();redraw()
  }
  return {update,open,marker,ping(t){echoesUntil=t+8;last=-10},follow(id){track=all[id]??null;last=-10;label()}}
 }

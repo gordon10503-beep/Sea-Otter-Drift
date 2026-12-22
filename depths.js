@@ -1,8 +1,15 @@
 // Otter Drift · Lantern Gardens. Distances in metres. All three currents
 // work in either direction and can be entered at any of their four lights.
 export const gardens=[
- ['Lantern Arcade',6,21],['Fan Coral Grove',-13,-4],['Moonfish Steps',34,35]
+ ['Lantern Arcade',6,21],['Fan Coral Grove',-13,-4],['Moonfish Steps',34,33]
 ]
+export const courses=gardens.map(([name,x,z],i)=>({
+ name,done:false,rings:Array.from({length:4},(_,j)=>({x,z:z-12+8*j,id:'ring'+i+j,kind:'place',name:name+' '+(j+1)}))
+}))
+try{
+ const saved=JSON.parse(localStorage.getItem('cove-trails-v2'))
+ for(const c of courses)c.done=!!saved?.includes(c.name)
+}catch{}
 export function circuit(){
  const lit=new Set()
  let reset=0
@@ -45,7 +52,9 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
  function build([name,x,z],k){
   const g=new Shape(),touch=circuit(),gates=[]
   for(let j=0;j<4;j++){
-   const Z=z-7.5+5*j,y=Math.max(floor(x,Z)+2.4,-7.4+1.14*cos(j*2))
+   const ringInfo=courses[k].rings[j],Z=ringInfo.z
+   const y=Math.min(-3.7,Math.max(floor(x,Z)+2.65,-6.5+.63*cos(j*2)))
+   ringInfo.y=y
    for(const d of [-1,1]){
     const X=x+3.14*d
     if(k===0||j===0||j===3)tower(g,X,Z,y+.68+d*.38,.58)
@@ -195,11 +204,18 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
       m.userData.until=t+1
       m.userData.used=true
       if(n===4)for(const gate of gates)gate.userData.reset=t+45
-      award(name,n)
+      const course=courses.find(c=>c.name===name)
+      const first=n===4&&!course.done
+      if(first){
+       course.done=true
+       try{localStorage.setItem('cove-trails-v2',JSON.stringify(courses.filter(c=>c.done).map(c=>c.name)))}catch{}
+      }
+      award(name,n,j,first&&courses.every(c=>c.done))
      }
     }
     if(t>=m.userData.reset){m.userData.used=d<1.31;delete m.userData.reset}
     const on=!!m.userData.used
+    courses.find(c=>c.name===name).rings[j].lit=on
     if(m.userData.green!==on){
      const c=m.geometry.attributes.color
      m.userData.base??=c.array.slice()

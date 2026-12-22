@@ -1,8 +1,8 @@
-import {depths as makeDepths,gardens} from './depths.js?v=47'
+import {depths as makeDepths,gardens,courses} from './depths.js?v=51'
 import {preferences,defaults,gestures,signalPoint} from './camera.js?v=41'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=36'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=50'
+import {makeChart} from './chart.js?v=51'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
 import * as sound from './sound.js'
 import * as T from './three.js'
@@ -2428,10 +2428,20 @@ function showBurst(){
 }
 // Schools swerve around the swimmers as individual fish, even when the
 // centre of the whole school is some distance away.
-const diveLife=makeDepths({Shape,beam,coast,floor,tint,T,award(name,n){
+const diveLife=makeDepths({Shape,beam,coast,floor,tint,T,award(name,n,j,final){
+ const course=courses.find(c=>c.name===name)
+ const sign=Math.abs(vel.z)>.18?Math.sign(vel.z):Math.cos(yaw)>0?-1:1
+ const next=course.rings[j+sign]
+ if(!sequence&&!gear.missing){
+  dashVelocity.set((course.rings[j].x-pos.x)*1.25,next?(next.y-pos.y)*1.25:0,sign*11.8)
+  dashAt=time;sprinting=true;neutralTime=0
+  surf.impulse(pos,dashVelocity,time,false);sound.dash()
+ }
+ if(final){gear.gifts=3;saveGear();score(300)}
+
  score(n===4?85:5);sound.collect()
  if(n===4){gear.gifts=min(3,gear.gifts+1);saveGear()}
- notice(name+' · '+(n===4?'Complete! +85 · Gifts '+gear.gifts+'/3':n+'/4 lights · +5'))
+ notice(final?'All trails! +300 bonus · Gifts full · A light stirs in Blue Channel':name+' · '+(n===4?'Complete! +85 · Gifts '+gear.gifts+'/3':n+'/4 lights · +5'))
 }})
 function wildlife(){
  diveLife(pos,time,under,cam.position)

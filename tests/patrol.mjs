@@ -98,8 +98,11 @@ test('submerging deploys a diver who closes in, then hands off to the boat',()=>
  tick(1)
  assert.ok(patrol.diver.position.distanceTo(p)<d)
  assert.ok(!patrol.canPlead&&ui.plead.hidden)
- p.y=0;tick(.3)
- assert.ok(!patrol.diver.visible&&!markers.diver.visible)
+ p.y=0;tick(.034)
+ assert.ok(!patrol.diver.visible&&patrol.swimmers[0].returning)
+ assert.ok(patrol.swimmers[0].root.visible)
+ tick(2)
+ assert.ok(!patrol.swimmers[0].root.visible&&!markers.diver.visible)
  assert.equal(patrol.focus,patrol.boat)
  assert.ok(patrol.canPlead&&!ui.plead.hidden)
 })
@@ -250,4 +253,14 @@ test('a diver keeps up on a deep descent and closes faster than normal swimming'
  p.y=-5;tick(.8)
  for(let i=0;i<180;i++){p.z+=3.2/60;tick(1/60)}
  assert.ok(patrol.diver.visible&&patrol.diver.position.distanceTo(p)<3)
+})
+test('third cutter sails from its mooring only at 2500 and carries a diver',()=>{
+ let n=2499
+ const {patrol,tick,p,alert,markers}=fixture(()=>n)
+ alert();tick(.2)
+ assert.ok(!patrol.reserve.active)
+ n++;tick(4)
+ assert.ok(patrol.reserve.active&&markers.backup3.visible)
+ p.y=-4;tick(.9)
+ assert.ok(patrol.swimmers[2].root.visible)
 })
