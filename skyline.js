@@ -40,6 +40,18 @@ export function northQuay({Shape,coast,beam,T,relics}){
   for(let a=-2;a<=2;a++)g.box(x+.89*a,1.2+n*.5,z,.104,n,3.9,face)
   g.box(x,1.24+n,z,3.82,.24,4,white)
   g.box(x+.51,1.54+n,z,1.64,.58,2,steel)
+  const front=row?-1:1
+  g.box(x,2.26,z+front*2.11,3.52,.1,.61,steel)
+  g.box(x,2.25,z+front*2.42,3.52,.072,.03,i%2?0xffb549:white)
+  for(let j=0;j<4;j++)g.box(x+.51,1.36+n+j*.12,z+front*1.02,1.39,.049,.05,0x253d50)
+  for(let j=2;j<n;j+=3){
+   const pane=(j+i)%4-1.5
+   g.box(x+.89*pane,.68+j,z+front*1.916,.76,.5,.022,(j+i)%3?0x598da1:0xffd49b)
+  }
+  if(n>12){
+   g.pole(x-.9,n+2.13,z,.037,1.66,white,undefined,6)
+   g.ball(x-.9,n+2.98,z,.075,.09,.075,0xff4335)
+  }
  }
  for(let d of [-1,1]){
   beam(g,[15+1.5*d,1,-44],[15,17,-44],.22,white)

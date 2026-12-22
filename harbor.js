@@ -165,6 +165,18 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
    s.box(d*.46,.51,-.186,.024,.16,.062,red,0,0)
   }
   if(captain){
+   // Twin hooded lamps and a slotted radar array share the hull batch.
+   s.pole(0,1.27,.49,.035,.49,black)
+   s.box(0,1.46,.49,.71,.094,.1,cream)
+   for(let j=-4;j<=4;j++)s.box(j*.07,1.46,.436,.032,.06,.016,0xa6bdc9)
+   for(const d of [-1,1]){
+    s.pole(d*.34,1.075,-.44,.037,.12,black)
+    s.ball(d*.34,1.15,-.44,.091,.084,.1,black)
+    s.ball(d*.34,1.15,-.506,.073,.068,.046,0xffdc82)
+    s.ball(d*.34,1.15,-.536,.052,.049,.023,0xfffbe1)
+    s.box(d*.526,.5,.83,.02,.023,.51,0xb4cbd5)
+    for(const z of [.62,.84,1.07])s.pole(d*.526,.43,z,.011,.155,0xb4cbd5,undefined,6)
+   }
    // Scarlet visor, twin exhausts and a brass command pennant.
    s.box(0,1.007,.08,.97,.033,1.39,black)
    s.box(0,.917,-.636,.92,.062,.052,red)
@@ -371,7 +383,8 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
   if(d<.001)return true
   const turn=atan2(-dx,-dz)-vessel.rotation.y,delta=atan2(sin(turn),cos(turn))
   const yaw=delta*clamp(dt*(vessel===third?9:7))
-  if(pursuing)rate*=max(0,cos(delta-yaw))*(heat?pursuitRate():1)
+  if(vessel===third)rate*=.95
+  if(pursuing)rate*=max(0,cos(delta-yaw))*(heat?pursuitRate(vessel.position):1)
   const step=min(d,rate*dt),n=max(1,Math.ceil(step/.27))
   for(let j=1;j<=n;j++){
    const f=step*j/(n*d)
@@ -675,7 +688,7 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
       goal.x+=1.7*cos(a);goal.z+=1.7*sin(a)
       goal.y+=unit===thirdDiver?.85:-.38
      }
-     unit.swim(dt,t,goal,heat,!kelp&&d<23,pursuitRate(),other.root.visible?other.root.position:null)
+     unit.swim(dt,t,goal,heat,!kelp&&d<23,pursuitRate(unit.root.position),other.root.visible?other.root.position:null)
      if(tracking&&!unit.entering&&d<2.55)close=true
      const score=d+(sees?0:25)+(unit===preferred?0:.55)
      if(score<nearest){nearest=score;focusDiver(unit)}

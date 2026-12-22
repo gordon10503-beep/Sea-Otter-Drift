@@ -1,4 +1,4 @@
-import {northQuay} from './skyline.js?v=72'
+import {northQuay} from './skyline.js?v=78'
 import {plush} from './shoal.js?v=71'
 import {seaTram} from './tram.js?v=62'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=58'
@@ -14,7 +14,7 @@ const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2
 import {outerBay,bells,zones} from './islands.js?v=67'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=56'
 import {waterfront,moorings} from './waterfront.js?v=72'
-import {harbor,surfboard} from './harbor.js?v=74'
+import {harbor,surfboard} from './harbor.js?v=78'
 import {oldHarbour,knockGoal} from './secrets.js?v=72'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js?v=54'
@@ -1827,7 +1827,7 @@ function mischief(n=0,event){
 mischief()
 const atlas=makeChart({$,pos,picks,family,notice,callRadius,moorings})
 const mapMarker=atlas.marker
-const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker,onCaught:confiscate,points:()=>stats.naughty,pursuitRate:()=>1-slowBonus*.01})
+const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker,onCaught:confiscate,points:()=>stats.naughty,pursuitRate:p=>(1-slowBonus*.01)*(hajNearby(p,12)?.9:1)})
 const tram=seaTram({Shape,group,scene,coast,floor,marker:mapMarker,V,courses})
 function exitTour(){
  tram.aboard=false
@@ -2256,6 +2256,11 @@ let burst=null
 function answer(q,job=null){
  if(q.seam){
   if(!relics.strike(q.seam,job?job.o.body:pos,time))return
+  if(!job&&hajNearby(pos,6)&&++hajHits%5===0&&q.seam.count<knockGoal&&relics.strike(q.seam,pos,time)){
+   hajTap=time
+   sound.call(true,0,0,.42)
+   surf.impulse(shark.position,V(0,1,0),time,false)
+  }
   q.connected=true
   const {count,name}=q.seam,site=q.seam.owner??q.seam
   const half=site.other&&Math.min(site.count,site.other.count)<knockGoal
@@ -2309,7 +2314,7 @@ function answer(q,job=null){
  }else if(bonus)score(bonus)
  if(kind==='bell'&&progress.has('bells')&&(!shark||time-sharkStart>6)){
   beginArrival()
-  notice(first?'Five bells! Here comes Haj!':'Haj heard the bell!',2.3)
+  notice(first?'Haj! +1 hit every 5 knocks · Nearby pursuit −10%':'Haj heard the bell!',2.3)
  }
  else if(first)notice(voices[kind][2]+'  +'+bonus+(naughty?'':' collection'),1.76)
  else if(n===2)notice(kind==='rock'?'Yep. Still a rock.':kind==='otter'?'You started a squeak choir.':'A very small percussionist.',1.5)
@@ -2585,6 +2590,10 @@ const diveLife=makeDepths({Shape,beam,coast,floor,tint,T,award(name,n,j,final){
  if(n===4){gear.gifts=min(3,gear.gifts+1);saveGear()}
  notice(final?'All trails! +300 bonus · Gifts full · A light stirs in Blue Channel':name+' · '+(n===4?'Complete! +85 · Gifts '+gear.gifts+'/3':n+'/4 lights · +5'))
 }})
+let hajTap=-10,hajHits=0
+function hajNearby(p,r){
+ return shark&&time-sharkStart>3.8&&shark.position.distanceToSquared(p)<r*r
+}
 let shark,lastSharkTime=0,sharkStart,sharkAngle,sharkSide=1
 function beginArrival(){
  // Approach from the far side of the otter so the jump stays in view.
@@ -2617,6 +2626,8 @@ function wildlife(){
   const target=V(pos.x+r*cos(a),min(-.23,pos.y+.48)+.12*sin(2*a),pos.z+r*sin(a))
   target.y=mix(pos.y-3.4,target.y,rise)+.45*sin(PI*rise)
   target.lerp(V(pos.x+1.14*sharkSide*cos(orbit),-.04,pos.z-1.14*sharkSide*sin(orbit)),cute)
+  const ram=sin(PI*clamp((time-hajTap)/.52))
+  target.lerp(pos,ram*.52)
   resolve(target,.84)
   const lift=arc*1.64*(1-cute)
   target.y+=lift
@@ -2631,7 +2642,7 @@ function wildlife(){
   const turn=face+atan2(sin(facing-face),cos(facing-face))*max(cute,1-greet)-shark.rotation.y
   shark.rotation.order='YXZ'
   shark.rotation.y+=atan2(sin(turn),cos(turn))*(1-exp(-dt*6))
-  shark.rotation.x=clamp(delta.y,-.34,.34)+cute*.56+.68*sin(tau*jump)
+  shark.rotation.x=clamp(delta.y,-.34,.34)+cute*.56+.68*sin(tau*jump)-.54*ram
   shark.rotation.z=.14*sin(time*4)+cute*.41*sin(time*10)+arc*.42
  }
  diveLife(pos,time,under,cam.position)
