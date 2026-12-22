@@ -82,7 +82,7 @@ export function seaTram({Shape,group,scene,coast,floor,marker,V,courses}){
   }
   stages.forEach((m,i)=>{m.visible=active&&age>=[.54,1.05,1.31,1.57,2.06][i]})
   service.seat.copy(p);service.seat.y+=1.17*scale
-  icon(p.x,p.z,active)
+  icon(p.x,p.z,active,p.y)
  }
  tick(0)
  return service

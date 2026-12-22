@@ -49,3 +49,29 @@ test('quiet radar, timed directional replies, independent chart layers and track
  assert.ok(!$('destination').hidden)
  delete globalThis.document
 })
+
+test('submarine can be pinned at the berth and followed through activation',()=>{
+ const nodes={}
+ const $=id=>nodes[id]??={setAttribute(k,v){this[k]=v}}
+ globalThis.document={querySelector:$}
+ const pos={x:0,y:0,z:0}
+ const chart=makeChart({$,pos,picks:[],family:[],notice(){},callRadius:10,moorings:[]})
+ const move=chart.marker('tram')
+ move(19,34,false,-13.1)
+ chart.update(0,0);chart.open()
+ assert.match($('baymap').innerHTML,/data-key="tram"/)
+ $('trails').onclick()
+ assert.match($('baymap').innerHTML,/Submarine · Dormant/)
+ $('baymap').onkeydown({key:'Enter',target:{closest:()=>({getAttribute:()=> 'tram'})},preventDefault(){}})
+ chart.update(1,0)
+ assert.match($('destination').textContent,/Dormant · 13.1 m deep/)
+ assert.match($('nearby').innerHTML,/tram/)
+ Object.assign(pos,{x:19,z:34,y:-13.1})
+ chart.update(2,0)
+ move(21,30,true,-8)
+ chart.update(3,0)
+ assert.match($('destination').textContent,/Online · 8.0 m deep · 4 m/)
+ $('unpin').onclick()
+ assert.ok($('destination').hidden)
+ delete globalThis.document
+})
