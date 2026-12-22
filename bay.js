@@ -1,5 +1,5 @@
 import {northQuay} from './skyline.js?v=69'
-import {plush} from './shoal.js?v=68'
+import {plush} from './shoal.js?v=70'
 import {seaTram} from './tram.js?v=62'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=58'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=53'
@@ -2572,7 +2572,7 @@ let shark,lastSharkTime=0,sharkStart,sharkAngle,sharkSide=1
 function wildlife(){
  if(progress.has('bells')){
   if(!shark){
-   shark=plush(Shape,beam,tint)
+   shark=plush(Shape,beam,tint,coat,gl)
    lastSharkTime=sharkStart=time
    sharkAngle=-orbit-.48
    shark.position.set(pos.x+2.25*cos(sharkAngle),pos.y-3.4,pos.z+2.25*sin(sharkAngle))
