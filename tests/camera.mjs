@@ -52,3 +52,21 @@ test('pursuit marker follows the visible target or points along the correct scre
  assert.ok(p(-2,1,-1).x<0&&p(2,1,-1).x>0)
  assert.ok(!p(0,1,0,Math.PI).onScreen)
 })
+
+const {swimVector,immersion}=await import(new URL('camera.js',root))
+test('swim tracks camera yaw, deliberate pitch and depth override',()=>{
+ const [x,y,z]=swimVector(0,-1,0,Math.PI/2,.23)
+ assert.ok(x===-1&&y===0&&Math.abs(z)<1e-8)
+ assert.ok(swimVector(0,-1,0,0,.88)[1]<0)
+ assert.ok(swimVector(0,-1,0,0,-.88)[1]>0)
+ assert.equal(swimVector(0,-1,1,0,.88)[1],1)
+ assert.equal(swimVector(1,0,0,0,.88)[1],0)
+})
+test('water blend is continuous and monotone through the surface',()=>{
+ let prev=1
+ for(let i=-30;i<=30;i++){
+  const next=immersion(i/100)
+  assert.ok(next<=prev&&prev-next<.032);prev=next
+ }
+ assert.equal(prev,0)
+})

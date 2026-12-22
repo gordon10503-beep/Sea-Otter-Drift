@@ -1,5 +1,5 @@
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
-export const defaults={look:60,pinch:75,smooth:true,turns:false,groupZoom:true,fx:true}
+export const defaults={look:60,pinch:75,smooth:true,steerDepth:true,turns:false,groupZoom:true,fx:true}
 export function preferences(raw){
  const settings={...defaults}
  try{
@@ -70,4 +70,18 @@ export function signalPoint(local,projected,aspect,bearing){
  if(Math.abs(dx)+Math.abs(dy)<1e-6)dy=-1
  const k=1/Math.max(Math.abs(dx)/.88,dy/.69,-dy/.59)
  return {x:dx*k,y:dy*k,turn:Math.atan2(-dx*aspect,-dy),onScreen:false}
+}
+
+// Forward follows deliberate look input. Ignore the normal downward framing
+// angle and automatic camera tilts. Depth buttons take priority over pitch.
+export function swimVector(x,z,h,bearing,pitch){
+ const m=Math.hypot(x,z)
+ if(m<.06)return [0,h,0]
+ const tilt=h||z>=0?0:Math.sign(pitch)*Math.max(0,Math.abs(pitch)-.26)*1.14
+ const f=z*Math.cos(tilt),k=1/Math.max(1,m)
+ return [(x*Math.cos(bearing)+f*Math.sin(bearing))*k,h||z*Math.sin(tilt)*k,(f*Math.cos(bearing)-x*Math.sin(bearing))*k]
+}
+export function immersion(y){
+ const t=Math.min(1,Math.max(0,.5-y/.48))
+ return t*t*(3-2*t)
 }

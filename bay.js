@@ -1,6 +1,6 @@
 import {seaTram} from './tram.js?v=52'
 import {depths as makeDepths,gardens,courses} from './depths.js?v=51'
-import {preferences,defaults,gestures,signalPoint} from './camera.js?v=41'
+import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=53'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=36'
 import {LIMIT} from './world.js'
 import {makeChart} from './chart.js?v=52'
@@ -182,7 +182,7 @@ function material(water=false,fur=false,land=false){
  float light=waves.b*.69+secondary.b*.56+waves.b*secondary.b*.29;
  c*=mix(vec3(1.),mix(vec3(.92,1.,1.),vec3(.82,1.01,1.06),level),y);
  c+=vec3(.34,.39,.225)*y*light*(1.-.22*level);
- if(wet<.5)c=mix(c,vec3(.02,.52,.57),min(.94,-wp.y*.21));
+ c=mix(c,vec3(.02,.52,.57),(1.-wet)*min(.94,-wp.y*.21));
  }`}
  if(wp.x<2.8 && wp.x>-25. && wp.y<.8)c*=1.-.39*(1.-smoothstep(1.1,2.1,abs(wp.z+8.2)));
  // Light is absorbed by travelled distance and by the depth of the lit object.
@@ -197,7 +197,8 @@ function material(water=false,fur=false,land=false){
  haze=mix(haze,vec3(.15,.72,.75),lookUp*.86);
  haze=mix(haze,vec3(.075,.36,.33),canopy*.32);
  float fog=smoothstep(8.,127.,d);
- if(wet>.5){
+ vec3 dry=mix(c,vec3(.79,.91,.97),fog);
+ if(wet>0.){
   float range=max(0.,length(wp-cameraPosition)-1.55);
   fog=1.-exp(-range*(.025+low*.006+canopy*.006));
   c*=vec3(1.13,1.12,1.09)*exp(-vec3(.021,.008,.002)*range);
@@ -213,7 +214,8 @@ function material(water=false,fur=false,land=false){
    c+=vec3(.96,1.,.76)*(.66*spot*exp(-r*.35)+.78*glow);
   }
   c=mix(c,vec3(.046,.416,.51),smoothstep(42.,70.,range));
- }else c=mix(c,vec3(.79,.91,.97),fog);
+ }
+ c=mix(dry,c,wet);
  gl_FragColor=vec4(c,a);
  }`})
 }
@@ -1208,7 +1210,7 @@ $('chart').onclick=()=>{clearControls();setP('radio',patrol.heat?'Face the pursu
 $('close').onclick=()=>dialog.close()
 $('score').onclick=$('chart').onclick
 $('destination').onclick=$('chart').onclick
-onkeydown=e=>{if(!dialog.open){if(!e.repeat&&e.key.toLowerCase()==='c')summon();if(!e.repeat&&e.key.toLowerCase()==='r')releaseFamily();if(!e.repeat&&e.key.toLowerCase()==='p')plead();if(!e.repeat&&e.key.toLowerCase()==='f')perform();if(!e.repeat&&e.key.toLowerCase()==='k')knockAnywhere();if(e.key==='Shift'&&!e.repeat)boost();if(e.key===' '&&!e.repeat){e.preventDefault();rest()}keys[e.key.toLowerCase()]=true;hint()}}
+onkeydown=e=>{if(!dialog.open){if(!e.repeat)document.body?.setAttribute('data-keyboard','yes');if(!e.repeat&&e.key.toLowerCase()==='c')summon();if(!e.repeat&&e.key.toLowerCase()==='r')releaseFamily();if(!e.repeat&&e.key.toLowerCase()==='p')plead();if(!e.repeat&&e.key.toLowerCase()==='f')perform();if(!e.repeat&&e.key.toLowerCase()==='k')knockAnywhere();if(e.key==='Shift'&&!e.repeat)boost();if(e.key===' '&&!e.repeat){e.preventDefault();rest()}keys[e.key.toLowerCase()]=true;hint()}}
 onkeyup=e=>keys[e.key.toLowerCase()]=false
 function clearControls(){
  knockPointer=null;depthTouch=null
@@ -1333,10 +1335,8 @@ function movement(){
  const x=stick[0]+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)
  const z=stick[1]+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)
  const h=(keys.e||keys.up?1:0)-(keys.q||keys.down?1:0)
- const m=hypot(x,z)
- if(m<.06)return V(0,h,0)
- const scale=1/max(1,m)
- return V((x*cos(orbit)+z*sin(orbit))*scale,h,(z*cos(orbit)-x*sin(orbit))*scale)
+ const tilt=manual&&prefs.steerDepth&&!riding&&!floating?pitch:0
+ return V(...swimVector(x,z,h,orbit+detour,tilt))
 }
 function stopSprint(){
  if(!sprinting)return
@@ -1348,7 +1348,7 @@ function boost(){
  // Snapshot the live stick direction, even if this tap falls between two frames.
  const input=movement()
  if(input.y>0&&pos.y>=-.01)input.y=0
- if(!input.lengthSq())input.set(-sin(yaw),0,-cos(yaw))
+ if(!input.lengthSq())input.set(...swimVector(0,-1,0,orbit+detour,manual&&prefs.steerDepth&&!riding?pitch:0))
  dashVelocity.copy(input).normalize().multiplyScalar(riding&&input.y>=0?14.5:11.8)
  dashVelocity.y*=.52
  dashAt=time;sprinting=true;neutralTime=0
@@ -2717,11 +2717,11 @@ function update(dt,pose=true){
  dist=arm
  cam.position.copy(target).addScaledVector(offset,dist)
  if(!manual){
- let fraction=clamp((-pos.y-.06)/.91)
- cam.position.y-=fraction*(1-fraction)*.48
- if(pos.y<-.76)cam.position.y=min(cam.position.y,-.08)
- else if(pos.y>-.08)cam.position.y=max(cam.position.y,.13)
- }else if(abs(cam.position.y)<.045)cam.position.y=cam.position.y<0?-.045:.045
+ // Ease out excess boom height on a dive, without pinning the lens.
+ const q=ease((-pos.y-.08)/.84)
+ const ceiling=pos.y+.33
+ cam.position.y-=q*max(0,cam.position.y-ceiling)
+ }
  if(contact(cam.position,.072))cam.position.copy(target).addScaledVector(offset,dist)
  // A small, damped change in field of view keeps the user's zoom and orbit intact.
  const widen=!prefs.fx||reduceMotion?.matches?0:kick*4.7+clamp(speed-1)*.87
@@ -2731,12 +2731,11 @@ function update(dt,pose=true){
  }
  cam.lookAt(target);cam.updateMatrixWorld()
  if(pose)pursuitHUD()
- // Schmitt trigger keeps small waves from flipping the lens repeatedly.
- if(under?cam.position.y>.19:cam.position.y<-.19)under=!under
- if(abs(cam.position.y)<=.19)cam.position.y=under?-.11:.11
- cam.lookAt(target);cam.updateMatrixWorld()
- uniforms.wet.value=+under;uniforms.clock.value=time
- $('light').style.opacity=under?clamp(.74+.04*(-cam.position.y)):0
+ // Only culling uses hysteresis. Lens travel and shading stay continuous.
+ const wetness=immersion(cam.position.y)
+ if(under?cam.position.y>.045:cam.position.y<-.045)under=!under
+ uniforms.wet.value=wetness;uniforms.clock.value=time
+ $('light').style.opacity=wetness*clamp(.74-.04*cam.position.y)
  if(under)$('light').style.setProperty('--sun',(42+sin(orbit+.4)*33+sin(time*.5)*4)+'%')
  sound.setWater(!riding&&pos.y<-.16)
  opportunities()

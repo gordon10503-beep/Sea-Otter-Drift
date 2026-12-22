@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=52">
+<link rel="modulepreload" href="./bay.js?v=53">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=23">
 <link rel="modulepreload" href="./islands.js?v=23">
@@ -8,7 +8,7 @@
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#1a8399;color:white;font:600 14px system-ui,sans-serif;overflow:hidden;--glass:#092d426b;--rim:1px solid #fff8;--top:max(20px,env(safe-area-inset-top));--foot:max(26px,env(safe-area-inset-bottom))}
 canvas,#light{position:fixed;inset:0;width:100%;height:100%}
-#light{pointer-events:none;opacity:0;transition:opacity .36s ease;background:
+#light{pointer-events:none;opacity:0;transition:opacity .065s linear;background:
  radial-gradient(ellipse at var(--sun,32%) -20%,#aaffef48 0%,transparent 57%),
  linear-gradient(180deg,#1adac31c,transparent 42%,#00133212 100%)}
 #light:before{content:"";position:absolute;inset:-15%;background:repeating-linear-gradient(113deg,transparent 0%,#93ffff05 4%,#bfffff17 5.5%,transparent 7%,transparent 10%,#bfffff0d 11%,transparent 16%);mask-image:linear-gradient(#000,transparent 92%);animation:shift 10s ease-in-out infinite alternate}
@@ -323,13 +323,22 @@ aside svg{width:26px;height:26px}
 #cameraPanel button{position:static;width:auto;height:36px;padding:0 14px;justify-self:start;font:inherit}
 @media(max-width:560px){#cameraPanel{grid-template-columns:1fr;gap:2px}#cameraOptions summary{top:11px;right:58px}}
 #do:after{content:' (F)';font-weight:800}
-@media (any-hover:hover),(min-width:680px){
+#pardonText:after{content:' (P)';font-weight:900}
+#plead{width:auto;min-width:108px;padding:0 10px;white-space:nowrap;font-size:12px}
+#plead svg{width:16px}
+@media (any-hover:hover),(any-pointer:fine),(min-width:680px){
  #callText:after{content:' (C)'}#roam:after{content:' (R)'}
  #knock:after{content:'K'}#rate:after{content:' (Shift)'}
- #plead:after{content:' (P)'}#down:after{content:'Q'}#up:after{content:attr(data-key)}
- #knock:after,#up:after,#down:after{font-size:10px;color:#ffe299;line-height:1}
+ #down:after{content:'Q'}#up:after{content:attr(data-key)}
+ #knock:after,#up:after,#down:after{font-size:10px;color:#ffe299;line-height:1}#knock:after{color:#183441}
  #roam,#call,#plead,#rate{font-size:11px}
 }
+body[data-keyboard=yes] #callText:after{content:' (C)'}
+body[data-keyboard=yes] #roam:after{content:' (R)'}
+body[data-keyboard=yes] #knock:after{content:'K'}
+body[data-keyboard=yes] #rate:after{content:' (Shift)'}
+body[data-keyboard=yes] #down:after{content:'Q'}
+body[data-keyboard=yes] #up:after{content:attr(data-key)}
 </style>
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
 <div id="pop" aria-hidden="true"></div>
@@ -363,6 +372,7 @@ aside svg{width:26px;height:26px}
 <label>Look sensitivity <span id="lookValue"></span><input id="look" type="range" min="20" max="120" step="1"></label>
 <label>Pinch &amp; scroll <span id="pinchValue"></span><input id="pinch" type="range" min="20" max="120" step="1"></label>
 <label>Smooth dragging<input type="checkbox" id="smooth"></label>
+<label>Look up or down to steer while swimming<input type="checkbox" id="steerDepth"></label>
 <label>Auto-turn for Float &amp; patrol<input type="checkbox" id="turns"></label>
 <label>Zoom out for friends<input type="checkbox" id="groupZoom"></label>
 <label>Dash field of view effect<input type="checkbox" id="fx"></label>
@@ -391,7 +401,7 @@ aside svg{width:26px;height:26px}
 <p>Each companion adds 2% swim speed, up to 10%. Friends within 8 m slow chasing boats and divers by 3% each, up to 12%. Each new friend has a 15% chance to bring a shell on the first invitation.</p>
 <p>Swim east from the pier to the Fish Market. The red footbridge leads to the Rescue Station. Approach people at the surface for their action button, or press F. Splash the angler, salute a rescuer or pose for a photo.</p></details>
 <details><summary>Patrol &amp; forgiveness</summary>
-<p>The launch patrols Ferry Cove. A prank call, borrowing the powerboard or a naughty knock starts a chase. At 1,000 Naughtiness a second launch sails from Blue Channel to cut across your path. At 2,500 a third patrol covers the escape route. When the boats surround you, Boxed appears and the capture timer runs 40% faster. Dash sideways, dive or plead to break the trap. A successful plea or shell gift clears both boats. The boat speeds up across long distances and slows as it approaches. Tap the distance or the coloured marker to face your pursuer.</p>
+<p>The launch patrols Ferry Cove. A prank call, borrowing the powerboard or a naughty knock starts a chase. At 1,000 Naughtiness a second launch sails from Blue Channel to cut across your path. At 2,500 a third patrol covers the escape route. When the boats surround you, Boxed appears and the capture timer runs 40% faster. Dash sideways, dive or plead to break the trap. A successful plea or shell gift clears all boats. The boat speeds up across long distances and slows as it approaches. Tap the distance or the coloured marker to face your pursuer.</p>
 <p>Each nearby patrol boat sends a diver down from its keel. A shell given to either diver clears the chase. Stay hidden in kelp, put a reef between you or dash out of range until the countdown ends.</p>
 <p>To charm the captain, surface in clear view within 10 m and tap <b>Plead ♡</b>. Underwater, collect orange shells to store up to three gifts. Within 5 m of a diver, use <b>Bribe</b> or P to offer one for forgiveness.</p>
 <p>If caught, you keep your points but lose your stone. Dash and Knock stay locked until you dive to the turquoise marker and test a replacement. Your chances rise from 33.3% to 66.7%, then 100%.</p>
@@ -405,8 +415,8 @@ aside svg{width:26px;height:26px}
 <details><summary>Controls</summary>
 <p>Open Settings at the top of the map to adjust sensitivity, smoothing, automatic turns, group zoom and dash effects. At 100% the camera uses the original sensitivity. Zoom manually to keep your own framing. Tap the crosshair to restore auto zoom. Hold Dive or Rise. Slide between the two to reverse direction. At the surface, tap Float to rest. Tap <b>Dash</b> or press <b>Shift</b> for a burst of speed. Keep steering to swim at twice your usual speed. Let go to slow down. Dash again when the white ring clears.</p>
 <p>Drag to orbit. Pinch, scroll or use + and − to zoom. There are eight powerboards. Surfers can chase along a dock or jump in from a raft. Approach a surfer from the side and use the action prompt to distract them. Take their board within eight seconds to slip away unseen. Swim up to a board to ride it. Jump off or dive to leave it behind.</p>
-<p>Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
+<p>Hold W or push forward and drag to steer. Look down to dive or up to rise. Switch off vertical steering in Settings for level swimming. Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=52"></script>
+<script type=module src="./bay.js?v=53"></script>
 </html>
