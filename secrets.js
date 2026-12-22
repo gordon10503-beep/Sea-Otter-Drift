@@ -181,7 +181,8 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
   if(style==='span')s.base=floor(23,z)
   geometry.forEach((g,i)=>{
    for(let j=0;j<g.p.length;j+=3){g.p[j]-=x;g.p[j+2]-=z}
-   section(s,g,i)
+   const piece=section(s,g,i)
+   if(style!=="span"&&i>=3)piece.visible=false
   })
   // The seawall stays standing when the shop above it falls.
   joint(s,style==='span'?s.parts[0].mesh:undefined)
@@ -193,16 +194,31 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
    if(s.style!=='span')for(const split of s.splits)split.visible=false
    for(const {mesh,part} of s.parts){
     if(s.style==='span'){
-     const f=smooth((t-part*.16)/3.4)
+     const f=smooth((t-(part<2?.38:part*.041))/3.4)
      mesh.position.y=(s.base-1.2)*f
      mesh.rotation.z=(part===0?-.16:.18)*Math.sin(PI*f)
-     mesh.rotation.x=.11*f
+     mesh.rotation.x=(part<2?.11:(part%2?1:-1)*(.38+.11*part))*f
+     mesh.position.z=s.z+(part<2?0:(part%2?1:-1)*1.17*f)
      if(f===1)mesh.layers.set(1)
     }else{
-     const f=smooth((t-.52-part*.18)/2.4)
-     mesh.position.y=-(s.style==='tall'?6.64:5.04)*f
-     mesh.rotation.z=(part?-.07:.04)*f
-     mesh.position.z=s.z+part*.28*f
+     // The stall breaks apart on land. Only spans and vessels sink.
+     const h=s.style==='tall'?8.16:6.13
+     if(part<2){
+      mesh.visible=t<.64
+      mesh.position.x=s.x+.047*sin(32*t)
+     }else if(part===2){
+      const fall=Math.min(1,Math.max(0,(t-.64)/1.12))
+      const bounce=Math.max(0,1-Math.abs(t-1.91)/.15)
+      mesh.position.y=(2.69-h)*fall*fall+.12*bounce
+      mesh.rotation.z=.126*fall
+      mesh.position.z=s.z+.38*fall
+     }else{
+      const row=part-3
+      mesh.visible=t>=.64
+      const drop=Math.min(1,Math.max(0,(t-.64)/(.69+.13*row)))
+      mesh.position.y=(h-2.9)*(.19+.31*row)*(1-drop*drop)
+      mesh.position.z=s.z+.42*(1-drop)*sin(row*3+1)
+     }
     }
    }
    return

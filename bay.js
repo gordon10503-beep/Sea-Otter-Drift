@@ -10,12 +10,12 @@ import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
 import {outerBay,bells,zones} from './islands.js?v=23'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=23'
-import {waterfront,moorings} from './waterfront.js?v=42'
+import {waterfront,moorings} from './waterfront.js?v=49'
 import {harbor,surfboard} from './harbor.js?v=41'
-import {oldHarbour,knockGoal} from './secrets.js?v=42'
+import {oldHarbour,knockGoal} from './secrets.js?v=49'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js?v=26'
-import {Surfaces,skin} from './contacts.js?v=43'
+import {Surfaces,skin} from './contacts.js?v=48'
 const V=(...a)=>new T.Vector3(...a),clamp=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,k)=>a+(b-a)*k
 let seed=3432
 const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
@@ -1538,7 +1538,8 @@ function companions(dt,curl,pose){
   const p=o.body,side=o.side,sway=time*.46+i*2.2
   const follows=o.following
   const far=p.distanceToSquared(pos)
-  const active=far<31**2
+  const prior=p.clone()
+  const active=far<58**2
   o.root.visible=active&&(far<2.4**2||p.distanceToSquared(cam.position)<(gl?8:5.1)**2)
   o.distant.visible=active&&!o.root.visible
   if(!active&&!follows&&!o.invite)return
@@ -1597,6 +1598,12 @@ function companions(dt,curl,pose){
   workPose(o,job,sequence?.t,pose)
   if(pose&&o.root.visible)o.spine(.019*rate*kick,.021*rate*cos(o.phase-.15))
   o.skin.clear(placed,contact,.057)
+  // Include collision and separation pushes in the movement budget.
+  const limit=dt*(follows||o.invite?13:4)
+  if(p.distanceToSquared(prior)>limit*limit){
+   p.sub(prior).setLength(limit).add(prior)
+   o.skin.refresh()
+  }
   if(o.distant.visible){
    o.distant.position.copy(p)
    o.distant.quaternion.copy(o.root.quaternion)
@@ -2551,6 +2558,7 @@ function update(dt,pose=true){
  }
  let txt=pos.y<-.1?'Rise':floating?'Swim':'Float'
  if($('up').lastChild.nodeValue!==txt)$('up').lastChild.nodeValue=txt
+ $('up').setAttribute('data-key',txt==='Float'?'Space':'E')
  const pace=riding?(sprinting?10:7.1):(sprinting?6.4:3.2)*(1+swimBonus*.01)
  input.x*=pace;input.z*=pace;input.y*=sprinting?4.3:2.15
  const kick=dashing?1-ease((age-.055)/(dashDuration-.055)):0
@@ -2691,7 +2699,10 @@ function update(dt,pose=true){
  }
  cam.lookAt(target);cam.updateMatrixWorld()
  if(pose)pursuitHUD()
- under=cam.position.y<0
+ // Schmitt trigger keeps small waves from flipping the lens repeatedly.
+ if(under?cam.position.y>.19:cam.position.y<-.19)under=!under
+ if(abs(cam.position.y)<=.19)cam.position.y=under?-.11:.11
+ cam.lookAt(target);cam.updateMatrixWorld()
  uniforms.wet.value=+under;uniforms.clock.value=time
  $('light').style.opacity=under?clamp(.74+.04*(-cam.position.y)):0
  if(under)$('light').style.setProperty('--sun',(42+sin(orbit+.4)*33+sin(time*.5)*4)+'%')

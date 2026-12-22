@@ -104,6 +104,7 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T,relics,spla
    const x=6.78+i*5.22,w=5.12,h=[6.13,8.16,5.73][i],c=[0xefc485,0xf6e5c9,0x9ecabb][i]
    const shell=i<2?new Shape():walls
    g=i<2?new Shape():shops
+   const cap=i<2?new Shape():g
    shell.box(x,(h+top)/2,face-2.846,w,h-top,5.69,c)
    g.box(x,2.49,face,w-.18,2.79,.121,0x4f382c)
    for(let d of [-1,1]){
@@ -118,11 +119,11 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T,relics,spla
     }
    }
    if(i===1){
-    flat(g,x,h,face-2.846,w,5.69)
+    flat(cap,x,h,face-2.846,w,5.69)
     g.box(x,6.23,face+.43,w,.139,.97,white)
     rail(g,x,6.3,face+.904,w)
     fishSign(g,x,4.31,face+1.66,4.66)
-   }else roof(g,x,h,face-2.846,w+.14,6.41,i?0x2d6363:slate)
+   }else roof(cap,x,h,face-2.846,w+.14,6.41,i?0x2d6363:slate)
    for(let j=0;j<11;j++){
     const a=x+(j-5)*.463,c=j%2===1?white:[0xe45636,0x2d8e95,0xe59d3d][i]
     block(g,a,3.592,face+.874,.467,.10,1.928,c,.295)
@@ -157,7 +158,19 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T,relics,spla
     beam(g,[X-.22,4.06,Z],[X+.12,4.52,Z],.031,wood)
     beam(g,[X+.12,4.52,Z],[X-.16,5.4,Z],.026,wood)
     if(!i)g.box(4.202,4.69,-18.52,.05,1.4,5.28,glass)
-    sites.push(relics.register(i?'hall':'stall',i?'Market Hall':'West Fish Shop',x,-11.978,[shell,g],i?'tall':'shop'))
+    // A collapsed market leaves masonry on the quay behind the ladder.
+    const debris=[]
+    for(let row=0;row<3;row++){
+     const slab=new Shape()
+     for(let k=0;k<20;k++){
+      const a=k*2.4+row,b=x+((k%5)-2)*.9+.13*sin(a)
+      const Z=face+.96-Math.floor(k/5)*1.43+.24*cos(a)
+      slab.box(b,top+.49+.36*row+.11*sin(a),Z,.91,.48,1.48,k%5?c:wood,.32*cos(a),.32*sin(a))
+      if(k%3===0)slab.box(b,top+.7+.36*row,Z,.22,.14,1.54,slate,a)
+     }
+     debris.push(slab)
+    }
+    sites.push(relics.register(i?'hall':'stall',i?'Market Hall':'West Fish Shop',x,-11.978,[shell,g,cap,...debris],i?'tall':'shop'))
    }
   }
   g=shops
@@ -228,7 +241,7 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T,relics,spla
  }
  function footbridge(z,north){
   // The arch is open down to the seabed, even for the patrol launch.
-  const halves=[new Shape(),new Shape()],paint=north?teal:red
+  const halves=Array.from({length:6},()=>new Shape()),paint=north?teal:red
   const x=north?25.62:20.38
   // A full-height abutment carries each end of the walkway.
   for(const [i,X] of [20.38,25.62].entries()){
@@ -237,7 +250,7 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T,relics,spla
    half.box(X,1.75,z,.85,.29,1.58,iron)
   }
   for(let i=0;i<24;i++){
-   const g=halves[i<12?0:1]
+   const g=halves[i<6?0:i>=18?1:2+Math.floor((i-6)/3)]
    const a=17.4+11.2*i/24,b=a+11.2/24,y=span(a),h=span(b)
    const w=hypot(b-a,h-y),r=Math.atan2(h-y,b-a)
    g.box((a+b)*.5,(y+h)*.5-.1,z,w+.028,.195,1.38,0xbc8050,0,r)
@@ -261,7 +274,7 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T,relics,spla
    g.box(a,top+.406,z+.68*f,.164,1.098,.173,red)
    g.pole(a,top+1.04,z+.68*f,.136,.161,iron,.047,6)
   }
-  if(north)halves.reverse()
+  if(north)[halves[0],halves[1]]=[halves[1],halves[0]]
   sites.push(relics.register(north?'north':'arch',north?'North Bridge':'Canal Bridge',x,z+.765,halves,'span'))
  }
  market();rescueHouse();footbridge(-13.31,false);footbridge(-20.4,true)

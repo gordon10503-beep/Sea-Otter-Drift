@@ -93,6 +93,7 @@ export class Surfaces{
   let found=hit&&{kind:hit.kind,point:spot,range,face:{tri:triangle(hit,where,new Triangle()),batch:hit}}
   if(!patch)for(const part of this.moving){
    const {mesh,local,radius,sample,inverse}=part
+   if(!mesh.visible)continue
    if(mesh.position.distanceToSquared(p)>(radius+range)**2)continue
    sample.subVectors(p,mesh.position).applyQuaternion(inverse.copy(mesh.quaternion).invert())
    const h=local.nearest(sample,range,kind)
