@@ -86,8 +86,8 @@ function fit(x,y,r,boxes,mini){
 }
 export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  const coast=coastline(),map=$('baymap'),radar=$('chart'),dialog=document.querySelector('dialog')
- const mobile={backup3:{name:'Third patrol'},diver3:{name:'Third diver'},backup:{name:'Second patrol'},stone:{name:'Stone'},patrol:{name:'Patrol boat'},diver:{name:'Diver'},diver2:{name:'Second diver'}}
- for(const [id,o] of Object.entries(mobile))Object.assign(o,{kind:id==='backup3'?'backup':id==='diver3'||id==='diver2'?'diver':id,id,x:0,z:0,active:false})
+ const mobile={tram:{name:'Blue Channel submarine'},backup3:{name:'Third patrol'},diver3:{name:'Third diver'},backup:{name:'Second patrol'},stone:{name:'Stone'},patrol:{name:'Patrol boat'},diver:{name:'Diver'},diver2:{name:'Second diver'}}
+ for(const [id,o] of Object.entries(mobile))Object.assign(o,{kind:id==='tram'?'board':id==='backup3'?'backup':id==='diver3'||id==='diver2'?'diver':id,id,x:0,z:0,active:false})
  const fleet=moorings.map((spot,i)=>mobile['board'+i]={id:'board'+i,kind:'board',name:spot.name+' board',x:spot.x,z:spot.z,active:true})
  const crew=family.map((o,i)=>({id:'crew'+i,body:o.body,active:true}))
  const buoys=bells.map(([x,z],i)=>({x,z,kind:'bell',id:'bell'+i,name:'Bell buoy '+(i+1)}))
@@ -241,6 +241,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   const inside=(x,y)=>x>0&&y>0&&x<400&&y<400
   if(inside(px,py))boxes.push([px,py,12,12])
   const targetsHere=mode==='trails'?[]:targets(false)
+  if(mobile.tram.active)targetsHere.push(mobile.tram)
   const mark=o=>{
    const x=dx(o.x),y=dy(o.z)
    if(!inside(x,y))return
@@ -257,6 +258,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   // Give each outer label space in its own compass quadrant first.
   const labelsInOrder=step?places:[...places.slice(-passages.length),...places.slice(0,-passages.length)]
   if(mode==='trails'){
+   if(mobile.tram.active)labels+=group('tram','<text x="'+dx(mobile.tram.x)+'" y="'+(dy(mobile.tram.z)+23)+'" font-size="11" stroke="#072636" stroke-width="3" fill="#ffd95c" paint-order="stroke">Submarine</text>')
    for(const c of courses){
     const a=c.rings[0],b=c.rings[3],x=dx(a.x),y=dy(a.z)
     links+=line(x,y,x,dy(b.z),'#8ac6ce',2)

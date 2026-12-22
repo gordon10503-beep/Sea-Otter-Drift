@@ -1,8 +1,9 @@
+import {seaTram} from './tram.js?v=52'
 import {depths as makeDepths,gardens,courses} from './depths.js?v=51'
 import {preferences,defaults,gestures,signalPoint} from './camera.js?v=41'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=36'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=51'
+import {makeChart} from './chart.js?v=52'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
 import * as sound from './sound.js'
 import * as T from './three.js'
@@ -1727,6 +1728,12 @@ mischief()
 const atlas=makeChart({$,pos,picks,family,notice,callRadius,moorings})
 const mapMarker=atlas.marker
 const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker,onCaught:confiscate,points:()=>stats.naughty,pursuitRate:()=>1-slowBonus*.01})
+const tram=seaTram({Shape,group,scene,coast,floor,marker:mapMarker,V,courses})
+function exitTour(){
+ tram.aboard=false
+ vel.set(0,0,0)
+ pos.y+=.24
+}
 const cutters=[patrol,patrol.escort,patrol.reserve]
 const stoneMark=mapMarker('stone'),replacement=group(scene)
 {
@@ -2088,6 +2095,7 @@ function beginTap(hit){
 let knockPointer=null
 function knockAnywhere(){
  if(dialog.open||sequence||gear.missing)return
+ if(tram.aboard)exitTour()
  if(riding)dismount()
  beginTap(chooseTap())
 }
@@ -2105,6 +2113,11 @@ knockButton.onpointerup=knockButton.onpointercancel=knockButton.onlostpointercap
 function perform(){
  if(dialog.open||sequence)return
  hint()
+ if(action==='tour'){
+  if(tram.aboard)exitTour()
+  else {tram.aboard=true;floating=false;stopSprint();notice('Sightseeing · F to hop off')}
+  return
+ }
  if(action==='meet')meet(visitor)
  else if(action==='stone')tryStone()
  else if(gear.missing&&action!=='pick'&&action!=='board')return
@@ -2362,10 +2375,10 @@ function opportunities(){
   spark.quaternion.copy(cam.quaternion)
  }
  visitor=riding?null:port.nearby(pos,time)
- action=sequence?'':inReach()?'stone':selectBoard()?'board':nearby?'pick':
+ action=sequence?'':tram.aboard||tram.active&&!riding&&pos.distanceTo(tram.seat)<2.25?'tour':inReach()?'stone':selectBoard()?'board':nearby?'pick':
   !gear.missing&&stats.holding&&pos.y>=-.1?'crack':visitor?'meet':!gear.missing&&hull?'hull':''
  $('do').hidden=!action
- if(action)setP('do',action==='meet'?port.prompt(visitor):action==='stone'?'Test stone · '+chance():action==='board'?riding?'Jump off':attended(board)?attended(board).distracted>time?'Sneak aboard':'Steal board':'Ride powerboard':action==='pick'?'Gather urchin   +10':action==='crack'?'Crack urchin   +40':hornPaid?'Knock on ferry   +7':'Knock on ferry   +25')
+ if(action)setP('do',action==='tour'?tram.aboard?'Hop off':'Ride submarine':action==='meet'?port.prompt(visitor):action==='stone'?'Test stone · '+chance():action==='board'?riding?'Jump off':attended(board)?attended(board).distracted>time?'Sneak aboard':'Steal board':'Ride powerboard':action==='pick'?'Gather urchin   +10':action==='crack'?'Crack urchin   +40':hornPaid?'Knock on ferry   +7':'Knock on ferry   +25')
  if(action||sequence)$('hint').style.opacity=0
  else if(gear.missing){
   const depth=-replacement.position.y
@@ -2437,7 +2450,7 @@ const diveLife=makeDepths({Shape,beam,coast,floor,tint,T,award(name,n,j,final){
   dashAt=time;sprinting=true;neutralTime=0
   surf.impulse(pos,dashVelocity,time,false);sound.dash()
  }
- if(final){gear.gifts=3;saveGear();score(300)}
+ if(final){gear.gifts=3;saveGear();score(300);tram.tick(0);atlas.follow('tram')}
 
  score(n===4?85:5);sound.collect()
  if(n===4){gear.gifts=min(3,gear.gifts+1);saveGear()}
@@ -2500,6 +2513,7 @@ function wildlife(){
 }
 let tiltBias=0,arm=0,detour=0,clearTime=0,framing=1
 function update(dt,pose=true){
+ tram.tick(dt)
  if(pending.length)streamBed(pos)
  if(pinging&&time-callTime>=8){pinging=false;$('call').setAttribute('data-ping','no')}
  relics.update(time,surf,sound)
@@ -2568,7 +2582,7 @@ function update(dt,pose=true){
  }
  let txt=pos.y<-.1?'Rise':floating?'Swim':'Float'
  if($('up').lastChild.nodeValue!==txt)$('up').lastChild.nodeValue=txt
- $('up').setAttribute('data-key',txt==='Float'?'Space':'E')
+ $('up').setAttribute('data-key',txt==='Rise'?'E':'Space')
  const pace=riding?(sprinting?10:7.1):(sprinting?6.4:3.2)*(1+swimBonus*.01)
  input.x*=pace;input.z*=pace;input.y*=sprinting?4.3:2.15
  const kick=dashing?1-ease((age-.055)/(dashDuration-.055)):0
@@ -2578,6 +2592,13 @@ function update(dt,pose=true){
  const priorX=pos.x,priorY=pos.y,priorZ=pos.z
  pos.addScaledVector(vel,dt);resolve(pos,riding?1.04:.84)
  if(pos.y==0&&vel.y>0||vel.y<0&&pos.y<=floor(pos.x,pos.z)+.4601)vel.y=0
+ if(tram.aboard){
+  if(gear.missing||dashing||input.lengthSq()>.01)exitTour()
+  else{
+   pos.lerp(tram.seat,1-exp(-dt*12));vel.set(0,0,0)
+   yaw=tram.body.rotation.y
+  }
+ }
  speed=hypot(vel.x,vel.z)/3.2
  let steer=0
  if(speed>.035){
@@ -2634,7 +2655,8 @@ function update(dt,pose=true){
  charm()
  brace()
  if(pose)bendSpine(swim*(.013*drive*sin(beat-.24)-.046*bank),.035*hind)
- if(riding)clearBoard()
+ if(tram.aboard){otter.rotation.x=0;leadSkin.refresh()}
+ else if(riding)clearBoard()
  else{
   const startPose=otter.position.clone()
   leadSkin.clear([],contact,max(.056,startPose.y))
