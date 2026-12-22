@@ -31,7 +31,7 @@ export function oldHarbour({footing=()=>{},Shape,coast,beam,hoop,floor,V,button}
  // Fractures follow the actual surface. The original split branches every
  // six knocks, including when the player returns on a later visit.
  function joint(s,parent){
-  const z=s.front+.012
+  const z=s.front+.012*(s.face??1)
   for(let i=0;i<5;i++){
    const g=new Shape(),side=i%2?1:-1
    const a=[0,.27,z],b=[side*(.06+i*.042),.41-i*.048,z],c=[b[0]+side*.033,b[1]-.043,z],d=[c[0]+side*(.13+i*.03),c[1]+(i%3-1)*.12,z]
@@ -179,6 +179,7 @@ export function oldHarbour({footing=()=>{},Shape,coast,beam,hoop,floor,V,button}
  function register(id,name,x,z,geometry,style){
   const s=make(id,name,x,z,0)
   s.style=style
+  s.face=style==="wheel"||style==="clock"?-1:1
   s.kind=style==='sandstone'?'rock':style==='span'||style==='gate'?'wood':'office'
   if(style==='span')s.base=floor(23,z)
   geometry.forEach((g,i)=>{
@@ -253,6 +254,27 @@ export function oldHarbour({footing=()=>{},Shape,coast,beam,hoop,floor,V,button}
   }
  }
  function pose(s,t){
+  if(s.style==='wheel'||s.style==='clock'){
+   for(const split of s.splits)split.visible=false
+   const fall=smooth(t/2.24),settle=smooth((t-1.71)/2.94)
+   if(s.style==='wheel'){
+    const rim=s.parts[2].mesh
+    // The axle tips out to sea. The two braces peel apart behind it.
+    rim.rotation.x=-fall*PI/2
+    rim.position.set(22,1.12+6.48*cos(fall*PI/2)+(s.base+.25)*settle,-55.61-8.2*sin(fall*PI/2))
+    for(let j=0;j<2;j++){
+     const m=s.parts[j].mesh,angle=fall*(j?1.32:1.51)
+     m.rotation.x=-angle
+     m.position.set(s.x+(j?1:-1)*fall*1.62,1.1*(1-cos(angle))+settle*(s.base+.35),s.z-1.8*fall)
+    }
+   }else for(const {mesh,part} of s.parts){
+    const a=1.54*smooth((t-.12*part)/1.96)
+    mesh.rotation.x=-a
+    mesh.rotation.z=(part?-.37:.04)*fall
+    mesh.position.set(s.x,1.1*(1-cos(a))+settle*(s.base+.6),s.z-(part?3:1.6)*fall)
+   }
+   return
+  }
   if(['wind','gate','sandstone'].includes(s.style)){
    for(const split of s.splits)split.visible=false
    for(const {mesh,part} of s.parts){
@@ -320,7 +342,7 @@ export function oldHarbour({footing=()=>{},Shape,coast,beam,hoop,floor,V,button}
  }
  for(const s of seams)if(s.count===knockGoal)pose(s,9)
  function target(p){
-  for(const s of seams)if(s.count<knockGoal&&p.z>s.point.z-.035&&p.distanceToSquared(s.point)<1.24**2){
+  for(const s of seams)if(s.count<knockGoal&&(p.z-s.point.z)*(s.face??1)>-.035&&p.distanceToSquared(s.point)<1.24**2){
    return {kind:s.kind,point:s.point.clone(),seam:s}
   }
  }

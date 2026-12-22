@@ -1,11 +1,11 @@
-import {northQuay} from './skyline.js'
+import {northQuay} from './skyline.js?v=69'
 import {plush} from './shoal.js?v=68'
 import {seaTram} from './tram.js?v=62'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=58'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=53'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=64'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=67'
+import {makeChart} from './chart.js?v=69'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
 import * as sound from './sound.js?v=63'
 import * as T from './three.js'
@@ -13,9 +13,9 @@ import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
 import {outerBay,bells,zones} from './islands.js?v=67'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=56'
-import {waterfront,moorings} from './waterfront.js?v=60'
+import {waterfront,moorings} from './waterfront.js?v=69'
 import {harbor,surfboard} from './harbor.js?v=58'
-import {oldHarbour,knockGoal} from './secrets.js?v=66'
+import {oldHarbour,knockGoal} from './secrets.js?v=69'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js?v=54'
 import {Surfaces,skin} from './contacts.js?v=48'
@@ -614,9 +614,9 @@ function streamBed(p){
   batch++
  }
 }
-const city=northQuay({Shape,coast,beam,T})
 const relics=oldHarbour({footing,Shape,coast,beam,hoop,floor,V,button:$('salvage')})
 const outer=outerBay({relics,footing,trestle,Shape,coast,floor,tint,nature,beam,hoop,T,seabed})
+const city=northQuay({Shape,coast,beam,T,relics})
 const port=waterfront({floor,footing,relics,splash:(x,z)=>{
  surf.impulse(V(x,0,z),V(0,-2,1),time,true)
  if(hypot(x-pos.x,z-pos.z)<18)sound.dash()
@@ -1572,9 +1572,9 @@ function inviteHelpers(q){
  return workers.map((o,j)=>{
   const side=workers.length===1?Math.sign(o.body.x-q.point.x)||1:j*2-1
   const size=o.root.scale.x
-  const dock=V(q.point.x+side*(.38+size*.28),0,q.point.z+.405*size+.058)
+  const dock=V(q.point.x+side*(.38+size*.28),0,q.point.z+(q.seam.face??1)*(.405*size+.058))
   const contactPoint=V(q.point.x+side*.38,.12*size,q.point.z)
-  return {o,dock,contactPoint,heading:side*.59,beat:.92+j*.205,done:false}
+  return {o,dock,contactPoint,heading:q.seam.face===-1?PI-side*.59:side*.59,beat:.92+j*.205,done:false}
  })
 }
 function workPose(o,job,t,pose){
@@ -1940,7 +1940,11 @@ function attended(craft){
 }
 function meet(a){
  if(!a||a.busy>time)return
- const message=port.react(a,time)
+ let message=port.react(a,time)
+ if(a.style==='operator'&&!city.whirl(time))message='Well, that was our last spin.'
+ if(a.style==='seller'&&a.z< -46&&gear.gifts<3){
+  gear.gifts++;saveGear();message='A shell for the cutest customer!'
+ }
  const key='meet'+a.j,first=!progress.has(key)
  const prank=a.style==='angler'||a.style==='surfer'
  const gain=first?(prank?15:10):0
@@ -2602,7 +2606,7 @@ function wildlife(){
  diveLife(pos,time,under,cam.position)
  nature.detail(cam.position)
  outer.spin(time)
- city(time)
+ city.spin(time)
  port.update(time,pos,callTime)
  for(const owner of port.owners){
   if(!owner?.theft||!owner.leap||owner.splashed||time-owner.leap<.63)continue
@@ -2935,7 +2939,7 @@ function update(dt,pose=true){
  $('depth').textContent=pos.y>-.12?'Surface':(-pos.y).toFixed(1)+' m deep'
  hearts()
  let near=(a,b)=>hypot(pos.x-a,pos.z-b)
- let zone=pos.x>4&&pos.x<44&&pos.z< -25&&pos.z> -52?[24,-32,22,"North Quay"]:zones.find(([a,b,d])=>near(a,b)<d)
+ let zone=pos.x>4&&pos.x<44&&pos.z< -25&&pos.z> -65?[24,-48,22,"North Quay"]:zones.find(([a,b,d])=>near(a,b)<d)
  const garden=pos.y< -2&&gardens.find(([,x,z])=>near(x,z)<12)
  if(garden)zone=[0,0,0,garden[0]]
  $('location').textContent=zone?zone[3]:near(officeX,officeZ)<3.85?'Ticket Office':near(0,deck)<7||byDeck(pos.x,pos.z)?'Ferry Pier':near(16,1)<11?'Kelp Forest':near(-4.15,-29)<17?'Beacon Isle':near(-19,28)<19?'Pebble Beach':pos.z>19?'Blue Channel':near(-7,-13)<26?'Ferry Cove':'Open Water'

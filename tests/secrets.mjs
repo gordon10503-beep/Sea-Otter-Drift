@@ -75,3 +75,29 @@ test('a destroyed span and a partially damaged shop reload and repair independen
  assert.equal(restored.span.count,0)
  assert.equal(restored.shop.count,6)
 })
+test('north pier seams face open water and the wheel and clock survive a save and repair cycle',()=>{
+ const memory=new Map(),button={}
+ globalThis.localStorage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)}
+ function load(){
+  const port=oldHarbour({Shape,beam:noop,hoop:noop,floor:()=>-12,V,button,coast:{revision:0,attach:noop}})
+  const sites=['wheel','clock'].map((style,i)=>port.register('test'+i,style,20+15*i,-57,
+   Array.from({length:i?2:3},()=>new Shape()),style))
+  return {port,sites}
+ }
+ const {port,sites}=load()
+ for(const site of sites){
+  assert.equal(port.target(site.point.clone().add(V(0,0,.6))),undefined)
+  const outside=site.point.clone().add(V(0,0,-.72))
+  for(let i=0;i<30;i++)assert.ok(port.strike(site,outside,i))
+  assert.equal(port.target(outside),undefined)
+ }
+ port.update(36,{impulse:noop},{tap:noop,knock:noop})
+ const saved=load()
+ for(const [i,site] of saved.sites.entries()){
+  assert.equal(site.count,30)
+  assert.ok(site.parts.every(p=>p.mesh.position.y<0))
+  assert.ok(site.parts.at(-1).mesh.position.equals(sites[i].parts.at(-1).mesh.position))
+ }
+ button.onclick()
+ assert.deepEqual(load().sites.map(s=>s.count),[0,0])
+})

@@ -412,7 +412,16 @@ export function waterfront({floor,footing,Shape,group,scene,coast,tint,beam,hoop
   const owner=person(x,y,z,spot.paint,'surfer',turn)
   owner.board=id;return owner
  })
+ // Append residents so saved encounters at older docks keep their ids.
+ person(24.95,1.11,-56.54,red,'operator',PI)
+ person(10,1.11,-51.94,teal,'seller',PI)
+ person(7.12,1.11,-52.5,gold,'angler',PI+.33)
+ person(34.14,1.11,-52.52,navy,'traveller',PI)
+ person(29.05,1.195,-47.68,gold,'traveller',PI,1.64)
+ person(15.6,1.195,-47.53,red,'crew',PI,1.07)
+ person(22,1.11,-28.14,gold,'traveller',0,1.72)
  const actions={
+  operator:['Spin the wheel','One express ride coming up!'],
   traveller:['Pose for a photo','Hold still, little star!'],
   angler:['Splash the angler','That was my good hat!'],
   seller:['Beg for a snack','Fresh sardines for my best customer!'],
@@ -596,5 +605,5 @@ export function waterfront({floor,footing,Shape,group,scene,coast,tint,beam,hoop
    }
   }
  }
- return {residents:cast.filter(a=>a.safe),update,startle,nearby,react,owners,prompt:a=>actions[a.style][0]}
+ return {residents:cast.filter(a=>a.safe),update,startle,nearby,react,owners,prompt:a=>a.style==='operator'&&relics.seams.find(s=>s.id==='quayWheel')?.count===relics.knockGoal?'Check on operator':actions[a.style][0]}
 }

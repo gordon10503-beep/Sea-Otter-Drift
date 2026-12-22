@@ -32,7 +32,7 @@ const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
 const stroke=(d,c,w)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'
 const line=(x,z,u,v,c,w)=>stroke('M'+fmt(x)+' '+fmt(z)+'L'+fmt(u)+' '+fmt(v),c,w)
 const places=[
- ['North Quay',22,-26,19,-47],
+ ['North Quay',22,-59,23,-59],
  // Label offsets keep the dense ferry district legible at whole-bay scale.
  ['Beacon Isle',-4,-21,-13,-39],['Ferry Pier',-6,-5,-24,-9],
  ['Fish Market',11,-11,3,-20],['Rescue Station',31,-11,24,-32],
@@ -44,9 +44,10 @@ const places=[
  ['Ferry Cove',-2,7,-1,10],['Pilot Tug',-16,3,-16,3],['Bait Shed',11,13,11,13],
  ['Signal Tower',-39,-18,-39,-18],['Ice Works',43,-8,43,-8],['Bath House',17,41,17,41],
  ['North Bridge',25.62,-19.64,26,-21],['West Fish Shop',6.78,-11.98,5,-10],['Market Hall',12,-11.98,12,-14],
+ ['Harbour Wheel',19.5,-58.2,20,-61],['Pier Clock',37,-54.2,39,-55],
  ...gardens.map(([name,x,z])=>[name,x,z,x,z]),
  ...passages.map(([name,x,z])=>[name,x,z,x*1.04,z*1.075])
-].map(([name,x,z,lx,lz],i)=>({name,x,z,lx,lz,id:'place'+i,kind:'place',local:i>=13&&i<27}))
+].map(([name,x,z,lx,lz],i)=>({name,x,z,lx,lz,id:'place'+i,kind:'place',local:i>=13&&i<29}))
 function coastline(){
  let content='<path d="M-5 -96h10M-6 -95v-2M6 -95v-2" stroke="#ff8e64" stroke-width="1.4"/><path d="M-99 0h10" stroke="#e4dcbc" stroke-dasharray="1 .6" stroke-width="2.5"/>'
  for(const [x,z] of [[89,-8],[97,1],[86,9]])content+=dot(x,z,1.19,'#dff9fd')
@@ -59,7 +60,7 @@ function coastline(){
   }
   content+='<g transform="translate('+a+' '+b+')"><path d="'+d+'Z" fill="#ddc78a" stroke="#55bec0" stroke-opacity=".5" stroke-width="2.4"/><path d="'+d+'Z" fill="#7baa76" stroke="#f7d899" stroke-width=".91"/><path transform="scale(.66)" d="'+d+'Z" fill="#528d70"/></g>'
  }
- content+='<path fill="#c5b399" d="M5 -48h38v14H5Z M7 -34h6v6.5H7Z M19 -34h6v6.5H19Z M34 -34h6v6.5H34Z"/>'
+ content+='<path fill="#c5b399" d="M5 -48h38v14H5Z M6.5 -53h7v5h-7Z M18 -57h8v9h-8Z M32.5 -53h7v5h-7Z M7 -34h6v6.5H7Z M19 -34h6v6.5H19Z M34 -34h6v6.5H34Z"/>'
  // The arch leaves a continuous channel between its stone supports.
  for(const side of [-1,1])content+=dot(54+4.78*side,-23,2.1,'#edba82')
  content+=stroke('M49 -23H59','#d5a568',.73)

@@ -1,5 +1,5 @@
 // North Quay. Only the water-facing foundations enter the contact index.
-export function northQuay({Shape,coast,beam,T}){
+export function northQuay({Shape,coast,beam,T,relics}){
  const quay=new Shape(),g=new Shape(),white=0xf8f4df,steel=0x2e4656
  quay.box(24,-8.42,-41,38,19,14,0x637373)
  quay.box(24,1.05,-41,38,.29,14,0xc9bb9f)
@@ -39,22 +39,112 @@ export function northQuay({Shape,coast,beam,T}){
   g.pole(x,1.94,-34.68,.09,1.72,0x573d33)
   g.ball(x,2.88,-34.68,.67,.94,.64,x%2<1?0x589742:0x367553,0,0,0,7)
  }
- const wheel=new Shape()
- for(const d of [-1,1]){
-  beam(g,[22+d*2.36,1.1,-28],[22,6.58,-28],.14,white)
-  beam(g,[22+d*2.36,1.1,-31],[22,6.58,-31],.14,white)
-  wheel.geom(new T.TorusGeometry(4.83,.075,5,72),0,0,d*.31,white)
+ // Open timber piers project north beyond the sea wall. Swim between pilings.
+ const timber=new Shape(),red=0xea5235,teal=0x10968c,gold=0xffbf45
+ function jetty(x,z,w){
+  const length=-48-z
+  timber.box(x,.87,z+length/2,w,.44,length,0x86513e)
+  timber.box(x,1.06,z+length/2,w+.09,.1,length+.06,0xd9a667)
+  for(let side of [-1,1])for(let a=z+.25;a<-48;a+=2.35){
+   const k=x+side*(w/2-.26)
+   timber.pole(k,-7.43,a,.19,17.65,0x534139)
+   timber.pole(k,1.4,a,.218,.14,white)
+   timber.pole(k,-.35,a,.201,.81,0x315052)
+   if(a+2.35< -48)beam(timber,[k,.72,a],[k,-1.6,a+2.35],.087,0x734735)
+  }
+  for(let i=0;i<4;i++)timber.box(x,.4-i*.35,z-.09,.65,.055,.094,white)
+  for(const d of [-1,1])timber.pole(x+.3*d,.46,z-.1,.04,1.88,gold)
  }
- beam(g,[22,6.58,-31],[22,6.58,-28],.32,white)
+ jetty(10,-53,7);jetty(22,-57,8);jetty(36,-53,7)
+ for(let x=5.6;x<43;x+=2.18){
+  timber.pole(x,-6.8,-48.06,.125,16,0x513b30)
+  timber.geom(new T.TorusGeometry(.31,.087,5,14),x,.46,-48.24,0x233343)
+ }
+ // Two rusted footings face open water.
+ for(const [x,z] of [[19.5,-57],[37,-53]]){
+  timber.box(x,-7.6,z,1.12,17.48,.8,0x985039)
+  timber.box(x,.7,z,1.19,.13,.86,steel)
+  for(const d of [-1,1])timber.ball(x+d*.46,.45,z-.404,.048,.048,.03,gold)
+ }
+ coast.add(timber,'wood')
+ timber.mesh().userData.island=true
+ function stall(x,z,w,c){
+  g.box(x,1.56,z,w,.92,1.14,c)
+  g.box(x,2.04,z,w+.18,.13,1.37,white)
+  for(let i=0;i<9;i++){
+   const a=x+w*(i-4)/9
+   g.geom(new T.BoxGeometry(),a,3.39,z,w/9+.005,.1,1.85,i%2?white:c,-.15)
+   g.box(a,3.13,z-.89,w/9+.006,.29,.08,i%2?white:c)
+   g.ball(a,2.129,z-.42,.126,.102,.111,[gold,teal,red][i%3])
+  }
+  for(const d of [-1,1])g.pole(x+d*(w/2-.1),2.26,z,.059,2.34,steel)
+ }
+ stall(10,-51,4.4,red);stall(29.3,-47.02,3.8,teal);stall(41,-47,3.2,gold)
+ stall(22,-31.1,4.5,teal)
+ for(const x of [6,13.8,17.4,26.6,32,39.9,42.6]){
+  g.pole(x,2.64,-47.86,.065,3,steel)
+  g.ball(x,4.16,-47.86,.16,.24,.16,0xffe196)
+  g.pole(x,4.4,-47.86,.258,.16,steel,.05)
+ }
+ for(let i=0;i<42;i++){
+  const point=k=>[6+k*.87,4.03-.62*Math.abs(Math.sin(k*Math.PI/14)),-47.86]
+  beam(g,point(i),point(i+1),.017,steel)
+  const [x,y,z]=point(i)
+  g.tri([x,y,z],[x+.44,y,z],[x+.22,y-.43,z],[red,gold,teal,white][i%4])
+ }
+ // Clock tower with four faces, brass hands and a separate copper spire.
+ const tower=new Shape(),spire=new Shape()
+ tower.box(37,3.19,-52,1.82,4.2,1.82,0xb44836)
+ for(const d of [-1,1])for(const e of [-1,1])tower.box(37+d*.86,3.19,-52+e*.86,.15,4.27,.15,white)
+ for(const y of [1.3,3.37,5.25])tower.box(37,y,-52,2.1,.19,2.1,steel)
+ for(let i=0;i<4;i++){
+  const a=i*Math.PI/2,dx=Math.cos(a),dz=Math.sin(a)
+  const pt=(u,v,r)=>[37+r*dx-u*dz,4.33+v,-52+r*dz+u*dx]
+  tower.geom(new T.TorusGeometry(.62,.074,6,24),...pt(0,0,.94),gold,0,Math.PI/2-a)
+  tower.ball(...pt(0,0,.94),.62,.62,.042,white,0,Math.PI/2-a,0,20)
+  for(const [u,v] of [[-.33,.17],[.24,.41]])beam(tower,pt(0,0,1),pt(u,v,1),.042,steel)
+ }
+ spire.pole(37,6.15,-52,1.55,1.76,0x218580,.14,4)
+ spire.pole(37,7.35,-52,.046,1.25,steel)
+ spire.tri([37,7.91,-52],[37,7.52,-52],[38,7.71,-52],red)
+ relics.register('quayClock','Pier Clock',37,-53.4,[tower,spire],'clock')
+ const legs=[new Shape(),new Shape()],wheel=new Shape()
+ for(let i=0;i<2;i++){
+  const d=i*2-1
+  for(const z of [-56.67,-54.55]){
+   beam(legs[i],[22+d*2.5,1.1,z],[22,7.6,z],.18,white)
+   beam(legs[i],[22+d*2.5,1.1,z],[22,1.1,z],.13,teal)
+  }
+  wheel.geom(new T.TorusGeometry(5.68,.089,6,72),0,0,d*.36,white)
+  wheel.geom(new T.TorusGeometry(5.05,.045,5,72),0,0,d*.36,gold)
+ }
+ beam(wheel,[0,0,-1.26],[0,0,1.26],.48,teal)
+ wheel.ball(0,0,-1.27,.38,.38,.07,gold)
  for(let i=0;i<32;i++){
-  const a=i*Math.PI/16,x=4.82*Math.cos(a),y=4.82*Math.sin(a)
-  beam(wheel,[0,0,0],[x,y,0],.032,white)
-  wheel.ball(x,y,0,.258,.29,.46,steel,0,0,0,8)
-  wheel.ball(x,y,0,.284,.274,.36,i%4?white:0xff6240,0,0,0,8)
+  const a=i*Math.PI/16,x=5.68*Math.cos(a),y=5.68*Math.sin(a)
+  beam(wheel,[0,0,0],[x,y,0],.039,white)
+  beam(wheel,[x,y,-.36],[x,y,.36],.064,white)
+  if(i%2)continue
+  wheel.ball(x,y,0,.46,.47,.56,[red,teal,gold,0x386fa8][i/2%4])
+  wheel.ball(x,y,-.38,.364,.325,.24,steel)
+  wheel.ball(x+.07,y+.08,-.57,.17,.111,.046,0xb4ebee)
  }
+ // Register in world coordinates, then spin the rim around its own axle.
+ for(let j=0;j<wheel.p.length;j+=3){wheel.p[j]+=19.5;wheel.p[j+2]-=57.4}
+ const site=relics.register('quayWheel','Harbour Wheel',19.5,-57.4,[...legs,wheel],'wheel')
+ const ride=site.parts[2].mesh
+ if(site.count<relics.knockGoal)ride.position.set(22,7.6,-55.61)
  g.mesh().userData.island=true
- const ride=wheel.mesh()
- ride.position.set(22,6.58,-29.5)
- ride.userData.island=true
- return t=>ride.rotation.z=t*.075
+ let last=0,fastUntil=0
+ return {
+  spin(t){
+   if(site.count<relics.knockGoal)ride.rotation.z+=Math.min(.1,t-last)*(t<fastUntil?.88:.092)
+   last=t
+  },
+  whirl(t){
+   if(site.count===relics.knockGoal)return false
+   fastUntil=t+6
+   return true
+  }
+ }
 }
