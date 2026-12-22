@@ -71,3 +71,9 @@ fieldNotes.js defines sites and depth bands. journal.js samples the player every
 - journal.js merges authored catalogues. A found ID represents a unique pickup, an observation or a completed local recovery. Adding an ID keeps the 2.1 schema compatible. Save only stable identifiers. The goal view derives remaining leads from the same IDs.
 - forage.js extends the legacy forage payload with optional bed and resting fields. Old saves default to an unassigned meal and available food. Reordered sites are matched by species and location. Reload restores bounded remaining seconds using the local clock. The save remains local and editable.
 - nursery.js connects two selected reef beds to meal completion. A shared mesh grows over 12 game seconds. Reloading restores the recovered state immediately. No time-stepped food web, collision changes or ambient randomness. Models appear on demand with a bounded count. The acoustic recording uses sound.js and the existing audio mix.
+
+### Mission presentation
+
+The journal derives four optional leads from the existing IDs. Never use trail order as a pickup gate. The map and Missions views share fieldPages, one waypoint and the pause dialog. The postcard module contains 14 compressed 320 × 160 WebP frames from the game's software renderer. It loads when the field book opens. The return visit reuses the kelp scene. Keep text and navigation usable without the pictures.
+
+finds.js batches each persistent fixture into one mesh, created within 24 m. Portable items hide on use. Reuse the shared scallop glint path for both renderers and register each halo only once.

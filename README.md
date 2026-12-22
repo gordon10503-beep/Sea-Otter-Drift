@@ -1,10 +1,14 @@
-# Sea Otter Drift 2.2 🦦
+# Sea Otter Drift 2.2.2 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Missions · 2.2.2
+
+Tap **Missions** below the minimap controls or press **J**. Explore offers one pictured lead per trail. Choose **Track** for a waypoint, or switch to **Journal** to read recovered notes. Follow the gold glints underwater. Look for the gate and wheel on the same sign, then compare the two faces of the token. The clues stay in the bay even after you collect the portable objects.
 
 ## Lost and Found · 2.2
 

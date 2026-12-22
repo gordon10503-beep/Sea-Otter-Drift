@@ -10,6 +10,7 @@ Entries marked planned are approved scope. Proposed entries need evaluation. The
 | Playful physics and destruction | Trip a chain of old switches, ride floating debris | Bounded impulses, safe dismount and camera clearance | 3.0+ proposed |
 | Historical and landmark discoveries | Read a pier sign, gate memory and survey notes | Near-site checks, optional map journal | 2.1 implemented |
 | Historical and landmark discoveries | Recover an artefact and lost equipment, play a survey log | Context button, local cues and unique IDs. Preserve automatic submarine unlock | 2.2 implemented |
+| Historical and landmark discoveries | Follow four photographed trails, read recovered notes and recognise the remaining underwater structures | Shared field book, chart pins and depth-tested glints | 2.2.2 implemented |
 | Historical and landmark discoveries | Restore additional research machinery | Persistent switches and route safety | 3.3 proposed |
 | Ecological restoration | Observe kelp, then eat an urchin from a local patch and revisit it | Existing three taps, controlled shoot growth and a field observation | 2.1 observation implemented, 2.2 prototype implemented |
 | Ecological restoration | Free snagged nets, retrieve floating litter, observe returning fish and bioluminescent swimming | Habitat state, wildlife limits and light budget | 3.1–4.0 proposed |

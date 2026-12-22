@@ -29,3 +29,9 @@ Next milestone is device validation. Check the regular game in iOS Safari, Andro
 Verified the public 2.2 map opened with a collapsed journal at 0/15. Replaced brief title notices with five-second story lines, available once per session per landmark even on existing saves. Added a trackable clock lead, a striped lantern mast on the survey recorder and in-play excerpts for finds. Retained all 15 identifiers. The Great Silence concerns quieter marine recordings in a working port.
 
 65 strict tests passed including existing saves, delayed cues, departure, original reference frames and tour checks. Check the new version label, mast visibility, small screens and audio on devices after deployment. Further habitat and recording features remain planned.
+
+## 2.2.2 · Missions and underwater clues
+
+The map and the dedicated Missions shortcut share one journal and the existing pause gate. Explore shows one lead per trail. Journal shows recovered records with game captures. All 15 save IDs remain unchanged. Three non-solid scenes mark the old crossing, hydrophone and berth. A shared depth-tested glint marks finds and both recovery urchins as well as scallops.
+
+All 66 strict playback and module tests passed, including all nine baseline frames, the J shortcut, tracking, retained scenery and collection. Reviewed the field sequence and card captures. A trial 32 m activation distance changed splash pixels in the clock replay. Restored 24 m and kept original baselines. Device checks should focus on touch, small landscape layout and reflections.

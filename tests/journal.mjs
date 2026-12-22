@@ -124,3 +124,25 @@ test('story cues wait for a free notice, stay local and work on existing saves',
  book.visit({x:37,z:-53,y:0},5)
  assert.match(book.cue(),/clock running/)
 })
+
+test('the four mission trails cover every record and respect prerequisites',async()=>{
+ const {leads}=await moduleAt('journal')
+ const {default:photos}=await moduleAt('postcards')
+ const all=[...sites,...finds,...observations]
+ const saved=new Set()
+ const next=()=>leads(all,saved)
+ assert.equal(next().length,4)
+ assert.ok(!next().some(c=>c.next.id==='tape'))
+ for(let n=0;n<all.length;n++){
+  const lead=next()[0]
+  assert.ok(lead)
+  const {next:e,target}=lead
+  if(e.needs)assert.ok(saved.has(e.needs))
+  if(e.revisit)assert.ok(saved.has(target.id))
+  assert.ok(target.x!==undefined||target.id==='gift')
+  assert.match(photos[e.id==='return'?'kelp':e.id],/^data:image\/webp;base64,UklGR/)
+  saved.add(e.id)
+ }
+ assert.equal(saved.size,15)
+ assert.deepEqual(next(),[])
+})

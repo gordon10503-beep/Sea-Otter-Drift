@@ -39,6 +39,19 @@ export function fieldScenes(record,assert){
  const touch=()=>$('do').onpointerdown({button:0,preventDefault(){}})
  const key=()=>{onkeydown({key:'f'});onkeyup({key:'f'})}
  releaseFamily()
+ // Drive the same journal actions that the HUD and keyboard use.
+ dialog.showModal=()=>{dialog.open=true}
+ dialog.close=()=>{dialog.open=false}
+ onkeydown({key:'j'});onkeyup({key:'j'})
+ assert.equal(dialog.dataset.view,'missions')
+ assert.ok(dialog.open&&$('fieldBook').open)
+ $('records').onclick()
+ assert.equal($('fieldBook').dataset.page,'records')
+ $('leads').onclick()
+ assert.equal($('fieldBook').dataset.page,'leads')
+ $('fieldPages').onclick({target:{closest:()=>({dataset:{field:'token'}})}})
+ assert.ok(!dialog.open)
+ assert.match($('destination').textContent,/Brass crossing token/)
  const [coin,radio,tape]=survey.objects
  for(const o of [tape,coin,radio,tape]){
   go(o.point)
@@ -52,6 +65,9 @@ export function fieldScenes(record,assert){
   else key()
   assert.equal(fieldBook.has(o.id),!locked)
   step(2)
+  assert.ok(o.relic.visible)
+  assert.ok(pearls.some(q=>q.model===o.mesh&&q.offset))
+  assert.equal(o.mesh.visible,locked)
   if(!locked)assert.notEqual(action,'find')
  }
  assert.ok(!tram.active)

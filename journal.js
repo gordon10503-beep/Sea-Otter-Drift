@@ -35,28 +35,70 @@ export function openJournal({entries=sites,read=readSave,write=writeSave,render=
   }
  }
  refresh()
- return {visit,cue,unlock,has:id=>found.has(id)}
+ return {visit,cue,unlock,has:id=>found.has(id),complete:()=>entries.every(e=>found.has(e.id))}
 }
 
+// Each trail offers one lead at a time. Discovery order is always free.
+const trails=[
+ ['The lost crossing',['token','gate','quay','clock']],
+ ['Project Drift',['receiver','tape','berth','lamps']],
+ ['A forest returns',['fronds','return','shelter','kelp']],
+ ['Along the shore',['pier','gift','coral']]
+]
+const directions={
+ pier:'Swim up to Ferry Pier. Which boats are missing from the timetable?',
+ gate:'Pass beneath the red gate in Lantern Strait.',
+ quay:'Swim to the wheel at North Quay. Look for the old shipyards.',
+ lamps:'Dive beside the first survey lights south of Ferry Cove.',
+ berth:'Dive below three metres at the original submarine berth.',
+ kelp:'Swim beneath the kelp canopy east of Ferry Cove.',
+ coral:'Find the branching fans between the underwater lights.'
+}
+export function leads(entries,found){
+ const grown=entries.find(e=>['fronds','shelter'].includes(e.id)&&found.has(e.id))
+ return trails.flatMap(([name,ids])=>{
+  const steps=ids.map(id=>entries.find(e=>e.id===id)).filter(Boolean)
+  const next=steps.find(e=>!found.has(e.id)&&(!e.needs||found.has(e.needs))&&(!e.revisit||grown))
+  if(!next)return []
+  const progress=steps.filter(e=>found.has(e.id)).length
+  return [{name,next,target:next.revisit?grown:next,progress,total:steps.length}]
+ })
+}
+
+// These CSS pictures are game captures. One deferred import, no network work
+// per discovery. Text and waypoint selection work if images are unavailable.
+let pictures
+export function loadPictures(panel){
+ if(panel.dataset.photos)return
+ pictures??=import('./postcards.js?v=88')
+ pictures.then(({default:images})=>{
+  panel.dataset.photos="ready"
+  for(const [id,url] of Object.entries(images))panel.style.setProperty('--photo-'+id,'url("'+url+'")')
+ }).catch(()=>{pictures=null})
+}
+function photo(id){
+ return '<div class="still" aria-hidden="true" style="background-image:var(--photo-'+(id==='return'?'kelp':id)+')"></div>'
+}
+function button(e){
+ return '<button type="button" data-field="'+e.id+'" aria-label="Track '+e.title+'">Track ↗</button>'
+}
 // Only authored catalogue text becomes HTML. Persisted IDs never enter markup.
 export function journalView($){
  return (entries,found,saved)=>{
   const unlocked=entries.filter(e=>found.has(e.id))
   $('fieldCount').textContent=unlocked.length+' / '+entries.length
+  if($('recordCount'))$('recordCount').textContent=$('fieldCount').textContent
   const groups=[...new Set(entries.map(e=>e.kind))]
-  const grown=entries.find(e=>e.goal&&e.kind==='Nature'&&e.x!==undefined&&found.has(e.id))
-  const goals=entries.filter(e=>e.goal&&!found.has(e.id)&&(!e.needs||found.has(e.needs))&&(!e.revisit||grown))
-  function goalRow(e){
-   const target=e.revisit?grown:e
-   const track=target.x===undefined?'':' <button type="button" data-field="'+target.id+'" aria-label="Track '+target.title+'">Track</button>'
-   return '<li>'+e.goal+track+'</li>'
-  }
-  $('fieldPages').innerHTML=(goals.length?'<section><h3>Explore at your pace</h3><ul>'+goals.map(goalRow).join('')+'</ul></section>':'')+(saved?'':'<p>New notes are available this session only.</p>')+
-   groups.map(kind=>{
-    const all=entries.filter(e=>e.kind===kind),seen=all.filter(e=>found.has(e.id))
-    return '<section><h3>'+kind+' · '+seen.length+'/'+all.length+'</h3>'+
-     (seen.map(e=>'<article><strong>'+e.title+'</strong><p>'+e.text+'</p></article>').join('')||
-     '<p>'+({Places:'Swim near the ferry pier.',History:'Look for the clock at North Quay.',Nature:'Dive east of Ferry Cove.'}[kind]||'Keep exploring.')+'</p>')+'</section>'
-   }).join('')
+  const cards=leads(entries,found).map(({name,next,target,progress,total})=>
+   '<article>'+photo(next.id)+'<div><small>'+name+' · '+progress+'/'+total+'</small><strong>'+next.title+'</strong><p>'+(next.goal||directions[next.id])+'</p>'+button(target)+'</div></article>'
+  ).join('')
+  const records=groups.map(kind=>{
+   const all=entries.filter(e=>e.kind===kind),seen=all.filter(e=>found.has(e.id))
+   return '<section><h3>'+kind+' · '+seen.length+'/'+all.length+'</h3><div class="cards">'+
+    (seen.map(e=>'<article>'+photo(e.id)+'<div><strong>'+e.title+'</strong><p>'+e.text+'</p>'+
+     (e.r?button(e):'')+'</div></article>').join('')||'<p>Follow a lead to add notes here.</p>')+'</div></section>'
+  }).join('')
+  $('fieldPages').innerHTML=(saved?'':'<p>New notes are available this session only.</p>')+
+   '<div class="cards leads">'+(cards||'<p>All trails explored. Revisit your discoveries in the journal.</p>')+'</div><div class="records">'+records+'</div>'
  }
 }

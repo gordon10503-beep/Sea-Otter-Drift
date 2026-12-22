@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=87">
+<link rel="modulepreload" href="./bay.js?v=88">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=56">
 <link rel="modulepreload" href="./islands.js?v=67">
@@ -374,15 +374,43 @@ header{min-height:42px}
  #zoom{justify-content:flex-end}
  #destination{right:calc(5% + 130px);max-width:35vw;height:auto;min-height:32px}
 }
-#fieldBook summary{min-height:32px;line-height:32px;color:#a7f3dc}
+#missions{position:fixed;right:5%;top:calc(var(--top) + var(--diameter) + 56px);width:var(--diameter);height:39px;border-radius:22px;display:flex;gap:6px;align-items:center;justify-content:center;font:750 13px system-ui;color:#ffe099;background:#072f43e8;border:1px solid #ffda86bb}
+#missions svg{width:19px;height:19px}
+body[data-keyboard=yes] #missions:after{content:"J";font-size:11px;border:1px solid #ffde9166;border-radius:5px;padding:1px 4px}
+#missions:active{background:#136479}
+#destination{top:calc(var(--top) + var(--diameter) + 102px);text-overflow:ellipsis;display:block;white-space:nowrap;overflow:hidden}
+@media(max-width:699px) and (min-height:581px){
+ #notice{top:calc(var(--top) + var(--diameter) + 103px)}
+ body:has(#destination:not([hidden])) #notice{top:calc(var(--top) + var(--diameter) + 141px)}
+}
+@media(max-height:580px){
+ #missions{top:calc(var(--top) + 138px);height:34px;width:103px}
+ #destination{top:calc(var(--top) + 98px)}
+}
+@media(max-height:420px){
+ #missions{right:calc(5% + 111px);top:calc(var(--top) + 97px)}
+ #destination{right:calc(5% + 220px);max-width:29vw}
+}
+@media(max-width:380px){#missions{gap:3px;font-size:12px}}
+#fieldBook summary{min-height:36px;line-height:36px;color:#a7f3dc}
 #fieldCount{float:right;color:#ffda83;font-size:13px}
-#fieldPages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
-#fieldPages ul{padding-left:18px;font-size:14px;line-height:1.45;margin-top:0;color:#ffe3a2}
-#fieldPages button{position:static;width:auto;height:34px;padding:0 12px;margin-top:5px;border-radius:17px;background:#164f60;color:#bbffec;box-shadow:none;font-size:13px}
-#fieldPages li{margin-bottom:7px}
-#fieldPages h3{color:#98e3d6;font-size:14px;margin:0 0 8px}
-#fieldPages article{border-left:2px solid #fcd28188;background:#03223766;padding:10px 13px;margin-bottom:7px;border-radius:0 10px 10px 0;font-size:14px}
-#fieldPages p{font-size:14px;line-height:1.45;color:#c6e6ed;margin:5px 0 0}
+dialog[data-view=missions] :is(#cameraOptions,#pages,#fieldBook summary){display:none}
+dialog[data-view=missions] #fieldBook{border:0;margin:0}
+#fieldNav{display:flex;gap:6px;margin:12px 0 16px}
+#fieldNav button,#fieldPages button{position:static;width:auto;height:40px;padding:0 15px;border-radius:20px;font-size:13px;box-shadow:none}
+#fieldNav button{flex:1;border:1px solid #91dcda47;color:#d6fbff;background:#06283899}
+#fieldNav [aria-pressed=true]{background:#a5f0df;color:#073847}
+#fieldPages button{background:#ffda89;color:#11364a;border:0;align-self:flex-start;margin-top:auto;font-weight:800}
+#fieldBook[data-page=records] .leads,#fieldBook[data-page=leads] .records{display:none}
+#fieldPages .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#fieldPages article{background:#06293bf0;border:1px solid #b7ffff30;overflow:hidden;border-radius:17px;display:flex;flex-direction:column}
+#fieldPages .still{background:#13596c center/cover;aspect-ratio:2}
+#fieldPages article>div+div{padding:15px;display:flex;flex:1;align-items:start;flex-direction:column}
+#fieldPages small{font-size:11px;color:#ffda89;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+#fieldPages h3{font-size:16px;color:#a7f3dc;margin:18px 0 10px}
+#fieldPages strong{font-size:18px;line-height:1.22}
+#fieldPages p,#fieldBook>p{font-size:14px;line-height:1.48;color:#c6e6ed;margin:6px 0 14px;font-weight:500}
+@media(max-width:699px){#fieldPages .cards{grid-template-columns:1fr}}
 </style>
 <button id="wakeScreen" hidden><b id="wakeText">Blue Channel</b><small>SKIP</small></button>
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
@@ -408,6 +436,7 @@ header{min-height:42px}
 </aside>
 <div id="hint">Hold Dive to find the urchin just below you</div>
 <button id="do" hidden></button><div id="notice" role="status"></div>
+<button id="missions" aria-keyshortcuts="J" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20M6 9L9 10M6 13L9 14M16 5V13L18 11L20 12V5"/></svg>Missions</button>
 <button id="destination" aria-label="Show tracked location" hidden></button>
 <dialog aria-labelledby="mapTitle">
 <button id="close" aria-label="Close map">✕</button>
@@ -423,8 +452,8 @@ header{min-height:42px}
 <label>Dash field of view effect<input type="checkbox" id="fx"></label>
 <button id="cameraReset">Restore defaults</button>
 </div></details>
-<details id="fieldBook"><summary>Field journal · 2.2.1 <span id="fieldCount"></span></summary>
-<p>Ferries still cross the bay. Why did the survey boats stop? Swim near Ferry Pier or follow a lead below.</p><div id="fieldPages"></div></details>
+<details id="fieldBook" data-page="leads"><summary>Field journal · 2.2.2 <span id="fieldCount"></span></summary>
+<p>Ferries still cross the bay. Why did the survey boats stop? Swim near Ferry Pier or follow a lead below.</p><div id="fieldNav"><button id="leads" aria-pressed="true">Explore</button><button id="records" aria-pressed="false">Journal <span id="recordCount"></span></button></div><div id="fieldPages"></div></details>
 <div id="pages">
 <section id="atlas">
 <div id="mapTools">
@@ -468,5 +497,5 @@ header{min-height:42px}
 <p>Hold W or push forward and drag to steer. Look down to dive or up to rise. Switch off vertical steering in Settings for level swimming. Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=87"></script>
+<script type=module src="./bay.js?v=88"></script>
 </html>

@@ -1,8 +1,8 @@
-import {finds,surveyObjects} from './finds.js?v=87'
+import {finds,surveyObjects} from './finds.js?v=88'
 import {nursery,observations} from './nursery.js?v=86'
 import {recordPickup,restoreForage} from './forage.js?v=86'
 import {sites as landmarks} from './fieldNotes.js?v=87'
-import {openJournal,journalView} from './journal.js?v=87'
+import {openJournal,journalView,loadPictures} from './journal.js?v=88'
 import {bindDepth,keyboardControls} from './controls.js?v=84'
 import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
@@ -315,7 +315,13 @@ for(let [x,z,type] of sites){
 // A world-space glint on each live scallop. Both render paths compare
 // depth, so treasure behind a reef stays hidden.
 const pearls=picks.filter(item=>!item.type)
-const pearlPoint=V()
+const pearlPoint=V(),shellOffset=V(0,.16,-.16)
+let attachHalo
+function glow(model,height){
+ const item={model,offset:V(0,height,.08)}
+ pearls.push(item)
+ attachHalo?.(item)
+}
 if(gl){
  const quad=new T.PlaneGeometry(1,1)
  const shine=new T.ShaderMaterial({
@@ -337,15 +343,16 @@ if(gl){
    gl_FragColor=vec4(light,gain);
   }`
  })
- for(const shell of pearls){
+ attachHalo=shell=>{
   const halo=shell.halo=new T.Mesh(quad,shine)
-  halo.position.copy(shell.model.position).add(V(0,.16,-.16))
+  halo.position.copy(shell.model.position).add(shell.offset??shellOffset)
   halo.frustumCulled=false;halo.layers.set(1);scene.add(halo)
  }
 }
+if(gl)pearls.forEach(attachHalo)
 function glints(pix,focal){
  for(const shell of pearls){
-  const p=pearlPoint.copy(shell.model.position).add(V(0,.16,-.16)).applyMatrix4(cam.matrixWorldInverse)
+  const p=pearlPoint.copy(shell.model.position).add(shell.offset??shellOffset).applyMatrix4(cam.matrixWorldInverse)
   const d=-p.z
   if(!shell.model.visible||d<.45||d>25)continue
   const beat=sin(time*3.3+shell.model.position.x*2.8)
@@ -588,13 +595,36 @@ for(const key in defaults){
 $('cameraReset').onclick=()=>{Object.assign(prefs,defaults);autoFrame=true;showPose=0;syncCamera(true)}
 syncCamera(false)
 $('focus').onclick=()=>{lens.reset();drag.reset();manual=false;autoFrame=true;showPose=0;faceUntil=0;orbit=yaw;pitch=.27;aimZoom=2.93;hint()}
-$('chart').onclick=()=>{clearControls();setP('radio',patrol.heat?'Face the pursuer':'Prank call the patrol · +5');dialog.showModal();atlas.open();dialog.scrollTop=0;hint()}
+function fieldPage(id){
+ $('fieldBook').dataset.page=id
+ for(const page of ['leads','records'])$(page).setAttribute('aria-pressed',String(page===id))
+}
+for(const id of ['leads','records'])$(id).onclick=()=>fieldPage(id)
+$('fieldBook').ontoggle=()=>{
+ if($('fieldBook').open)loadPictures($('fieldPages'))
+}
+function openPanel(missions){
+ if(dialog.open||sequence)return
+ clearControls()
+ dialog.dataset.view=missions?'missions':'map'
+ setP('mapTitle',missions?'Missions':'Bay map')
+ $('close').setAttribute('aria-label',missions?'Close missions':'Close map')
+ $('fieldBook').open=missions
+ fieldPage(missions&&fieldBook.complete()?'records':'leads')
+ setP('radio',patrol.heat?'Face the pursuer':'Prank call the patrol · +5')
+ dialog.showModal()
+ if(!missions)atlas.open()
+ dialog.scrollTop=0
+ hint()
+}
+$('missions').onclick=()=>openPanel(true)
+$('chart').onclick=()=>openPanel(false)
 $('close').onclick=()=>dialog.close()
 $('score').onclick=$('chart').onclick
 $('destination').onclick=$('chart').onclick
 const keyboard=keyboardControls({
  getKeys:()=>keys,isRevealing:()=>reveal,isPaused:()=>dialog.open,endReveal,hint,
- actions:{c:summon,r:releaseFamily,p:plead,f:perform,k:knockAnywhere,Shift:boost,' ':rest}
+ actions:{j:()=>openPanel(true),c:summon,r:releaseFamily,p:plead,f:perform,k:knockAnywhere,Shift:boost,' ':rest}
 })
 onkeydown=keyboard.down
 onkeyup=keyboard.up
@@ -1040,8 +1070,9 @@ for(let j=0;j<12;j++){
  let chip=piece.mesh(otter);chip.visible=false;shellChips.push(chip)
 }
 const fieldBook=openJournal({entries:[...landmarks,...finds,...observations],render:journalView($)})
-const survey=surveyObjects({Shape,floor,book:fieldBook,sound})
+const survey=surveyObjects({Shape,floor,book:fieldBook,sound,glow})
 const forest=nursery({Shape,floor,book:fieldBook,picks})
+for(const patch of forest.patches)if(patch.item)glow(patch.item.model,.46)
 let targetFind=null
 const stats=loadStats()
 restoreForage(picks,stats,readSave(slots.forage))
@@ -1140,9 +1171,11 @@ $('fieldPages').onclick=e=>{
  const target=survey.objects.find(o=>o.id===id)
  const patch=forest.patches.find(o=>o.id===id)
  const site=landmarks.find(o=>o.id===id)
- const point=target?.point??patch?.item?.model.position??(site&&V(site.x,site.maxY??0,site.z))
+ const shell=id==='gift'&&picks.filter(q=>!q.type&&q.model.visible)
+  .sort((a,b)=>pos.distanceToSquared(a.model.position)-pos.distanceToSquared(b.model.position))[0]
+ const point=target?.point??patch?.item?.model.position??shell?.model?.position??(site&&V(site.x,site.maxY??0,site.z))
  if(!point)return
- atlas.pinField(target?.title??site?.title??'Kelp bed',point)
+ atlas.pinField(target?.title??site?.title??(shell?'Scallop shell':'Kelp bed'),point)
  $('fieldBook').open=false
  dialog.close()
 }
