@@ -4,9 +4,9 @@ import {LIMIT} from './world.js'
 import {Vector3} from './three.js'
 const V=(...p)=>new Vector3(...p)
 const {abs,sin,cos,min,max,atan2,hypot,PI,exp}=Math
-export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker,sound,id='diver'}){
+export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker,sound,friendly=false,id='diver'}){
  const root=group(scene),icon=marker(id)
- const suit=0x142e43,trim=0x254c60,hose=0x0b2131,gold=0xffb333,lemon=0xffe969,steel=0xc6d9d4
+ const suit=0x142e43,trim=0x254c60,hose=0x0b2131,gold=friendly?0x2197ed:0xffb333,lemon=friendly?0x52ccff:0xffe969,steel=0xc6d9d4
  const p=root.position,legs=[],arms=[]
  root.rotation.order='YXZ'
  root.visible=false
@@ -66,7 +66,7 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
   foot.ball(0,-.022,.331,.059,.06,.105,trim)
   foot.grid(6,6,(v,u)=>{
    let x=v*2-1
-   return [x*(.054+.061*u),-.052-.046*u+.027*x*x,.346+u*(.33+.059*x*x),abs(x)>.79?0x142e43:abs(x)<.17?0xe6882b:lemon]
+   return [x*(.054+.061*u),-.052-.046*u+.027*x*x,.346+u*(.33+.059*x*x),abs(x)>.79?0x142e43:abs(x)<.17?gold:lemon]
   })
   foot.mesh(shin);legs.push({leg,shin,d})
  }
@@ -105,14 +105,14 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
   if(root.visible)icon(p.x,p.z,false)
   root.visible=false
  }
- function swim(dt,t,target,level,tracking,rate=1,partner=null){
+ function swim(dt,t,target,level,tracking,rate=1,partner=null,returning=false){
   const dx=target.x-p.x,dz=target.z-p.z,dy=target.y-p.y
   const heading=atan2(-dx,-dz),tilt=max(-1.54,min(1.35,atan2(dy,hypot(dx,dz))))
   const dist=p.distanceTo(target)
   // Chase a cruising otter, but give a sprinting otter a way out.
   const desired=rate*(3.47+.32*level+min(1.7,max(0,dist-5)*.23))
   if(descent<=0)speed+=max(-dt*10,min(dt*5*rate,desired-speed))
-  const pace=min(speed,max(0,(dist-1.36)*4))
+  const pace=min(speed,max(0,(dist-(returning?.2:1.36))*4))
   let turn=heading,lift=tilt,moving=false
   if(descent>0){
    descent=max(0,descent-dt)

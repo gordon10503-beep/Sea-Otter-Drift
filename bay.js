@@ -2,7 +2,7 @@ import {depths as makeDepths,gardens} from './depths.js?v=47'
 import {preferences,defaults,gestures,signalPoint} from './camera.js?v=41'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=36'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=47'
+import {makeChart} from './chart.js?v=50'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
 import * as sound from './sound.js'
 import * as T from './three.js'
@@ -11,7 +11,7 @@ const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2
 import {outerBay,bells,zones} from './islands.js?v=23'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=23'
 import {waterfront,moorings} from './waterfront.js?v=49'
-import {harbor,surfboard} from './harbor.js?v=41'
+import {harbor,surfboard} from './harbor.js?v=50'
 import {oldHarbour,knockGoal} from './secrets.js?v=49'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js?v=26'
@@ -1699,7 +1699,7 @@ try{
  if(Number.isSafeInteger(v?.n)&&v.n>=0)stats.naughty=v.n
  if(Array.isArray(v?.done))for(let k of v.done)progress.add(k)
 }catch{}
-const ranks=[[0,'Puddle pup'],[100,'Pier prankster'],[250,'Board bandit'],[500,'Cove outlaw'],[1000,'Most wanted'],[2000,'Bay legend']]
+const ranks=[[0,'Puddle pup'],[100,'Pier prankster'],[250,'Board bandit'],[500,'Cove outlaw'],[1000,'Most wanted'],[2000,'Bay legend'],[2500,'Public otter no. 1']]
 function ranking(){
  const {naughty:n}=stats
  const at=ranks.findLastIndex(([target])=>n>=target)
@@ -1708,7 +1708,7 @@ function ranking(){
  setP('rankName',title)
  setP('rankNext',next?howMany(n)+' / '+howMany(next[0]):'Top rank')
  $('rankFill').style.width=(next?100*(n-start)/(next[0]-start):100)+'%'
- setP('rankNote',n>=1000?'Two patrol boats respond to every chase.':(next[0]===1000?'':'Next · '+next[1]+'   ·   ')+'Second patrol at 1,000')
+ setP('rankNote',n>=2500?'Three launches on duty.':n>=1000?'Third patrol at 2,500.':(next[0]===1000?'':'Next · '+next[1]+'   ·   ')+'Second patrol at 1,000')
  $('score').setAttribute('data-rank',String(at))
 }
 function mischief(n=0,event){
@@ -1727,7 +1727,7 @@ mischief()
 const atlas=makeChart({$,pos,picks,family,notice,callRadius,moorings})
 const mapMarker=atlas.marker
 const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker,onCaught:confiscate,points:()=>stats.naughty,pursuitRate:()=>1-slowBonus*.01})
-const cutters=[patrol,patrol.escort]
+const cutters=[patrol,patrol.escort,patrol.reserve]
 const stoneMark=mapMarker('stone'),replacement=group(scene)
 {
  const g=new Shape()
