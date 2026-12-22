@@ -1,3 +1,4 @@
+import {companionRules} from './tuning.js?v=82'
 // Offsets are lateral and forward distances in the swimmer's frame.
 // Leave a channel down the middle for the camera and the player's paws.
 const lanes=[
@@ -33,7 +34,7 @@ export function groupFrame(n,aspect){
 
 // A reply reserves no formation slot. Only swimmers that reach the group
 // can grant perks. Repeated calls must not restart their turn or stroke.
-export const callRadius=10
+export const callRadius=companionRules.callRadius
 export function invite(o,distance,t,order){
  if(distance>callRadius||o.following||o.invite)return false
  o.invite={start:t+.12+.09*Math.min(4,order)}

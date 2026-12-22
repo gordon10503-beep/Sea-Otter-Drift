@@ -1,4 +1,4 @@
-import {gardens,courses} from './depths.js?v=58'
+import {gardens,courses} from './depths.js?v=82'
 import {LIMIT,passages} from './world.js'
 // Both maps use north-up world coordinates. The symbols keep a constant screen
 // size at every scale, including when a tracked object is beyond the radar rim.

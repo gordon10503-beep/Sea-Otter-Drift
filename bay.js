@@ -1,22 +1,24 @@
+import {movementRules as speeds,companionRules,patrolRules,rewards} from './tuning.js?v=82'
+import {slots,readText,readSave,writeSave,loadStats,loadMischief} from './saves.js?v=82'
 import {northQuay} from './skyline.js?v=78'
 import {plush} from './shoal.js?v=71'
-import {seaTram} from './tram.js?v=79'
-import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=58'
+import {seaTram} from './tram.js?v=82'
+import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=82'
 import {followLens,preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=81'
-import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=64'
+import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=74'
-import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
-import * as sound from './sound.js?v=63'
+import {makeChart} from './chart.js?v=82'
+import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=82'
+import * as sound from './sound.js?v=82'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
 import {outerBay,bells,zones} from './islands.js?v=67'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=56'
 import {waterfront,moorings} from './waterfront.js?v=72'
-import {harbor,surfboard} from './harbor.js?v=78'
-import {oldHarbour,knockGoal} from './secrets.js?v=72'
-import {makeMarks} from './marks.js'
+import {harbor,surfboard} from './harbor.js?v=82'
+import {oldHarbour,knockGoal} from './secrets.js?v=82'
+import {makeMarks} from './marks.js?v=82'
 import {makeSurf,waveField} from './surf.js?v=54'
 import {Surfaces,skin} from './contacts.js?v=48'
 const V=(...a)=>new T.Vector3(...a),clamp=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,k)=>a+(b-a)*k
@@ -1276,9 +1278,7 @@ for(const type of ['touchend','touchcancel'])window.addEventListener(type,e=>{
  if(!e.touches.length&&depthTouch!==null)releaseDepth()
 },{capture:true,passive:true})
 $('depthPad').oncontextmenu=e=>e.preventDefault()
-const cameraKey='otter-camera-v1'
-let prefs=preferences()
-try{prefs=preferences(localStorage.getItem(cameraKey))}catch{}
+let prefs=preferences(readText(slots.camera))
 const drag=gestures(prefs,(dx,dy)=>{
  if(!manual&&(tram.aboard||pos.y<-.12)){
   // Start from the visible line of sight, including the automatic detour.
@@ -1304,7 +1304,7 @@ function syncCamera(save){
   if(typeof prefs[key]==='boolean')el.checked=prefs[key]
   else{el.value=prefs[key];$(key+'Value').textContent=prefs[key]+'%'}
  }
- if(save)try{localStorage.setItem(cameraKey,JSON.stringify(prefs))}catch{}
+ if(save)writeSave(slots.camera,prefs)
 }
 for(const key in defaults){
  const el=$(key)
@@ -1445,7 +1445,8 @@ const family=[
  return {friendId:i?x+','+z:null,home:V(x,0,z),pup,following:i===0,reply:-10,prepare,distant,skin:skin(root,pup,bone(head)),root,side,body:root.position,head:bone(head),chin:bone(chin),tail:bone(tail),eyes:eyes.map(bone),feet,angle:side*.35+PI,phase:i*2,rest:0}
 })
 let travel=0,bank=0
-const dashDuration=.30,dashCooldown=.68,dashVelocity=V()
+const {dashDuration,dashCooldown}=speeds
+const dashVelocity=V()
 let dashAt=-Infinity,sprinting=false,neutralTime=0
 // Only a deliberate Dive enters depth steering. Waves, impacts and the
 // camera crossing the waterline must never switch the swimmer's mode.
@@ -1473,8 +1474,8 @@ function boost(){
  const input=movement()
  if(input.y>0&&pos.y>=-.01)input.y=0
  if(!input.lengthSq())input.set(...swimVector(0,-1,0,orbit+(pos.y<-.3?0:detour),swimPitch(),pos.y))
- dashVelocity.copy(input).normalize().multiplyScalar(riding&&input.y>=0?14.5:11.8)
- dashVelocity.y*=.52
+ dashVelocity.copy(input).normalize().multiplyScalar(riding&&input.y>=0?speeds.boardDash:speeds.dash)
+ dashVelocity.y*=speeds.dashVerticalScale
  dashAt=time;sprinting=true;neutralTime=0
  surf.impulse(pos,dashVelocity,time,riding)
  sound.dash()
@@ -1781,22 +1782,14 @@ for(let j=0;j<12;j++){
  piece.tri([0,.016,-.008],[.013,-.011,.005],[-.019,-.007,.004],j%2?0xc78ade:0xffba6d)
  let chip=piece.mesh(otter);chip.visible=false;shellChips.push(chip)
 }
-const stats={naughty:0,points:0,shells:0,cracked:0,hulls:0,holding:false}
-try{
- const saved=JSON.parse(localStorage.getItem('otter-forage-v1'))
- if(saved){
-  for(let k of ['points','shells','cracked','hulls'])if(Number.isSafeInteger(saved[k])&&saved[k]>=0)stats[k]=saved[k]
-  stats.holding=saved.holding===true
- }
-}catch{}
-let gear
-try{gear=restore(JSON.parse(localStorage.getItem('otter-gear-v1')),stats.shells)}catch{gear=restore(null,stats.shells)}
+const stats=loadStats()
+const gear=restore(readSave(slots.gear),stats.shells)
 function saveGear(){
- try{localStorage.setItem('otter-gear-v1',JSON.stringify(gear))}catch{}
+ writeSave(slots.gear,gear)
  setP('pouch',gear.missing?'No stone  ·  Search '+(gear.trial+1)+'/3':'Stone equipped')
- setP('reserve',gear.gifts+'/3 shell gifts')
- setP('giftCount',gear.gifts+'/3')
- $('giftStock').setAttribute('data-full',String(gear.gifts===3))
+ setP('reserve',gear.gifts+'/'+rewards.maxGifts+' shell gifts')
+ setP('giftCount',gear.gifts+'/'+rewards.maxGifts)
+ $('giftStock').setAttribute('data-full',String(gear.gifts===rewards.maxGifts))
  $('fast').disabled=$('knock').disabled=gear.missing
 }
 let hornPaid=false,nextHorn=0,lastWash=0,action='',nearby=null,showUntil=0,sequence=null,guide=true
@@ -1804,7 +1797,7 @@ const setP=(id,str)=>{if($(id).textContent!==str)$(id).textContent=str}
 function score(n=0){
  stats.points+=n
  setP('tally',stats.points+' collection pts   ·   '+stats.shells+' shells   ·   '+stats.cracked+' cracked   ·   '+stats.hulls+' ferry taps')
- try{localStorage.setItem('otter-forage-v1',JSON.stringify(stats))}catch{}
+ writeSave(slots.forage,stats)
 }
 score()
 function notice(str,seconds=2){
@@ -1850,13 +1843,8 @@ const jobs=[
  ['gift','Offer a shell to a diver'],
  ['friends','Call a local otter to join you']
 ]
-const progress=new Set()
-try{
- const v=JSON.parse(localStorage.getItem('otter-mischief-v1'))
- if(Number.isSafeInteger(v?.n)&&v.n>=0)stats.naughty=v.n
- if(Array.isArray(v?.done))for(let k of v.done)progress.add(k)
-}catch{}
-const ranks=[[0,'Puddle pup'],[100,'Pier prankster'],[250,'Board bandit'],[500,'Cove outlaw'],[1000,'Most wanted'],[2000,'Bay legend'],[2500,'Public otter no. 1']]
+const progress=loadMischief(stats)
+const ranks=[[0,'Puddle pup'],[100,'Pier prankster'],[250,'Board bandit'],[500,'Cove outlaw'],[patrolRules.secondAt,'Most wanted'],[2000,'Bay legend'],[patrolRules.captainAt,'Public otter no. 1']]
 function ranking(){
  const {naughty:n}=stats
  const at=ranks.findLastIndex(([target])=>n>=target)
@@ -1865,7 +1853,7 @@ function ranking(){
  setP('rankName',title)
  setP('rankNext',next?howMany(n)+' / '+howMany(next[0]):'Top rank')
  $('rankFill').style.width=(next?100*(n-start)/(next[0]-start):100)+'%'
- setP('rankNote',n>=2500?'Three launches on duty.':n>=1000?'Third patrol at 2,500.':(next[0]===1000?'':'Next · '+next[1]+'   ·   ')+'Second patrol at 1,000')
+ setP('rankNote',n>=patrolRules.captainAt?'Three launches on duty.':n>=patrolRules.secondAt?'Third patrol at '+howMany(patrolRules.captainAt)+'.':(next[0]===patrolRules.secondAt?'':'Next · '+next[1]+'   ·   ')+'Second patrol at '+howMany(patrolRules.secondAt))
  $('score').setAttribute('data-rank',String(at))
 }
 function mischief(n=0,event){
@@ -1878,12 +1866,12 @@ function mischief(n=0,event){
  setP('pts',stats.naughty.toLocaleString('en-US'))
  setP('totalN',stats.naughty.toLocaleString('en-US')+' Naughtiness')
  $('jobs').innerHTML=jobs.map(([id,label])=>'<li class="'+(progress.has(id)?'done':'')+'">'+label+(id==='bells'?' · '+found+'/5':'')+'</li>').join('')
- try{localStorage.setItem('otter-mischief-v1',JSON.stringify({n:stats.naughty,done:[...progress]}))}catch{}
+ writeSave(slots.mischief,{n:stats.naughty,done:[...progress]})
 }
 mischief()
 const atlas=makeChart({$,pos,picks,family,notice,callRadius,moorings})
 const mapMarker=atlas.marker
-const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker,onCaught:confiscate,points:()=>stats.naughty,pursuitRate:p=>(1-slowBonus*.01)*(hajNearby(p,12)?.9:1)})
+const patrol=harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,notify:notice,award:mischief,marker:mapMarker,onCaught:confiscate,points:()=>stats.naughty,pursuitRate:p=>(1-slowBonus*.01)*(hajNearby(p,companionRules.hajSlowRadius)?companionRules.hajPursuitScale:1)})
 const tram=seaTram({Shape,group,scene,coast,floor,marker:mapMarker,V,courses})
 const towerMaterial=material()
 towerMaterial.defines.TOWER=1
@@ -2041,7 +2029,7 @@ function meet(a){
  if(!a||a.busy>time)return
  let message=port.react(a,time)
  if(a.style==='operator'&&!city.whirl(time))message='The wheel is out of service!'
- if(a.style==='seller'&&a.z< -46&&gear.gifts<3){
+ if(a.style==='seller'&&a.z< -46&&gear.gifts<rewards.maxGifts){
   gear.gifts++;saveGear();message='A shell for the cutest customer!'
  }
  const key='meet'+a.j,first=!progress.has(key)
@@ -2318,7 +2306,7 @@ function perform(){
   if(!diverFriend||!diverFriend.u.line(pos)||pos.distanceTo(diverFriend.u.root.position)>3.3)return
   diverFriend.waveAt=time
   sound.call(false,0,0,.52);sound.bubble(.28)
-  if(!diverFriend.met&&gear.gifts<3){
+  if(!diverFriend.met&&gear.gifts<rewards.maxGifts){
    gear.gifts++;saveGear();sound.collect()
    notice('The diver waves back · +1 shell gift')
   }else notice('The diver waves back!')
@@ -2347,7 +2335,7 @@ let burst=null
 function answer(q,job=null){
  if(q.seam){
   if(!relics.strike(q.seam,job?job.o.body:pos,time))return
-  if(!job&&hajNearby(pos,6)&&++hajHits%5===0&&q.seam.count<knockGoal&&relics.strike(q.seam,pos,time)){
+  if(!job&&hajNearby(pos,companionRules.hajHitRadius)&&++hajHits%companionRules.hajHitInterval===0&&q.seam.count<knockGoal&&relics.strike(q.seam,pos,time)){
    hajTap=time
    sound.call(true,0,0,.42)
    surf.impulse(shark.position,V(0,1,0),time,false)
@@ -2587,8 +2575,8 @@ function opportunities(){
   if(item.type){
    if(!stats.holding&&range<closest&&pos.y<-.28){nearby=item;closest=range}
   }else if(range<1.18&&pos.y<-.45&&!sequence){
-   take(item,62);stats.shells++;gear.gifts=min(3,gear.gifts+1);saveGear();score(15);sound.collect()
-   notice('Scallop +15 · Shell gifts '+gear.gifts+'/3')
+   take(item,62);stats.shells++;gear.gifts=min(rewards.maxGifts,gear.gifts+1);saveGear();score(15);sound.collect()
+   notice('Scallop +15 · Shell gifts '+gear.gifts+'/'+rewards.maxGifts)
   }
  }
  let hull=pos.y>-.8&&ferryContact(pos,1.54)
@@ -2675,11 +2663,11 @@ const diveLife=makeDepths({Shape,beam,coast,floor,tint,T,award(name,n,j,final){
   surf.impulse(pos,dashVelocity,time,false);sound.dash()
  }
  if(!n)return
- if(final){gear.gifts=3;saveGear();score(300);tram.tick(0);atlas.follow('tram');wakeSub()}
+ if(final){gear.gifts=rewards.maxGifts;saveGear();score(300);tram.tick(0);atlas.follow('tram');wakeSub()}
 
  score(n===4?85:5);sound.collect()
- if(n===4){gear.gifts=min(3,gear.gifts+1);saveGear()}
- notice(final?'All trails! +300 bonus · Gifts full · A light stirs in Blue Channel':name+' · '+(n===4?'Complete! +85 · Gifts '+gear.gifts+'/3':n+'/4 lights · +5'))
+ if(n===4){gear.gifts=min(rewards.maxGifts,gear.gifts+1);saveGear()}
+ notice(final?'All trails! +300 bonus · Gifts full · A light stirs in Blue Channel':name+' · '+(n===4?'Complete! +85 · Gifts '+gear.gifts+'/'+rewards.maxGifts:n+'/4 lights · +5'))
 }})
 let hajTap=-10,hajHits=0
 function hajNearby(p,r){
@@ -2842,7 +2830,7 @@ function slipFree(dt){
 function update(dt,pose=true){
  tram.tick(dt)
  if(pending.length)streamBed(pos)
- if(pinging&&time-callTime>=8){pinging=false;$('call').setAttribute('data-ping','no')}
+ if(pinging&&time-callTime>=companionRules.pingSeconds){pinging=false;$('call').setAttribute('data-ping','no')}
  relics.update(time,surf,sound)
  drag.tick(dt)
  if(faceUntil>time){
@@ -2874,7 +2862,7 @@ function update(dt,pose=true){
   pardon.hidden=!!sequence
   pardon.setAttribute('data-ready',gear.gifts&&patrol.canGift(pos)?'yes':'no')
  }
- const caption=barter?'Bribe · '+gear.gifts+'/3':'Plead'
+ const caption=barter?'Bribe · '+gear.gifts+'/'+rewards.maxGifts:'Plead'
  if($('pardonText').textContent!==caption){
   setP('pardonText',caption)
   pardon.setAttribute('aria-label',barter?'Bribe the diver with one shell':'Plead for forgiveness')
@@ -2910,9 +2898,9 @@ function update(dt,pose=true){
  let txt=pos.y<-.1?'Rise':floating?'Swim':'Float'
  if($('up').lastChild.nodeValue!==txt)$('up').lastChild.nodeValue=txt
  $('up').setAttribute('data-key',txt==='Rise'?'E':'Space')
- const pace=riding?(sprinting?10:7.1):(sprinting?6.4:3.2)*(1+swimBonus*.01)
- input.x*=pace;input.z*=pace;input.y*=sprinting?4.3:2.15
- const kick=dashing?1-ease((age-.055)/(dashDuration-.055)):0
+ const pace=riding?(sprinting?speeds.boardSprint:speeds.board):(sprinting?speeds.sprint:speeds.swim)*(1+swimBonus*.01)
+ input.x*=pace;input.z*=pace;input.y*=sprinting?speeds.verticalSprint:speeds.vertical
+ const kick=dashing?1-ease((age-speeds.dashHold)/(dashDuration-speeds.dashHold)):0
  // The opening kick blends back into live steering, using the usual collision path.
  if(dashing)vel.copy(input).lerp(dashVelocity,kick)
  else vel.lerp(input,1-exp(-dt*(sprinting?10:6)))
@@ -2934,7 +2922,7 @@ function update(dt,pose=true){
    yaw=tram.body.rotation.y
   }
  }
- speed=hypot(vel.x,vel.z)/3.2
+ speed=hypot(vel.x,vel.z)/speeds.swim
  let steer=0
  if(speed>.035){
   const angle=atan2(-vel.x,-vel.z)-yaw

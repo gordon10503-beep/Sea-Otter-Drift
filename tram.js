@@ -1,3 +1,4 @@
+import {tourRules} from './tuning.js?v=82'
 // East, north, west and south passages, then home through Blue Channel.
 // Heights are hull centres. At -.98 the boarding deck clears the waves.
 const stops=[
@@ -100,14 +101,14 @@ export function seaTram({Shape,group,scene,coast,floor,marker,V,courses}){
  const icon=marker('tram')
  const smooth=u=>{u=max(0,min(1,u));return u*u*(3-2*u)}
  // Former ellipse averaged 1.24 m/s while underway.
- const route=itinerary(V),speed=1.24*1.18,travel=route.length/speed
+ const route=itinerary(V),speed=tourRules.cruise*tourRules.speedScale,travel=route.length/speed
  let age=0
  const service={travel,body,lamp,stages,seat:V(),active:false,aboard:false,tick,get age(){return age},seek(t){age=t;tick(0)}}
  function tick(dt){
   const active=service.active=courses.every(c=>c.done)
   if(active){
    age+=dt
-   const phase=max(0,age-7)%(travel+6)
+   const phase=max(0,age-tourRules.launchAt)%(travel+tourRules.boardingPause)
    const m=min(route.length,phase*speed)
    const at=route.sample(m)
    const ahead=route.sample((m+1)%route.length)

@@ -1,3 +1,4 @@
+import {slots,readSave,writeSave} from './saves.js?v=82'
 // Draw each gouge directly on the struck triangles. Hull marks remain in the
 // ship's coordinate system as it pitches. No screen overlays or image assets.
 import {Vector3} from './three.js'
@@ -109,7 +110,7 @@ function draw(g,m,grid){
  }
 }
 export function makeMarks({Shape,ferry,pier,hull,coast,repair}){
- const key='otter-cove-marks-v1',list=[],kinds=['wood','hull','office','ladder']
+ const key=slots.marks,list=[],kinds=['wood','hull','office','ladder']
  function dispose(m){
   if(m.mesh){m.mesh.removeFromParent();m.mesh.geometry.dispose()}
  }
@@ -124,10 +125,10 @@ export function makeMarks({Shape,ferry,pier,hull,coast,repair}){
  }
  function save(){
   repair.hidden=!list.length
-  try{localStorage.setItem(key,JSON.stringify(list.map(({p,n,kind,level,seed})=>({p,n,kind,level,seed}))))}catch{}
+  writeSave(key,list.map(({p,n,kind,level,seed})=>({p,n,kind,level,seed})))
  }
  try{
-  const saved=JSON.parse(localStorage.getItem(key))
+  const saved=readSave(key)
   const triple=v=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isFinite(x)&&abs(x)<100)
   if(Array.isArray(saved))for(let m of saved.slice(-48)){
    if(kinds.includes(m?.kind)&&triple(m.p)&&triple(m.n)&&Number.isInteger(m.level)&&m.level>0&&m.level<=6&&Number.isInteger(m.seed))put(m)

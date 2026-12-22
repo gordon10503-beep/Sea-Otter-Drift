@@ -1,10 +1,11 @@
+import {companionRules as friends,rewards} from './tuning.js?v=82'
 import {LIMIT} from './world.js'
 // The recovery state is deliberately smaller than the scene. A refresh can't
 // restore confiscated gear, refill shell gifts or reset a failed stone search.
 export function restore(saved,earned){
  const reserve=saved?.gifts
  return {friends:Array.isArray(saved?.friends)?saved.friends.filter(k=>typeof k==='string'):[],
-  gifts:Math.max(0,Math.min(3,Number.isInteger(reserve)?reserve:earned)),
+  gifts:Math.max(0,Math.min(rewards.maxGifts,Number.isInteger(reserve)?reserve:earned)),
   trial:[0,1,2].includes(saved?.trial)?saved.trial:0,missing:saved?.missing===true}
 }
 export const odds=trial=>[1/3,2/3,1][trial]
@@ -39,14 +40,14 @@ export function findBed(pos,trial,floor,clear,start=Math.random()*6.283185){
 export function welcome(gear,id,roll=Math.random){
  if(!id||gear.friends.includes(id))return false
  gear.friends.push(id)
- if(roll()>=.15||gear.gifts>=3)return false
+ if(roll()>=friends.welcomeChance||gear.gifts>=rewards.maxGifts)return false
  gear.gifts++
  return true
 }
 export function perks(followers,nearby){
- return {swim:Math.min(10,followers*2),slow:Math.min(12,nearby*3)}
+ return {swim:Math.min(friends.maxSwimPercent,followers*friends.swimPercent),slow:Math.min(friends.maxSlowPercent,nearby*friends.slowPercent)}
 }
 export function prize(gear){
- gear.gifts=3
- return 400
+ gear.gifts=rewards.maxGifts
+ return rewards.collapsePoints
 }

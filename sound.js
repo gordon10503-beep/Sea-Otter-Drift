@@ -1,7 +1,8 @@
+import {slots,readText,writeText} from './saves.js?v=82'
 // Lightweight, original procedural sound. No recordings, network requests or microphone.
 let ctx,out,filter,grain,surf,hum,water=false,enabled=true
 const random=Math.random
-try{enabled=localStorage.otterAudio!=='off'}catch{}
+enabled=readText(slots.audio)!=='off'
 const icon=document.getElementById('sound')
 function display(){
  icon.setAttribute('aria-pressed',String(enabled))
@@ -46,7 +47,7 @@ icon.onclick=()=>{
  enabled=!enabled
  if(enabled)start()
  if(out)out.gain.setTargetAtTime(enabled?.68:0,ctx.currentTime,.02)
- try{localStorage.otterAudio=enabled?'on':'off'}catch{}
+ writeText(slots.audio,enabled?'on':'off')
  display()
  if(enabled)call(true)
 }

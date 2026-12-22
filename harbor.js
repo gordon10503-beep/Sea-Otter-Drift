@@ -1,3 +1,4 @@
+import {patrolRules} from './tuning.js?v=82'
 import {LIMIT} from './world.js'
 import {rescueSwimmer} from './rescue.js?v=58'
 import {Vector3} from './three.js'
@@ -249,7 +250,7 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
   return goal
  }
  function intercept(dt,t,p){
-  const b=third.position,active=points()>=2500&&heat>0
+  const b=third.position,active=points()>=patrolRules.captainAt&&heat>0
   if(reserve.active!==active){plan3=0;route3=[];interceptAngle=null;passSide=0}
   reserve.active=active
   r3=hypot(p.x-b.x,p.z-b.z)
@@ -383,7 +384,7 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
   if(d<.001)return true
   const turn=atan2(-dx,-dz)-vessel.rotation.y,delta=atan2(sin(turn),cos(turn))
   const yaw=delta*clamp(dt*(vessel===third?9:7))
-  if(vessel===third)rate*=.95
+  if(vessel===third)rate*=patrolRules.captainSpeedScale
   if(pursuing)rate*=max(0,cos(delta-yaw))*(heat?pursuitRate(vessel.position):1)
   const step=min(d,rate*dt),n=max(1,Math.ceil(step/.27))
   for(let j=1;j<=n;j++){
@@ -466,7 +467,7 @@ export function harbor({Shape,group,scene,coast,ferryContact,floor,wave,sound,$,
   return wingWater.approach(b,p)
  }
  function moveWing(dt,t,p){
-  const b=backup.position,unlocked=points()>=1000
+  const b=backup.position,unlocked=points()>=patrolRules.secondAt
   const active=unlocked&&heat>0
   if(escort.active!==active){
    escort.active=active;planWing=0;wingRoute=[];observed.copy(p);tracking=false

@@ -1,14 +1,15 @@
+import {rewards} from './tuning.js?v=82'
+import {slots,readSave,writeSave} from './saves.js?v=82'
 // These retired structures are local to this save. Damage belongs to
 // one visible joint, not to the whole building or an area around the player.
-export const knockGoal=30
-const key='otter-cove-salvage-v1'
+export const knockGoal=rewards.hitsPerSupport
+const key=slots.damage
 const stage=knockGoal/5
 const clamp=x=>Math.max(0,Math.min(1,x))
 const smooth=x=>{const u=clamp(x);return u*u*(3-2*u)}
 const {sin,cos,PI}=Math
 export function oldHarbour({footing=()=>{},Shape,coast,beam,hoop,floor,V,button}){
- let saved={}
- try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ const saved=readSave(key)||{}
  const seams=[],ink=0x233a3e,sea=0x256769,cream=0xffe4b3,rust=0xaa4620,wood=0x7a4930,glass=0x1e4751
  function make(id,name,x,z,front){
   const boat=id==='tug',kind=boat?'wreck':'wood'
@@ -363,7 +364,7 @@ export function oldHarbour({footing=()=>{},Shape,coast,beam,hoop,floor,V,button}
   }
  }
  function save(){
-  try{localStorage.setItem(key,JSON.stringify({goal:knockGoal,...Object.fromEntries(seams.map(s=>[s.id,s.rebuild?0:s.count]))}))}catch{}
+  writeSave(key,{goal:knockGoal,...Object.fromEntries(seams.map(s=>[s.id,s.rebuild?0:s.count]))})
   button.hidden=!seams.some(s=>s.count===knockGoal&&!s.rebuild)
  }
  button.hidden=!seams.some(s=>s.count===knockGoal)

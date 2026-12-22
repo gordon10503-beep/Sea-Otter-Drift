@@ -1,3 +1,4 @@
+import {slots,readSave,writeSave} from './saves.js?v=82'
 // Otter Drift · Lantern Gardens. Distances in metres. All three currents
 // work in either direction and can be entered at any of their four lights.
 // Surveyed lanes, with seven metres of open water beyond both ends.
@@ -31,7 +32,7 @@ export function gateExit(rings,j,vx,vz){
  return rings[j+d]||{x:g.x+8*x*d,y:g.y,z:g.z+8*z*d}
 }
 try{
- const saved=JSON.parse(localStorage.getItem('cove-trails-v2'))
+ const saved=readSave(slots.trails)
  for(const c of courses)c.done=!!saved?.includes(c.name)
 }catch{}
 export function circuit(){
@@ -241,7 +242,7 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
       const first=n===4&&!course.done
       if(first){
        course.done=true
-       try{localStorage.setItem('cove-trails-v2',JSON.stringify(courses.filter(c=>c.done).map(c=>c.name)))}catch{}
+       writeSave(slots.trails,courses.filter(c=>c.done).map(c=>c.name))
       }
       award(name,n,j,first&&courses.every(c=>c.done))
      }
