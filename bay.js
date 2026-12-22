@@ -1651,6 +1651,10 @@ function companions(dt,curl,pose){
    o.distant.position.copy(p)
    o.distant.quaternion.copy(o.root.quaternion)
   }
+  // A companion crossing the lens must not shove the camera forward.
+  if(pos.y<-.65&&p.distanceToSquared(cam.position)<1.25&&
+     o.skin.beads.some(b=>b.p.distanceToSquared(cam.position)<(b.r+.14)**2))
+    o.root.visible=o.distant.visible=false
   placed.push(o.skin)
  })
  if(family.some(o=>o.invite))arrivals()
@@ -2568,7 +2572,7 @@ function wildlife(){
   P.needsUpdate=true
  })
 }
-let tiltBias=0,arm=0,detour=0,clearTime=0,framing=1
+let reefLift=0,tiltBias=0,arm=0,detour=0,clearTime=0,framing=1
 function update(dt,pose=true){
  tram.tick(dt)
  if(pending.length)streamBed(pos)
@@ -2731,7 +2735,7 @@ function update(dt,pose=true){
  let bias=!manual?.21*clamp(-pos.y/2.2)+min(.156,(frameScale-1)*.18):0
  if(!manual&&pos.y>-.42&&byDeck(pos.x,pos.z))bias=min(bias,.15-pitch)
  tiltBias=mix(tiltBias,bias,1-exp(-dt*9))
- const angle=clamp(pitch+tiltBias,-1.548,1.548)
+ let angle=clamp(pitch+tiltBias,-1.548,1.548)
  let offset=V(sin(orbit)*cos(angle),sin(angle),cos(orbit)*cos(angle))
  let side=abs(sin(yaw-orbit))
  let factor=manual||!autoFrame?1:max(1,(.38+.48*side)/max(.34,cam.aspect)/1.12/frameScale)
@@ -2742,18 +2746,55 @@ function update(dt,pose=true){
  function freeLength(dir,want){
   for(let r=.18;r<want+.102;r+=.128){
    const p=target.clone().addScaledVector(dir,min(want,r))
-   if(contact(p,.119)||byDeck(p.x,p.z)&&p.y>.76&&p.y<4.35)return max(.08,r-.154)
-   if(r>.62&&r>want-.45)for(let o of family){
+   const obstacle=deepView?coast.nearest(p,.119)||ferryContact(p,.119)||p.y<floor(p.x,p.z)+.16:contact(p,.119)
+   if(obstacle||byDeck(p.x,p.z)&&p.y>.76&&p.y<4.35)return max(.08,r-.154)
+   if(!deepView&&r>.62&&r>want-.45)for(let o of family){
     if(o.body.distanceToSquared(p)<1.1&&o.skin.beads.some(b=>p.distanceToSquared(b.p)<(b.r+.072)**2))return r-.155
    }
   }
   return want
  }
  let desired=min(14,dist)
- const straight=freeLength(offset,desired)
+ const deepView=target.y<-.56
+ // Fit the camera to a rising seabed before shortening its arm. Preserve
+ // the intended swimming pitch independently of temporary lens corrections.
+ let straight
+ if(deepView){
+  const sx=sin(orbit),sz=cos(orbit)
+  let lower=-1.548
+  for(let r=.38;r<=desired+.38;r+=.38){
+   const d=min(r,desired)
+   const y=floor(target.x+sx*d,target.z+sz*d)+.32
+   lower=max(lower,atan2(y-target.y,d))
+  }
+  const upper=manual?1.548:Math.asin(clamp((-target.y-.23)/desired,0,1))
+  const preferred=clamp(angle,lower,max(lower,upper))
+  const axis=a=>V(sx*cos(a),sin(a),sz*cos(a))
+  let best=preferred
+  straight=freeLength(axis(best),desired)
+  // A shoulder-height rock often has clear water immediately above it.
+  const goal=min(desired,2.64)
+  if(straight<goal*.94){
+   for(const da of [.24,.52,-.32,.88,-.7,1.28]){
+    const a=preferred+da
+    if(a<lower||a>1.49||(!manual&&target.y+goal*sin(a)>-.09))continue
+    const reach=freeLength(axis(a),desired)
+    if(reach>straight+.16){best=a;straight=reach}
+    if(straight>=goal)break
+   }
+  }
+  const next=mix(reefLift,best-preferred,1-exp(-dt*7))
+  const eased=clamp(preferred+next,lower,1.52)
+  const smoothReach=abs(eased-best)<.00001?straight:freeLength(axis(eased),desired)
+  if(smoothReach>=min(straight,goal)*.88){best=eased;straight=smoothReach}
+  reefLift=best-preferred;angle=best
+  offset.copy(axis(angle))
+ }else{
+  reefLift=0;straight=freeLength(offset,desired)
+ }
  // Keep the same escape side near a wall. Wait for clearance before
  // returning, and check the intermediate angle on every physics step.
- if(straight<.99){
+ if(straight<(deepView?min(desired,1.65):.99)){
   clearTime=0
   const sign=detour<0?-1:1
   let best=straight,goal=0
@@ -2761,9 +2802,9 @@ function update(dt,pose=true){
    if(detour&&turn<0)continue
    const delta=sign*turn
    const alt=V(sin(orbit+delta)*cos(angle),sin(angle),cos(orbit+delta)*cos(angle))
-   const d=freeLength(alt,min(desired,1.23))
+   const d=freeLength(alt,min(desired,deepView?2.45:1.23))
    if(d>best+.025){goal=delta;best=d}
-   if(best>=1.06)break
+   if(best>=(deepView?1.85:1.06))break
   }
   detour+=clamp(goal-detour,-dt*3.6,dt*3.6)
  }else if((clearTime+=dt)>.16)detour-=clamp(detour,-dt*2.8,dt*2.8)
@@ -2773,10 +2814,10 @@ function update(dt,pose=true){
  arm=arm?min(safe,mix(arm,safe,1-exp(-dt*6))):safe
  dist=arm
  cam.position.copy(target).addScaledVector(offset,dist)
- if(!manual){
+ if(!manual&&!deepView){
  // Ease out excess boom height on a dive, without pinning the lens.
- const q=ease((-pos.y-.08)/.84)
- const ceiling=pos.y+.33
+ const q=ease((-pos.y-.08)/.54)
+ const ceiling=mix(pos.y+.33,-.23,q)
  cam.position.y-=q*max(0,cam.position.y-ceiling)
  }
  if(contact(cam.position,.072))cam.position.copy(target).addScaledVector(offset,dist)
