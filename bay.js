@@ -1,3 +1,5 @@
+import {bindDepth,keyboardControls} from './controls.js?v=84'
+import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
 import {createFrameLoop} from './frameLoop.js?v=83'
 import {geometryKit} from './geometry.js?v=83'
@@ -538,49 +540,9 @@ bind($('pad'),e=>{
  let r=b.width*.32,k=max(hypot(x,y),r)
  stick=[x/k,y/k];$('knob').style.transform='translate('+stick[0]*r+'px,'+stick[1]*r+'px)'
 },()=>{stick=[0,0];$('knob').style.transform=''})
-// The depth rocker owns just its pointer. Thumb changes don't cancel
-// steering, Dash or camera gestures on other fingers.
-let depthTouch=null
-function setDepth(id){
- for(const k of ['up','down']){
-  keys[k]=id===k
-  $(k).classList.toggle('held',keys[k])
- }
-}
-function endDepth(e){
- if(depthTouch===e.pointerId){depthTouch=null;setDepth(null)}
-}
-for(const id of ['up','down']){
- const button=$(id)
- button.onpointerdown=e=>{
-  if(e.button!==0)return
-  // A fresh press supersedes a stale capture after a system gesture.
-  if(depthTouch!==null)setDepth(null)
-  e.preventDefault();hint()
-  depthTouch=e.pointerId
-  try{button.setPointerCapture(e.pointerId)}catch{}
-  if(id==='up'&&pos.y>=-.1)rest()
-  else setDepth(id)
- }
- button.onpointermove=e=>{
-  if(depthTouch!==e.pointerId)return
-  const pad=$('depthPad').getBoundingClientRect()
-  const delta=e.clientX-pad.x-pad.width*.5
-  if(Math.abs(delta)<5)return
-  const next=delta<0?'up':'down'
-  if(!keys[next]&&(next!==id||keys.up||keys.down))setDepth(next)
- }
- button.onpointerup=button.onpointercancel=button.onlostpointercapture=endDepth
-}
-// A cancelled iOS long press may end outside the original button.
-for(const type of ['pointerup','pointercancel'])window.addEventListener(type,endDepth,true)
-function releaseDepth(){depthTouch=null;setDepth(null)}
-window.addEventListener('pagehide',releaseDepth)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)clearControls()})
-for(const type of ['touchend','touchcancel'])window.addEventListener(type,e=>{
- if(!e.touches.length&&depthTouch!==null)releaseDepth()
-},{capture:true,passive:true})
-$('depthPad').oncontextmenu=e=>e.preventDefault()
+const releaseDepth=bindDepth({
+ $,getKeys:()=>keys,pos,hint,rest,clearControls
+})
 let prefs=preferences(readText(slots.camera))
 const drag=gestures(prefs,(dx,dy)=>{
  if(!manual&&(tram.aboard||pos.y<-.12)){
@@ -625,10 +587,12 @@ $('chart').onclick=()=>{clearControls();setP('radio',patrol.heat?'Face the pursu
 $('close').onclick=()=>dialog.close()
 $('score').onclick=$('chart').onclick
 $('destination').onclick=$('chart').onclick
-onkeydown=e=>{
- if(reveal){if(e.key==='Escape'||e.key===' '){e.preventDefault();endReveal()}return}
- if(!dialog.open){if(!e.repeat)document.body?.setAttribute('data-keyboard','yes');if(!e.repeat&&e.key.toLowerCase()==='c')summon();if(!e.repeat&&e.key.toLowerCase()==='r')releaseFamily();if(!e.repeat&&e.key.toLowerCase()==='p')plead();if(!e.repeat&&e.key.toLowerCase()==='f')perform();if(!e.repeat&&e.key.toLowerCase()==='k')knockAnywhere();if(e.key==='Shift'&&!e.repeat)boost();if(e.key===' '&&!e.repeat){e.preventDefault();rest()}keys[e.key.toLowerCase()]=true;hint()}}
-onkeyup=e=>keys[e.key.toLowerCase()]=false
+const keyboard=keyboardControls({
+ getKeys:()=>keys,isRevealing:()=>reveal,isPaused:()=>dialog.open,endReveal,hint,
+ actions:{c:summon,r:releaseFamily,p:plead,f:perform,k:knockAnywhere,Shift:boost,' ':rest}
+})
+onkeydown=keyboard.down
+onkeyup=keyboard.up
 function clearControls(){
  knockPointer=null;releaseDepth()
  keys={};stick=[0,0];zoomPress=0;drag.reset()
@@ -2040,52 +2004,9 @@ function wildlife(){
  })
 }
 let tiltBias=0,detour=0
-// Let the impact dunk the swimmer, then kick out past a free edge.
-let tumble=null
-function catchCollapse(){
- if(tumble||!relics.seams.some(s=>s.at!==null&&time>s.at&&s.dunkAt!==s.at))return
- leadSkin.refresh()
- for(const b of leadSkin.beads){
-  const hit=coast.nearest(b.p,b.r+.075),m=hit?.moving
-  if(!m||hit.point.y<b.p.y+.025)continue
-  const site=relics.seams.find(s=>s.at!==null&&time>s.at&&s.dunkAt!==s.at&&
-   s.parts.some(p=>p.mesh===m||p.halves?.some(h=>h.mesh===m)))
-  if(!site)continue
-  site.dunkAt=site.at
-  m.geometry.computeBoundingBox()
-  m.updateMatrix()
-  const box=m.geometry.boundingBox.clone().applyMatrix4(m.matrix)
-  let best=Infinity
-  for(let i=0;i<16;i++){
-   const x=cos(i*PI/8),z=sin(i*PI/8)
-   let cost=0,d=.25
-   for(;d<12;d+=.25){
-    const q=V(pos.x+x*d,pos.y-.5,pos.z+z*d),h=contact(q,.42)
-    if(h&&h.moving!==m)cost+=4
-    if(floor(q.x,q.z)+.52>q.y)cost+=3
-    if(q.x<box.min.x-.88||q.x>box.max.x+.88||q.z<box.min.z-.88||q.z>box.max.z+.88)break
-   }
-   if(contact(V(pos.x+x*(d+.85),pos.y,pos.z+z*(d+.85)),.65))cost+=2
-   if(cost+d<best){
-    best=cost+d
-    tumble={x,z,at:time,until:time+max(.46,d/5+.1),rise:!diveMode&&pos.y>-.4}
-   }
-  }
-  surf.impulse(pos,V(0,-3,0),time,true);sound.bubble()
-  break
- }
-}
-function slipFree(dt){
- if(!tumble)return
- const t=tumble
- if(diveMode)t.rise=false
- if(riding||tram.aboard||time>t.until+5){tumble=null;return}
- if(time<t.until){
-  vel.x=t.x*5;vel.z=t.z*5
-  if(time-t.at<.24)vel.y=min(vel.y,-3)
- }else if(t.rise&&pos.y<-.001)vel.y=min(3.6,vel.y+24*dt)
- else tumble=null
-}
+const {catchCollapse,slipFree}=collapseResponse({
+ relics,leadSkin,coast,pos,vel,contact,floor,surf,sound
+})
 function update(dt,pose=true){
  tram.tick(dt)
  if(pending.length)streamBed(pos)
@@ -2161,7 +2082,7 @@ function update(dt,pose=true){
  // The opening kick blends back into live steering, using the usual collision path.
  if(dashing)vel.copy(input).lerp(dashVelocity,kick)
  else vel.lerp(input,1-exp(-dt*(sprinting?10:6)))
- slipFree(dt)
+ slipFree(dt,time,diveMode,riding||tram.aboard)
  // Taper downward thrust near the bed so swimming can slide up a shelf.
  if(vel.y<0)vel.y=max(vel.y,-max(0,pos.y-floor(pos.x,pos.z)-.54)*6)
  const priorX=pos.x,priorY=pos.y,priorZ=pos.z
@@ -2241,7 +2162,7 @@ function update(dt,pose=true){
  if(tram.aboard){otter.rotation.x=0;leadSkin.refresh()}
  else if(riding)clearBoard()
  else{
-  catchCollapse()
+  catchCollapse(time,diveMode)
   const startPose=otter.position.clone()
   leadSkin.clear([],contact,max(.056,startPose.y))
   pos.add(otter.position.clone().sub(startPose))
