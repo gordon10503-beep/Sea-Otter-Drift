@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=60">
+<link rel="modulepreload" href="./bay.js?v=61">
 <link rel="modulepreload" href="./otter.js?v=15">
-<link rel="modulepreload" href="./coast.js?v=23">
-<link rel="modulepreload" href="./islands.js?v=23">
+<link rel="modulepreload" href="./coast.js?v=56">
+<link rel="modulepreload" href="./islands.js?v=60">
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#1a8399;color:white;font:600 14px system-ui,sans-serif;overflow:hidden;--glass:#092d426b;--rim:1px solid #fff8;--top:max(20px,env(safe-area-inset-top));--foot:max(26px,env(safe-area-inset-bottom))}
@@ -177,7 +177,7 @@ dialog #totalN{font-size:18px;padding-top:2px}
 dialog summary{font-size:15px}
 #jobs{font-size:14px;line-height:1.56}
 #jobs li{padding:3px 0}
-#salvage,#repair{width:100%;height:40px;border-radius:14px;margin-top:12px}
+#replayWake,#salvage,#repair{width:100%;height:40px;border-radius:14px;margin-top:12px}
 @media(max-width:730px){
  dialog{width:min(96vw,494px);padding:14px 12px 22px;border-radius:21px}
  #pages{display:flex;flex-direction:column;gap:16px;margin-top:12px}
@@ -339,7 +339,13 @@ body[data-keyboard=yes] #knock:after{content:'K'}
 body[data-keyboard=yes] #rate:after{content:' (Shift)'}
 body[data-keyboard=yes] #down:after{content:'Q'}
 body[data-keyboard=yes] #up:after{content:attr(data-key)}
+body[data-wake=yes]>:not(canvas):not(#light):not(#wakeScreen){visibility:hidden}
+#wakeScreen{position:fixed;inset:0;width:100%;height:100%;border:none;border-radius:0;z-index:12;background:linear-gradient(#04273788,transparent 33%,transparent 65%,#031e30ae);box-shadow:none;backdrop-filter:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:13vh 12px 9vh;color:#fff}
+#wakeScreen[hidden]{display:none}
+#wakeScreen b{font-size:clamp(20px,5vw,34px);letter-spacing:.03em;text-shadow:0 3px 6px #052834}
+#wakeScreen small{color:#ffdf87;font-size:14px;letter-spacing:.1em}
 </style>
+<button id="wakeScreen" hidden><b id="wakeText">Blue Channel</b><small>SKIP</small></button>
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
 <div id="pop" aria-hidden="true"></div>
 <header><div id="dial"><b>N</b><i></i></div><div><div id="location">Ferry Cove</div><div id="depth">Surface</div></div></header>
@@ -392,6 +398,7 @@ body[data-keyboard=yes] #up:after{content:attr(data-key)}
 <div id="totalN"></div>
 <div id="ranking"><div><b id="rankName"></b><span id="rankNext"></span></div><div class="track"><div id="rankFill"></div></div><span id="rankNote"></span></div><div id="tally"></div>
 <div id="pack"><span id="pouch"></span><span id="reserve"></span></div>
+<button id="replayWake" hidden>Replay submarine awakening</button>
 <div id="crewStatus"></div>
 <button id="radio">Prank call the patrol · +5</button>
 <details open><summary>Mischief list</summary><ul id="jobs"></ul></details>
@@ -418,5 +425,5 @@ body[data-keyboard=yes] #up:after{content:attr(data-key)}
 <p>Hold W or push forward and drag to steer. Look down to dive or up to rise. Switch off vertical steering in Settings for level swimming. Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=60"></script>
+<script type=module src="./bay.js?v=61"></script>
 </html>

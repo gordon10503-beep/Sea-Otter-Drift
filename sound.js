@@ -188,3 +188,10 @@ export function whistle(forgiven){
   note([640,510,432],.34,.076,.31,'triangle')
  }
 }
+
+export function beacon(stage){
+ const f=[196,294,370,440,588,784][stage]
+ note(f,.93,.095,0,'sine',.045)
+ note(f/2,1.06,.06,.065,'sine',.063)
+ if(stage===4){note(93,1.83,.13,0,'noise',.18);bubble(.21);bubble(.57)}
+}

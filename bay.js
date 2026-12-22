@@ -1,11 +1,11 @@
-import {seaTram} from './tram.js?v=56'
+import {seaTram} from './tram.js?v=61'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=58'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=53'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=36'
 import {LIMIT} from './world.js'
 import {makeChart} from './chart.js?v=58'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
-import * as sound from './sound.js'
+import * as sound from './sound.js?v=61'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
@@ -1257,7 +1257,9 @@ $('chart').onclick=()=>{clearControls();setP('radio',patrol.heat?'Face the pursu
 $('close').onclick=()=>dialog.close()
 $('score').onclick=$('chart').onclick
 $('destination').onclick=$('chart').onclick
-onkeydown=e=>{if(!dialog.open){if(!e.repeat)document.body?.setAttribute('data-keyboard','yes');if(!e.repeat&&e.key.toLowerCase()==='c')summon();if(!e.repeat&&e.key.toLowerCase()==='r')releaseFamily();if(!e.repeat&&e.key.toLowerCase()==='p')plead();if(!e.repeat&&e.key.toLowerCase()==='f')perform();if(!e.repeat&&e.key.toLowerCase()==='k')knockAnywhere();if(e.key==='Shift'&&!e.repeat)boost();if(e.key===' '&&!e.repeat){e.preventDefault();rest()}keys[e.key.toLowerCase()]=true;hint()}}
+onkeydown=e=>{
+ if(reveal){if(e.key==='Escape'||e.key===' '){e.preventDefault();endReveal()}return}
+ if(!dialog.open){if(!e.repeat)document.body?.setAttribute('data-keyboard','yes');if(!e.repeat&&e.key.toLowerCase()==='c')summon();if(!e.repeat&&e.key.toLowerCase()==='r')releaseFamily();if(!e.repeat&&e.key.toLowerCase()==='p')plead();if(!e.repeat&&e.key.toLowerCase()==='f')perform();if(!e.repeat&&e.key.toLowerCase()==='k')knockAnywhere();if(e.key==='Shift'&&!e.repeat)boost();if(e.key===' '&&!e.repeat){e.preventDefault();rest()}keys[e.key.toLowerCase()]=true;hint()}}
 onkeyup=e=>keys[e.key.toLowerCase()]=false
 function clearControls(){
  knockPointer=null;depthTouch=null
@@ -2536,7 +2538,7 @@ const diveLife=makeDepths({Shape,beam,coast,floor,tint,T,award(name,n,j,final){
   surf.impulse(pos,dashVelocity,time,false);sound.dash()
  }
  if(!n)return
- if(final){gear.gifts=3;saveGear();score(300);tram.tick(0);atlas.follow('tram')}
+ if(final){gear.gifts=3;saveGear();score(300);tram.tick(0);atlas.follow('tram');wakeSub()}
 
  score(n===4?85:5);sound.collect()
  if(n===4){gear.gifts=min(3,gear.gifts+1);saveGear()}
@@ -2956,9 +2958,72 @@ function exhale(dt){
  }
 }
 
+// On the first completion only, show the actual berth without advancing
+// pursuit, dash timers, the player or their companions during the cutaway.
+let reveal=false,resumeAge=null
+$('replayWake').hidden=!tram.active
+$('replayWake').onclick=()=>{
+ if(!tram.active||reveal)return
+ dialog.close()
+ resumeAge=tram.age
+ tram.seek(0)
+ wakeSub()
+}
+const wakeScreen=$('wakeScreen')
+function wakeSub(){
+ $('replayWake').hidden=false
+ if(reduceMotion?.matches&&resumeAge===null){tram.tick(5.75);return}
+ reveal=true
+ streamBed(tram.body.position)
+ wakeScreen.hidden=false
+ document.body?.setAttribute('data-wake','yes')
+}
+function endReveal(){
+ if(!reveal)return
+ const replay=resumeAge!==null
+ if(replay){tram.seek(resumeAge);resumeAge=null}
+ else tram.tick(max(0,5.75-tram.age))
+ reveal=false
+ wakeScreen.hidden=true
+ document.body?.removeAttribute('data-wake')
+ if(!replay)notice('Submarine online · Follow the marker to ride · +300 bonus',4)
+}
+wakeScreen.onclick=endReveal
+function revealFrame(dt){
+ const before=tram.age
+ tram.tick(dt)
+ const t=tram.age
+ if(t>=5.75){endReveal();return}
+ const p=tram.body.position
+ const phase=t<.54?0:t<2.06?1:2
+ setP('wakeText',['Blue Channel','Beacon online','All systems ready'][phase])
+ for(const [i,at] of [.54,1.05,1.31,1.57,2.06,3.4].entries()){
+  if(before<at&&t>=at)sound.beacon(i)
+ }
+ // Fit the long hull in portrait as well as wide landscape.
+ const span=max(1,.53/cam.aspect)
+ cam.position.copy(p).add(V((11.5-t*.6)*span,3.4*span,(-7-t*.69)*span))
+ cam.lookAt(p);cam.updateMatrixWorld()
+ under=true;uniforms.wet.value=1;uniforms.clock.value=time+t
+ uniforms.lit.value=0
+ $('light').style.opacity=.75
+ for(let i=0;i<bubbles.length;i++){
+  const b=bubbles[i].m;bubbles[i].birth=-6
+  const u=(t-1.93-i*.067)%1.96
+  b.visible=u>=0&&t>1.93+i*.067
+  if(!b.visible)continue
+  b.position.set(p.x-2.9+.44*sin(i*5+u),p.y+.27+u*2.64,p.z+(i%2?1:-1)*(.8+.32*u)+.19*cos(i))
+  b.quaternion.copy(cam.quaternion)
+  b.scale.setScalar((.035+.044*(i%3))*(1-u/2))
+ }
+ weather()
+ if(gl)hardware()
+ else{scene.updateMatrixWorld();software()}
+}
+
 function animate(ms){
  let dt=min(.21,(ms-last)*.001);last=ms
- if(!dialog.open){
+ if(reveal){revealFrame(dt)}else if(!dialog.open){
  balanceFrameTime(dt)
  // Keep the controls responsive at lower frame rates without tunnelling through supports.
  const bursting=sprinting&&time-dashAt<dashDuration

@@ -1,14 +1,28 @@
 // Blue Channel sightseeing service. One continuous loop with a slow boarding stop.
 export function seaTram({Shape,group,scene,coast,floor,marker,V,courses}){
  const {sin,cos,atan2,max,min,PI}=Math
- const hull=new Shape(),navy=0x173649,ochre=0xe59223,trim=0xfcc865
+ const hull=new Shape(),navy=0x173c49,ochre=0x308689,trim=0xf8b544
  hull.ball(0,0,0,.99,.91,2.65,ochre,0,0,0,28)
  hull.ball(0,-.29,0,.96,.69,2.48,navy,0,0,0,24)
  hull.box(0,.835,0,1.21,.18,1.85,navy)
  hull.box(0,.94,0,1.13,.05,1.73,0xa66736)
- hull.box(0,.86,1.51,.54,.9,.74,navy)
- hull.pole(0,1.49,1.52,.075,.74,trim)
- hull.box(0,1.85,1.43,.17,.16,.34,navy)
+ // Lantern room repeats the arcade's brass galleries and fluted dome.
+ const glow=[1.85,1.58,.53],beacon=new Shape(),windows=[]
+ hull.pole(0,.83,1.47,.47,.65,navy,.39,12)
+ for(const y of [1.1,1.24,1.79])hull.pole(0,y,1.47,.51,.075,trim,.51,16)
+ for(let j=0;j<8;j++){
+  const a=PI*j/4
+  hull.pole(.411*cos(a),1.51,1.47+.411*sin(a),.035,.56,navy,.034,6)
+ }
+ hull.ball(0,1.82,1.47,.51,.29,.51,0x248381,0,0,0,16)
+ hull.pole(0,2.14,1.47,.095,.39,trim,.014,8)
+ hull.pole(0,1.51,1.47,.35,.55,navy,.35,16)
+ beacon.pole(0,1.51,1.47,.363,.55,glow,.363,16)
+ // Brass hoops follow the ellipsoid and leave the boarding deck clear.
+ for(const z of [-1.64,-.55,.55,1.64]){
+  const r=Math.sqrt(1-(z/2.65)**2)
+  hull.grid(32,2,(u,v)=>[1.012*r*cos(PI*2*u),.929*r*sin(PI*2*u),z+(v-.5)*.084,v===.5?trim:0x95642e])
+ }
  hull.box(0,0,2.25,2.21,.12,.46,ochre)
  hull.box(0,0,2.25,.11,1.47,.45,ochre)
  hull.ball(0,.07,-2.05,.75,.63,.7,0x14435a,0,0,0,18)
@@ -18,46 +32,56 @@ export function seaTram({Shape,group,scene,coast,floor,marker,V,courses}){
   for(let j=0;j<5;j++)hull.box(.279*d,1.16,1.31+j*.092,.024,.124,.041,0x537985)
  }
  const lights=new Shape()
+ for(let i=0;i<3;i++)windows.push(new Shape())
  for(const d of [-1,1]){
   hull.box(d*.96,-.22,-.96,1.09,.12,.6,navy)
   for(let i=-1;i<=1;i++){
    const x=d*(.98-.07*i*i)
    hull.ball(x,.09,i,.08,.3,.3,navy)
-   lights.ball(x+.045*d,.09,i,.063,.224,.224,[1.7,1.34,.55])
+   hull.ball(x+.026*d,.09,i,.078,.262,.262,trim)
+   hull.ball(x+.047*d,.09,i,.068,.223,.223,navy)
+   windows[i+1].ball(x+.061*d,.09,i,.069,.214,.214,glow)
   }
   hull.ball(d*.48,-.11,-2.51,.21,.21,.2,navy)
   lights.ball(d*.48,-.11,-2.64,.17,.17,.13,[2,2,1.47])
-  lights.ball(d*.135,1.23,1.13,.105,.058,.045,0xffdc78)
+  hull.box(d*.96,-.146,-.93,1.08,.028,.076,trim)
  }
+ // Scale vertices once so the collision grid and visible hull agree.
+ const scale=1.45
+ for(const g of [hull,lights,beacon,...windows])
+  for(let i=0;i<g.p.length;i++)g.p[i]*=scale
  const body=hull.mesh(),lamp=lights.mesh(body),fan=new Shape()
- for(let j=0;j<3;j++){
-  const a=j*PI*2/3
-  fan.ball(.28*sin(a),.28*cos(a),0,.113,.34,.073,trim,0,0,-a)
+ const stages=[beacon,...windows.reverse()].map(g=>g.mesh(body))
+ stages.push(lamp)
+ for(let j=0;j<4;j++){
+  const a=j*PI/2
+  fan.ball(.46*sin(a),.46*cos(a),0,.16,.52,.12,trim,0,0,-a,8)
  }
  const prop=fan.mesh(body)
- prop.position.z=2.7
- body.layers.set(1);lamp.layers.set(1);prop.layers.set(1)
- const p=body.position,berth=V(19,floor(19,45)+1.18,45)
+ prop.position.z=2.68*scale
+ for(const m of [body,prop,...stages])m.layers.set(1)
+ const p=body.position,berth=V(19,floor(19,34)+2.26,34)
  p.copy(berth);body.rotation.y=-PI/2
  coast.attach(body,hull,'wreck')
  const icon=marker('tram')
+ const smooth=u=>{u=max(0,min(1,u));return u*u*(3-2*u)}
  let age=0
- const service={body,lamp,seat:V(),active:false,aboard:false,tick}
+ const service={body,lamp,stages,seat:V(),active:false,aboard:false,tick,get age(){return age},seek(t){age=t;tick(0)}}
  function tick(dt){
   const active=service.active=courses.every(c=>c.done)
-  lamp.visible=active
   if(active){
    age+=dt
-   const phase=max(0,age-6)%52
+   const phase=max(0,age-7)%52
    const a=min(1,phase/46)*2*PI
-   const x=19+6.8*sin(a),z=26+19*cos(a)
-   const h=max(floor(x,z)+3.1,-6.2-3.35*cos(a*2))
-   const f=min(1,age/6)
-   p.set(x,berth.y+(h-berth.y)*f*f*(3-2*f),z)
-   body.rotation.y=atan2(-6.8*cos(a),19*sin(a))
-   prop.rotation.z+=dt*5
+   const x=19+5.6*sin(a),z=22+12*cos(a)
+   const h=max(floor(x,z)+3.7,-7-3.5*cos(a))
+   const f=smooth((age-2.15)/3.65)
+   p.set(x,berth.y+(h-berth.y)*f,z)
+   body.rotation.y=atan2(-5.6*cos(a),12*sin(a))
+   prop.rotation.z+=dt*6*smooth((age-1.62)/1.1)
   }
-  service.seat.copy(p);service.seat.y+=1.16
+  stages.forEach((m,i)=>{m.visible=active&&age>=[.54,1.05,1.31,1.57,2.06][i]})
+  service.seat.copy(p);service.seat.y+=1.17*scale
   icon(p.x,p.z,active)
  }
  tick(0)
