@@ -1,4 +1,4 @@
-import {northQuay} from './skyline.js?v=71'
+import {northQuay} from './skyline.js?v=72'
 import {plush} from './shoal.js?v=71'
 import {seaTram} from './tram.js?v=62'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=58'
@@ -13,9 +13,9 @@ import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
 import {outerBay,bells,zones} from './islands.js?v=67'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=56'
-import {waterfront,moorings} from './waterfront.js?v=69'
+import {waterfront,moorings} from './waterfront.js?v=72'
 import {harbor,surfboard} from './harbor.js?v=58'
-import {oldHarbour,knockGoal} from './secrets.js?v=69'
+import {oldHarbour,knockGoal} from './secrets.js?v=72'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js?v=54'
 import {Surfaces,skin} from './contacts.js?v=48'
@@ -1941,7 +1941,7 @@ function attended(craft){
 function meet(a){
  if(!a||a.busy>time)return
  let message=port.react(a,time)
- if(a.style==='operator'&&!city.whirl(time))message='Well, that was our last spin.'
+ if(a.style==='operator'&&!city.whirl(time))message='The wheel is out of service!'
  if(a.style==='seller'&&a.z< -46&&gear.gifts<3){
   gear.gifts++;saveGear();message='A shell for the cutest customer!'
  }
@@ -2249,15 +2249,21 @@ function answer(q,job=null){
  if(q.seam){
   if(!relics.strike(q.seam,job?job.o.body:pos,time))return
   q.connected=true
-  const {count,name}=q.seam
+  const {count,name}=q.seam,site=q.seam.owner??q.seam
+  const half=site.other&&Math.min(site.count,site.other.count)<knockGoal
   if(job)sound.call(job.o.pup,0,job.heading,.33)
   else sound.tap(q.kind,count)
   burst={at:time,kind:q.kind,point:(job?job.contactPoint:q.point).clone(),flip:count%2?1:-1}
   setP('pop',count===knockGoal?'KRAAASH!':count+' / '+knockGoal)
   if(count===knockGoal){
    knockPointer=null
+   if(half){
+    setP('pop','1 / 2 supports')
+    notice('Wheel stopped! Knock the other cracked support 5 m '+(site===q.seam?'east.':'west.'),4)
+    return
+   }
    const reward=prize(gear)
-   saveGear();mischief(reward,q.seam.id);sound.collect()
+   saveGear();mischief(reward,site.id);sound.collect()
    notice(name+(q.seam.boat?' sank!':' collapsed!')+' +'+reward+' Naughtiness · Gifts 3/3',3.3)
    patrol.alert(2,pos,time,orbit)
   }else if(job&&count<=3)notice('Your friends are helping! · '+count+'/'+knockGoal,1.45)

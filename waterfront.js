@@ -605,5 +605,5 @@ export function waterfront({floor,footing,Shape,group,scene,coast,tint,beam,hoop
    }
   }
  }
- return {residents:cast.filter(a=>a.safe),update,startle,nearby,react,owners,prompt:a=>a.style==='operator'&&relics.seams.find(s=>s.id==='quayWheel')?.count===relics.knockGoal?'Check on operator':actions[a.style][0]}
+ return {residents:cast.filter(a=>a.safe),update,startle,nearby,react,owners,prompt:a=>a.style==='operator'&&relics.seams.some(s=>s.id.startsWith('quayWheel')&&s.count===relics.knockGoal)?'Check on operator':actions[a.style][0]}
 }

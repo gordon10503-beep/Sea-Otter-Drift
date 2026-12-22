@@ -101,3 +101,34 @@ test('north pier seams face open water and the wheel and clock survive a save an
  button.onclick()
  assert.deepEqual(load().sites.map(s=>s.count),[0,0])
 })
+test('the wheel needs 30 hits on each footing in either order, with a surviving rim',()=>{
+ for(const eastFirst of [true,false]){
+  const memory=new Map(),button={}
+  globalThis.localStorage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)}
+  function load(){
+   const port=oldHarbour({Shape,beam:noop,hoop:noop,floor:()=>-12,V,button,coast:{revision:0,attach:noop}})
+   const wheel=port.register('quayWheel','Wheel',19.5,-57.4,Array.from({length:4},()=>new Shape()),'wheel')
+   return {port,wheel}
+  }
+  let {port,wheel}=load()
+  const hit=site=>port.strike(site,site.point.clone().add(V(0,0,-.7)),1)
+  const first=eastFirst?wheel.other:wheel
+  for(let i=0;i<30;i++)assert.ok(hit(first))
+  assert.equal(hit(first),false)
+  assert.equal(wheel.at,null)
+  ;({port,wheel}=load())
+  const second=eastFirst?wheel:wheel.other
+  for(let i=0;i<29;i++)assert.ok(hit(second))
+  assert.equal(wheel.at,null)
+  assert.ok(hit(second))
+  assert.ok(wheel.at>1)
+  port.update(8,{impulse:noop},{tap:noop,knock:noop})
+  for(const w of [wheel,load().wheel]){
+   assert.ok(w.parts[2].mesh.position.y<0)
+   assert.ok(w.parts[3].mesh.visible&&w.parts[3].mesh.position.y>0)
+  }
+  button.onclick()
+  const fresh=load().wheel
+  assert.equal(fresh.count+fresh.other.count,0)
+ }
+})

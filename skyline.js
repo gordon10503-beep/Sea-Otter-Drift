@@ -80,7 +80,7 @@ export function northQuay({Shape,coast,beam,T,relics}){
   timber.geom(new T.TorusGeometry(.31,.087,5,14),x,.46,-48.24,0x233343)
  }
  // Two rusted footings face open water.
- for(const [x,z] of [[19.5,-57],[37,-53]]){
+ for(const [x,z] of [[19.5,-57],[24.5,-57],[37,-53]]){
   timber.box(x,-7.6,z,1.12,17.48,.8,0x985039)
   timber.box(x,.7,z,1.19,.13,.86,steel)
   for(const d of [-1,1])timber.ball(x+d*.46,.45,z-.404,.048,.048,.03,gold)
@@ -127,41 +127,59 @@ export function northQuay({Shape,coast,beam,T,relics}){
  spire.pole(37,7.35,-52,.046,1.25,steel)
  spire.tri([37,7.91,-52],[37,7.52,-52],[38,7.71,-52],red)
  relics.register('quayClock','Pier Clock',37,-53.4,[tower,spire],'clock')
- const legs=[new Shape(),new Shape()],wheel=new Shape()
+ const legs=[new Shape(),new Shape()],wheel=new Shape(),fragment=new Shape()
  for(let i=0;i<2;i++){
   const d=i*2-1
   for(const z of [-56.67,-54.55]){
    beam(legs[i],[22+d*2.5,1.1,z],[22,7.6,z],.18,white)
    beam(legs[i],[22+d*2.5,1.1,z],[22,1.1,z],.13,teal)
   }
-  wheel.geom(new T.TorusGeometry(5.68,.089,6,72),0,0,d*.36,white)
-  wheel.geom(new T.TorusGeometry(5.05,.045,5,72),0,0,d*.36,gold)
+  for(const [panel,angle,start] of [[wheel,4*Math.PI/3,-Math.PI/6],[fragment,2*Math.PI/3,7*Math.PI/6]]){
+   for(const [r,w,c] of [[5.68,.089,white],[5.05,.045,gold]]){
+    panel.geom(new T.TorusGeometry(r,w,6,Math.round(angle*36/Math.PI),angle),0,0,d*.36,c,0,0,start)
+   }
+  }
  }
  beam(wheel,[0,0,-1.26],[0,0,1.26],.48,teal)
  wheel.ball(0,0,-1.27,.38,.38,.07,gold)
- for(let i=0;i<32;i++){
-  const a=i*Math.PI/16,x=5.68*Math.cos(a),y=5.68*Math.sin(a)
-  beam(wheel,[0,0,0],[x,y,0],.039,white)
-  beam(wheel,[x,y,-.36],[x,y,.36],.064,white)
+ for(let i=0;i<36;i++){
+  const a=(i+.5)*Math.PI/18-Math.PI/6,x=5.68*Math.cos(a),y=5.68*Math.sin(a)
+  const panel=i<24?wheel:fragment
+  // A broken spoke stays with each side of the fracture.
+  const cut=i<24?0:.56+.12*Math.sin(i*7)
+  if(cut)beam(wheel,[0,0,0],[x*cut,y*cut,0],.039,white)
+  beam(panel,[x*cut,y*cut,0],[x,y,0],.039,white)
+  beam(panel,[x,y,-.36],[x,y,.36],.064,white)
   if(i%2)continue
-  wheel.ball(x,y,0,.46,.47,.56,[red,teal,gold,0x386fa8][i/2%4])
-  wheel.ball(x,y,-.38,.364,.325,.24,steel)
-  wheel.ball(x+.07,y+.08,-.57,.17,.111,.046,0xb4ebee)
+  panel.ball(x,y,0,.46,.47,.56,[red,teal,gold,0x386fa8][i/2%4])
+  panel.ball(x,y,-.38,.364,.325,.24,steel)
+  panel.ball(x+.07,y+.08,-.57,.17,.111,.046,0xb4ebee)
  }
- // Register in world coordinates, then spin the rim around its own axle.
- for(let j=0;j<wheel.p.length;j+=3){wheel.p[j]+=19.5;wheel.p[j+2]-=57.4}
- const site=relics.register('quayWheel','Harbour Wheel',19.5,-57.4,[...legs,wheel],'wheel')
- const ride=site.parts[2].mesh
- if(site.count<relics.knockGoal)ride.position.set(22,7.6,-55.61)
+ for(const panel of [wheel,fragment])for(let j=0;j<panel.p.length;j+=3){
+  panel.p[j]+=19.5;panel.p[j+2]-=57.4
+ }
+ const site=relics.register('quayWheel','Harbour Wheel',19.5,-57.4,[...legs,wheel,fragment],'wheel')
+ const ride=site.parts[2].mesh,remnant=site.parts[3].mesh
+ const broken=()=>site.count===relics.knockGoal||site.other.count===relics.knockGoal
+ if(Math.min(site.count,site.other.count)<relics.knockGoal){
+  for(const m of [ride,remnant])m.position.set(22,7.6,-55.61)
+ }
  g.mesh().userData.island=true
  let last=0,fastUntil=0
  return {
   spin(t){
-   if(site.count<relics.knockGoal)ride.rotation.z+=Math.min(.1,t-last)*(t<fastUntil?.88:.092)
+   const dt=Math.min(.1,t-last)
+   if(!broken())ride.rotation.z+=dt*(t<fastUntil?.88:.092)
+   else if(Math.min(site.count,site.other.count)<relics.knockGoal){
+    // The emergency brake settles the lower segment against the deck.
+    const a=ride.rotation.z
+    ride.rotation.z-=Math.atan2(Math.sin(a),Math.cos(a))*(1-Math.exp(-dt*2.4))
+   }
+   remnant.rotation.z=ride.rotation.z
    last=t
   },
   whirl(t){
-   if(site.count===relics.knockGoal)return false
+   if(broken())return false
    fastUntil=t+6
    return true
   }

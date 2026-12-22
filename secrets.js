@@ -185,11 +185,19 @@ export function oldHarbour({footing=()=>{},Shape,coast,beam,hoop,floor,V,button}
   geometry.forEach((g,i)=>{
    for(let j=0;j<g.p.length;j+=3){g.p[j]-=x;g.p[j+2]-=z}
    const piece=section(s,g,i)
-   if(style!=="span"&&i>=3)piece.visible=false
+   if(style!=="span"&&style!=="wheel"&&i>=3)piece.visible=false
   })
   // The seawall stays standing when the shop above it falls.
   joint(s,style==='span'?s.parts[0].mesh:undefined)
-  if(s.count===knockGoal){pose(s,9);button.hidden=false}
+  if(style==='wheel'&&geometry.length===4){
+   const east=make(id+'East',name,x+5,z,0)
+   // A wheel already destroyed in a one-support save stays destroyed.
+   if(saved[east.id]===undefined&&s.count===knockGoal)east.count=knockGoal
+   east.face=-1;east.kind=s.kind;east.owner=s;s.other=east
+   joint(east)
+   for(const side of [s,east])if(side.count===knockGoal)button.hidden=false
+  }
+  if(s.count===knockGoal&&(!s.other||s.other.count===knockGoal)){pose(s,9);button.hidden=false}
   return s
  }
  // Cut the existing indexed panels on demand. Keep the original colours
@@ -259,6 +267,14 @@ export function oldHarbour({footing=()=>{},Shape,coast,beam,hoop,floor,V,button}
    const fall=smooth(t/2.24),settle=smooth((t-1.71)/2.94)
    if(s.style==='wheel'){
     const rim=s.parts[2].mesh
+    if(s.other){
+     for(const split of s.other.splits)split.visible=false
+     const fragment=s.parts[3].mesh,k=smooth(t/1.4)
+     fragment.position.set(22,7.6-.36*k,-55.61+.44*k)
+     fragment.rotation.x=.18*k
+     fragment.rotation.z=0
+     rim.rotation.z=0
+    }
     // The axle tips out to sea. The two braces peel apart behind it.
     rim.rotation.x=-fall*PI/2
     rim.position.set(22,1.12+6.48*cos(fall*PI/2)+(s.base+.25)*settle,-55.61-8.2*sin(fall*PI/2))
@@ -356,7 +372,12 @@ export function oldHarbour({footing=()=>{},Shape,coast,beam,hoop,floor,V,button}
   if(target(p)?.seam!==s)return false
   s.count++
   if(s.count<knockGoal)s.splits[Math.floor(s.count/stage)].visible=true
-  else{s.at=time+.27;s.splash=0;coast.revision++}
+  else{
+   const site=s.owner??s
+   if(!site.other||site.count===knockGoal&&site.other.count===knockGoal){
+    site.at=time+.27;site.splash=0;coast.revision++
+   }
+  }
   save()
   return true
  }
