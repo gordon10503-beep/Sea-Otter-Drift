@@ -5,7 +5,7 @@ import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './form
 import {LIMIT} from './world.js'
 import {makeChart} from './chart.js?v=62'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
-import * as sound from './sound.js?v=61'
+import * as sound from './sound.js?v=63'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
@@ -1201,10 +1201,12 @@ function endDepth(e){
 for(const id of ['up','down']){
  const button=$(id)
  button.onpointerdown=e=>{
-  if(e.button!==0||depthTouch!==null)return
+  if(e.button!==0)return
+  // A fresh press supersedes a stale capture after a system gesture.
+  if(depthTouch!==null)setDepth(null)
   e.preventDefault();hint()
   depthTouch=e.pointerId
-  button.setPointerCapture(e.pointerId)
+  try{button.setPointerCapture(e.pointerId)}catch{}
   if(id==='up'&&pos.y>=-.1)rest()
   else setDepth(id)
  }
@@ -1218,6 +1220,15 @@ for(const id of ['up','down']){
  }
  button.onpointerup=button.onpointercancel=button.onlostpointercapture=endDepth
 }
+// A cancelled iOS long press may end outside the original button.
+for(const type of ['pointerup','pointercancel'])window.addEventListener(type,endDepth,true)
+function releaseDepth(){depthTouch=null;setDepth(null)}
+window.addEventListener('pagehide',releaseDepth)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearControls()})
+for(const type of ['touchend','touchcancel'])window.addEventListener(type,e=>{
+ if(!e.touches.length&&depthTouch!==null)releaseDepth()
+},{capture:true,passive:true})
+$('depthPad').oncontextmenu=e=>e.preventDefault()
 const cameraKey='otter-camera-v1'
 let prefs=preferences()
 try{prefs=preferences(localStorage.getItem(cameraKey))}catch{}
@@ -1262,7 +1273,7 @@ onkeydown=e=>{
  if(!dialog.open){if(!e.repeat)document.body?.setAttribute('data-keyboard','yes');if(!e.repeat&&e.key.toLowerCase()==='c')summon();if(!e.repeat&&e.key.toLowerCase()==='r')releaseFamily();if(!e.repeat&&e.key.toLowerCase()==='p')plead();if(!e.repeat&&e.key.toLowerCase()==='f')perform();if(!e.repeat&&e.key.toLowerCase()==='k')knockAnywhere();if(e.key==='Shift'&&!e.repeat)boost();if(e.key===' '&&!e.repeat){e.preventDefault();rest()}keys[e.key.toLowerCase()]=true;hint()}}
 onkeyup=e=>keys[e.key.toLowerCase()]=false
 function clearControls(){
- knockPointer=null;depthTouch=null
+ knockPointer=null;releaseDepth()
  keys={};stick=[0,0];zoomPress=0;drag.reset()
  $('knob').style.transform=''
  for(let id of ['up','down'])$(id).classList.remove('held')
@@ -2437,7 +2448,7 @@ function poseActivity(){
 }
 function opportunities(){
  if(time>showUntil)$('notice').style.opacity=0
- if(time>lastWash){sound.wash(speed,time);lastWash=time+.44}
+ if(time>lastWash){sound.wash(speed,time);lastWash=time+(speed>.2?.31+rand()*.21:.56)}
  nearby=null
  let closest=1.94
  for(let item of picks){
@@ -2678,6 +2689,8 @@ function update(dt,pose=true){
  // The opening kick blends back into live steering, using the usual collision path.
  if(dashing)vel.copy(input).lerp(dashVelocity,kick)
  else vel.lerp(input,1-exp(-dt*(sprinting?10:6)))
+ // Taper downward thrust near the bed so swimming can slide up a shelf.
+ if(vel.y<0)vel.y=max(vel.y,-max(0,pos.y-floor(pos.x,pos.z)-.54)*6)
  const priorX=pos.x,priorY=pos.y,priorZ=pos.z
  pos.addScaledVector(vel,dt);resolve(pos,riding?1.04:.84)
  if(pos.y==0&&vel.y>0||vel.y<0&&pos.y<=floor(pos.x,pos.z)+.4601)vel.y=0

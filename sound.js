@@ -112,7 +112,15 @@ export function wash(speed,t){
  surf.setTargetAtTime(water?.002:.022+.032*flow+.04*speed,ctx.currentTime,.19)
  if(speed>.25){
   if(water)bubble()
-  else note(1500+random()*1100,.38,.055*speed,0,'noise',.046)
+  else{
+   const v=Math.min(1.5,speed)*.044,pan=(random()-.5)*.8
+   note(490+random()*250,.57,v,0,'noise',.095,pan)
+   note(1120,.32,v*.42,.089,'noise',.046,-pan)
+   for(let j=0;j<3;j++){
+    const f=235+random()*360
+    note([f*.76,f,f*1.4],.075+random()*.075,v*.78,.044+j*.052+random()*.03,'sine',.009,pan)
+   }
+  }
  }
 }
 export function dash(){
