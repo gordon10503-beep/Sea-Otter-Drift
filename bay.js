@@ -1,5 +1,5 @@
 import {northQuay} from './skyline.js'
-import {plush} from './shoal.js'
+import {plush} from './shoal.js?v=68'
 import {seaTram} from './tram.js?v=62'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=58'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=53'
@@ -2068,6 +2068,7 @@ function plead(){
  dismount()
  const wasFloating=floating
  if(!floating)rest()
+ if(shark)sharkSide=Math.sign((shark.position.x-pos.x)*cos(orbit)-(shark.position.z-pos.z)*sin(orbit))||1
  sequence={type:'cute',t:0,wasFloating}
  vel.set(0,0,0)
  $('love').classList.remove('sent')
@@ -2563,25 +2564,40 @@ const diveLife=makeDepths({Shape,beam,coast,floor,tint,T,award(name,n,j,final){
  if(n===4){gear.gifts=min(3,gear.gifts+1);saveGear()}
  notice(final?'All trails! +300 bonus · Gifts full · A light stirs in Blue Channel':name+' · '+(n===4?'Complete! +85 · Gifts '+gear.gifts+'/3':n+'/4 lights · +5'))
 }})
-let shark,lastSharkTime=0
+let shark,lastSharkTime=0,sharkStart,sharkAngle,sharkSide=1
 function wildlife(){
  if(progress.has('bells')){
   if(!shark){
    shark=plush(Shape,beam,tint)
-   shark.position.copy(pos);shark.position.y-=2
+   lastSharkTime=sharkStart=time
+   sharkAngle=-orbit-.48
+   shark.position.set(pos.x+2.25*cos(sharkAngle),pos.y-3.4,pos.z+2.25*sin(sharkAngle))
+   resolve(shark.position,.84)
   }
-  const p=shark.position,dt=min(.1,time-lastSharkTime),a=.49*time
+  const p=shark.position,dt=min(.1,time-lastSharkTime),age=time-sharkStart
+  const rise=ease((age-.84)/2.1),greet=ease((age-3)/1.4)
+  const cute=sequence?.type==='cute'?ease(sequence.t/.66)*ease((2.56-sequence.t)/.54):0
+  shark.userData.wake(age,cute)
+  if(lastSharkTime-sharkStart<.85&&age>=.85)sound.bubble()
+  if(lastSharkTime-sharkStart<2.7&&age>=2.7){
+   sound.call(true,.05,0,.5)
+   if(p.y>-.7)surf.impulse(p,V(0,1,0),time,true)
+  }
   lastSharkTime=time
-  const target=V(pos.x+3.15*cos(a),min(-.23,pos.y+.48)+.12*sin(2*a),pos.z+3.15*sin(a))
+  const a=sharkAngle+.49*max(0,age-3),r=2.25+.9*greet
+  const target=V(pos.x+r*cos(a),min(-.23,pos.y+.48)+.12*sin(2*a),pos.z+r*sin(a))
+  target.y=mix(pos.y-3.4,target.y,rise)+.45*sin(PI*rise)
+  target.lerp(V(pos.x+1.14*sharkSide*cos(orbit),-.04,pos.z-1.14*sharkSide*sin(orbit)),cute)
   resolve(target,.84)
   const delta=target.sub(p),d=delta.length()
-  p.addScaledVector(delta,min(1-exp(-dt*2),dt*9/max(.001,d)))
+  p.addScaledVector(delta,min(1-exp(-dt*(3+4*cute)),dt*9/max(.001,d)))
   resolve(p,.84)
-  const turn=atan2(-delta.x,-delta.z)-shark.rotation.y
-  shark.rotation.y+=atan2(sin(turn),cos(turn))*(1-exp(-dt*5))
+  const face=atan2(-delta.x,-delta.z),look=orbit+PI
+  const turn=face+atan2(sin(look-face),cos(look-face))*max(cute,1-greet)-shark.rotation.y
   shark.rotation.order='YXZ'
-  shark.rotation.x=clamp(delta.y,-.34,.34)
-  shark.rotation.z=.14*sin(time*4)
+  shark.rotation.y+=atan2(sin(turn),cos(turn))*(1-exp(-dt*6))
+  shark.rotation.x=clamp(delta.y,-.34,.34)+cute*.56
+  shark.rotation.z=.14*sin(time*4)+cute*.41*sin(time*10)
  }
  diveLife(pos,time,under,cam.position)
  nature.detail(cam.position)

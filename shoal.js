@@ -21,5 +21,31 @@ export function plush(Shape,beam,tint){
   const a=i*2*Math.PI/5
   beam(g,[0,.362,-.57],[.086*Math.sin(a),.362+.05*Math.cos(a),-.57+.086*Math.cos(a)],.018,0xffbf46)
  }
- return g.mesh()
+ const body=g.mesh(),color=body.geometry.attributes.color,coat=color.array.slice()
+ const lights=[]
+ for(let j=0;j<3;j++){
+  const lamp=new Shape()
+  for(const side of [-1,1])lamp.ball(.438*side,-.025,-.4+.063*j,.021,.043,.018,[.62,1.9,2])
+  const mesh=lamp.mesh(body)
+  lights.push(mesh)
+ }
+ const shimmer=new Shape()
+ for(let i=0;i<17;i++){
+  const a=i*2.4,r=.014+(i%3)*.009
+  shimmer.ball(.53*Math.sin(a),i*.081,.74*Math.cos(a),r,r,r,[.65,1.52,1.87],0,0,0,6)
+ }
+ const bubbles=shimmer.mesh(body)
+ let prev=-1
+ body.userData.wake=(t,pose)=>{
+  const k=Math.min(1,Math.max(0,(t-.58)/1.18))
+  if(k!==prev){
+   for(let i=0;i<coat.length;i++)color.array[i]=coat[i]*(.15+.85*k)
+   color.needsUpdate=true;prev=k
+  }
+  lights.forEach((lamp,i)=>{lamp.visible=t>.39+i*.29&&(t<3.3+i*.12||pose>.1)})
+  bubbles.visible=t<3.45||pose>.1
+  bubbles.position.y=(t*1.36)%1.3-.72
+  bubbles.rotation.y=t*1.7
+ }
+ return body
 }
