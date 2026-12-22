@@ -1,0 +1,28 @@
+export function capture(){
+ wildlife();showBurst();exhale(1/60);surf.draw(time,cam);ocean()
+ scene.updateMatrixWorld();software()
+ return {data:frame.data,width:W,height:H,position:pos.toArray(),camera:cam.position.toArray()}
+}
+export function runScenes(record,assert){
+ function step(n){for(let i=0;i<n;i++){time+=1/60;update(1/60)}}
+ step(6);record('01-pier')
+ releaseFamily();manual=true;orbit=0;pitch=.55
+ keys.w=true;step(18);assert.equal(pos.y,0)
+ keys.q=true;step(60);assert.ok(pos.y<-1);record('02-dive')
+ keys.q=false;boost();step(8);assert.ok(vel.length()>4);record('03-dash')
+ clearControls();vel.set(0,0,0)
+ pos.set(4,-6,14);pitch=.05;step(30);record('04-arcade')
+ const clock=relics.seams.find(s=>s.id==='quayClock')
+ pos.set(clock.x,0,clock.z-.75);yaw=PI;step(48)
+ for(let i=0;i<30;i++)assert.ok(relics.strike(clock,pos,time))
+ pos.z=-56.8;step(174);assert.ok(pos.y<-.4);record('05-dunk')
+ step(120);assert.equal(pos.y,0);record('06-recovery')
+ courses.forEach(c=>c.done=true);tram.aboard=true
+ for(const [age,name] of [[23,'07-lantern'],[145,'08-surface']]){
+  tram.seek(age);pos.copy(tram.seat);orbit=tram.body.rotation.y+(age===23?0:1.1)
+  step(30);assert.ok(tram.aboard);record(name)
+ }
+ tram.aboard=false;pos.set(-2,0,7);mischief(2500);patrol.alert(1,pos)
+ step(65);assert.ok(patrol.heat>0);record('09-pursuit')
+ confiscate();boost();assert.ok(gear.missing&&!sprinting)
+}
