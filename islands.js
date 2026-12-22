@@ -165,7 +165,7 @@ export function outerBay({relics,footing,trestle,Shape,coast,floor,tint,nature,b
  relics.register('lantern','Lantern Gate',4.32,-94.39,[posts,g],'gate')
  // Windward Point. Only the towers reach the sea. The rotors always
  // clear the highest wave and the patrol cabin.
- const rotors=[]
+ const rotors=[],fieldRadius=3.57
  for(const [x,z,height] of [[89,-8,11],[97,1,14],[86,9,10]]){
   g=new Shape()
   footing(g,x,z,1.065,.89,slate)
@@ -176,7 +176,14 @@ export function outerBay({relics,footing,trestle,Shape,coast,floor,tint,nature,b
   g.pole(x,1.62,z,.96,.146,black,.96,16)
   g.ball(x,height,z,.58,.514,1.018,white,0,0,0,11)
   g.pole(x,height+.532,z-.19,.084,.205,vermilion)
-  const site=relics.register('wind'+rotors.length,'Wind turbine',x,z+.89,[mount,g],'wind')
+  // The tall blue service turbine remains in operation even on old saves.
+  const protectedMast=height===14
+  if(protectedMast){
+   mount.pole(x,.65,z,.81,.48,0x157d9d)
+   mount.pole(x,.9,z,.81,.08,white)
+   put(mount,'office');put(g,'office')
+  }
+  const site=protectedMast?null:relics.register('wind'+rotors.length,'Wind turbine',x,z+.89,[mount,g],'wind')
   const blades=new Shape()
   for(let j=0;j<3;j++){
    const a=j*PI*2/3
@@ -187,18 +194,23 @@ export function outerBay({relics,footing,trestle,Shape,coast,floor,tint,nature,b
   }
   blades.ball(0,0,0,.35,.35,.49,0xe4ebe9)
   const rotor=put(blades,null)
+  if(!site){
+   rotor.position.set(x,height,z+.97)
+   rotors.push({rotor,site,x,z})
+   continue
+  }
   site.parts[1].mesh.add(rotor)
   rotor.position.set(0,height,.08)
-  const rim=new Shape()
-  const arc=i=>[3.57*cos(i*PI/36),.09+.25*(i%3===1),3.57*sin(i*PI/36)]
-  for(let i=0;i<72;i++){
-   beam(rim,arc(i),arc(i+1),.036,i%6<3?[.42,1.6,2]:[1.9,1.31,.15])
-   if(i%9===0){
-    const [a,,b]=arc(i)
-    beam(rim,[a,.1,b],[a-.13,.51,b],.052,0xffd246)
-    beam(rim,[a-.13,.51,b],[a+.13,.44,b],.052,white)
-    beam(rim,[a+.13,.44,b],[a,.82,b],.052,0xffd246)
-   }
+  // Open lightning cage, so the swimmer stays visible through both sides.
+  const rim=new Shape(),cyan=[.32,1.58,2],amber=[1.9,1.32,.19]
+  const sphere=(u,v)=>[fieldRadius*cos(v)*cos(u),fieldRadius*sin(v),fieldRadius*cos(v)*sin(u)]
+  for(let j=-2;j<=2;j++){
+   const row=i=>sphere(i*PI/24,j*PI/6+(i%2?.034:0))
+   for(let i=0;i<48;i++)beam(rim,row(i),row(i+1),j?.016:.037,i%12<3?amber:cyan)
+  }
+  for(let j=0;j<10;j++){
+   const bolt=i=>sphere(j*PI/5+.065*sin(i*2.3+j),PI*(i/24-.5))
+   for(let i=0;i<24;i++)beam(rim,bolt(i),bolt(i+1),.023,(i+j)%7<2?amber:cyan)
   }
   const sparks=rim.mesh()
   sparks.position.set(x,0,z);sparks.visible=false
@@ -255,20 +267,22 @@ export function outerBay({relics,footing,trestle,Shape,coast,floor,tint,nature,b
  return {
   spin(t){
    rotors.forEach(({rotor,site,sparks},i)=>{
-    if(site.count<relics.knockGoal)rotor.rotation.z=i*1.2+t*(.64+i*.12)
+    if(!site||site.count<relics.knockGoal)rotor.rotation.z=i*1.2+t*(.64+i*.12)
+    if(!site)return
     sparks.visible=live(site,t)
-    if(sparks.visible){sparks.rotation.y=t*.43;sparks.scale.y=1+.36*sin(38*t)}
+    if(sparks.visible){sparks.rotation.y=t*.43;sparks.rotation.x=.14*sin(3*t);sparks.scale.setScalar(1+.012*sin(34*t))}
    })
   },
   repel(p,v,t,dt){
-   if(p.y< -1.48)return false
+   const limit=fieldRadius+.26
    for(const {x,z,site} of rotors){
-    const dx=p.x-x,dz=p.z-z,r=hypot(dx,dz)
-    if(r>=3.83||!live(site,t))continue
-    const a=r?dx/r:1,b=r?dz/r:0,k=Math.min(3.85-r,dt*6)
-    p.x+=a*k;p.z+=b*k
-    const kick=Math.max(0,3.6-v.x*a-v.z*b)
-    v.x+=kick*a;v.z+=kick*b
+    if(!site||!live(site,t))continue
+    const dx=p.x-x,dz=p.z-z,r=hypot(dx,p.y,dz)
+    if(r>=limit)continue
+    const a=r?dx/r:1,b=r?dz/r:0,c=r?p.y/r:0,k=Math.min(limit+.02-r,dt*6)
+    p.x+=a*k;p.z+=b*k;p.y+=c*k
+    const kick=Math.max(0,3.6-v.x*a-v.z*b-v.y*c)
+    v.x+=kick*a;v.z+=kick*b;v.y+=kick*c
     if(t-shock>1.25){shock=t;return true}
    }
    return false

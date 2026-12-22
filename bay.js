@@ -5,13 +5,13 @@ import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './dept
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=53'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=64'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=66'
+import {makeChart} from './chart.js?v=67'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
 import * as sound from './sound.js?v=63'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
-import {outerBay,bells,zones} from './islands.js?v=66'
+import {outerBay,bells,zones} from './islands.js?v=67'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=56'
 import {waterfront,moorings} from './waterfront.js?v=60'
 import {harbor,surfboard} from './harbor.js?v=58'
@@ -2722,7 +2722,7 @@ function update(dt,pose=true){
  const priorX=pos.x,priorY=pos.y,priorZ=pos.z
  pos.addScaledVector(vel,dt)
  if(outer.repel(pos,vel,time,dt)){
-  sound.tap('tire',2);notice('BZZZT! Try swimming underneath.',1.6)
+  sound.tap('tire',2);notice('BZZZT! Try swimming below 4 m.',1.6)
   surf.impulse(pos,V(0,2,0),time,true)
  }
  resolve(pos,riding?1.04:.84)
