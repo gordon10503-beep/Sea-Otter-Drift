@@ -9,7 +9,7 @@ export const zones=[
  [-52,-20,20,'Gull Village'],[54,-22,20,'Sun Arch'],[36,49,23,'Coral Lagoon'],
  [-36,52,19,'Wreck Reef'],[4,-60,16,'Bell Point']
 ]
-export function outerBay({Shape,coast,floor,tint,nature,beam,hoop,T,seabed}){
+export function outerBay({footing,trestle,Shape,coast,floor,tint,nature,beam,hoop,T,seabed}){
  let state=82287
  const rnd=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296)
  const {cos,sin,PI,hypot,abs}=Math
@@ -35,6 +35,7 @@ export function outerBay({Shape,coast,floor,tint,nature,beam,hoop,T,seabed}){
  for(let i=0;i<4;i++){
   const x=-51.4+Math.sin(i*1.1)*.42,z=-27+i*3.42,g=new Shape()
   const paint=[0xba4737,0xe6a842,0x4b9993,0xb75133][i],h=3.2+i%2*.58
+  trestle(g,x,z,1.83,1.44,-2.12)
   g.box(x,-.71,z,4.2,3.06,3.43,0xaead9b);g.box(x,.8,z,4.34,.16,3.45,0x817565)
   g.box(x,h*.5+.49,z,3.44,h-.8,3.08,paint)
   for(let d of [-1,1]){
@@ -53,7 +54,7 @@ export function outerBay({Shape,coast,floor,tint,nature,beam,hoop,T,seabed}){
  let g=new Shape()
  g.box(-48.7,.62,-22,1,.18,14,0xb68553)
  for(let j=0;j<8;j++){
-  g.pole(-48.32,-2,-29+j*2,.117,6,0x624b40)
+  footing(g,-48.32,-29+j*2,1,.117,0x624b40)
   g.pole(-48.32,1.02,-29+j*2,.12,.105,white)
  }
  put(g,'wood')
@@ -134,10 +135,10 @@ export function outerBay({Shape,coast,floor,tint,nature,beam,hoop,T,seabed}){
  g=new Shape()
  for(const d of [-1,1]){
   const x=d*4.32
-  g.pole(x,-2.83,-96,.89,6.61,slate,.69,12)
+  footing(g,x,-96,.475,.79,slate)
   g.pole(x,3.51,-96,.47,6.73,vermilion,.4,14)
   for(const z of [-97.3,-94.7]){
-   g.pole(x,-1.6,z,.29,7.86,vermilion,.223,12)
+   footing(g,x,z,2.33,.255,vermilion)
    g.pole(x,.21,z,.306,.97,black)
   }
   g.box(x,1.92,-96,.412,.37,4.67,vermilion)
@@ -166,7 +167,7 @@ export function outerBay({Shape,coast,floor,tint,nature,beam,hoop,T,seabed}){
  const rotors=[]
  for(const [x,z,height] of [[89,-8,11],[97,1,14],[86,9,10]]){
   g=new Shape()
-  g.pole(x,-2.9,z,1.07,7.93,slate,.74,13)
+  footing(g,x,z,1.065,.89,slate)
   g.pole(x,.77,z,.785,1.69,gold,.73,13)
   g.pole(x,(height+1.38)*.5,z,.52,height-1.38,0xe2eeea,.247,12)
   for(let i=0;i<8;i++)g.box(x-.78,.26+i*.28,z,.085,.05,.33,black)

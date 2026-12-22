@@ -6,7 +6,7 @@ const stage=knockGoal/5
 const clamp=x=>Math.max(0,Math.min(1,x))
 const smooth=x=>{const u=clamp(x);return u*u*(3-2*u)}
 const {sin,cos,PI}=Math
-export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
+export function oldHarbour({footing=()=>{},Shape,coast,beam,hoop,floor,V,button}){
  let saved={}
  try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
  const seams=[],ink=0x233a3e,sea=0x256769,cream=0xffe4b3,rust=0xaa4620,wood=0x7a4930,glass=0x1e4751
@@ -83,7 +83,8 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
   const s=make('shed','Bait Shed',11,11.5,1.605),pier=new Shape(),house=new Shape(),roof=new Shape()
   for(let i=-2;i<=2;i++)for(const d of [-1,1]){
    const x=i*.96,z=d*1.33
-   pier.pole(x,-1.59,z,.156,5.27,wood,.14,9)
+   footing(pier,x,z,1.045,.15,wood,s.x+x,s.z+z)
+   if(i<2&&i%2===0)beam(pier,[x,-.3,z],[x+.96,-2.63,z],.071,wood)
    pier.pole(x,.56,z,.163,.17,ink,.163,9)
    if(i<2)beam(pier,[x,.89,z],[x+.96,-.2,z],.06,wood)
   }
@@ -120,7 +121,8 @@ export function oldHarbour({Shape,coast,beam,hoop,floor,V,button}){
   const h=tower?3.5:1.18,w=tower?1.26:2.05
   for(const d of [-1,1]){
    for(const e of [-1,1]){
-    base.pole(d*1.86,.5+s.base/2,e*1.21,.16,1.4-s.base,wood,.148,9)
+    footing(base,d*1.86,e*1.21,1.2,.155,wood,x+d*1.86,z+e*1.21)
+    beam(base,[d*1.86,-.62,e*1.21],[-d*1.86,-3.35,e*1.21],.09,wood)
     base.pole(d*1.86,.27,e*1.21,.174,.16,ink)
     if(tower){
      beam(walls,[d*1.86,1,e*1.21],[d*1.1,h,e*.92],.123,cream)

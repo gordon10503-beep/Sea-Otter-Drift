@@ -11,7 +11,7 @@ export const moorings=[
  {name:'Strait',x:7,z:-89,paint:0xf65b35,owner:[7,.36,-91.5],raft:true},
  {name:'Keys',x:-6,z:87,paint:0x36c99f,owner:[-6,.36,84.5],raft:true}
 ]
-export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T,relics,splash}){
+export function waterfront({floor,footing,Shape,group,scene,coast,tint,beam,hoop,T,relics,splash}){
  const {sin,cos,PI,abs,hypot}=Math
  const white=0xfff3d4,iron=0x243f4a,glass=0x245068,slate=0x335062,wood=0x824826,
        navy=0x144862,red=0xda4930,teal=0x267f80,gold=0xffb641,black=0x182932
@@ -26,7 +26,30 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T,relics,spla
  }
  function quay(g,x,w,front){
   const z=front-5
-  walls.box(x,-4.55,z,w,11,10,0x84949a)
+  // Stepped masonry courses and ribbed buttresses descend to bedrock.
+  // Draw the facade in the permanent wall batch, independent of the shops.
+  for(let side of [-1,1]){
+   const Z=z+side*5
+   for(let j=0;j<w;j+=2){
+    const X=x-w/2+j+1
+    const bed=Math.min(-1,floor(X,Z),floor(X-1,Z),floor(X+1,Z))-.85
+    walls.box(X,(bed+.95)/2,Z-side*.27,2,.95-bed,.54,0x465d60)
+    for(let y=-.38,k=0;y>bed;y-=.94,k++){
+     const shade=[0x516c6d,0x607982,0x536e77,0x6b8282][(j/2+k)%4]
+     walls.box(X,y-.47,Z,1.97,.91,.108,k?shade:0x3b5a4a)
+    }
+    if(j%4===0)footing(walls,X,Z,-.31,.236)
+   }
+   // Return walls face the canal. Leave the navigation channel clear.
+   const X=x+side*w/2
+   for(let j=-4;j<=4;j+=2){
+    const bed=Math.min(-1,floor(X,z+j-1),floor(X,z+j),floor(X,z+j+1))-.92
+    walls.box(X-side*.25,(bed+.95)/2,z+j,.5,.95-bed,2,0x546f75)
+    for(let y=-.5;y>bed;y-=1.48)walls.box(X,y,z+j,.16,.126,2,0x3e5456)
+    footing(walls,X-side*.07,z+j,-.32,.15)
+   }
+  }
+  walls.box(x,.7,z,w,.5,10,0x84949a)
   walls.box(x,1,z,w+.08,.18,10.08,0xc6b9a2)
   for(let d of [-1,1]){
    const face=z+d*5
@@ -247,6 +270,8 @@ export function waterfront({Shape,group,scene,coast,tint,beam,hoop,T,relics,spla
   for(const [i,X] of [20.38,25.62].entries()){
    const half=halves[i]
    half.box(X,.25,z,.76,3.24,1.53,0xaa9780)
+   for(const d of [-1,1])footing(half,X,z+d*.43,-1.24,.29)
+   for(let y=-1.63;y>floor(X,z)+.6;y-=2.65)half.box(X,y,z,.72,.18,1.6,iron)
    half.box(X,1.75,z,.85,.29,1.58,iron)
   }
   for(let i=0;i<24;i++){

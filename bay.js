@@ -9,11 +9,11 @@ import * as sound from './sound.js'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
-import {outerBay,bells,zones} from './islands.js?v=23'
+import {outerBay,bells,zones} from './islands.js?v=60'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=56'
-import {waterfront,moorings} from './waterfront.js?v=56'
+import {waterfront,moorings} from './waterfront.js?v=60'
 import {harbor,surfboard} from './harbor.js?v=58'
-import {oldHarbour,knockGoal} from './secrets.js?v=55'
+import {oldHarbour,knockGoal} from './secrets.js?v=60'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js?v=54'
 import {Surfaces,skin} from './contacts.js?v=48'
@@ -335,6 +335,31 @@ function beam(g,a,b,r,col){
 function hoop(g,x,y,z,r,col){
  g.geom(new T.TorusGeometry(r,.24*r,7,22),x,y,z,col)
 }
+// Cast each footing into the local sand. Collars, algae and flared
+// stone shoes share the parent geometry and collision transform.
+function footing(g,x,z,top,r,paint=0x445e60,X=x,Z=z){
+ const bed=floor(X,Z),low=min(bed-.88,top-.3)
+ g.pole(x,(top+low)*.5,z,r*1.09,top-low,paint,r,9)
+ if(bed>=top-.3)return
+ g.pole(x,bed+.12,z,r*1.72,1.14,0x536c70,r*1.31,8)
+ g.pole(x,bed+.62,z,r*1.32,.17,0x618059,r*1.28,8)
+ for(let y=top-.25;y>bed+.84;y-=2.65){
+  g.pole(x,y,z,r*1.14,.15,0x283e47,r*1.14,8)
+  g.pole(x,y-.13,z,r*1.13,.094,0x86734b,r*1.11,8)
+ }
+}
+function trestle(g,x,z,width,depth,top){
+ for(const d of [-1,1]){
+  const Z=z+d*depth
+  for(const sign of [-1,1])footing(g,x+sign*width,Z,top,.21)
+  const low=max(floor(x-width,Z),floor(x+width,Z))+.6
+  for(let h=top-.28;h>low+1.6;h-=3.45){
+   const b=max(low,h-3.45)
+   for(const sign of [-1,1])beam(g,[x+sign*width,h,Z],[x-sign*width,b,Z],.078,0x76614b)
+   g.box(x,b,Z,width*2,.18,.2,0x3c5057)
+  }
+ }
+}
 const pierSeed=seed
 let pierPart=0
 s=new Shape()
@@ -429,6 +454,7 @@ const officeX=-8.15,officeZ=-6.31
  const x=officeX,z=officeZ,g=new Shape(),front=z+1.28
  const cream=0xffebc7,siding=0xdf7050,trim=0x205361
  // A weathered foundation with a damp tide line and a darker foot.
+ trestle(g,x,z,1.83,1.02,-2.18)
  g.box(x,-.625,z,4.26,3.45,2.56,0xc5bea9)
  g.box(x,-1.325,z,4.282,2.05,2.582,0x627d75)
  g.box(x,.96,z,4.41,.13,2.66,0x80786e)
@@ -586,9 +612,9 @@ function streamBed(p){
   batch++
  }
 }
-const outer=outerBay({Shape,coast,floor,tint,nature,beam,hoop,T,seabed})
-const relics=oldHarbour({Shape,coast,beam,hoop,floor,V,button:$('salvage')})
-const port=waterfront({relics,splash:(x,z)=>{
+const outer=outerBay({footing,trestle,Shape,coast,floor,tint,nature,beam,hoop,T,seabed})
+const relics=oldHarbour({footing,Shape,coast,beam,hoop,floor,V,button:$('salvage')})
+const port=waterfront({floor,footing,relics,splash:(x,z)=>{
  surf.impulse(V(x,0,z),V(0,-2,1),time,true)
  if(hypot(x-pos.x,z-pos.z)<18)sound.dash()
 },Shape,group,scene,coast,tint,beam,hoop,T})
