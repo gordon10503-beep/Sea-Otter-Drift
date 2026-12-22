@@ -2299,7 +2299,10 @@ function answer(q,job=null){
   patrol.alert(kind==='patrol'?2:1,pos,time,orbit)
   if(kind==='hull')score()
  }else if(bonus)score(bonus)
- if(first&&kind==='bell'&&progress.has('bells'))notice('Five bells! A plush shark heard you.',4)
+ if(kind==='bell'&&progress.has('bells')&&(!shark||time-sharkStart>6)){
+  beginArrival()
+  notice(first?'Five bells! Here comes Haj!':'Haj heard the bell!',2.3)
+ }
  else if(first)notice(voices[kind][2]+'  +'+bonus+(naughty?'':' collection'),1.76)
  else if(n===2)notice(kind==='rock'?'Yep. Still a rock.':kind==='otter'?'You started a squeak choir.':'A very small percussionist.',1.5)
  if(kind==='otter'&&n%3===2)family.filter(o=>o.body.distanceTo(pos)<=callRadius).forEach((o,i)=>{
@@ -2575,39 +2578,53 @@ const diveLife=makeDepths({Shape,beam,coast,floor,tint,T,award(name,n,j,final){
  notice(final?'All trails! +300 bonus · Gifts full · A light stirs in Blue Channel':name+' · '+(n===4?'Complete! +85 · Gifts '+gear.gifts+'/3':n+'/4 lights · +5'))
 }})
 let shark,lastSharkTime=0,sharkStart,sharkAngle,sharkSide=1
+function beginArrival(){
+ // Approach from the far side of the otter so the jump stays in view.
+ sharkStart=time
+ sharkAngle=-orbit-2.33
+ if(!shark){
+  shark=plush(Shape,beam,tint,coat,gl)
+  lastSharkTime=time
+  shark.position.set(pos.x+2.25*cos(sharkAngle),pos.y-3.4,pos.z+2.25*sin(sharkAngle))
+  resolve(shark.position,.84)
+ }
+}
 function wildlife(){
  if(progress.has('bells')){
-  if(!shark){
-   shark=plush(Shape,beam,tint,coat,gl)
-   lastSharkTime=sharkStart=time
-   sharkAngle=-orbit-.48
-   shark.position.set(pos.x+2.25*cos(sharkAngle),pos.y-3.4,pos.z+2.25*sin(sharkAngle))
-   resolve(shark.position,.84)
-  }
+  if(!shark)beginArrival()
   const p=shark.position,dt=min(.1,time-lastSharkTime),age=time-sharkStart
-  const rise=ease((age-.84)/2.1),greet=ease((age-3)/1.4)
+  const rise=ease((age-.67)/1.48),greet=ease((age-3.6)/1.1)
+  const jump=clamp((age-2.08)/1.45),arc=4*jump*(1-jump)
   const cute=sequence?.type==='cute'?ease(sequence.t/.66)*ease((2.56-sequence.t)/.54):0
   shark.userData.wake(age,cute)
   if(lastSharkTime-sharkStart<.85&&age>=.85)sound.bubble()
-  if(lastSharkTime-sharkStart<2.7&&age>=2.7){
-   sound.call(true,.05,0,.5)
-   if(p.y>-.7)surf.impulse(p,V(0,1,0),time,true)
+  const previous=lastSharkTime-sharkStart
+  if(previous<2.13&&age>=2.13)sound.call(true,.05,0,.55)
+  if((previous<2.15&&age>=2.15)||(previous<3.52&&age>=3.52)){
+   if(p.y>-.83){surf.impulse(p,V(0,1,0),time,true);sound.dash()}
+   else sound.bubble()
   }
   lastSharkTime=time
-  const a=sharkAngle+.49*max(0,age-3),r=2.25+.9*greet
+  const a=sharkAngle+1.51*ease((age-1.78)/2.02)+.49*max(0,age-3.8),r=2.25+.9*greet
   const target=V(pos.x+r*cos(a),min(-.23,pos.y+.48)+.12*sin(2*a),pos.z+r*sin(a))
   target.y=mix(pos.y-3.4,target.y,rise)+.45*sin(PI*rise)
   target.lerp(V(pos.x+1.14*sharkSide*cos(orbit),-.04,pos.z-1.14*sharkSide*sin(orbit)),cute)
   resolve(target,.84)
+  const lift=arc*1.64*(1-cute)
+  target.y+=lift
   const delta=target.sub(p),d=delta.length()
-  p.addScaledVector(delta,min(1-exp(-dt*(3+4*cute)),dt*9/max(.001,d)))
+  p.addScaledVector(delta,min(1-exp(-dt*(3+4*cute+11*arc)),dt*9/max(.001,d)))
+  // Keep the regular seabed constraint while allowing a temporary breach.
+  const air=max(0,p.y)
   resolve(p,.84)
+  if(air>0)p.y=min(lift,air)
   const face=atan2(-delta.x,-delta.z),look=orbit+PI
-  const turn=face+atan2(sin(look-face),cos(look-face))*max(cute,1-greet)-shark.rotation.y
+  const facing=look+1.17*sin(PI*jump)
+  const turn=face+atan2(sin(facing-face),cos(facing-face))*max(cute,1-greet)-shark.rotation.y
   shark.rotation.order='YXZ'
   shark.rotation.y+=atan2(sin(turn),cos(turn))*(1-exp(-dt*6))
-  shark.rotation.x=clamp(delta.y,-.34,.34)+cute*.56
-  shark.rotation.z=.14*sin(time*4)+cute*.41*sin(time*10)
+  shark.rotation.x=clamp(delta.y,-.34,.34)+cute*.56+.68*sin(tau*jump)
+  shark.rotation.z=.14*sin(time*4)+cute*.41*sin(time*10)+arc*.42
  }
  diveLife(pos,time,under,cam.position)
  nature.detail(cam.position)
