@@ -57,8 +57,8 @@ const {swimVector,immersion}=await import(new URL('camera.js',root))
 test('swim tracks camera yaw, deliberate pitch and depth override',()=>{
  const [x,y,z]=swimVector(0,-1,0,Math.PI/2,.23)
  assert.ok(x===-1&&y===0&&Math.abs(z)<1e-8)
- assert.ok(swimVector(0,-1,0,0,.88)[1]<0)
- assert.ok(swimVector(0,-1,0,0,-.88)[1]>0)
+ assert.ok(swimVector(0,-1,0,0,.88,-3)[1]<0)
+ assert.ok(swimVector(0,-1,0,0,-.88,-3)[1]>0)
  assert.equal(swimVector(0,-1,1,0,.88)[1],1)
  assert.equal(swimVector(1,0,0,0,.88)[1],0)
 })
@@ -74,7 +74,7 @@ test('water blend is continuous and monotone through the surface',()=>{
 test('underwater pitch gains 15% smoothly without reversing or overriding depth buttons',()=>{
  for(const sign of [-1,1]){
   const steer=(depth,p=.6,h=0)=>swimVector(0,-1,h,0,sign*p,-depth)
-  for(const depth of [0,.5,1,6]){
+  for(const depth of [.12,.5,1,6]){
    const [,y,z]=steer(depth)
    const angle=(.6-.26)*1.14*(1+.15*Math.min(1,depth))
    assert.ok(Math.abs(Math.atan2(-sign*y,-z)-angle)<1e-10)
@@ -82,5 +82,14 @@ test('underwater pitch gains 15% smoothly without reversing or overriding depth 
    assert.ok(steer(depth,.25)[1]===0)
    assert.deepEqual(steer(depth,.88,sign),[0,sign,-1])
   }
+ }
+})
+
+test('surface swimming stays level even at extreme camera angles until Dive',()=>{
+ for(const y of [0,-.04,-.119])for(const pitch of [-1.548,1.548]){
+  const [x,h,z]=swimVector(0,-1,0,1,pitch,y)
+  assert.ok(h===0)
+  assert.ok(Math.abs(x+Math.sin(1))<1e-9&&Math.abs(z+Math.cos(1))<1e-9)
+  assert.equal(swimVector(0,-1,-1,1,pitch,y)[1],-1)
  }
 })

@@ -80,7 +80,7 @@ export function swimVector(x,z,h,bearing,pitch,y=0){
  // Ease in 15% extra pitch response over the first metre underwater.
  // Cap at straight up/down so a steep look never reverses forward input.
  const gain=1.14*(1+.15*Math.min(1,Math.max(0,-y)))
- const tilt=h||z>=0?0:Math.sign(pitch)*Math.min(Math.PI/2,Math.max(0,Math.abs(pitch)-.26)*gain)
+ const tilt=y>-.12||h||z>=0?0:Math.sign(pitch)*Math.min(Math.PI/2,Math.max(0,Math.abs(pitch)-.26)*gain)
  const f=z*Math.cos(tilt),k=1/Math.max(1,m)
  return [(x*Math.cos(bearing)+f*Math.sin(bearing))*k,h||z*Math.sin(tilt)*k,(f*Math.cos(bearing)-x*Math.sin(bearing))*k]
 }
