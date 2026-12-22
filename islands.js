@@ -9,7 +9,7 @@ export const zones=[
  [-52,-20,20,'Gull Village'],[54,-22,20,'Sun Arch'],[36,49,23,'Coral Lagoon'],
  [-36,52,19,'Wreck Reef'],[4,-60,16,'Bell Point']
 ]
-export function outerBay({footing,trestle,Shape,coast,floor,tint,nature,beam,hoop,T,seabed}){
+export function outerBay({relics,footing,trestle,Shape,coast,floor,tint,nature,beam,hoop,T,seabed}){
  let state=82287
  const rnd=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296)
  const {cos,sin,PI,hypot,abs}=Math
@@ -62,8 +62,9 @@ export function outerBay({footing,trestle,Shape,coast,floor,tint,nature,beam,hoo
  g=new Shape()
  // Sweep eroded sandstone ledges around a single open arch. Every
  // horizontal course follows the same crown, including on the soffit.
- g.grid(36,24,(u,v,i,j)=>{
-  const a=u*PI,t=v*2*PI,w=cos(t),s=sin(t)
+ const arch=[new Shape(),new Shape()]
+ for(let half=0;half<2;half++)arch[half].grid(18,24,(u,v,i,j)=>{
+  const a=(half+u)*.5*PI,t=v*2*PI,w=cos(t),s=sin(t)
   const rough=.085*sin(17*a+t*2)+.056*cos(31*a-3*t)
   const r=4.79+(1.3+.28*cos(a*2)+rough)*Math.sign(w)*abs(w)**.64
   const x=54+r*cos(a)+.24*sin(a*3),y=.07+r*sin(a)
@@ -79,9 +80,8 @@ export function outerBay({footing,trestle,Shape,coast,floor,tint,nature,beam,hoo
   nature.rock(g,x+d*.52,1.07,-21.77,1.52,1.86,1.44,.08,0xbb8157)
  }
  put(g)
- g=new Shape()
- for(let j=0;j<5;j++)nature.fir(g,51.96+j,5.67-.11*(j-2)**2,-23+.42*sin(j*5),1.06+rnd()*1.62,rnd,true)
- put(g,null)
+ for(let j=0;j<5;j++)nature.fir(arch[j<2?1:0],51.96+j,5.67-.11*(j-2)**2,-23+.42*sin(j*5),1.06+rnd()*1.62,rnd,true)
+ relics.register('sun','Sun Arch',49,-20.29,arch,'sandstone')
  // A canted fishing trawler. Its deck and wheelhouse can be explored from below.
  g=new Shape()
  g.grid(32,3,(u,v,i,j)=>{
@@ -152,6 +152,7 @@ export function outerBay({footing,trestle,Shape,coast,floor,tint,nature,beam,hoo
    for(const y of [4.26,4.85])g.pole(X,y,Z,.195,.09,black)
   }
  }
+ const posts=g;g=new Shape()
  g.box(0,5.49,-96,12.7,.406,.441,vermilion)
  g.box(0,6.07,-96,.89,1.4,.43,gold)
  g.box(0,6.11,-95.76,.69,1.19,.08,black)
@@ -161,7 +162,7 @@ export function outerBay({footing,trestle,Shape,coast,floor,tint,nature,beam,hoo
   g.box(x,y,-96,.747,.424,.72,vermilion,0,k**3*.31)
   g.box(x,y+.29,-96,.752,.23,.99,black,0,k**3*.31)
  }
- put(g,'wood')
+ relics.register('lantern','Lantern Gate',4.32,-94.39,[posts,g],'gate')
  // Windward Point. Only the towers reach the sea. The rotors always
  // clear the highest wave and the patrol cabin.
  const rotors=[]
@@ -169,12 +170,13 @@ export function outerBay({footing,trestle,Shape,coast,floor,tint,nature,beam,hoo
   g=new Shape()
   footing(g,x,z,1.065,.89,slate)
   g.pole(x,.77,z,.785,1.69,gold,.73,13)
+  const mount=g;g=new Shape()
   g.pole(x,(height+1.38)*.5,z,.52,height-1.38,0xe2eeea,.247,12)
   for(let i=0;i<8;i++)g.box(x-.78,.26+i*.28,z,.085,.05,.33,black)
   g.pole(x,1.62,z,.96,.146,black,.96,16)
   g.ball(x,height,z,.58,.514,1.018,white,0,0,0,11)
   g.pole(x,height+.532,z-.19,.084,.205,vermilion)
-  put(g,'office')
+  const site=relics.register('wind'+rotors.length,'Wind turbine',x,z+.89,[mount,g],'wind')
   const blades=new Shape()
   for(let j=0;j<3;j++){
    const a=j*PI*2/3
@@ -185,8 +187,22 @@ export function outerBay({footing,trestle,Shape,coast,floor,tint,nature,beam,hoo
   }
   blades.ball(0,0,0,.35,.35,.49,0xe4ebe9)
   const rotor=put(blades,null)
-  rotor.position.set(x,height,z+.97)
-  rotors.push(rotor)
+  site.parts[1].mesh.add(rotor)
+  rotor.position.set(0,height,.08)
+  const rim=new Shape()
+  const arc=i=>[3.57*cos(i*PI/36),.09+.25*(i%3===1),3.57*sin(i*PI/36)]
+  for(let i=0;i<72;i++){
+   beam(rim,arc(i),arc(i+1),.036,i%6<3?[.42,1.6,2]:[1.9,1.31,.15])
+   if(i%9===0){
+    const [a,,b]=arc(i)
+    beam(rim,[a,.1,b],[a-.13,.51,b],.052,0xffd246)
+    beam(rim,[a-.13,.51,b],[a+.13,.44,b],.052,white)
+    beam(rim,[a+.13,.44,b],[a,.82,b],.052,0xffd246)
+   }
+  }
+  const sparks=rim.mesh()
+  sparks.position.set(x,0,z);sparks.visible=false
+  rotors.push({rotor,site,sparks,x,z})
  }
  // A trio of small sailing dinghies tied up in the lee of the keys.
  for(const [x,z,c] of [[-6,96,0x20a0a5],[4,97,0xff6745],[9,90,0xf8bf48]]){
@@ -234,5 +250,29 @@ export function outerBay({footing,trestle,Shape,coast,floor,tint,nature,beam,hoo
   }
  }
  put(g,'reef').userData.submerged=true
- return {spin(t){rotors.forEach((m,i)=>{m.rotation.z=i*1.2+t*(.64+i*.12)})}}
+ let shock=-2
+ const live=(s,t)=>s.count===relics.knockGoal&&(s.at===null||t>s.at+1.6)
+ return {
+  spin(t){
+   rotors.forEach(({rotor,site,sparks},i)=>{
+    if(site.count<relics.knockGoal)rotor.rotation.z=i*1.2+t*(.64+i*.12)
+    sparks.visible=live(site,t)
+    if(sparks.visible){sparks.rotation.y=t*.43;sparks.scale.y=1+.36*sin(38*t)}
+   })
+  },
+  repel(p,v,t,dt){
+   if(p.y< -1.48)return false
+   for(const {x,z,site} of rotors){
+    const dx=p.x-x,dz=p.z-z,r=hypot(dx,dz)
+    if(r>=3.83||!live(site,t))continue
+    const a=r?dx/r:1,b=r?dz/r:0,k=Math.min(3.85-r,dt*6)
+    p.x+=a*k;p.z+=b*k
+    const kick=Math.max(0,3.6-v.x*a-v.z*b)
+    v.x+=kick*a;v.z+=kick*b
+    if(t-shock>1.25){shock=t;return true}
+   }
+   return false
+  },
+  shake(t){const age=t-shock;return age<.58?sin(age*62)*(1-age/.58):0}
+ }
 }

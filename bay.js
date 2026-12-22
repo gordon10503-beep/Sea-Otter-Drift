@@ -5,17 +5,17 @@ import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './dept
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=53'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=64'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=65'
+import {makeChart} from './chart.js?v=66'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=28'
 import * as sound from './sound.js?v=63'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
-import {outerBay,bells,zones} from './islands.js?v=60'
+import {outerBay,bells,zones} from './islands.js?v=66'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=56'
 import {waterfront,moorings} from './waterfront.js?v=60'
 import {harbor,surfboard} from './harbor.js?v=58'
-import {oldHarbour,knockGoal} from './secrets.js?v=60'
+import {oldHarbour,knockGoal} from './secrets.js?v=66'
 import {makeMarks} from './marks.js'
 import {makeSurf,waveField} from './surf.js?v=54'
 import {Surfaces,skin} from './contacts.js?v=48'
@@ -615,8 +615,8 @@ function streamBed(p){
  }
 }
 const city=northQuay({Shape,coast,beam,T})
-const outer=outerBay({footing,trestle,Shape,coast,floor,tint,nature,beam,hoop,T,seabed})
 const relics=oldHarbour({footing,Shape,coast,beam,hoop,floor,V,button:$('salvage')})
+const outer=outerBay({relics,footing,trestle,Shape,coast,floor,tint,nature,beam,hoop,T,seabed})
 const port=waterfront({floor,footing,relics,splash:(x,z)=>{
  surf.impulse(V(x,0,z),V(0,-2,1),time,true)
  if(hypot(x-pos.x,z-pos.z)<18)sound.dash()
@@ -2720,7 +2720,12 @@ function update(dt,pose=true){
  // Taper downward thrust near the bed so swimming can slide up a shelf.
  if(vel.y<0)vel.y=max(vel.y,-max(0,pos.y-floor(pos.x,pos.z)-.54)*6)
  const priorX=pos.x,priorY=pos.y,priorZ=pos.z
- pos.addScaledVector(vel,dt);resolve(pos,riding?1.04:.84)
+ pos.addScaledVector(vel,dt)
+ if(outer.repel(pos,vel,time,dt)){
+  sound.tap('tire',2);notice('BZZZT! Try swimming underneath.',1.6)
+  surf.impulse(pos,V(0,2,0),time,true)
+ }
+ resolve(pos,riding?1.04:.84)
  if(pos.y==0&&vel.y>0||vel.y<0&&pos.y<=floor(pos.x,pos.z)+.4601)vel.y=0
  if(tram.aboard){
   if(gear.missing||dashing||input.lengthSq()>.01)exitTour()
@@ -2782,6 +2787,9 @@ function update(dt,pose=true){
  }
  }
  boardPose()
+ const zap=outer.shake(time)
+ otter.rotation.z+=zap*.31
+ head.rotation.y+=zap*.27
  charm()
  brace()
  if(pose)bendSpine(swim*(.013*drive*sin(beat-.24)-.046*bank),.035*hind)

@@ -179,7 +179,7 @@ export function oldHarbour({footing=()=>{},Shape,coast,beam,hoop,floor,V,button}
  function register(id,name,x,z,geometry,style){
   const s=make(id,name,x,z,0)
   s.style=style
-  s.kind=style==='span'?'wood':'office'
+  s.kind=style==='sandstone'?'rock':style==='span'||style==='gate'?'wood':'office'
   if(style==='span')s.base=floor(23,z)
   geometry.forEach((g,i)=>{
    for(let j=0;j<g.p.length;j+=3){g.p[j]-=x;g.p[j+2]-=z}
@@ -253,6 +253,26 @@ export function oldHarbour({footing=()=>{},Shape,coast,beam,hoop,floor,V,button}
   }
  }
  function pose(s,t){
+  if(['wind','gate','sandstone'].includes(s.style)){
+   for(const split of s.splits)split.visible=false
+   for(const {mesh,part} of s.parts){
+    const fall=smooth((t-part*.26)/1.95),settle=smooth((t-1.15)/2.6)
+    if(s.style==='wind'){
+     if(!part)continue // foundation remains live
+     mesh.rotation.x=-1.54*fall
+     mesh.position.y=settle*Math.min(-2,s.base+2.7)
+    }else if(s.style==='gate'){
+     mesh.rotation.x=-(part?1.57:1.24)*fall
+     mesh.position.y=settle*(part?s.base+.52:-2.2)
+     mesh.position.z=s.z-(part?1:0)*fall
+    }else{
+     mesh.position.x=s.x+(part?-1:1)*fall*1.6
+     mesh.rotation.x=-fall*(part?1.32:1.55)
+     mesh.position.y=-3.65*settle
+    }
+   }
+   return
+  }
   if(s.style){
    if(s.style!=='span')for(const split of s.splits)split.visible=false
    for(const {mesh,part} of s.parts){
