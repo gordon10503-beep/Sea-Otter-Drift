@@ -75,3 +75,7 @@ Reviewed the Ferry Cove market, both shores, both tunnel approaches, the sheds a
 Added a local island map, three timber houses, Hana, Ren and a visibly recovering drying rack. Compared the empty landing with the grown bed in software. Added two illustrated records. All 20 records now await Collect before entering the book. Existing collected IDs remain intact. Camera mode freezes the current pose and exports the sky and world together.
 
 All 77 normal and strict Node 24 tests passed. Coverage includes all nine unchanged reference images, village interaction and regrowth, pending saves, explicit page opening, reset and mocked camera controls and PNG download. Physical downloads, touch layout and WebGL remain unverified.
+
+### 2.5.1 · Photo motion
+
+Play and Pause control a portrait pose clock while the simulation stays frozen. Closing restores the entry pose and camera. Compared three software frames at the pier. The moving frame changed and the restored frame matched the original pixel hash. All 78 strict tests passed, including pause, resume, framing, export and sleeping paws. Phone testing remains open.

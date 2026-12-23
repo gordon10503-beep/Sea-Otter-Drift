@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=95">
+<link rel="modulepreload" href="./bay.js?v=96">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=56">
 <link rel="modulepreload" href="./islands.js?v=67">
@@ -476,6 +476,7 @@ body[data-photo=yes]>:not(canvas):not(#studio){visibility:hidden}
 #studio input{min-width:0;width:100%;height:32px;accent-color:#91eddb;touch-action:none}
 #studio button{position:static;border-radius:20px;width:auto;padding:0 15px;height:40px;font-size:14px}
 #studio #shutter{color:#103745;background:#ffe2a0}
+#studio #playPose{position:absolute;left:4%;top:var(--top);background:#12493aef;color:#fff2c7;min-width:97px}
 #studio #leavePhoto{position:absolute;right:4%;top:var(--top);background:#092f40df}
 #studio small{grid-column:1/-1;text-align:center;color:#c4eee2}
 </style>
@@ -594,6 +595,7 @@ body[data-photo=yes]>:not(canvas):not(#studio){visibility:hidden}
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
 <dialog id="studio" aria-label="Photo mode">
 <div id="compose"></div>
+<button id="playPose" type="button">▶ Play</button>
 <button id="leavePhoto">Back to swim</button>
 <footer><small>Drag the scene to orbit your otter</small>
 <label>Distance<input id="distance" type="range" min="0.85" max="14" step=".01"></label>
@@ -601,5 +603,5 @@ body[data-photo=yes]>:not(canvas):not(#studio){visibility:hidden}
 <label style="grid-column:1/-1">Pan<input id="panShot" type="range" min="-3" max="3" step=".01"></label>
 <button id="reframe">Reset view</button><button id="shutter">Save PNG</button></footer>
 </dialog>
-<script type=module src="./bay.js?v=95"></script>
+<script type=module src="./bay.js?v=96"></script>
 </html>

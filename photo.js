@@ -12,9 +12,18 @@ export function savePicture(doc,sky,world){
  link.click()
 }
 
-export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor}){
+export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion}){
  const panel=$('studio'),surface=$('compose')
- let saved,drag,angle,tilt,range,frame
+ let saved,drag,angle,tilt,range,frame,portrait,last
+ let playing=false,elapsed=0
+ const toggle=$('playPose')
+ function playback(on){
+  playing=on
+  last=undefined
+  toggle.textContent=on?'Ⅱ Pause':'▶ Play'
+  if(on)schedule()
+ }
+ toggle.onclick=()=>playback(!playing)
  const clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
  function reset(){
   const delta=saved.point.clone().sub(pos)
@@ -37,13 +46,27 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor}){
   paint(angle)
  }
  function schedule(){
-  if(!frame)frame=requestAnimationFrame(()=>{frame=0;render()})
+  if(frame==null)frame=requestAnimationFrame(tick)
+ }
+ function tick(ms){
+  frame=null
+  if(!panel.open)return
+  if(playing){
+   if(last!==undefined)elapsed+=Math.min(.08,(ms-last)/1000)
+   last=ms
+   portrait.pose(elapsed)
+   schedule()
+  }
+  render()
  }
  $('camera').onclick=()=>{
   if(!ready()||saved)return
   saved={point:cam.position.clone(),rotation:cam.quaternion.clone()}
   clear()
   document.body.dataset.photo='yes'
+  portrait=motion()
+  elapsed=0
+  playback(false)
   panel.showModal()
   reset()
  }
@@ -69,6 +92,10 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor}){
  $('leavePhoto').onclick=()=>panel.close()
  panel.addEventListener('close',()=>{
   if(!saved)return
+  playback(false)
+  if(frame!=null)cancelAnimationFrame(frame)
+  frame=null
+  portrait.restore()
   delete document.body.dataset.photo
   cam.position.copy(saved.point);cam.quaternion.copy(saved.rotation);cam.updateMatrixWorld()
   saved=drag=null
@@ -76,4 +103,38 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor}){
  })
  window.addEventListener('resize',()=>{if(panel.open)schedule()})
  return panel
+}
+
+// Animate relative to the captured pose, leaving physics, timers and the
+// swimmer's heading alone. Sleeping eyes and occupied paws stay in place.
+export function portraitMotion({otter,head,chin,tail,limbs,eyes,resting,braced}){
+ const joints=[otter,head,chin,tail,...limbs.map(p=>p.limb)]
+ const rotations=joints.map(j=>j.rotation.clone())
+ const lids=eyes.map(e=>e.scale.y)
+ function restore(){
+  joints.forEach((j,i)=>j.rotation.copy(rotations[i]))
+  eyes.forEach((e,i)=>e.scale.y=lids[i])
+ }
+ function pose(t){
+  restore()
+  const sway=Math.sin(t*1.7),stroke=Math.sin(t*2.48)
+  otter.rotation.x+=.017*stroke
+  otter.rotation.z+=.025*sway
+  head.rotation.x+=.07*sway
+  head.rotation.y+=(resting?.035:.21)*Math.sin(t*1.24)
+  head.rotation.z+=.055*Math.sin(t*1.42)
+  chin.rotation.x-=.042*(1-Math.cos(t*3))
+  tail.rotation.y+=.115*stroke
+  tail.rotation.x+=.044*sway
+  if(!resting){
+   const blink=Math.max(.065,Math.min(1,Math.abs(t%4.77-2.1)*10))
+   eyes.forEach((e,i)=>e.scale.y=blink*Math.min(1,lids[i]+t*9))
+  }
+  if(!braced)for(const {limb,d,back} of limbs){
+   if(!back&&resting)continue
+   limb.rotation.x+=back?.24*d*stroke:.28*stroke
+   limb.rotation.y+=d*(back?.17:.22)*sway
+  }
+ }
+ return {pose,restore}
 }

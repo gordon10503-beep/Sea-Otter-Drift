@@ -79,3 +79,5 @@ Swim toward each loading shed, through both channels and back toward the wheel s
 ### Nagi Village and photographs
 
 Visit both elders before and after the meal. Verify the landing, rack, underwater glow, school, dialogue, reset and reloaded bed. Check the local map and waypoint. Capture a floating otter, dive and repeat. Verify orbit, framing, pan, rotation of the device, return to swim, actual PNG dimensions, sky and absence of HUD on phones. Check WebGL and software separately.
+
+In photo mode check that motion starts paused. Play, orbit, pause, pan, save and resume. Compare the frozen image with the PNG. Check a kelp nap and exit during motion. Open again and verify the clock is paused.

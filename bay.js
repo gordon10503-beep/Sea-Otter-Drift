@@ -1,5 +1,5 @@
 import {nagiShore,villageNotes} from './nagi.js?v=95'
-import {photoMode} from './photo.js?v=95'
+import {photoMode,portraitMotion} from './photo.js?v=96'
 import {listeningBuoy,stationNotes} from './drift.js?v=92'
 import {finds,surveyObjects} from './finds.js?v=88'
 import {nursery,observations} from './nursery.js?v=95'
@@ -2571,6 +2571,8 @@ function hardware(){renderer.hardware({W,H,time,under})}
 function software(){renderer.software({W,H,time,under,frame,zbuf})}
 
 const studio=photoMode({$,cam,pos,floor,canvas,sky,clear:clearControls,
+ motion:()=>portraitMotion({otter,head,chin,tail,limbs,eyes,
+  resting:roll>.9,braced:riding||tram.aboard||stats.holding}),
  ready:()=>!dialog.open&&!reveal&&!sequence,
  paint(angle){
   const prior=under,wet=uniforms.wet.value

@@ -8,7 +8,7 @@ A 3D browser game about a small sea otter with a stone, two paws and a talent fo
 
 ## Nagi Village · 2.5
 
-- Tap the **camera** beside the minimap to freeze the scene. Drag to orbit, then adjust distance, height and pan. **Save PNG** downloads the sky and game scene at the current rendering resolution. **Back to swim** restores your camera.
+- Tap the **camera** beside the minimap to freeze the scene. Use **Play** to animate your otter in place, then **Pause** to hold a pose. Drag to orbit, then adjust distance, height and pan. **Save PNG** downloads the sky and game scene at the current rendering resolution. **Back to swim** restores your camera.
 - A discovery makes a page available. Press **Collect** to add it to the journal and open its illustrated spread. Close with **×**. Every waiting page is also available under **Missions**. Pending pages survive reload when storage is available.
 - Open **Bay map → Nagi Village · Local map** or **Missions → Nagi Village → Track**. Swim to the island west of Lantern Gate. Talk to Hana at the landing and Ren by the net. Photograph the empty drying racks.
 - Dive east of the landing. Gather the glowing urchin, then crack it at the surface. Look for the fish, the new canopy and the first stocked rack. Return to the villagers and compare their replies.
@@ -165,7 +165,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 2.5 suite includes 77 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 2.5 suite includes 78 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 
