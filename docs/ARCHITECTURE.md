@@ -70,13 +70,13 @@ fieldNotes.js defines sites and depth bands. journal.js samples the player every
 ### 2.2 interactions
 
 - finds.js owns small survey models and a proximity selector. Supply an ID, world point, optional range and prerequisite ID, action labels and a collection callback. Use rechecks distance and ownership. The normal button and F dispatch through perform. The player can pin one point via chart.pinField.
-- journal.js merges authored catalogues. A found ID represents a unique pickup, an observation or a completed local recovery. Adding an ID keeps the 2.1 schema compatible. Save only stable identifiers. The goal view derives remaining leads from the same IDs.
+- journal.js merges authored catalogues. A found ID represents a unique pickup, an observation or a completed local recovery. Adding an ID keeps the 2.1 schema compatible. Use stable identifiers for discoveries. The goal view derives remaining leads from the same IDs.
 - forage.js extends the legacy forage payload with optional bed and resting fields. Old saves default to an unassigned meal and available food. Reordered sites are matched by species and location. Reload restores bounded remaining seconds using the local clock. The save remains local and editable.
 - nursery.js connects two selected reef beds to meal completion. A shared mesh grows over 12 game seconds. Reloading restores the recovered state immediately. No time-stepped food web, collision changes or ambient randomness. Models appear on demand with a bounded count. The acoustic recording uses sound.js and the existing audio mix.
 
 ### Mission presentation
 
-The journal derives four optional leads from the existing IDs. Never use trail order as a pickup gate. The map and Missions views share fieldPages, one waypoint and the pause dialog. The postcard module contains 16 compressed 320 × 160 WebP frames from the game's software renderer. It loads when the field book opens. Keep text and navigation usable without the pictures.
+The journal derives five optional leads from the existing IDs. Never use trail order as a pickup gate. The map and Missions views share fieldPages, one waypoint and the pause dialog. The postcard module contains 18 compressed 320 × 160 WebP frames from the game's software renderer. It loads when the field book opens. Keep text and navigation usable without the pictures.
 
 finds.js batches each persistent fixture into one mesh, created within 24 m. Portable items hide on use. Reuse the shared scallop glint path for both renderers and register each halo only once.
 
@@ -85,3 +85,11 @@ finds.js batches each persistent fixture into one mesh, created within 24 m. Por
 nursery.js owns growth, proximity, culling and the rest timer. kelp.js builds one stalk mesh, one floating canopy and one animated school per bed on demand. At most two beds and one belly wrap exist. Bed geometry uses the local depth and no world randomness. A school uses one vertex buffer for all eight fish. The rest pose changes no velocity, contacts or camera targets.
 
 The mission catalogue adds raft to the original field slot. The two bed IDs still restore mature kelp on load. Journal tracking pins the surface for resting and the original rock for gathering. Two more 320 × 160 in-game captures illustrate the return and rest entries. Reset hides all associated meshes for reuse.
+
+### Project Drift · 2.4
+
+drift.js builds a nonblocking buoy and indicator within 18 m. It samples actual family body positions on interaction. Distance from the mooring rearms the counter at 10 m. Repeated actions closer in review the last reading. The version 1 field slot accepts an optional counts array with the two latest values, each from 1 to 20. The listening and rollcall IDs join the existing catalogue.
+
+sound.js schedules two user-triggered synthetic takes. Switching takes, changing pages and closing the dialog stop the clip sources. The ambient mix stays intact. The station never uses a microphone.
+
+skyline.js batches the old shipyard details and garden ledges with the static quay. They use cached shapes and indexed surfaces outside the collision, wheel and clock systems. Avoid allocating new Three.js primitives in these loops. UUID generation can shift the random sequence used by surf effects.

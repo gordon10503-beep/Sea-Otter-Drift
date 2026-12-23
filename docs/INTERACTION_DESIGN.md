@@ -11,6 +11,7 @@ Entries marked planned are approved scope. Proposed entries need evaluation. The
 | Historical and landmark discoveries | Read a pier sign, gate memory and survey notes | Near-site checks, optional map journal | 2.1 implemented |
 | Historical and landmark discoveries | Recover an artefact and lost equipment, play a survey log | Context button, local cues and unique IDs. Preserve automatic submarine unlock | 2.2 implemented |
 | Historical and landmark discoveries | Follow four photographed trails, read recovered notes and recognise the remaining underwater structures | Shared field book, chart pins and depth-tested glints | 2.2.2 implemented |
+| Historical and landmark discoveries | Compare the listening buoy recordings and log return visits | Surface action, captioned takes and local counts | 2.4 implemented |
 | Historical and landmark discoveries | Restore additional research machinery | Persistent switches and route safety | 3.3 proposed |
 | Ecological restoration | Observe kelp, then eat an urchin from a local patch and revisit it | Existing three taps, controlled shoot growth and a field observation | 2.1 observation implemented, 2.2 prototype implemented |
 | Ecological restoration | Free snagged nets, retrieve floating litter, observe returning fish and bioluminescent swimming | Habitat state, wildlife limits and light budget | 3.1–4.0 proposed |
@@ -27,3 +28,7 @@ Track a single optional lead from the journal. Existing boarding, stone recovery
 ### 2.3.1 field book
 
 New history, place and survey entries wait for the swimmer to stop. A two-page view shares the map pause gate. Ordinary meals and habitat discoveries stay in play. All entries support rereading from Journal.
+
+### 2.4 fieldwork
+
+Tracking points to the buoy. A deliberate surface action opens the station page. Nearby pickups, boarding and existing interactions keep priority. The reader can compare the two takes even when muted. Moving 10 m from the mooring enables another reading. Calling companions can change the result. The second entry unlocks even when the count stays the same.

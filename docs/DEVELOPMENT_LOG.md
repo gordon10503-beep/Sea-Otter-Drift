@@ -51,3 +51,11 @@ Compared the original and revised field captures and reviewed additional views a
 Replaced the radial fan and belt with folded olive and bronze ribbons that run with the tide. The loose wrap shares the otter’s solid rendering pass to avoid the patterned foreground fade. Compared six orbit views and replaced the blanket postcard. New history, landmark and survey finds queue an illustrated book spread until controls are released and the swimmer is safe. Reopen any recovered page from Journal. The queue is session-only and resets with discoveries. Existing saves and 16 IDs remain unchanged.
 
 All 71 strict tests passed, including page queueing, rereading, reset and the nine unchanged baseline frames. Physical devices remain unverified.
+
+## 2.4 · Project Drift
+
+The fifth mission trail leads to a listening buoy with a submerged hydrophone. Compare two captioned, synthesised recordings and count otters within 8 m. Swim 10 m away and return for the second entry. The journal retains two local readings and all 16 previous discoveries. Added two illustrated pages and refreshed North Quay’s picture and story.
+
+The observation deck and selected roof terraces carry gardens. The quay’s older workshops retain their loading pulleys, timber braces, brass lamps and copper trim. Compared the sheds, wheel and tower from both sides of the quay. Reused cached geometry to keep the original bubble sequence. The reviewed starting pier image changed by 190 of 57,600 pixels where the new skyline and metalwork appear directly or in reflections. Updated only the 01-pier hash. The other eight images, camera, movement and legacy saves match the original references.
+
+Node 24 syntax checks and all 74 tests passed in normal and strict mode. Coverage includes simulated touch and keyboard play, the 80-sample tour, repeat visits, local counts, reload, reset and simulated audio scheduling. Images used the software renderer. Actual playback quality, WebGL and phone performance remain for device review.

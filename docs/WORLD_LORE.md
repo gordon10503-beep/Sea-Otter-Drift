@@ -31,6 +31,8 @@ Otters can reduce urchin grazing and help kelp persist in some places. Effects v
 
 The crossing token pairs the wheel with the gate. The berth tag and service record share a leaf insignia. A receiver salvaged beside the trawler decodes Tape 06, a three-ping call and a distant reply. The transcript describes the original guidance circuit. The identity of the respondent, fate of the crew and cause of the outage remain open.
 
-## Approved direction for later scenes
+## North Quay and the listening buoy · 2.4
 
-Compare recordings from the same reef years apart. Let a station count the otters actually present, including companions. Report sightings locally, never a census of the whole population. The comparison and counter are planned for 2.4. The existing Tape 06 plays a synthesised signal with a written transcript.
+The old shipyards became market buildings. Look for timber braces, brass pulleys and weathered copper. A fishmonger still carries water to the cuttings left by the last survey crew on the observation tower. Other gardens sit on a few office roofs. The busy glass district, clock and wheel keep their silhouettes.
+
+The buoy near the kelp holds two reconstructions of field recordings. The 1987 take contains the ferry and test ping. In 2026, a call and two replies follow. The buoy logs local sightings, including the player. Two samples cannot establish a population trend. These recordings leave the identity of the reply on Tape 06 open.

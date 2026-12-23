@@ -75,6 +75,7 @@ function note(freq,dur,volume,delay=0,kind='sine',attack=.009,pan=0){
   let p=ctx.createStereoPanner();p.pan.value=pan;a.connect(p);p.connect(filter)
  }else a.connect(filter)
  source.start(t);source.stop(t+dur+.01)
+ return source
 }
 // A voiced glide with a breath onset, pitch flutter and a softer second formant.
 export function call(pup=false,delay=0,pan=0,volume=1){
@@ -211,4 +212,26 @@ export function surveySignal(){
   note([f*.98,f,f],.46,i===3?.052:.095,[0,.24,.48,1.28][i],'sine',.017)
  }
  bubble(.84)
+}
+
+// Original, repeatable reconstructions of two field recordings. Both keep
+// the same reference ping. Never capture the microphone or the player's calls.
+let take=[]
+export function stopTake(){
+ for(const source of take)source.stop()
+ take=[]
+}
+export function fieldTake(recent){
+ stopTake()
+ start()
+ if(!ctx||!enabled)return false
+ const play=(...args)=>take.push(note(...args))
+ play(290,2.85,.14,0,'noise',.31)
+ for(let i=0;i<10;i++)play([105,86],.34,.059,i*.24,'triangle',.035,-.38+.07*i)
+ play([538,522],.38,.093,.51,'sine',.01)
+ if(recent){
+  play([406,687,789,645,392],.52,.13,.94,'sine',.081,-.44)
+  for(const t of [1.72,2.07])play([750,1120,886,638],.27,.097,t,'sine',.049,.49)
+ }
+ return true
 }

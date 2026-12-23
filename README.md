@@ -1,10 +1,18 @@
-# Sea Otter Drift 2.3.1 🦦
+# Sea Otter Drift 2.4 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Project Drift · 2.4
+
+1. Choose **Missions → Project Drift · Fieldwork → Track**. Swim up to the orange listening buoy near the kelp. Stay at the surface and tap **Read listening buoy** or press **F**.
+2. Compare **Archive · 1987** and **Recent · 2026**. Listen for the replies after the test ping. Both clips have captions.
+3. Swim at least 10 m away, try **Call**, then return and take another reading. The log counts you and every otter within 8 m of the buoy. A solo return also unlocks **Who came back?** The two most recent counts stay in the journal.
+
+At **North Quay**, look up from the market between the wheel and the lighthouse. Find the garden on the observation tower, then read the quay page to meet its caretaker. On the other side of the quay, look for the brass pulleys above the old loading sheds.
 
 ## Field journal · 2.3.1
 
@@ -22,7 +30,7 @@ If you finished all 15 earlier entries, track **A blanket of kelp** directly. Yo
 
 Tap **Missions** below the minimap controls or press **J**. Explore offers one pictured lead per trail. Choose **Track** for a waypoint, or switch to **Journal** to read recovered notes. Follow the gold glints underwater. Look for the gate and wheel on the same sign, then compare the two faces of the token. The clues stay in the bay even after you collect the portable objects.
 
-To retry after an update, open **Missions → Debug → Reset discoveries**. This clears local journal progress and kelp growth. Your other progress stays intact. A nearby landmark can unlock again as soon as you resume.
+To retry after an update, open **Missions → Debug → Reset discoveries**. This clears local journal progress, buoy readings and kelp growth. Your other progress stays intact. A nearby landmark can unlock again as soon as you resume.
 
 ## Lost and Found · 2.2
 
@@ -146,7 +154,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 2.3 suite includes 70 automated tests. Strict mode checks nine software-rendered frames against the original pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 2.4 suite includes 74 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

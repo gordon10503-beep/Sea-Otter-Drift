@@ -27,6 +27,45 @@ export function northQuay({Shape,coast,beam,T,relics}){
  }
  coast.add(quay,'office')
  quay.mesh().userData.island=true
+ // The shipyard and the tower share weathered metalwork. All fittings
+ // stay above the piers, separate from the contact and collapse geometry.
+ const copper=0x378779,bronze=0x92512c,oak=0x65382e,stone=0xffd69a
+ function garden(x,y,z,a,span,drop){
+  const c=Math.cos(a),s=Math.sin(a)
+  const at=(u,v,r)=>[x+u*c+r*s,y+v,z-u*s+r*c]
+  g.box(x,y,z,span,.29,.42,copper,a)
+  g.box(...at(0,.14,0),span+.04,.055,.46,stone,a)
+  const n=Math.ceil(span/.36)
+  for(let i=0;i<n;i++){
+   const u=((i+.5)/n-.5)*span,h=.22+.13*Math.cos(i*2.2+a)
+   g.ball(...at(u,.18,.03),.31,h,.31,i%2?0x497838:0x8baa40,0,a,0,7)
+   if((i+1)%3===0)continue
+   // Folded leaves trail down the outer lip in uneven lengths.
+   const length=drop*(.64+.35*Math.sin(i*4+a))
+   const tip=j=>at(u+.08*Math.sin(j+i),.21-length*j/6,.29+.04*Math.cos(j))
+   for(let j=0;j<6;j++){
+    const d=(j%2?1:-1)*(.19-.01*j)
+    const p=tip(j),q=tip(j+1),leaf=at(u+d,.14-length*j/6,.37)
+    g.tri(p,leaf,q,(j+i)%2?0x598a37:0x2e6940)
+    g.tri(p,leaf,at(u+d*.8,.02-length*j/6,.36),0x93b84a)
+   }
+  }
+ }
+ function warehouse(x,z,n,front){
+  const at=(u,y,r=2)=>[x+u,y,z+front*r]
+  for(const u of [-1.75,0,1.75]){
+   g.box(...at(u,1.2+n/2),.24,n,.26,0x994932)
+   g.box(...at(u,n+.91),.35,.17,.33,stone)
+  }
+  for(const u of [-.87,.87]){
+   const arch=j=>at(u+.75*Math.cos(j*Math.PI/8),n+.52+.52*Math.sin(j*Math.PI/8),2.04)
+   for(let j=0;j<8;j++)beam(g,arch(j),arch(j+1),.074,stone)
+   g.box(...at(u,n+1.02,2.09),.19,.24,.14,white)
+  }
+  g.box(...at(0,n+1.25),3.95,.23,.53,copper)
+  g.box(...at(0,n+1.08),3.84,.092,.44,bronze)
+  g.pole(...at(1.61,n/2+1.21,2.19),.066,n,bronze)
+ }
  const colors=[0x498598,0x82adc1,0x226082,0x396481]
  for(let row=0;row<2;row++)for(let i=0;i<9;i++){
   if(i===2&&row)continue
@@ -48,6 +87,10 @@ export function northQuay({Shape,coast,beam,T,relics}){
    const pane=(j+i)%4-1.5
    g.box(x+.89*pane,.68+j,z+front*1.916,.76,.5,.022,(j+i)%3?0x598da1:0xffd49b)
   }
+  if((!row&&i<4)||(row&&(i===0||i===3)))warehouse(x,z,n,front)
+  if((row&&i===3)||(!row&&(i===1||i===5||i===7))){
+   garden(x-.31,n+1.49,z+front*2.04,row?Math.PI:0,2.86,1.88)
+  }
   if(n>12){
    g.pole(x-.9,n+2.13,z,.037,1.66,white,undefined,6)
    g.ball(x-.9,n+2.98,z,.075,.09,.075,0xff4335)
@@ -58,11 +101,37 @@ export function northQuay({Shape,coast,beam,T,relics}){
   beam(g,[15,10,-44],[15+1.8*d,16,-44],.14,white)
  }
  for(const [y,r,h,end,c] of [[16,.75,.75,2.56,white],[16.6,2,.54,2.13,steel],[17,2.36,.45,.7,white],[17.42,.68,.43,.28,0xf86935],[19,.15,3,.035,white]])g.pole(15,y,-44,r,h,c,end,32)
+ // The old service ledge leaves gaps at the supports and clear glazing above.
+ g.grid(32,1,(u,v)=>{
+  const a=u*2*Math.PI,r=2.29+.29*v
+  return [15+Math.cos(a)*r,16.24+.14*v,-44+Math.sin(a)*r,bronze]
+ })
+ for(const i of [0,1,4,5,6,9,10]){
+  const a=i*Math.PI/6
+  garden(15+2.42*Math.sin(a),16.36,-44+2.42*Math.cos(a),a,1.22,2.25)
+ }
  for(const x of [10,37]){
   g.box(x,2.47,-31.5,4.8,2.76,6.3,0xb85337)
   g.box(x,2.31,-28.33,4.51,1.55,.14,steel)
   for(let j=-3;j<=3;j++)g.box(x+j*.69,2.31,-28.21,.085,1.6,.12,white)
   for(const d of [-1,1])g.box(x+d*1.24,4.14,-31.5,2.83,.18,6.81,0x633c31,0,-d*.31)
+  for(const side of [-1,1]){
+   const post=x+side*2.26
+   g.box(post,2.46,-28.16,.23,2.72,.22,oak)
+   beam(g,[post,2.83,-28],[x+side*1.48,3.61,-28],.094,oak)
+   g.pole(post,3,-27.91,.117,.32,0xffd578)
+   g.pole(post,3.22,-27.91,.203,.12,copper)
+   g.box(post,3.13,-28.06,.09,.1,.34,bronze)
+  }
+  g.box(x,3.63,-28.11,4.82,.2,.32,oak)
+  g.box(x,3.77,-28.09,4.84,.11,.41,copper)
+  // A suspended brass pulley under the old loading beam.
+  g.box(x,4.04,-27.99,.19,.19,.97,oak)
+  g.pole(x,3.77,-27.58,.033,.44,bronze)
+  g.grid(18,5,(u,v)=>{
+   const a=u*Math.PI*2,b=v*Math.PI*2,r=.21+.057*Math.cos(b)
+   return [x+r*Math.cos(a),3.44+r*Math.sin(a),-27.58+.057*Math.sin(b),v<.5?0xfabc54:bronze]
+  })
   g.tri([x-2.46,3.8,-28.34],[x+2.46,3.8,-28.34],[x,4.54,-28.34],0xc86542)
  }
  for(let x=6;x<43;x+=1.75){

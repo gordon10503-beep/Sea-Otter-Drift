@@ -31,7 +31,7 @@ test('field trip uses touch and keyboard, opens the recorder, eats and revisits 
   fileURLToPath(new URL('./support/playback.mjs',import.meta.url)),'','field'
  ],{encoding:'utf8'}))
  const ids=JSON.parse(result.saves['otter-field-notes']).found
- for(const id of ['receiver','token','tape','fronds','return','raft','shelter'])assert.ok(ids.includes(id))
+ for(const id of ['receiver','token','tape','fronds','return','raft','shelter','listening','rollcall'])assert.ok(ids.includes(id))
  assert.notEqual(result.frames.young.sha256,result.frames.grown.sha256)
  assert.equal(JSON.parse(result.saves['otter-forage-v1']).points,142)
 })

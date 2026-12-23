@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=91">
+<link rel="modulepreload" href="./bay.js?v=92">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=56">
 <link rel="modulepreload" href="./islands.js?v=67">
@@ -454,6 +454,11 @@ dialog[data-view=entry] #close{background:#294e46;color:#fff8dd;border:1px solid
  #spread p{font-size:15px;line-height:1.35}
  #spread h2{font-size:22px}
 }
+#stationLog{display:grid;gap:10px;padding:10px 2px 0;color:#193f39;font-size:14px;line-height:1.4}
+#stationLog>div{display:flex;gap:6px;flex-wrap:wrap}
+#stationLog button{font-size:13px;padding:9px 12px}
+#stationLog button[aria-pressed=true]{background:#863e21}
+#tapeCaption{font:italic 16px/1.4 Georgia,serif;color:#493627}
 </style>
 <button id="wakeScreen" hidden><b id="wakeText">Blue Channel</b><small>SKIP</small></button>
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
@@ -492,6 +497,11 @@ dialog[data-view=entry] #close{background:#294e46;color:#fff8dd;border:1px solid
 </section>
 <section class="plate">
 <figure id="notePicture"><div id="noteImage" class="still" aria-hidden="true"></div><figcaption id="noteCaption"></figcaption></figure>
+<div id="stationLog" hidden>
+<strong id="localCount"></strong>
+<div><button id="oldTake" aria-pressed="false">▶ Archive · 1987</button><button id="newTake" aria-pressed="false">▶ Recent · 2026</button></div>
+<span id="tapeCaption" aria-live="polite"></span>
+</div>
 <span class="folio" id="folio"></span>
 </section>
 </article>
@@ -499,7 +509,7 @@ dialog[data-view=entry] #close{background:#294e46;color:#fff8dd;border:1px solid
 <button id="debug" aria-expanded="false" aria-controls="debugPanel">Debug</button>
 <section id="debugPanel" hidden>
 <strong>Reset all discoveries?</strong>
-<p>Clear this browser’s journal, restore story finds and restart kelp growth. Your points, gear, shell gifts, damage, submarine and settings stay as they are.</p>
+<p>Clear this browser’s journal and buoy readings, restore story finds and restart kelp growth. Your points, gear, shell gifts, damage, submarine and settings stay as they are.</p>
 <button id="cancelReset">Cancel</button> <button id="resetNotes">Reset discoveries</button>
 </section>
 <div id="resetStatus" role="status"></div>
@@ -514,8 +524,8 @@ dialog[data-view=entry] #close{background:#294e46;color:#fff8dd;border:1px solid
 <label>Dash field of view effect<input type="checkbox" id="fx"></label>
 <button id="cameraReset">Restore defaults</button>
 </div></details>
-<details id="fieldBook" data-page="leads"><summary>Field journal · 2.3.1 <span id="fieldCount"></span></summary>
-<p>2.3.1 · Field journal. Follow A forest returns to grow kelp and find a place to nap.</p><div id="fieldNav"><button id="leads" aria-pressed="true">Explore</button><button id="records" aria-pressed="false">Journal <span id="recordCount"></span></button></div><div id="fieldPages"></div></details>
+<details id="fieldBook" data-page="leads"><summary>Field journal · 2.4 <span id="fieldCount"></span></summary>
+<p>2.4 · Project Drift. Follow Fieldwork to compare two recordings and count the otters at the listening buoy.</p><div id="fieldNav"><button id="leads" aria-pressed="true">Explore</button><button id="records" aria-pressed="false">Journal <span id="recordCount"></span></button></div><div id="fieldPages"></div></details>
 <div id="pages">
 <section id="atlas">
 <div id="mapTools">
@@ -559,5 +569,5 @@ dialog[data-view=entry] #close{background:#294e46;color:#fff8dd;border:1px solid
 <p>Hold W or push forward and drag to steer. Look down to dive or up to rise. Switch off vertical steering in Settings for level swimming. Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=91"></script>
+<script type=module src="./bay.js?v=92"></script>
 </html>

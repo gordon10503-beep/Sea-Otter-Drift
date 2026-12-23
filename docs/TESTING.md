@@ -22,7 +22,7 @@ The last command emits nine PPM images and a JSON report for inspection. It uses
 | 07–08 | Submarine lantern view and surface tour |
 | 09 | High-tier pursuit, followed by confiscation and a blocked boost |
 
-The reference in `tests/support/baseline.json` comes from the game before the structural changes. Default tests check positions and camera coordinates within 0.00001 and compare saved data. Strict mode also fails on any RGB hash difference. When hashes vary across platforms, compare with the original build on the same runtime. For intentional changes, review the actual frames and changed values before replacing any affected reference. Keep the reason in the commit.
+The reference in `tests/support/baseline.json` retains the original movement, camera, saves and frames 02–09. The reviewed 2.4 image for 01 includes North Quay’s garden and fittings in the background and reflections. Default tests check positions and camera coordinates within 0.00001 and compare saved data. Strict mode also fails on any RGB hash difference. When hashes vary across platforms, compare with the original build on the same runtime. For intentional changes, review the actual frames and changed values before replacing any affected reference. Keep the reason in the commit.
 
 The renderer test records calls to a simulated GPU and verifies reflection reuse, layer visibility and scene restoration. It cannot detect GPU shader compilation problems or device-specific frame pacing.
 
@@ -61,7 +61,13 @@ Use the studio at [the northern rock](http://127.0.0.1:4173/?scene=bed) and [the
 
 - Compare before, young, growing, grown and blanket in the field playback. Check the silhouette from the side and above. Confirm that one bed can be tall while the other is still bare.
 - Swim through the returning fish. Rise under the floating blades. Try Float, Space, a manual orbit, then Dive or steer away. Check that resting never holds the otter in place, steals the stone action or moves a requested camera angle.
-- Load a 15-entry journal. Track the new note to the surface. Confirm 16/16 after resting. Reset discoveries and verify both beds can grow again. Check that points and shell gifts survive.
+- Load a 15-entry journal. Track the new note to the surface. Confirm 16/18 after resting if Fieldwork is untouched. Reset discoveries and verify both beds can grow again. Check that points and shell gifts survive.
 - On phone hardware, check height text beside the depth display, thumb reach, card scrolling, frame pacing through both schools and reflections when crossing the waterline.
 
 Check the book at a newly visited landmark. Hold a swim input, then stop. Check page turns, the photo and the complete entry, close, revisit and reopen via Journal → Read. During pursuit, a board ride or a tour, pages wait. Compare the wrap from overhead and both sides while floating.
+
+### Listening buoy and North Quay
+
+- Load a complete 2.3.1 journal. Track Fieldwork. Check the buoy from the surface and the caged sensor below. Try F, touch, a mounted approach and a deep pass. Only a free swimmer at the surface should see the buoy action.
+- Compare both takes aloud and muted, switch mid-clip, close, then reopen in Journal. Check captions, scroll, focus and both screen orientations. Repeat a reading without leaving. Travel 10 m away, call a friend and return. Check the latest two readings, 18/18, reload and reset.
+- Compare the market from the wheel side with the old sheds on the opposite side. Look for the tower garden, clear clock and open tidal tunnels. Inspect the starting pier reflection and check for frame drops near the quay on WebGL.

@@ -9,7 +9,7 @@
 | 2.2 Lost and Found | After verified 2.1. Use its journal for contextual finds and a small kelp patch | Touch and F share an action. No duplicate unique rewards. Objects have uses or stories. A meal encourages visible local regrowth with grazers remaining. Recheck travel, camera and cost |
 | 2.2.1 Visibility | Build on the journal | Surface story cues and test old saves. Device validation pending |
 | 2.3 Living habitats | Implemented, device review pending | Measured growth, returning fish, resting in kelp and an illustrated sixteenth discovery |
-| 2.4 Project Drift | After local observations | Compare old and recent recordings. A station counts nearby otters on return visits |
+| 2.4 Project Drift | Implemented, device review pending | Compare old and recent recordings. A station counts nearby otters on return visits |
 | 3.0 The Changing Pacific | Proposed after measuring 2.2 and defining regional environment sampling | Clear skies, rain, storms, fog and snow transition smoothly. Wind and currents affect routes. Temperature affects wildlife, animation and sound. At least one weather-dependent opportunity. Protect waterline and device budgets |
 | 3.1 Frozen Frontier | After temperature and currents | Test regional snow, sheltered breakable ice, safe exits and bounded floating pieces |
 | 3.2 Beyond the Horizon | Proposed after regional conditions and streaming budgets | Each region adds a distinct activity, navigable entrances and map support |
@@ -22,4 +22,4 @@ Pacific City combines ferry routes and urban exploration. Eastern Sanctuary uses
 
 ## Current handoff
 
-2.3 includes both kelp beds. Review Float, visibility, performance and camera control on phones before extending the habitat. 2.4 is the next proposed story milestone. The comparison station, regional weather and ice are still proposals.
+2.4 includes the listening buoy and the North Quay gardens. Review the field book, audio, tower silhouette and frame pacing on phones. The next proposed milestone is 3.0. Measure the waterline and reflection costs before adding weather.

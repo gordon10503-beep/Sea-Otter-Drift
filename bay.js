@@ -1,8 +1,9 @@
+import {listeningBuoy,stationNotes} from './drift.js?v=92'
 import {finds,surveyObjects} from './finds.js?v=88'
 import {nursery,observations} from './nursery.js?v=91'
 import {recordPickup,restoreForage,resetBeds} from './forage.js?v=89'
-import {sites as landmarks} from './fieldNotes.js?v=87'
-import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=91'
+import {sites as landmarks} from './fieldNotes.js?v=92'
+import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=92'
 import {bindDepth,keyboardControls} from './controls.js?v=84'
 import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
@@ -13,7 +14,7 @@ import {buildLanding} from './landing.js?v=83'
 import {createRenderer} from './renderer.js?v=83'
 import {movementRules as speeds,companionRules,patrolRules,rewards} from './tuning.js?v=82'
 import {slots,readText,readSave,writeSave,loadStats,loadMischief} from './saves.js?v=82'
-import {northQuay} from './skyline.js?v=78'
+import {northQuay} from './skyline.js?v=92'
 import {plush} from './shoal.js?v=71'
 import {seaTram} from './tram.js?v=82'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=82'
@@ -22,7 +23,7 @@ import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './form
 import {LIMIT} from './world.js'
 import {makeChart} from './chart.js?v=89'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=82'
-import * as sound from './sound.js?v=86'
+import * as sound from './sound.js?v=92'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
@@ -634,6 +635,7 @@ $('resetNotes').onclick=()=>{
  const error=fieldBook.reset()
  if(!error){
   forest.reset()
+  buoy.reset()
   resetBeds(forest.patches,stats)
   score()
   atlas.clearField()
@@ -1099,17 +1101,28 @@ for(let j=0;j<12;j++){
  piece.tri([0,.016,-.008],[.013,-.011,.005],[-.019,-.007,.004],j%2?0xc78ade:0xffba6d)
  let chip=piece.mesh(otter);chip.visible=false;shellChips.push(chip)
 }
-const catalogue=[...landmarks,...finds,...observations]
+const catalogue=[...landmarks,...finds,...observations,...stationNotes]
 const fieldBook=openJournal({entries:catalogue,render:journalView($)})
+const buoy=listeningBuoy({Shape,beam,book:fieldBook,family,wave})
+for(const id of ['oldTake','newTake'])$(id).onclick=()=>{
+ const recent=id==='newTake'
+ const audible=sound.fieldTake(recent)
+ for(const key of ['oldTake','newTake'])$(key).setAttribute('aria-pressed',String(key===id))
+ $('tapeCaption').textContent=(audible?'':'Sound off · ')+(recent?
+  'The same ferry hum. A low call, then two higher replies.':'A ferry propeller, a single test ping, then only water.')
+}
+dialog.addEventListener('close',sound.stopTake)
 let reviewing=false
-function readEntry(id){
+function readEntry(id,review=!!id){
+ sound.stopTake()
+ const fresh=!id||fieldBook.queued(id)
  const entry=fieldBook.takePage(id)
  if(!entry)return
- reviewing=!!id
+ reviewing=review
  clearControls()
  showUntil=0
  $('notice').style.opacity=0
- showPage($,dialog,entry,catalogue.indexOf(entry)+1,fieldBook.waiting(),reviewing)
+ showPage($,dialog,entry,catalogue.indexOf(entry)+1,fieldBook.waiting(),reviewing,fieldBook.counts(),fresh)
 }
 $('turnPage').onclick=()=>{
  if(!reviewing&&fieldBook.waiting()){readEntry();return}
@@ -1221,6 +1234,12 @@ $('fieldPages').onclick=e=>{
  if(read){readEntry(read);return}
  const id=e.target.closest('[data-field]')?.dataset.field
  if(!id)return
+ if(stationNotes.some(e=>e.id===id)){
+  atlas.pinField('Listening buoy',buoy.point)
+  $('fieldBook').open=false
+  dialog.close()
+  return
+ }
  const target=survey.objects.find(o=>o.id===id)
  const patch=forest.patches.find(o=>o.id===id)
  const canopy=id==='raft'&&forest.patches.filter(b=>b.start!==null)
@@ -1633,6 +1652,12 @@ knockButton.onpointerup=knockButton.onpointercancel=knockButton.onlostpointercap
 function perform(){
  if(dialog.open||sequence)return
  hint()
+ if(action==='buoy'){
+  if(riding||tram.aboard||patrol.heat)return
+  const id=buoy.sample(pos)
+  if(id)readEntry(id,false)
+  return
+ }
  if(action==='find'){
   const result=survey.use(targetFind,pos)
   if(result)notice(result===targetFind.title?targetFind.cue:result,5)
@@ -1954,9 +1979,12 @@ function opportunities(bed){
  action=sequence?'':tram.aboard||tram.active&&!riding&&pos.distanceTo(tram.seat)<2.25?'tour':inReach()?'stone':selectBoard()?'board':nearby?'pick':diverFriend?'wave':
   !gear.missing&&stats.holding&&pos.y>=-.1?'crack':visitor?'meet':!gear.missing&&hull?'hull':''
  targetFind=action||sequence||riding?null:survey.nearest(pos)
+ const besideBuoy=buoy.approach(pos)
+ if(!action&&!sequence&&!targetFind&&!riding&&!patrol.heat&&besideBuoy)action='buoy'
  if(targetFind)action='find'
  $('do').hidden=!action
- if(targetFind)setP('do',survey.label(targetFind))
+ if(action==='buoy')setP('do',buoy.prompt())
+ else if(targetFind)setP('do',survey.label(targetFind))
  else if(action)setP('do',action==='wave'?'Wave to diver':action==='tour'?tram.aboard?'Hop off':'Ride submarine':action==='meet'?port.prompt(visitor):action==='stone'?'Test stone · '+chance():action==='board'?riding?'Jump off':attended(board)?attended(board).distracted>time?'Sneak aboard':'Steal board':'Ride powerboard':action==='pick'?nearby.bed?'Gather bed urchin   +10':'Gather urchin   +10':action==='crack'?'Crack & eat   +40':hornPaid?'Knock on ferry   +7':'Knock on ferry   +25')
  if(action||sequence)$('hint').style.opacity=0
  else if(gear.missing){
@@ -2057,6 +2085,7 @@ function beginArrival(){
 }
 function wildlife(){
  survey.draw(pos,time)
+ buoy.draw(pos,time)
  if(forest.draw(pos,time)&&time>showUntil&&!patrol.heat&&!tram.aboard)notice('Fish have returned · Float above the canopy',4)
  if(progress.has('bells')){
   if(!shark)beginArrival()

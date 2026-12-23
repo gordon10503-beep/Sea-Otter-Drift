@@ -125,13 +125,14 @@ test('story cues wait for a free notice, stay local and work on existing saves',
  assert.match(book.cue(),/clock running/)
 })
 
-test('the four mission trails cover every record and respect prerequisites',async()=>{
+test('the five mission trails cover every record and respect prerequisites',async()=>{
  const {leads}=await moduleAt('journal')
  const {default:photos}=await moduleAt('postcards')
- const all=[...sites,...finds,...observations]
+ const {stationNotes}=await moduleAt('drift')
+ const all=[...sites,...finds,...observations,...stationNotes]
  const saved=new Set()
  const next=()=>leads(all,saved)
- assert.equal(next().length,4)
+ assert.equal(next().length,5)
  assert.ok(!next().some(c=>c.next.id==='tape'))
  for(let n=0;n<all.length;n++){
   const lead=next()[0]
@@ -143,7 +144,7 @@ test('the four mission trails cover every record and respect prerequisites',asyn
   assert.match(photos[e.id],/^data:image\/webp;base64,UklGR/)
   saved.add(e.id)
  }
- assert.equal(saved.size,16)
+ assert.equal(saved.size,18)
  assert.deepEqual(next(),[])
 })
 

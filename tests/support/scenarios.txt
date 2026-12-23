@@ -165,6 +165,44 @@ export function fieldScenes(record,assert){
  assert.equal(gear.gifts,3)
  assert.equal(stats.shells,8)
  assert.ok(!pearl.model.visible)
+ // Track the buoy and compare two distinct visits with both input paths.
+ $('missions').onclick()
+ $('fieldPages').onclick({target:{closest:()=>({dataset:{field:'listening'}})}})
+ assert.match($('destination').textContent,/Listening buoy/)
+ const moor=()=>{
+  pos.copy(buoy.point);pos.z+=1.8;pos.x-=.74;vel.set(0,0,0)
+  orbit=.25;pitch=.245;manual=true;diveMode=false;zoom=aimZoom=3.55
+  step(10);assert.equal(action,'buoy')
+ }
+ moor()
+ record('listening')
+ touch()
+ assert.equal(dialog.dataset.view,'entry')
+ assert.equal($('stationLog').hidden,false)
+ assert.match($('noteKind').textContent,/New discovery/)
+ assert.ok(fieldBook.has('listening')&&!fieldBook.has('rollcall'))
+ assert.match($('localCount').textContent,/including you/)
+ $('oldTake').onclick()
+ assert.match($('tapeCaption').textContent,/propeller/)
+ $('newTake').onclick()
+ assert.match($('tapeCaption').textContent,/replies/)
+ $('close').onclick()
+ step(3);key()
+ assert.match($('noteKind').textContent,/Field journal/)
+ assert.ok(!fieldBook.has('rollcall'))
+ $('close').onclick()
+ orbit=0;pitch=0;keys.a=true;step(225);keys.a=false
+ assert.ok(pos.distanceTo(buoy.point)>=10)
+ assert.match(buoy.prompt(),/Read/)
+ moor()
+ key()
+ assert.ok(fieldBook.has('rollcall'))
+ assert.match($('localCount').textContent,/Previously/)
+ $('close').onclick()
+ pos.copy(buoy.point);pos.y=-1.7;pos.z+=1.4
+ pitch=.03;orbit=.32;diveMode=true;step(8)
+ assert.notEqual(action,'buoy')
+ record('rollcall')
  // Sample the whole itinerary with manual orbit, including water crossings.
  courses.forEach(c=>c.done=true)
  tram.aboard=true
@@ -196,8 +234,9 @@ export function retryScene(assert){
  assert.equal(localStorage.getItem('otter-field-notes'),original)
  $('debug').onclick()
  $('resetNotes').onclick()
- assert.equal($('fieldCount').textContent,'0 / 16')
- assert.deepEqual(JSON.parse(localStorage.getItem('otter-field-notes')).found,[])
+ assert.equal($('fieldCount').textContent,'0 / 18')
+ assert.deepEqual(JSON.parse(localStorage.getItem('otter-field-notes')),{version:1,found:[]})
+ assert.deepEqual(fieldBook.counts(),[])
  assert.deepEqual([stats.points,stats.naughty,gear.gifts],[points,n,gifts])
  assert.ok(forest.patches.every(b=>!b.plant?.visible&&!b.crown?.visible&&!b.school?.mesh.visible&&b.start===null&&b.item.model.visible))
  const [token]=survey.objects
