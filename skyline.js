@@ -51,6 +51,48 @@ export function northQuay({Shape,coast,beam,T,relics}){
    }
   }
  }
+ // Slim window boxes and the promenade beds can be seen at water level.
+ // Keep all foliage on the land side of the quay and above the tunnel markings.
+ const planters=[]
+ function windowBox(x,y,z,front,w,seed){
+  planters.push([x,y,z,front,w,seed])
+ }
+ function plant(x,y,z,front,w,seed){
+  const at=(u,v,d)=>[x+u,y+v,z+front*d]
+  const trim=seed%2?copper:oak
+  g.box(x,y,z,w,.29,.4,trim)
+  g.box(...at(0,.145,0),w+.07,.065,.45,stone)
+  g.box(...at(0,-.13,.2),w,.045,.03,bronze)
+  for(const d of [-1,1])g.box(...at(d*w*.39,0,.201),.07,.28,.042,bronze)
+  const count=Math.ceil(w/.33)
+  for(let i=0;i<count;i++){
+   const u=w*((i+.5)/count-.5),phase=i*2.4+seed
+   const h=.28+.096*Math.sin(phase)+.045*Math.cos(seed*3)
+   // A darker mass behind the blades keeps the silhouette legible at distance.
+   g.ball(...at(u,.19,0),.255,h*.54,.24,i%2?0x31644a:0x508239,0,0,0,7)
+   for(let k=0;k<5;k++){
+    const angle=phase+k*1.25,dx=.36*Math.cos(angle),dz=.31*Math.sin(angle)
+    const root=at(u,.16,0),tip=at(u+dx,h+.1+dz*.61,dz)
+    const fold=at(u+dx*.4,h+.14,dz*.55)
+    for(const side of [-1,1]){
+     const edge=at(u+dx*.51+side*dz*.29,h*.79+.11,dz*.5-side*dx*.29)
+     const green=side<0?0x448350:(i+k)%3?0x90b73e:0xc3d766
+     g.tri(root,edge,fold,green)
+     g.tri(fold,edge,tip,green)
+    }
+   }
+   if((i+seed)%3===0)continue
+   const len=(.48+.2*(1+Math.cos(phase)))*(y<1.4&&z< -47?.47:1)
+   const stem=t=>at(u+.065*Math.sin(phase+t*5),.26-len*t,.258+.048*Math.sin(t*3))
+   for(let j=0;j<5;j++){
+    const [px,py,pz]=stem(j/5),next=stem((j+1)/5)
+    const dir=(j%2?1:-1)*(.2-.019*j)
+    const end=[px+dir,py-len*.26,pz+.06*front]
+    g.tri([px,py,pz],[px+dir,py-.045,pz],end,0x82ae3d)
+    g.tri([px,py,pz],end,next,0x35744a)
+   }
+  }
+ }
  function warehouse(x,z,n,front){
   const at=(u,y,r=2)=>[x+u,y,z+front*r]
   for(const u of [-1.75,0,1.75]){
@@ -91,6 +133,9 @@ export function northQuay({Shape,coast,beam,T,relics}){
   if((row&&i===3)||(!row&&(i===1||i===5||i===7))){
    garden(x-.31,n+1.49,z+front*2.04,row?Math.PI:0,2.86,1.88)
   }
+  if((row?[0,1,3,4,6,7]:[0,2,4,6,8]).includes(i)){
+   windowBox(x+(i%2?.66:-.57),2.49,z+front*2.18,front,i%3?1.65:2.12,i+row)
+  }
   if(n>12){
    g.pole(x-.9,n+2.13,z,.037,1.66,white,undefined,6)
    g.ball(x-.9,n+2.98,z,.075,.09,.075,0xff4335)
@@ -114,6 +159,7 @@ export function northQuay({Shape,coast,beam,T,relics}){
   g.box(x,2.47,-31.5,4.8,2.76,6.3,0xb85337)
   g.box(x,2.31,-28.33,4.51,1.55,.14,steel)
   for(let j=-3;j<=3;j++)g.box(x+j*.69,2.31,-28.21,.085,1.6,.12,white)
+  for(const side of [-1,1])windowBox(x+side*1.31,1.52,-27.91,1,1.52,x+side)
   for(const d of [-1,1])g.box(x+d*1.24,4.14,-31.5,2.83,.18,6.81,0x633c31,0,-d*.31)
   for(const side of [-1,1]){
    const post=x+side*2.26
@@ -138,6 +184,10 @@ export function northQuay({Shape,coast,beam,T,relics}){
   g.pole(x,1.94,-34.68,.09,1.72,0x573d33)
   g.ball(x,2.88,-34.68,.67,.94,.64,x%2<1?0x589742:0x367553,0,0,0,7)
  }
+ // Leave the bollards, ladders, stall fronts and both tunnel approaches open.
+ for(const x of [6.25,14.2,25.45,33.1,40.94])windowBox(x,1.35,-34.22,1,1.78,x|0)
+ for(const x of [8,12.51,18.56,25.35,31.55,35.7,38.1])windowBox(x,1.35,-47.62,-1,1.66,x|0)
+ for(const x of [20.02,23.98])windowBox(x,1.27,-27.71,1,1.38,x|0)
  // Open timber piers project north beyond the sea wall. Swim between pilings.
  const timber=new Shape(),red=0xea5235,teal=0x10968c,gold=0xffbf45
  function jetty(x,z,w){
@@ -245,10 +295,19 @@ export function northQuay({Shape,coast,beam,T,relics}){
  if(Math.min(site.count,site.other.count)<relics.knockGoal){
   for(const m of [ride,remnant])m.position.set(22,7.6,-55.61)
  }
- g.mesh().userData.island=true
+ // Keep close details at the end of the same mesh. Both renderers can
+ // skip their triangles offshore without a new draw call or another material.
+ const farCount=g.i.length
+ for(const box of planters)plant(...box)
+ const district=g.mesh()
+ district.userData.island=true
+ let detailed=false
  let last=0,fastUntil=0
  return {
-  spin(t){
+  spin(t,eye){
+   const distance=Math.hypot(Math.max(0,Math.abs(eye.x-24)-19),Math.max(0,Math.abs(eye.z+38)-11))
+   detailed=distance<(detailed?32:29)
+   district.geometry.setDrawRange(0,detailed?Infinity:farCount)
    const dt=Math.min(.1,t-last)
    if(!broken())ride.rotation.z+=dt*(t<fastUntil?.88:.092)
    else if(Math.min(site.count,site.other.count)<relics.knockGoal){

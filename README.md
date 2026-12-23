@@ -1,4 +1,4 @@
-# Sea Otter Drift 2.4 🦦
+# Sea Otter Drift 2.4.1 🦦
 
 **Explore. Dive. Be naughty.**
 
@@ -12,7 +12,7 @@ A 3D browser game about a small sea otter with a stone, two paws and a talent fo
 2. Compare **Archive · 1987** and **Recent · 2026**. Listen for the replies after the test ping. Both clips have captions.
 3. Swim at least 10 m away, try **Call**, then return and take another reading. The log counts you and every otter within 8 m of the buoy. A solo return also unlocks **Who came back?** The two most recent counts stay in the journal.
 
-At **North Quay**, look up from the market between the wheel and the lighthouse. Find the garden on the observation tower, then read the quay page to meet its caretaker. On the other side of the quay, look for the brass pulleys above the old loading sheds.
+At **North Quay**, look up from the market between the wheel and the lighthouse. Find the garden on the observation tower, then read the quay page to meet its caretaker. On the other side of the quay, look for brass pulleys over the loading sheds. The fishmongers have started growing cuttings on windowsills and along the promenade. You can see them from the water.
 
 ## Field journal · 2.3.1
 

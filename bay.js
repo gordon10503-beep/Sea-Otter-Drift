@@ -14,7 +14,7 @@ import {buildLanding} from './landing.js?v=83'
 import {createRenderer} from './renderer.js?v=83'
 import {movementRules as speeds,companionRules,patrolRules,rewards} from './tuning.js?v=82'
 import {slots,readText,readSave,writeSave,loadStats,loadMischief} from './saves.js?v=82'
-import {northQuay} from './skyline.js?v=92'
+import {northQuay} from './skyline.js?v=93'
 import {plush} from './shoal.js?v=71'
 import {seaTram} from './tram.js?v=82'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=82'
@@ -2128,7 +2128,7 @@ function wildlife(){
  diveLife(pos,time,under,cam.position)
  nature.detail(cam.position)
  outer.spin(time)
- city.spin(time)
+ city.spin(time,cam.position)
  port.update(time,pos,callTime)
  for(const owner of port.owners){
   if(!owner?.theft||!owner.leap||owner.splashed||time-owner.leap<.63)continue
