@@ -2,6 +2,90 @@ import * as T from './three.js'
 import {V,clamp,mix,ease} from './math.js?v=83'
 const {abs,min,max,hypot,sqrt,exp}=Math
 
+// Separable, depth-aware blur. The software buffer holds reciprocal view
+// depth, while the hardware pass reconstructs it from the depth texture.
+function blurRadius(inv,focus,size){
+ return size*clamp(Math.abs(1-focus.distance*inv)-focus.band*inv)
+}
+export function soften(pixels,z,W,H,focus,scratch){
+ const size=Math.min(15,Math.max(W,H)*.014)*focus.strength
+ for(let axis=0;axis<2;axis++){
+  const src=axis?scratch:pixels,dst=axis?pixels:scratch
+  const stride=axis?W:1,span=axis?H:W
+  for(let i=0;i<z.length;i++){
+   const radius=blurRadius(z[i],focus,size)
+   const q=i*4
+   let r=src[q],g=src[q+1],b=src[q+2],a=src[q+3],sum=1
+   if(radius>.5){
+    const x=axis?Math.floor(i/W):i%W
+    for(let k=-6;k<=6;k++){
+     if(!k)continue
+     const d=Math.round(radius*k/6)
+     if(!d||x+d<0||x+d>=span)continue
+     const j=i+d*stride
+     if(blurRadius(z[j],focus,size)+.5<Math.abs(d))continue
+     const w=1-.022*k*k,p=j*4
+     r+=src[p]*w;g+=src[p+1]*w;b+=src[p+2]*w;a+=src[p+3]*w;sum+=w
+    }
+   }
+   dst[q]=r/sum;dst[q+1]=g/sum;dst[q+2]=b/sum;dst[q+3]=a/sum
+  }
+ }
+}
+
+function makeLens(){
+ const source=new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1)})
+ const temp=new T.WebGLRenderTarget(1,1,{depthBuffer:false})
+ const u={imageMap:{value:null},depthMap:{value:source.depthTexture},axis:{value:new T.Vector2()},
+  lens:{value:new T.Vector3()},clipRange:{value:new T.Vector2()}}
+ const mat=new T.ShaderMaterial({
+  uniforms:u,depthTest:false,depthWrite:false,
+  vertexShader:`varying vec2 st;
+   void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  fragmentShader:`varying vec2 st;
+   uniform sampler2D imageMap,depthMap;
+   uniform vec2 axis,clipRange;
+   uniform vec3 lens;
+   float radiusAt(vec2 p){
+    float inv=mix(clipRange.x,clipRange.y,texture2D(depthMap,p).r);
+    return lens.z*clamp(abs(1.-lens.x*inv)-lens.y*inv,0.,1.);
+   }
+   void main(){
+    float radius=radiusAt(st);
+    vec4 color=texture2D(imageMap,st);
+    float weight=1.;
+    if(radius>.5)for(int k=-6;k<=6;k++){
+     if(k==0)continue;
+     float f=float(k),d=radius*f/6.;
+     vec2 p=st+axis*d;
+     if(radiusAt(p)+.5<abs(d))continue;
+     float w=1.-.022*f*f;
+     color+=w*texture2D(imageMap,p);
+     weight+=w;
+    }
+    gl_FragColor=color/weight;
+   }`
+ })
+ const quad=new T.Mesh(new T.PlaneGeometry(2,2),mat),camera=new T.Camera()
+ quad.frustumCulled=false
+ return {
+  draw(gpu,scene,cam,W,H,focus){
+   source.setSize(W,H);temp.setSize(W,H)
+   u.clipRange.value.set(1/cam.near,1/cam.far)
+   u.lens.value.set(focus.distance,focus.band,Math.min(15,Math.max(W,H)*.014)*focus.strength)
+   gpu.setRenderTarget(source)
+   try{
+    gpu.render(scene,cam)
+    u.imageMap.value=source.texture;u.axis.value.set(1/W,0)
+    gpu.setRenderTarget(temp);gpu.render(quad,camera)
+   }finally{gpu.setRenderTarget(null)}
+   u.imageMap.value=temp.texture;u.axis.value.set(0,1/H)
+   gpu.render(quad,camera)
+  },
+  dispose(){source.dispose();temp.dispose();quad.geometry.dispose();mat.dispose()}
+ }
+}
+
 // Scene objects remain live across frames. Size and typed buffers change on resize.
 export function createRenderer({
  gl,gpu,cpu,scene,cam,uniforms,water,seabedTiles,pearls,landscape,heroBody,heroFur,
@@ -14,7 +98,8 @@ export function createRenderer({
  const vp=new T.Matrix4(),mv=new T.Matrix4(),fr=new T.Frustum()
  let tmp=new Float32Array(270000)
  // Match the open-water clear colour to the remote end of the fog.
- function hardware({W,H,time,under}){
+ let lens,scratch
+ function hardware({W,H,time,under,focus}){
   gpu.setClearColor(0x0c6a82,under?1:0)
   for(const item of pearls)item.halo.visible=under&&item.model.visible&&item.halo.position.distanceToSquared(cam.position)<625
   for(const tile of seabedTiles){
@@ -37,7 +122,8 @@ export function createRenderer({
   gpu.setRenderTarget(null)
   }
   uniforms.screenSize.value.set(W,H)
-  gpu.render(scene,cam)
+  if(focus)(lens??=makeLens()).draw(gpu,scene,cam,W,H,focus)
+  else gpu.render(scene,cam)
  }
  let mirrorPix,mirrorPass=false
  // Reuse a reflection briefly while the lens is still. As soon as the
@@ -54,7 +140,7 @@ export function createRenderer({
   return true
  }
  const floorCoord=v=>Math.floor(v*512)&511
- function software({W,H,time,under,frame,zbuf}){
+ function software({W,H,time,under,frame,zbuf,focus}){
   const pix=frame.data
   pix.fill(0);zbuf.fill(0)
   if(under)new Uint32Array(pix.buffer).fill(0xff826a0c)
@@ -216,7 +302,12 @@ export function createRenderer({
   if(!mirrorPix||mirrorPix.length!==pix.length)mirrorPix=new Uint8ClampedArray(pix.length)
   mirrorPix.set(pix);zbuf.fill(0);pix.fill(0)
   }
-  scene.traverseVisible(draw);if(under)glints(pix,focal);cpu.putImageData(frame,0,0)
+  scene.traverseVisible(draw);if(under)glints(pix,focal)
+  if(focus){
+   if(scratch?.length!==pix.length)scratch=new Uint8ClampedArray(pix.length)
+   soften(pix,zbuf,W,H,focus,scratch)
+  }
+  cpu.putImageData(frame,0,0)
  }
- return {hardware,software}
+ return {hardware,software,releaseLens(){lens?.dispose();lens=scratch=null}}
 }

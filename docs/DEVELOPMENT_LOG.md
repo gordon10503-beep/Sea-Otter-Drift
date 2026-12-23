@@ -111,3 +111,11 @@ Moved Ren onto a timber landing in front of the shop curtain beside the net. Com
 Both damaged Windward Point turbines now enforce a spherical boundary with clearance for each swimmer. The player keeps the shock response. Other otters and the shark check their goals and final positions independently of that response. Deep water stays open.
 
 Compared software frames before and after activation with swimmers inside the field. Both turbine scenarios and the nine-scene gameplay playback ran in the V8 harness. The new scenario checks activation delay, ejection, depth clearance and a cleared damage count. Full Node tests, strict image hashes and live device review remain pending.
+
+### 2.5.7 · Hold paws and portrait focus
+
+Floating with empty paws near a surface friend offers Hold paws through the existing action control. Nearby tasks retain priority. The partner swims into position using the normal collision solver. The forepaws reach for each other only once the shoulders are close enough. Let go, move or dive to separate. The roadmap records the smaller otter resting on a larger otter’s tummy as a future pose.
+
+The saved horizontal swipe setting applies to play and photography. Lens blur starts disabled. The software path reads reciprocal depth. WebGL uses a depth texture and two filter passes, releasing the targets on exit. Both use the same focal distance for the view and PNG.
+
+Compared solo, pup and adult poses in software and compared the pier with blur off, automatic focus and focus at 33 m. Ran camera, photo and renderer checks and the paw, gameplay, field and flight scenarios through V8. The Node suite, strict hashes, GPU shader compilation and physical phone layout still need review.

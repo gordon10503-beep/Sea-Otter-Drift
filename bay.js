@@ -1,6 +1,6 @@
 import {opening} from './arrival.js?v=97'
 import {nagiShore,villageNotes} from './nagi.js?v=100'
-import {photoMode,portraitMotion} from './photo.js?v=100'
+import {photoMode,portraitMotion} from './photo.js?v=102'
 import {listeningBuoy,stationNotes} from './drift.js?v=99'
 import {finds,surveyObjects} from './finds.js?v=88'
 import {nursery,observations} from './nursery.js?v=95'
@@ -14,14 +14,14 @@ import {createFrameLoop} from './frameLoop.js?v=83'
 import {geometryKit} from './geometry.js?v=83'
 import {createMaterials} from './materials.js?v=83'
 import {buildLanding} from './landing.js?v=83'
-import {createRenderer} from './renderer.js?v=100'
+import {createRenderer} from './renderer.js?v=102'
 import {movementRules as speeds,companionRules,patrolRules,rewards} from './tuning.js?v=82'
 import {slots,readText,writeText,readSave,writeSave,loadStats,loadMischief} from './saves.js?v=82'
 import {northQuay} from './skyline.js?v=94'
 import {plush} from './shoal.js?v=71'
 import {seaTram} from './tram.js?v=82'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=82'
-import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=81'
+import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=102'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT} from './world.js'
 import {makeChart} from './chart.js?v=101'
@@ -838,6 +838,7 @@ function groupCount(){
 groupCount()
 let joined=0,welcomeGifts=0
 function summon(){
+ pair=null
  if(!family.some(o=>o.invite)){joined=0;welcomeGifts=0}
  callTime=time
  atlas.ping(time);pinging=true;$('call').setAttribute('data-ping','yes')
@@ -879,6 +880,7 @@ function arrivals(){
  hint()
 }
 function releaseFamily(){
+ pair=null
  for(const o of family)if(o.following||o.invite){
   o.invite=null
   o.following=false;o.home.copy(o.body);o.home.y=0
@@ -887,7 +889,54 @@ function releaseFamily(){
 }
 bindAction('call',summon)
 bindAction('roam',releaseFamily)
+// A resting pair uses the usual approach and collision solver. Only turn
+// the forepaws toward one another once the shoulders are within reach.
+let pair=null,pawFriend=null
+function nearestPawFriend(){
+ let best=null,distance=2.6**2
+ for(const o of family){
+  const d=o.body.distanceToSquared(pos)
+  if(o.body.y<-.36||o.invite||d>=distance)continue
+  best=o;distance=d
+ }
+ return best
+}
+function clasp(o){
+ const side=Math.sign((o.body.x-pos.x)*cos(yaw)-(o.body.z-pos.z)*sin(yaw))||o.side
+ pair={o,side,start:time,touch:null}
+}
+function beside(o){
+ const across=pair.side*.324*(1+o.root.scale.x),along=-.19*(1-o.root.scale.z)
+ return V(pos.x+across*cos(yaw)+along*sin(yaw),0,pos.z-across*sin(yaw)+along*cos(yaw))
+}
+function joinPaws(){
+ if(!pair)return
+ const {o,side,start}=pair
+ if(time-start>4&&pair.touch===null){
+  pair=null;notice('Try floating together in open water.',2.4);return
+ }
+ if(o.rest<.94||cos(o.angle-yaw)<.98)return
+ // A belly-up roll swaps the local left and right sides.
+ const a=limbs.find(p=>!p.back&&p.d===-side).limb
+ const b=o.feet.find(p=>!p.back&&p.d===side).limb
+ const left=a.getWorldPosition(V()),right=b.getWorldPosition(V())
+ const length=left.distanceTo(right)/(1+o.root.scale.z)
+ if(length>.226||length<.09){if(pair.touch!==null)pair=null;return}
+ const blend=ease((time-start)/.55)
+ function reach(limb,root,target){
+  const dir=root.worldToLocal(target).sub(limb.position).normalize()
+  const aim=new T.Quaternion().setFromUnitVectors(V(0,0,1),dir)
+  limb.quaternion.slerp(aim,blend)
+ }
+ reach(a,otter,right)
+ reach(b,o.root,left)
+ if(blend===1&&pair.touch===null){
+  pair.touch=time
+  sound.call(o.pup,.42)
+ }
+}
 function familyGoal(o,i,curl){
+ if(pair?.o===o)return beside(o)
  const p=o.body,t=time*.258,j=o.rank??0
  let dest
  if(o.invite){
@@ -1020,6 +1069,7 @@ function companions(dt,curl,pose){
    heading+=atan2(sin(turn),cos(turn))*curl
   }
   if(job&&len<.68)heading=job.heading
+  if(pair?.o===o)heading=yaw
   if(!watching)o.angle+=atan2(sin(heading-o.angle),cos(heading-o.angle))*(1-exp(-dt*(job?8:3)))
   let advance=min(len*(1-exp(-dt*(3.7+.29*(i%4)))),dt*(follows?min(11,7.2+max(0,len-2)*.63):2.25))
   if(o.invite){
@@ -1031,7 +1081,7 @@ function companions(dt,curl,pose){
   if(watching)advance=0
   if(len>.0001)p.addScaledVector(delta,advance/len)
   resolve(p,.76)
-  o.rest=mix(o.rest,follows&&len<2?curl:0,1-exp(-dt*2.7))
+  o.rest=mix(o.rest,(follows||pair?.o===o)&&len<2?curl:0,1-exp(-dt*2.7))
   let roll=o.rest,rate=clamp(advance/max(dt,.0001)/4)
   if(isAtSurface&&p.y>-.16)p.y+=clamp(wave(p.x,p.z)*.85+.013*roll-p.y,-dt*2.1,dt*2.1)
   o.phase+=dt*(2.15+(i%3)*.51+rate*6.1)
@@ -1590,8 +1640,9 @@ function charm(){
 }
 function hearts(){
  const el=$('love')
- if(sequence?.type!=='cute'){el.hidden=true;return}
- let t=sequence.t
+ const holding=pair?.touch!=null&&time-pair.touch<1.74
+ if(!holding&&sequence?.type!=='cute'){el.hidden=true;return}
+ let t=holding?.81+time-pair.touch:sequence.t
  el.hidden=t<.8
  let p=head.getWorldPosition(V()).project(cam)
  el.style.left=clamp((1+p.x)*50,16,84)+'%'
@@ -1704,6 +1755,11 @@ knockButton.onpointerup=knockButton.onpointercancel=knockButton.onlostpointercap
 function perform(){
  if(dialog.open||sequence)return
  hint()
+ if(action==='paws'){
+  if(pair)pair=null
+  else if(floating&&pawFriend&&pawFriend===nearestPawFriend())clasp(pawFriend)
+  return
+ }
  if(action==='buoy'){
   if(riding||tram.aboard||patrol.heat)return
   const id=buoy.sample(pos)
@@ -2035,8 +2091,13 @@ function opportunities(bed){
  const besideBuoy=buoy.approach(pos)
  if(!action&&!sequence&&!targetFind&&!riding&&!patrol.heat&&besideBuoy)action='buoy'
  if(targetFind)action='find'
+ if(pair&&(!floating||pos.y<-.1||sequence||stats.holding||patrol.heat||tram.aboard||riding||action))pair=null
+ pawFriend=!action&&!sequence&&floating&&roll===1&&!stats.holding&&!patrol.heat&&!riding&&!tram.aboard&&pos.y>=-.1?
+  pair?.o??nearestPawFriend():null
+ if(pawFriend)action='paws'
  $('do').hidden=!action
- if(action==='buoy')setP('do',buoy.prompt())
+ if(action==='paws')setP('do',pair?'Let go':'Hold paws')
+ else if(action==='buoy')setP('do',buoy.prompt())
  else if(targetFind)setP('do',survey.label(targetFind))
  else if(action)setP('do',action==='wave'?'Wave to diver':action==='tour'?tram.aboard?'Hop off':'Ride submarine':action==='meet'?port.prompt(visitor):action==='stone'?'Test stone · '+chance():action==='board'?riding?'Jump off':attended(board)?attended(board).distracted>time?'Sneak aboard':'Steal board':'Ride powerboard':action==='pick'?nearby.bed?'Gather bed urchin   +10':'Gather urchin   +10':action==='crack'?'Crack & eat   +40':hornPaid?'Knock on ferry   +7':'Knock on ferry   +25')
  if(action||sequence)$('hint').style.opacity=0
@@ -2445,6 +2506,7 @@ function update(dt,pose=true){
  opportunities(bed)
  $('dial').style.transform='rotate('+(orbit+detour)+'rad)'
  companions(dt,curl,pose)
+ joinPaws()
  $('depth').textContent=pos.y>-.12?'Surface':(-pos.y).toFixed(1)+' m deep'
  hearts()
  let near=(a,b)=>hypot(pos.x-a,pos.z-b)
@@ -2607,14 +2669,14 @@ const renderer=createRenderer({
  towerMaterial,grainMap,undercoat,ripples,deck,pier,ferry,cutters,boards,otter,family,
  bottomDepth,glints
 })
-function hardware(){renderer.hardware({W,H,time,under})}
-function software(){renderer.software({W,H,time,under,frame,zbuf})}
+function hardware(focus){renderer.hardware({W,H,time,under,focus})}
+function software(focus){renderer.software({W,H,time,under,frame,zbuf,focus})}
 
-const studio=photoMode({$,cam,pos,floor,canvas,sky,clear:clearControls,
+const studio=photoMode({$,settings:prefs,cam,pos,floor,canvas,sky,clear:clearControls,
  motion:()=>portraitMotion({otter,head,chin,tail,limbs,eyes,
-  resting:roll>.9,braced:riding||tram.aboard||stats.holding}),
+  resting:roll>.9,braced:!!pair||riding||tram.aboard||stats.holding}),
  ready:()=>!dialog.open&&!reveal&&!sequence&&!intro.active(),
- paint(angle){
+ paint(angle,focus){
   const prior=under,wet=uniforms.wet.value,sight=uniforms.sight.value.clone()
   uniforms.sight.value.set(0,0)
   under=cam.position.y<0
@@ -2622,13 +2684,14 @@ const studio=photoMode({$,cam,pos,floor,canvas,sky,clear:clearControls,
   dust.visible=under
   try{
    weather(angle)
-   if(gl)hardware()
-   else{scene.updateMatrixWorld();software()}
+   if(gl)hardware(focus)
+   else{scene.updateMatrixWorld();software(focus)}
   }finally{
    under=prior;dust.visible=prior;uniforms.wet.value=wet;uniforms.sight.value.copy(sight)
   }
  }
 })
+studio.addEventListener('close',renderer.releaseLens)
 // Use the live rig and the same water, island and sky as play. Only the
 // presentation transforms change, so a replay can return to a moving ride.
 let restoreArrival

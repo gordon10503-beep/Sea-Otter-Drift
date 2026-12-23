@@ -412,3 +412,43 @@ export function electricScenes(record,assert){
   assert.ok(!outer.exclude(center.clone(),time,1.15))
  }
 }
+
+export function pawScenes(record,assert){
+ const step=n=>{for(let k=0;k<n;k++){time+=1/60;update(1/60)}}
+ const tap=()=>$('do').onpointerdown({button:0,preventDefault(){}})
+ const press=()=>{onkeydown({key:'f'});onkeyup({key:'f'})}
+ const pad=(parts,side)=>parts.find(p=>!p.back&&p.d===side).limb.localToWorld(V(0,0,.194))
+ function checkContact(){
+  assert.ok(pair&&pair.touch!==null)
+  assert.ok(pad(limbs,-pair.side).distanceTo(pad(pair.o.feet,pair.side))<.075)
+  assert.ok($('do').textContent==='Let go')
+ }
+ step(8)
+ manual=true;pitch=1.1;orbit=0;zoom=aimZoom=2
+ rest();step(95)
+ assert.equal(action,'paws')
+ record('float')
+ tap();step(120);checkContact()
+ record('paws')
+ press();step(2)
+ assert.ok(!pair&&floating)
+ press();step(90);checkContact()
+ keys.w=true;step(2)
+ assert.ok(!pair&&!floating)
+ clearControls()
+ rest();step(90);tap();step(90);checkContact()
+ keys.q=true;step(5)
+ assert.ok(!pair&&!floating)
+ clearControls()
+ releaseFamily()
+ pos.set(-5,0,16);vel.set(0,0,0)
+ family[1].home.copy(pos);family[1].body.copy(pos);family[1].body.x+=.8
+ step(12);rest();step(59)
+ family[1].body.copy(pos);family[1].body.x+=.8
+ step(1);tap();step(155)
+ assert.equal(pair?.o,family[1])
+ checkContact()
+ record('adult')
+ releaseFamily();step(1)
+ assert.ok(!pair)
+}

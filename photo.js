@@ -12,7 +12,7 @@ export function savePicture(doc,sky,world){
  link.click()
 }
 
-export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion}){
+export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion,settings={}}){
  const panel=$('studio'),surface=$('compose')
  let saved,angle,tilt,range,frame,portrait,last
  let playing=false,elapsed=0
@@ -120,6 +120,7 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion})
   stop()
   free=false
   zoomTo(1)
+  $('aperture').value=$('focusPlane').value=0
   panel.classList.remove('flying')
   $('photoHint').textContent='Drag to orbit · Move to fly'
   const delta=saved.point.clone().sub(pos)
@@ -144,7 +145,13 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion})
    cam.lookAt(aim)
   }
   cam.updateMatrixWorld()
-  paint(angle)
+  const strength=Number($('aperture').value)/100
+  const manual=Number($('focusPlane').value)
+  // Depth along the optical axis stays correct when framing off-centre.
+  const distance=manual? .3*Math.pow(250,manual/100):Math.max(.3,-pos.clone().applyMatrix4(cam.matrixWorldInverse).z)
+  const label=manual?distance.toFixed(distance<10?1:0)+' m':'Auto'
+  if($('focusLabel').textContent!==label)$('focusLabel').textContent=label
+  paint(angle,strength?{distance,strength,band:manual?.07:.5}:null)
  }
  function schedule(){
   if(frame==null)frame=requestAnimationFrame(tick)
@@ -193,7 +200,7 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion})
   if(pinch)zoomTo(pinch.zoom*gap()/pinch.span)
   else{
    const gain=.7/Math.max(1,cam.zoom)
-   angle-=dx*.009*gain
+   angle-=dx*.009*gain*(settings.invertX?-1:1)
    tilt=clamp(tilt+dy*(free?-.008:.008)*gain,-1.56,1.56)
   }
   schedule()
@@ -208,7 +215,7 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion})
   schedule()
  }
  lens.oninput=()=>{zoomTo(+lens.value);schedule()}
- $('distance').oninput=$('lift').oninput=$('panShot').oninput=schedule
+ $('aperture').oninput=$('focusPlane').oninput=$('distance').oninput=$('lift').oninput=$('panShot').oninput=schedule
  $('reframe').onclick=reset
  $('shutter').onclick=()=>{
   render()

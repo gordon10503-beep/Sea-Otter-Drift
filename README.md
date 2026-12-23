@@ -1,10 +1,16 @@
-# Sea Otter Drift 2.5.6 🦦
+# Sea Otter Drift 2.5.7 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Hold paws and portrait focus · 2.5.7
+
+- Float at the surface near an otter with empty paws. Tap **Hold paws** or press **F** when the prompt appears. Your friend rolls over beside you. Tap **Let go**, swim or dive to separate. Nearby tasks take priority.
+- Open **Camera** and raise **Blur**. **Focus** starts on Auto at the far left and follows the otter. Slide right to set a distance in metres. Reset view clears the effect. Save PNG includes the blur.
+- By default, swiping right turns your view right. Enable **Bay map → Settings → Swipe right to look left** to reverse horizontal dragging during swimming and photography. Vertical dragging and zoom stay the same.
 
 ## Windward Point · 2.5.6
 
@@ -185,7 +191,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 2.5 suite includes 83 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 2.5 suite includes 87 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=101">
+<link rel="modulepreload" href="./bay.js?v=102">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=98">
 <link rel="modulepreload" href="./islands.js?v=101">
@@ -491,10 +491,10 @@ body[data-photo=yes]>:not(canvas):not(#studio){visibility:hidden}
 #studio #playPose{position:absolute;left:4%;top:var(--top);background:#12493aef;color:#fff2c7;min-width:97px}
 #studio #leavePhoto{position:absolute;right:4%;top:var(--top);background:#092f40df}
 #studio small{grid-column:1/-1;text-align:center;color:#c4eee2}
-#studio{--padSize:clamp(86px,23vmin,112px);--flightBottom:calc(204px + env(safe-area-inset-bottom));touch-action:none}
-#studio.flying label:not(#lensControl){display:none}
+#studio{--padSize:clamp(86px,23vmin,112px);--flightBottom:calc(242px + env(safe-area-inset-bottom));touch-action:none}
+#studio.flying label:not(#lensControl):not(.depthControl){display:none}
 #studio.flying #lensControl{grid-column:1/-1}
-#studio #zoomReadout{font-variant-numeric:tabular-nums;color:#ffe2a0;font-size:12px}
+#studio #zoomReadout,#studio #focusLabel{white-space:nowrap;font-variant-numeric:tabular-nums;color:#ffe2a0;font-size:12px}
 #studio #lensControl{gap:4px}
 #photoStick,#photoDepth{position:absolute;bottom:var(--flightBottom);touch-action:none}
 #photoStick{left:max(5%,env(safe-area-inset-left));width:var(--padSize);height:var(--padSize);border:2px solid #dcfffa99;border-radius:50%;background:radial-gradient(#092b4377 48%,#092b4388 49%,#092b4344 51%);display:grid;place-items:center}
@@ -592,6 +592,7 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 <div id="cameraPanel">
 <label>Look sensitivity <span id="lookValue"></span><input id="look" type="range" min="20" max="120" step="1"></label>
 <label>Pinch &amp; scroll <span id="pinchValue"></span><input id="pinch" type="range" min="20" max="120" step="1"></label>
+<label>Swipe right to look left<input type="checkbox" id="invertX"></label>
 <label>Smooth dragging<input type="checkbox" id="smooth"></label>
 <label>Look up or down to steer underwater<input type="checkbox" id="steerDepth"></label>
 <label>Auto-turn for Float &amp; patrol<input type="checkbox" id="turns"></label>
@@ -641,6 +642,7 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 <div id="sounds"></div>
 <p>Swim over an orange shell for 15 collection points. Gather a purple urchin for 10 and crack it at the surface for 40. Collection points are separate from Naughtiness.</p></details>
 <details><summary>Controls</summary>
+<p>At the surface, tap Float beside a friend, then Hold paws. Move or tap Let go to separate. In Camera, raise Blur for a portrait. Slide Focus all the way left to follow your otter.</p>
 <p>Open Settings at the top of the map to adjust sensitivity, smoothing, automatic turns, group zoom and dash effects. At 100% the camera uses the original sensitivity. Zoom manually to keep your own framing. Tap the compass beneath the map to restore auto zoom. At the surface, look around freely. Hold Dive or Q to enter underwater steering. Rise to the surface to return to level swimming. Slide between the two to reverse direction. At the surface, tap Float to raft up with your companions. Tap <b>Dash</b> or press <b>Shift</b> for a burst of speed. Keep steering to swim at twice your usual speed. Let go to slow down. Dash again when the white ring clears.</p>
 <p>Drag to orbit. Pinch, scroll or use + and − to zoom. There are eight powerboards. Surfers can chase along a dock or jump in from a raft. Approach a surfer from the side and use the action prompt to distract them. Take their board within eight seconds to slip away unseen. Swim up to a board to ride it. Jump off or dive to leave it behind.</p>
 <p>Hold W or push forward and drag to steer. Look down to dive or up to rise. Switch off vertical steering in Settings for level swimming. Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
@@ -657,7 +659,9 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 <label>Height<input id="lift" type="range" min="-2" max="3" step=".01"></label>
 <label>Pan<input id="panShot" type="range" min="-3" max="3" step=".01"></label>
 <label id="lensControl">Zoom<input id="photoZoom" type="range" min=".6" max="4" step=".01" value="1"><span id="zoomReadout">1.00×</span></label>
+<label class="depthControl">Blur<input id="aperture" aria-label="Depth of field blur" type="range" min="0" max="100" value="0"></label>
+<label class="depthControl">Focus<input id="focusPlane" aria-label="Focus distance, left for automatic" type="range" min="0" max="100" value="0"><span id="focusLabel">Auto</span></label>
 <button id="reframe">Reset view</button><button id="shutter">Save PNG</button></footer>
 </dialog>
-<script type=module src="./bay.js?v=101"></script>
+<script type=module src="./bay.js?v=102"></script>
 </html>

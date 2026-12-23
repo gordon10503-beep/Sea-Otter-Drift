@@ -134,3 +134,15 @@ test('manual orbit immediately takes over a detour and permits steep looks in bo
  assert.equal(auto.side,0)
  assert.equal(auto.angle,.1)
 })
+
+test('swipe right can turn left without reversing pitch or zoom',()=>{
+ const move=invertX=>{
+  const g=fixture(preferences(JSON.stringify({...defaults,invertX})))
+  g.down(1,10);g.move(1,30,12);g.tick(.1)
+  g.down(2,140);g.move(2,178);g.tick(.1)
+  return g.read()
+ }
+ const [yaw,pitch,zoom]=move(false)
+ assert.ok(yaw<0&&pitch>0&&zoom!==0)
+ assert.deepEqual(move(true),[-yaw,pitch,zoom])
+})

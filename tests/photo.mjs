@@ -25,8 +25,9 @@ test('photo orbit and framing freeze the swimmer and export the two live layers 
  const point=cam.position.clone(),rot=cam.quaternion.clone()
  const otter=new Object3D(),head=new Object3D(),chin=new Object3D(),tail=new Object3D()
  const motion=()=>portraitMotion({otter,head,chin,tail,limbs:[],eyes:[]})
- let ready=false
- const panel=photoMode({motion,$,cam,pos,canvas,sky,ready:()=>ready,clear(){},floor:()=>-5,paint:()=>events.push('render')})
+ let ready=false,depth
+ const settings={invertX:false}
+ const panel=photoMode({settings,motion,$,cam,pos,canvas,sky,ready:()=>ready,clear(){},floor:()=>-5,paint:(_,focus)=>{depth=focus;events.push('render')}})
  $('camera').onclick()
  assert.ok(!panel.open)
  ready=true
@@ -107,9 +108,23 @@ test('photo orbit and framing freeze the swimmer and export the two live layers 
  assert.equal(head.rotation.y,frozen)
  tick(6040)
  assert.notEqual(head.rotation.y,frozen)
+ settings.invertX=true
+ const beforeLook=cam.getWorldDirection(new Vector3())
+ view.onpointerdown({pointerId:7,clientX:20,clientY:10})
+ view.onpointermove({pointerId:7,clientX:50,clientY:10})
+ tick(6060)
+ assert.ok(cam.getWorldDirection(new Vector3()).x<beforeLook.x)
+ view.onpointerup({pointerId:7})
  lens.value=4;lens.oninput()
+ assert.equal(depth,null)
+ $('aperture').value=70;$('aperture').oninput()
+ tick(6080)
+ assert.equal(depth.strength,.7)
+ assert.equal($('focusLabel').textContent,'Auto')
+ $('focusPlane').value=85;$('focusPlane').oninput()
  const flightPoint=cam.position.clone()
  $('shutter').onclick()
+ assert.ok(depth.distance>30)
  assert.equal(cam.zoom,4)
  assert.ok(cam.position.equals(flightPoint))
  $('leavePhoto').onclick()

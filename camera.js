@@ -1,5 +1,5 @@
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
-export const defaults={look:60,pinch:75,smooth:true,steerDepth:true,turns:false,groupZoom:true,fx:true}
+export const defaults={look:60,pinch:75,invertX:false,smooth:true,steerDepth:true,turns:false,groupZoom:true,fx:true}
 export function preferences(raw){
  const settings={...defaults}
  try{
@@ -42,7 +42,7 @@ export function gestures(settings,rotate,zoom){
   fingers.set(id,b)
   dragging=true
   const gain=settings.look/100*Math.min(1,90/Math.max(1,d))
-  x=clamp(x-dx*.009*gain,-1.25,1.25)
+  x=clamp(x-dx*.009*gain*(settings.invertX?-1:1),-1.25,1.25)
   y=clamp(y+dy*.006*gain,-.85,.85)
  }
  function tick(dt){

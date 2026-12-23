@@ -63,3 +63,10 @@ test('live turbines exclude otters and the shark while leaving deep water open',
  ],{encoding:'utf8'}))
  assert.deepEqual(Object.keys(frames),['wind0','wind1'])
 })
+
+test('floating otters can hold paws, let go and swim away',()=>{
+ const {frames}=JSON.parse(execFileSync(process.execPath,[
+  fileURLToPath(new URL('./support/playback.mjs',import.meta.url)),'','paws'
+ ],{encoding:'utf8'}))
+ assert.deepEqual(Object.keys(frames),['float','paws','adult'])
+})
