@@ -1,3 +1,5 @@
+import {cityBlock,shedFront,pierFace,marketCounter,seaWall} from './district.js?v=94'
+
 // North Quay. Only the water-facing foundations enter the contact index.
 export function northQuay({Shape,coast,beam,T,relics}){
  const quay=new Shape(),g=new Shape(),white=0xf8f4df,steel=0x2e4656
@@ -108,28 +110,13 @@ export function northQuay({Shape,coast,beam,T,relics}){
   g.box(...at(0,n+1.08),3.84,.092,.44,bronze)
   g.pole(...at(1.61,n/2+1.21,2.19),.066,n,bronze)
  }
- const colors=[0x498598,0x82adc1,0x226082,0x396481]
+ const details=[()=>seaWall(g,1),()=>seaWall(g,-1)]
  for(let row=0;row<2;row++)for(let i=0;i<9;i++){
   if(i===2&&row)continue
-  const x=7+i*4.22,z=-38-row*6,n=(row?[8,12,0,8,15,21,14,19,11]:[4,5,3,6,4,8,11,6,8])[i]
-  const face=row||i>4?colors[(3*i+row)%4]:[0xd19b74,0xab6246,0xdabda1][i%3]
-  g.box(x,1.2+n*.5,z,3.6,n,3.76,face)
-  for(let j=1;j<=n;j++){
-   g.box(x,.68+j,z,3.65,.57,3.82,row?0x294a63:steel)
-   g.box(x,.96+j,z,3.69,.08,3.87,0x98bac1)
-  }
-  for(let a=-2;a<=2;a++)g.box(x+.89*a,1.2+n*.5,z,.104,n,3.9,face)
-  g.box(x,1.24+n,z,3.82,.24,4,white)
-  g.box(x+.51,1.54+n,z,1.64,.58,2,steel)
-  const front=row?-1:1
-  g.box(x,2.26,z+front*2.11,3.52,.1,.61,steel)
-  g.box(x,2.25,z+front*2.42,3.52,.072,.03,i%2?0xffb549:white)
-  for(let j=0;j<4;j++)g.box(x+.51,1.36+n+j*.12,z+front*1.02,1.39,.049,.05,0x253d50)
-  for(let j=2;j<n;j+=3){
-   const pane=(j+i)%4-1.5
-   g.box(x+.89*pane,.68+j,z+front*1.916,.76,.5,.022,(j+i)%3?0x598da1:0xffd49b)
-  }
-  if((!row&&i<4)||(row&&(i===0||i===3)))warehouse(x,z,n,front)
+  const x=7+i*4.22,z=-38-row*6,n=(row?[8,12,0,8,15,21,14,19,11]:[4,5,4,6,5,8,11,6,8])[i]
+  const front=row?-1:1,old=row?i===0||i===3:i<=4
+  cityBlock(g,{x,z,n,front,i,row,old},details)
+  if(old)warehouse(x,z,n,front)
   if((row&&i===3)||(!row&&(i===1||i===5||i===7))){
    garden(x-.31,n+1.49,z+front*2.04,row?Math.PI:0,2.86,1.88)
   }
@@ -156,11 +143,15 @@ export function northQuay({Shape,coast,beam,T,relics}){
   garden(15+2.42*Math.sin(a),16.36,-44+2.42*Math.cos(a),a,1.22,2.25)
  }
  for(const x of [10,37]){
-  g.box(x,2.47,-31.5,4.8,2.76,6.3,0xb85337)
+  g.box(x,2.47,-31.5,4.8,2.76,6.3,x===10?0xb85337:0x297988)
+  details.push(()=>shedFront(g,x))
   g.box(x,2.31,-28.33,4.51,1.55,.14,steel)
-  for(let j=-3;j<=3;j++)g.box(x+j*.69,2.31,-28.21,.085,1.6,.12,white)
   for(const side of [-1,1])windowBox(x+side*1.31,1.52,-27.91,1,1.52,x+side)
-  for(const d of [-1,1])g.box(x+d*1.24,4.14,-31.5,2.83,.18,6.81,0x633c31,0,-d*.31)
+  for(const d of [-1,1]){
+   g.box(x+d*1.24,4.14,-31.5,2.83,.18,6.81,x===10?0x633c31:steel,0,-d*.31)
+   g.box(x+d*1.24,4.14,-28.084,2.85,.126,.083,white,0,-d*.31)
+  }
+  g.box(x,4.56,-31.5,.155,.143,6.96,steel)
   for(const side of [-1,1]){
    const post=x+side*2.26
    g.box(post,2.46,-28.16,.23,2.72,.22,oak)
@@ -178,7 +169,7 @@ export function northQuay({Shape,coast,beam,T,relics}){
    const a=u*Math.PI*2,b=v*Math.PI*2,r=.21+.057*Math.cos(b)
    return [x+r*Math.cos(a),3.44+r*Math.sin(a),-27.58+.057*Math.sin(b),v<.5?0xfabc54:bronze]
   })
-  g.tri([x-2.46,3.8,-28.34],[x+2.46,3.8,-28.34],[x,4.54,-28.34],0xc86542)
+  g.tri([x-2.46,3.8,-28.34],[x+2.46,3.8,-28.34],[x,4.54,-28.34],x===10?0xc86542:0x277186)
  }
  for(let x=6;x<43;x+=1.75){
   g.pole(x,1.94,-34.68,.09,1.72,0x573d33)
@@ -218,19 +209,22 @@ export function northQuay({Shape,coast,beam,T,relics}){
  }
  coast.add(timber,'wood')
  timber.mesh().userData.island=true
- function stall(x,z,w,c){
+ for(const x of [10,22,37])details.push(()=>pierFace(g,x,-27.5,6,1))
+ for(const x of [10,22,36])details.push(()=>pierFace(g,x,x===22?-57:-53,x===22?8:7,-1))
+ function stall(x,z,w,c,front=-1){
+  details.push(()=>marketCounter(g,x,z,w,front,c===red||front===1?0:2))
   g.box(x,1.56,z,w,.92,1.14,c)
   g.box(x,2.04,z,w+.18,.13,1.37,white)
   for(let i=0;i<9;i++){
    const a=x+w*(i-4)/9
-   g.geom(new T.BoxGeometry(),a,3.39,z,w/9+.005,.1,1.85,i%2?white:c,-.15)
-   g.box(a,3.13,z-.89,w/9+.006,.29,.08,i%2?white:c)
-   g.ball(a,2.129,z-.42,.126,.102,.111,[gold,teal,red][i%3])
+   g.geom(new T.BoxGeometry(),a,3.39,z,w/9+.005,.1,1.85,i%2?white:c,front*.15)
+   g.box(a,3.13,z+front*.89,w/9+.006,.29,.08,i%2?white:c)
+   g.ball(a,3.003,z+front*.89,w/18,.077,.054,i%2?white:c,0,0,0,7)
   }
   for(const d of [-1,1])g.pole(x+d*(w/2-.1),2.26,z,.059,2.34,steel)
  }
  stall(10,-51,4.4,red);stall(29.3,-47.02,3.8,teal);stall(41,-47,3.2,gold)
- stall(22,-31.1,4.5,teal)
+ stall(22,-31.1,4.5,teal,1)
  for(const x of [6,13.8,17.4,26.6,32,39.9,42.6]){
   g.pole(x,2.64,-47.86,.065,3,steel)
   g.ball(x,4.16,-47.86,.16,.24,.16,0xffe196)
@@ -298,6 +292,7 @@ export function northQuay({Shape,coast,beam,T,relics}){
  // Keep close details at the end of the same mesh. Both renderers can
  // skip their triangles offshore without a new draw call or another material.
  const farCount=g.i.length
+ for(const build of details)build()
  for(const box of planters)plant(...box)
  const district=g.mesh()
  district.userData.island=true

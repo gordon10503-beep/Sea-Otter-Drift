@@ -93,3 +93,7 @@ drift.js builds a nonblocking buoy and indicator within 18 m. It samples actual 
 sound.js schedules two user-triggered synthetic takes. Switching takes, changing pages and closing the dialog stop the clip sources. The ambient mix stays intact. The station never uses a microphone.
 
 skyline.js batches the old shipyard details and garden ledges with the static quay. They use cached shapes and indexed surfaces outside the collision, wheel and clock systems. Avoid allocating new Three.js primitives in these loops. UUID generation can shift the random sequence used by surf effects.
+
+### North Quay · 2.4.2
+
+district.js supplies buildings, shopfronts, stalls and pier finishes. skyline.js still owns the static mesh, tower, wheel, clock, contact surfaces and gardens. Each facade uses local coordinates facing its stretch of water. Detail builders run once after the offshore geometry. The mesh index range includes close detail inside 29 m of the quay bounds and drops it beyond 32 m. No additional meshes, animation loop or save fields are needed.

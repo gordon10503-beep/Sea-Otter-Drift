@@ -22,4 +22,4 @@ Pacific City combines ferry routes and urban exploration. Eastern Sanctuary uses
 
 ## Current handoff
 
-2.4.1 adds water-level gardens to North Quay. The tower keeps its original planting. Review the field book, audio, tower silhouette and frame pacing on phones. The next proposed milestone is 3.0. Measure the waterline and reflection costs before adding weather.
+2.4.2 adds shopfronts, pier fittings and varied office and warehouse models to the low gardens from 2.4.1. The observation tower keeps its original planting. Review the field book, audio, tower silhouette and frame pacing on phones. The next proposed milestone is 3.0. Measure the waterline and reflection costs before adding weather.

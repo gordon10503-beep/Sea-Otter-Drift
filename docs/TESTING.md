@@ -22,7 +22,7 @@ The last command emits nine PPM images and a JSON report for inspection. It uses
 | 07–08 | Submarine lantern view and surface tour |
 | 09 | High-tier pursuit, followed by confiscation and a blocked boost |
 
-The reference in `tests/support/baseline.json` retains the original movement, camera, saves and frames 02–09. The reviewed 2.4 image for 01 includes North Quay’s garden and fittings in the background and reflections. Default tests check positions and camera coordinates within 0.00001 and compare saved data. Strict mode also fails on any RGB hash difference. When hashes vary across platforms, compare with the original build on the same runtime. For intentional changes, review the actual frames and changed values before replacing any affected reference. Keep the reason in the commit.
+The reference in `tests/support/baseline.json` retains the original movement, camera, saves and frames 02–09. The reviewed 2.4.2 image for 01 includes North Quay’s stepped offices and new brick rooflines in the background and reflections. Default tests check positions and camera coordinates within 0.00001 and compare saved data. Strict mode also fails on any RGB hash difference. When hashes vary across platforms, compare with the original build on the same runtime. For intentional changes, review the actual frames and changed values before replacing any affected reference. Keep the reason in the commit.
 
 The renderer test records calls to a simulated GPU and verifies reflection reuse, layer visibility and scene restoration. It cannot detect GPU shader compilation problems or device-specific frame pacing.
 
@@ -71,3 +71,7 @@ Check the book at a newly visited landmark. Hold a swim input, then stop. Check 
 - Load a complete 2.3.1 journal. Track Fieldwork. Check the buoy from the surface and the caged sensor below. Try F, touch, a mounted approach and a deep pass. Only a free swimmer at the surface should see the buoy action.
 - Compare both takes aloud and muted, switch mid-clip, close, then reopen in Journal. Check captions, scroll, focus and both screen orientations. Repeat a reading without leaving. Travel 10 m away, call a friend and return. Check the latest two readings, 18/18, reload and reset.
 - Compare the market from the wheel side with the old sheds on the opposite side. Look for the tower garden, clear clock and open tidal tunnels. Inspect the starting pier reflection and check for frame drops near the quay on WebGL.
+
+### North Quay streets
+
+Swim toward each loading shed, through both channels and back toward the wheel side. Compare the window boxes and awnings with the Ferry Cove market at the same pitch. Watch for gaps at the sills, signs blocking a character, or camera interference. Approach and retreat at the edge of the detail range. The automated skyline test checks both shores, hysteresis, vertex data, mesh reuse and the two static contact batches.

@@ -63,3 +63,9 @@ Node 24 syntax checks and all 74 tests passed in normal and strict mode. Coverag
 ## 2.4.1 · Gardens at swimming height
 
 Added 29 planters to the lower storefronts, shed windows, market pier and quay edges. The tower and camera are unchanged. The static quay mesh skips the new fine geometry at a distance. Compared both approaches, market views and tunnel markers before and after at swimming height. All 74 strict tests passed, including the nine existing frames, simulated controls, clock, wheel and tour. Phone performance remains unmeasured.
+
+## 2.4.2 · North Quay streets
+
+Reworked the 17 buildings on both sides of the district. Brick warehouses have framed windows, gables and a rooftop water tank. Office facades have graded glass, lit rooms and stepped tops. Added recessed shop doors, striped awnings, trade signs, two different loading sheds, stocked stalls, pier ironwork and masonry at water level. Refreshed the North Quay journal picture. The observation tower, contacts, camera and save format are unchanged.
+
+Reviewed the Ferry Cove market, both shores, both tunnel approaches, the sheds and the full skyline in software. The starting pier background and reflection changed in 911 of 57,600 pixels. Updated only the reviewed 01-pier hash. All other reference frames, camera and movement values and legacy saves match. Node 24 syntax checks and all 75 normal and strict tests passed. The static district draws 25,080 triangles offshore and 50,598 close up, compared with 26,304 and 41,816 in 2.4.1. These are geometry counts. Physical phone frame times and WebGL still need device review.
