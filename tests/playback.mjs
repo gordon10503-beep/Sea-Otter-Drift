@@ -56,3 +56,10 @@ test('free camera renders below and above a stationary surface otter',()=>{
  ],{encoding:'utf8'}))
  assert.equal(new Set(Object.values(frames).map(f=>f.sha256)).size,3)
 })
+
+test('live turbines exclude otters and the shark while leaving deep water open',()=>{
+ const {frames}=JSON.parse(execFileSync(process.execPath,[
+  fileURLToPath(new URL('./support/playback.mjs',import.meta.url)),'','electric'
+ ],{encoding:'utf8'}))
+ assert.deepEqual(Object.keys(frames),['wind0','wind1'])
+})

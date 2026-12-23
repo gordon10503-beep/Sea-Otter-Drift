@@ -379,3 +379,36 @@ export function flightScenes(record,assert,tick){
  $('reframe').onclick()
  assert.ok(cam.position.distanceTo(view)<.02)
 }
+
+export function electricScenes(record,assert){
+ const step=()=>{time+=1/60;update(1/60);wildlife()}
+ const towers=relics.seams.filter(s=>s.style==='wind')
+ assert.equal(towers.length,2)
+ progress.add('bells')
+ manual=true;orbit=0;pitch=.22
+ for(const [i,site] of towers.entries()){
+  const center=V(site.point.x,0,site.point.z-.89)
+  const probe=center.clone()
+  assert.ok(!outer.exclude(probe,time,1.15))
+  site.count=relics.knockGoal;site.at=time
+  assert.ok(!outer.exclude(probe,time,1.15))
+  time+=1.7
+  assert.ok(outer.exclude(probe,time,1.15))
+  probe.copy(center);probe.y=-5.5
+  assert.ok(!outer.exclude(probe,time,1.5))
+  pos.copy(center);pos.z+=.6;vel.set(0,0,-7)
+  family[0].body.copy(center);family[1].body.copy(center)
+  beginArrival()
+  shark.position.copy(center)
+  for(let j=0;j<12;j++){
+   step()
+   assert.ok(pos.distanceTo(center)>=4.71)
+   assert.ok(otter.position.distanceTo(center)>=4.6)
+   for(const o of family)assert.ok(o.body.distanceTo(center)>=3.57+1.14*o.root.scale.x)
+   assert.ok(shark.position.distanceTo(center)>=5.06)
+  }
+  record('wind'+i)
+  site.count=0
+  assert.ok(!outer.exclude(center.clone(),time,1.15))
+ }
+}

@@ -264,6 +264,24 @@ export function outerBay({relics,footing,trestle,Shape,coast,floor,tint,nature,b
  put(g,'reef').userData.submerged=true
  let shock=-2
  const live=(s,t)=>s.count===relics.knockGoal&&(s.at===null||t>s.at+1.6)
+ // Sparks pulse just beyond the nominal sphere. Reserve room for the
+ // swimmer's nose and tail even when a damaged tower switches on mid-stroke.
+ function exclude(p,t,pad,v){
+  const limit=fieldRadius+pad
+  for(const {x,z,site} of rotors){
+   if(!site||!live(site,t))continue
+   const dx=p.x-x,dz=p.z-z,r2=dx*dx+p.y*p.y+dz*dz
+   if(r2>=limit*limit)continue
+   const r=Math.sqrt(r2),a=r?dx/r:1,b=r?dz/r:0,c=r?p.y/r:0
+   p.x=x+a*(limit+.01);p.z=z+b*(limit+.01);p.y=c*(limit+.01)
+   if(v){
+    const kick=Math.max(0,3.6-v.x*a-v.z*b-v.y*c)
+    v.x+=kick*a;v.z+=kick*b;v.y+=kick*c
+   }
+   return true
+  }
+  return false
+ }
  return {
   spin(t){
    rotors.forEach(({rotor,site,sparks},i)=>{
@@ -273,19 +291,11 @@ export function outerBay({relics,footing,trestle,Shape,coast,floor,tint,nature,b
     if(sparks.visible){sparks.rotation.y=t*.43;sparks.rotation.x=.14*sin(3*t);sparks.scale.setScalar(1+.012*sin(34*t))}
    })
   },
-  repel(p,v,t,dt){
-   const limit=fieldRadius+.26
-   for(const {x,z,site} of rotors){
-    if(!site||!live(site,t))continue
-    const dx=p.x-x,dz=p.z-z,r=hypot(dx,p.y,dz)
-    if(r>=limit)continue
-    const a=r?dx/r:1,b=r?dz/r:0,c=r?p.y/r:0,k=Math.min(limit+.02-r,dt*6)
-    p.x+=a*k;p.z+=b*k;p.y+=c*k
-    const kick=Math.max(0,3.6-v.x*a-v.z*b-v.y*c)
-    v.x+=kick*a;v.z+=kick*b;v.y+=kick*c
-    if(t-shock>1.25){shock=t;return true}
-   }
-   return false
+  exclude,
+  repel(p,v,t){
+   if(!exclude(p,t,1.15,v)||t-shock<=1.25)return false
+   shock=t
+   return true
   },
   shake(t){const age=t-shock;return age<.58?sin(age*62)*(1-age/.58):0}
  }

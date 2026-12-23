@@ -105,3 +105,9 @@ All 82 tests passed in normal and strict mode. Checked CSS positions at three po
 Added pinch, wheel and slider zoom from 0.6× to 4× in orbit and free camera. Reduced photo drag sensitivity by 30% at 1× and horizontal joystick speed by 25%. Zooming in further reduces turn speed. Water reflections refresh on lens changes. Leaving Photo mode restores the previous projection.
 
 Moved Ren onto a timber landing in front of the shop curtain beside the net. Compared water-level views from the front and from Hana’s side before and after the move. Checked the interaction target, village route, underwater and overhead shots, zoom controls, pose restoration and simulated reflection passes using the repository code in a V8 harness. The full Node suite, browser layout, WebGL and physical touch review remain pending.
+
+### 2.5.6 · Live turbine boundaries
+
+Both damaged Windward Point turbines now enforce a spherical boundary with clearance for each swimmer. The player keeps the shock response. Other otters and the shark check their goals and final positions independently of that response. Deep water stays open.
+
+Compared software frames before and after activation with swimmers inside the field. Both turbine scenarios and the nine-scene gameplay playback ran in the V8 harness. The new scenario checks activation delay, ejection, depth clearance and a cleared damage count. Full Node tests, strict image hashes and live device review remain pending.

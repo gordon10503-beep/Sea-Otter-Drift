@@ -60,7 +60,8 @@ function record(name) {
 }
 try {
   assert.deepEqual([game.stats.points,game.stats.shells,game.gear.gifts,game.stats.naughty],[27,7,2,127])
-  if(process.argv[3]==='flight')game.flightScenes(record,assert,ms=>nextFrame(ms))
+  if(process.argv[3]==='electric')game.electricScenes(record,assert)
+  else if(process.argv[3]==='flight')game.flightScenes(record,assert,ms=>nextFrame(ms))
   else if(process.argv[3]==='passes')game.passScenes(record,assert)
   else if(process.argv[3]==='intro'){
     const before=new Map(saves)

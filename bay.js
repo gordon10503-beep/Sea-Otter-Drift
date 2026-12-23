@@ -24,13 +24,13 @@ import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './dept
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=81'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=98'
+import {makeChart} from './chart.js?v=101'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=82'
 import * as sound from './sound.js?v=92'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
-import {outerBay,bells,zones} from './islands.js?v=98'
+import {outerBay,bells,zones} from './islands.js?v=101'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=98'
 import {waterfront,moorings} from './waterfront.js?v=100'
 import {harbor,surfboard} from './harbor.js?v=82'
@@ -996,7 +996,11 @@ function companions(dt,curl,pose){
   o.root.visible=active&&(far<(2.4+margin)**2||p.distanceToSquared(cam.position)<((gl?8:5.1)+margin)**2)
   if(!detailed&&o.root.visible&&o.invite&&!reduceMotion?.matches)surf.shake(p,o.angle,time,o.root.scale.x)
   o.distant.visible=active&&!o.root.visible
-  if(!active&&!follows&&!o.invite)return
+  const clearance=1.15*o.root.scale.x
+  if(!active&&!follows&&!o.invite){
+   if(outer.exclude(p,time,clearance))o.skin.refresh()
+   return
+  }
   if(o.root.visible&&!o.spine)o.spine=o.prepare()
   const job=follows&&sequence?.seam?.count<knockGoal&&sequence.team.find(a=>a.o===o)
   let dest=job?job.dock.clone():familyGoal(o,i,curl)
@@ -1005,6 +1009,7 @@ function companions(dt,curl,pose){
   const watching=!job&&sequence?.type==='tap'&&p.distanceToSquared(pos)<4
   const isAtSurface=dest.y>-.1
   resolve(dest,.76)
+  outer.exclude(dest,time,clearance)
   let delta=dest.sub(p),len=delta.length()
   let stance=clamp(1-len*2.3)*clamp(1-speed*1.9)*(follows?1:0)
   let heading=atan2(-delta.x,-delta.z)
@@ -1076,6 +1081,7 @@ function companions(dt,curl,pose){
    p.sub(prior).setLength(limit).add(prior)
    o.skin.refresh()
   }
+  if(outer.exclude(p,time,clearance))o.skin.refresh()
   if(o.distant.visible){
    o.distant.position.copy(p)
    o.distant.quaternion.copy(o.root.quaternion)
@@ -1536,6 +1542,7 @@ function clearBoard(){
   resolve(pos,1.04)
  }
  pos.y=vel.y=0
+ outer.exclude(pos,time,1.15)
  b.position.set(pos.x,wave(pos.x,pos.z)+.041,pos.z)
  seatRider(b);leadSkin.refresh()
 }
@@ -2127,6 +2134,7 @@ function beginArrival(){
   lastSharkTime=time
   shark.position.set(pos.x+2.25*cos(sharkAngle),pos.y-3.4,pos.z+2.25*sin(sharkAngle))
   resolve(shark.position,.84)
+  outer.exclude(shark.position,time,1.5)
  }
 }
 let rack
@@ -2162,12 +2170,14 @@ function wildlife(){
   resolve(target,.84)
   const lift=arc*1.64*(1-cute)
   target.y+=lift
+  outer.exclude(target,time,1.5)
   const delta=target.sub(p),d=delta.length()
   p.addScaledVector(delta,min(1-exp(-dt*(3+4*cute+11*arc)),dt*9/max(.001,d)))
   // Keep the regular seabed constraint while allowing a temporary breach.
   const air=max(0,p.y)
   resolve(p,.84)
   if(air>0)p.y=min(lift,air)
+  outer.exclude(p,time,1.5)
   const face=atan2(-delta.x,-delta.z),look=orbit+PI
   const facing=look+1.17*sin(PI*jump)
   const turn=face+atan2(sin(facing-face),cos(facing-face))*max(cute,1-greet)-shark.rotation.y
@@ -2317,8 +2327,8 @@ function update(dt,pose=true){
  if(vel.y<0)vel.y=max(vel.y,-max(0,pos.y-floor(pos.x,pos.z)-.54)*6)
  const priorX=pos.x,priorY=pos.y,priorZ=pos.z
  pos.addScaledVector(vel,dt)
- if(outer.repel(pos,vel,time,dt)){
-  sound.tap('tire',2);notice('BZZZT! Try swimming below 4 m.',1.6)
+ if(outer.repel(pos,vel,time)){
+  sound.tap('tire',2);notice('BZZZT! Dive below 5 m.',1.6)
   surf.impulse(pos,V(0,2,0),time,true)
  }
  if(!tram.aboard)resolve(pos,riding?1.04:.84)
@@ -2398,6 +2408,9 @@ function update(dt,pose=true){
   pos.add(otter.position.clone().sub(startPose))
   const y=clamp(pos.y,min(0,floor(pos.x,pos.z)+.46),0)
   otter.position.y+=y-pos.y;pos.y=y
+  if(outer.exclude(pos,time,1.15)){
+   otter.position.copy(pos);leadSkin.refresh()
+  }
  }
  const advance=hypot(pos.x-priorX,pos.y-priorY,pos.z-priorZ)/max(.0001,dt)
  surf.move(pos,yaw,dt,time,min(advance,vel.length()),kick,riding)
