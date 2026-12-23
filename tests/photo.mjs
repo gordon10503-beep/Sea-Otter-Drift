@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {existsSync} from 'node:fs'
+import {existsSync,readFileSync} from 'node:fs'
 const root=new URL(existsSync(new URL('../dist/bay.js',import.meta.url))?'../dist/':'../',import.meta.url)
 const {photoMode,portraitMotion}=await import(new URL('photo.js',root))
 const {Vector3,PerspectiveCamera,Object3D}=await import(new URL('three.js',root))
@@ -112,4 +112,11 @@ test('a kelp nap keeps closed eyes and tucked paws, while the tail moves',()=>{
  assert.notEqual(tail.rotation.y,0)
  motion.restore()
  assert.equal(tail.rotation.y,0)
+})
+
+test('Camera follows the game canvases in the same HUD layer as Missions',()=>{
+ const html=readFileSync(new URL('index.html',root),'utf8')
+ const order=['sky','world','missions','camera','destination'].map(id=>html.indexOf('id="'+id+'"'))
+ assert.ok(order.every((n,i)=>n>=0&&(!i||n>order[i-1])))
+ assert.match(html,/#missions,#camera\{[^}]*z-index:[1-9]/)
 })

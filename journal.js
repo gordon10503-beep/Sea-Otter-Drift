@@ -73,6 +73,12 @@ export function openJournal({entries=sites,read=readSave,write=writeSave,render=
   refresh()
   return true
  }
+ function nextPage(accept){
+  for(let i=pending.length-1;i>=0;i--){
+   const entry=entries.find(e=>e.id===pending[i])
+   if(!accept||accept(entry))return entry
+  }
+ }
  function visit(p,time){
   if(time<next)return
   next=time+.15
@@ -85,7 +91,7 @@ export function openJournal({entries=sites,read=readSave,write=writeSave,render=
   }
  }
  refresh()
- return {collect,nextPage:()=>pending.length?entries.find(e=>e.id===pending.at(-1)):undefined,visit,cue,unlock,reset,takePage,recordCount,counts:()=>counts.slice(),queued:id=>pending.includes(id),waiting:()=>pending.length,firstRun:raw==null,has:id=>earned.has(id),complete:()=>entries.every(e=>found.has(e.id))}
+ return {collect,nextPage,visit,cue,unlock,reset,takePage,recordCount,counts:()=>counts.slice(),queued:id=>pending.includes(id),waiting:()=>pending.length,firstRun:raw==null,has:id=>earned.has(id),complete:()=>entries.every(e=>found.has(e.id))}
 }
 
 // Each trail offers one lead at a time. Discovery order is always free.

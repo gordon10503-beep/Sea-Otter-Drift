@@ -1,12 +1,12 @@
 import {opening} from './arrival.js?v=97'
 import {nagiShore,villageNotes} from './nagi.js?v=95'
 import {photoMode,portraitMotion} from './photo.js?v=98'
-import {listeningBuoy,stationNotes} from './drift.js?v=92'
+import {listeningBuoy,stationNotes} from './drift.js?v=99'
 import {finds,surveyObjects} from './finds.js?v=88'
 import {nursery,observations} from './nursery.js?v=95'
 import {recordPickup,restoreForage,resetBeds} from './forage.js?v=89'
 import {sites as landmarks} from './fieldNotes.js?v=92'
-import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=95'
+import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=99'
 import {bindDepth,keyboardControls} from './controls.js?v=84'
 import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
@@ -637,6 +637,7 @@ $('resetNotes').onclick=()=>{
  if(!dialog.open||dialog.dataset.view!=='missions'||$('debugPanel').hidden)return
  const error=fieldBook.reset()
  if(!error){
+  mealSites.clear()
   forest.reset()
   buoy.reset()
   resetBeds(forest.patches,stats)
@@ -1129,16 +1130,38 @@ function readEntry(id,fresh=false){
 dialog.addEventListener('cancel',e=>{
  if(dialog.dataset.view==='entry')e.preventDefault()
 })
-function presentEntry(){
- const button=$('collectNote'),entry=fieldBook.nextPage()
- button.hidden=!entry||dialog.open||studio.open||!!sequence||!!reveal||!!patrol.heat||!!tram.aboard||!!riding
- if(!button.hidden){
-  button.dataset.entry=entry.id
-  setP('collectNote','Collect · '+entry.title+(fieldBook.waiting()>1?'  +'+(fieldBook.waiting()-1):''))
+// Missions owns the whole queue. The swim HUD only offers a local page.
+const mealSites=new Map()
+function pageInReach(entry){
+ const {id,x,z,r,minY=-Infinity,maxY=Infinity}=entry
+ if(r)return pos.y>=minY&&pos.y<=maxY&&(pos.x-x)**2+(pos.z-z)**2<=r*r
+ const object=survey.objects.find(o=>o.id===id)
+ if(object)return pos.distanceToSquared(object.point)<(object.range??2.25)**2
+ if(id==='listening'||id==='rollcall')return buoy.nearby(pos)
+ if(id==='hana'){
+  const hana=port.villagers.find(a=>a.style==='elder')
+  return !!hana&&pos.y>=-.14&&hypot(pos.x-hana.x,pos.z-hana.z)<4.9
  }
+ if(id==='gift')return pos.y<-.45&&picks.some(q=>!q.type&&pos.distanceToSquared(q.model.position)<1.18**2)
+ const bed=forest.near(pos)
+ if(id==='raft'||id==='return')return forest.mature(bed,time)&&(id==='raft'?pos.y>=-.1:pos.y< -1)
+ // An urchin may have been carried away from its bed before dinner.
+ const meal=mealSites.get(id)
+ return pos.y>=-.65&&(bed?.id===id||meal&&pos.distanceToSquared(meal)<3.5**2)
+}
+function presentEntry(){
+ const button=$('collectNote')
+ const blocked=dialog.open||studio.open||sequence||reveal||patrol.heat||tram.aboard||riding
+ const entry=blocked?null:fieldBook.nextPage(pageInReach)
+ button.hidden=!entry
+ if(!entry){delete button.dataset.entry;return}
+ button.dataset.entry=entry.id
+ setP('collectNote','Collect · '+entry.title)
 }
 $('collectNote').onclick=()=>{
- if(!dialog.open&&!$('collectNote').hidden)readEntry($('collectNote').dataset.entry,true)
+ const id=$('collectNote').dataset.entry
+ presentEntry()
+ if(id&&id===$('collectNote').dataset.entry)readEntry(id,true)
 }
 const survey=surveyObjects({Shape,floor,book:fieldBook,sound,glow})
 const forest=nursery({Shape,floor,book:fieldBook,picks,otter,extra:[villageNotes[1]],material:heroBody,wave})
@@ -1822,6 +1845,7 @@ function tickActivity(dt){
    sound.knock(false,q.count===2);q.count++
    if(q.count===3){
     const growth=forest.eat(stats.bed,time)
+    if(growth)mealSites.set(stats.bed,pos.clone())
     delete stats.bed
     stats.holding=false;stats.cracked++;score(40)
     notice(growth?'Dinner! +40 · Watch the kelp grow below':'Cracked and eaten! +40',2.4);sound.call(true,.24,.1,.55)

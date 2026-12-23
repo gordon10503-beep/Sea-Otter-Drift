@@ -93,3 +93,9 @@ Reviewed the software views above and below the swimmer and both approaches to t
 ### UI design guidance after 2.5.3
 
 Recorded [button alignment and HUD style](INTERACTION_DESIGN.md#button-alignment-and-hud-style) as a standing design preference. Future controls should join an existing group where possible, share its alignment and spacing, and stay predictable as prompts appear. This documentation update leaves the game unchanged.
+
+### 2.5.4 · Camera visibility and local collection
+
+Moving Camera below Missions in 2.5.3 left its markup behind the full-screen canvases. Both buttons now follow the canvases and share a positive stacking order. Collect checks proximity and depth every frame and again on tap. Pending pages remain available through Missions. No save migration is required.
+
+All 82 tests passed in normal and strict mode. Checked CSS positions at three portrait and three landscape sizes and exercised leaving Hana, returning, switching sites and collecting through Missions. A live browser and physical phone review remain pending.

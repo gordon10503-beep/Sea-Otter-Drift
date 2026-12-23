@@ -54,4 +54,4 @@ Tracking points to the buoy. A deliberate surface action opens the station page.
 
 ### 2.5 · Collect and photograph
 
-World actions make pages available across every category. The latest offer appears on the HUD. Missions lists all pending pages. Collect opens a paused spread with an explicit × exit. The camera freezes the current pose, permits orbit and framing, and exports a PNG. No photo is required for progression.
+World actions make pages available across every category. The HUD shows the newest offer in reach and hides it when the swimmer leaves the area or depth band. Missions lists all pending pages. Collect opens a paused spread with an explicit × exit. The camera freezes the current pose, permits orbit and framing, and exports a PNG. No photo is required for progression.

@@ -78,6 +78,6 @@ export function listeningBuoy({Shape,beam,book,family,wave}){
   }
   return book.has('rollcall')?'rollcall':'listening'
  }
- return {point,approach,sample,draw,reset(){armed=true},
+ return {point,nearby,approach,sample,draw,reset(){armed=true},
   prompt:()=>armed?'Read listening buoy':'Review buoy log'}
 }

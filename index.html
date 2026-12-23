@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=98">
+<link rel="modulepreload" href="./bay.js?v=99">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=98">
 <link rel="modulepreload" href="./islands.js?v=98">
@@ -374,7 +374,7 @@ header{min-height:42px}
  #zoom{justify-content:flex-end}
  #destination{right:calc(5% + 130px);max-width:35vw;height:auto;min-height:32px}
 }
-#missions,#camera{position:fixed;right:5%;top:calc(var(--top) + var(--diameter) + 56px);width:var(--diameter);height:39px;border-radius:22px;display:flex;gap:6px;align-items:center;justify-content:center;font:750 13px system-ui;color:#ffe099;background:#072f43e8;border:1px solid #ffda86bb}
+#missions,#camera{position:fixed;z-index:1;right:5%;top:calc(var(--top) + var(--diameter) + 56px);width:var(--diameter);height:39px;border-radius:22px;display:flex;gap:6px;align-items:center;justify-content:center;font:750 13px system-ui;color:#ffe099;background:#072f43e8;border:1px solid #ffda86bb}
 #missions svg,#camera svg{width:19px;height:19px}
 body[data-keyboard=yes] #missions:after{content:"J";font-size:11px;border:1px solid #ffde9166;border-radius:5px;padding:1px 4px}
 #missions:active,#camera:active{background:#136479}
@@ -529,7 +529,6 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 <button id="skipArrival">Skip ⏭</button>
 </section>
 
-<button id="camera" aria-label="Photo mode" title="Photo mode"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3Z"/><circle cx="12" cy="13" r="4"/></svg>Camera</button>
 
 <button id="wakeScreen" hidden><b id="wakeText">Blue Channel</b><small>SKIP</small></button>
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
@@ -557,6 +556,7 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 <button id="do" hidden></button><div id="notice" role="status"></div>
 <button id="collectNote" aria-haspopup="dialog" hidden></button>
 <button id="missions" aria-keyshortcuts="J" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20M6 9L9 10M6 13L9 14M16 5V13L18 11L20 12V5"/></svg>Missions</button>
+<button id="camera" aria-label="Photo mode" title="Photo mode"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3Z"/><circle cx="12" cy="13" r="4"/></svg>Camera</button>
 <button id="destination" aria-label="Show tracked location" hidden></button>
 <dialog aria-labelledby="mapTitle">
 <button id="close" aria-label="Close map">✕</button>
@@ -655,5 +655,5 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 <label style="grid-column:1/-1">Pan<input id="panShot" type="range" min="-3" max="3" step=".01"></label>
 <button id="reframe">Reset view</button><button id="shutter">Save PNG</button></footer>
 </dialog>
-<script type=module src="./bay.js?v=98"></script>
+<script type=module src="./bay.js?v=99"></script>
 </html>

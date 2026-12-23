@@ -79,12 +79,23 @@ export function fieldScenes(record,assert){
  keys.w=false;vel.set(0,0,0)
  presentEntry()
  assert.ok(!dialog.open)
+ const tapeSpot=pos.clone()
+ assert.equal($('collectNote').dataset.entry,'tape')
+ pos.set(0,0,0);presentEntry()
+ assert.ok($('collectNote').hidden)
+ pos.copy(coin.point);presentEntry()
+ assert.equal($('collectNote').dataset.entry,'token')
+ pos.copy(tapeSpot)
  const titles=[]
  function collectAll(){
   while(fieldBook.waiting()){
    presentEntry()
-   assert.equal($('collectNote').hidden,false)
-   $('collectNote').onclick()
+   if(!$('collectNote').hidden)$('collectNote').onclick()
+   else{
+    $('missions').onclick()
+    const collect=fieldBook.nextPage().id
+    $('fieldPages').onclick({target:{closest:()=>({dataset:{collect}})}})
+   }
    assert.equal(dialog.dataset.view,'entry')
    assert.ok(dialog.open)
    titles.push($('noteTitle').textContent)
@@ -220,7 +231,16 @@ export function fieldScenes(record,assert){
  assert.equal(visitor.style,'elder')
  assert.ok(!rack.visible)
  record('hana')
- touch();assert.ok(fieldBook.queued('hana'));collectAll()
+ touch();assert.ok(fieldBook.queued('hana'))
+ const landing=pos.clone()
+ presentEntry()
+ assert.equal($('collectNote').dataset.entry,'hana')
+ pos.z+=12
+ $('collectNote').onclick()
+ assert.ok($('collectNote').hidden&&!dialog.open&&fieldBook.queued('hana'))
+ pos.copy(landing);presentEntry()
+ assert.equal($('collectNote').dataset.entry,'hana')
+ collectAll()
  const reef=picks.find(q=>q.bed==='nagi')
  go(reef.model.position,1.12)
  assert.equal(action,'pick')

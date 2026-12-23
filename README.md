@@ -1,4 +1,4 @@
-# Sea Otter Drift 2.5.3 🦦
+# Sea Otter Drift 2.5.4 🦦
 
 **Explore. Dive. Be naughty.**
 
@@ -10,7 +10,7 @@ A 3D browser game about a small sea otter with a stone, two paws and a talent fo
 
 - Open **Camera** under **Missions**. Drag to orbit, or move the joystick to fly. In free camera, drag to look around and hold **Dive** or **Rise** to cross the surface independently of the otter. Keyboard controls are **WASD**, **Q** and **E**. **Reset view** returns to orbit.
 - Try the shallow shortcuts northwest of Beacon Isle and north of Gull Village. Otters fit through both. Patrol launches need deeper water.
-- The gold **Collect** prompt appears in the middle of the screen. Tap to read the new page, then close it with **×**.
+- The gold **Collect** prompt appears only near a pending discovery. Swim away to hide it, or open Missions to collect later. Tap to read the new page, then close it with **×**.
 
 ## The first return · 2.5.2
 
@@ -175,7 +175,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 2.5 suite includes 81 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 2.5 suite includes 82 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 
