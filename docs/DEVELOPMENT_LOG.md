@@ -83,3 +83,9 @@ Play and Pause control a portrait pose clock while the simulation stays frozen. 
 ### 2.5.2 · The first return
 
 Added a 22.5-second opening using the live otter, Lantern Gate, Hana and Ferry Cove. Completion or Skip writes only `otter-first-return-v1`. Replay is available from the map. Reviewed software captures in portrait and landscape and adjusted the pier shot to include Hana. The 79-test suite covers the opening and nine unchanged gameplay references. Phone controls, final caption layout and WebGL remain open for device review.
+
+### 2.5.3 · Free camera and shallow crossings
+
+Added camera-relative joystick movement, independent Rise and Dive and drag to look. The camera stays within 32 m horizontally and above the seabed. Moved Camera below Missions and centered Collect with the gold interaction styling. Cut shallow otter passages near Beacon Isle and Gull Village using shared map contours and collision geometry.
+
+Reviewed the software views above and below the swimmer and both approaches to the crossings. Compared 2.5.2 and 2.5.3 on Node 24. Updated only the pier and surfacing hashes for changes in shoreline detail and reflections. All 81 normal and strict tests passed. Touch inputs were simulated. Browser layout, physical touch and WebGL still need device review.

@@ -1,4 +1,4 @@
-# Sea Otter Drift 2.5.2 🦦
+# Sea Otter Drift 2.5.3 🦦
 
 **Explore. Dive. Be naughty.**
 
@@ -6,13 +6,19 @@ A 3D browser game about a small sea otter with a stone, two paws and a talent fo
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
 
+## Free camera and shallow crossings · 2.5.3
+
+- Open **Camera** under **Missions**. Drag to orbit, or move the joystick to fly. In free camera, drag to look around and hold **Dive** or **Rise** to cross the surface independently of the otter. Keyboard controls are **WASD**, **Q** and **E**. **Reset view** returns to orbit.
+- Try the shallow shortcuts northwest of Beacon Isle and north of Gull Village. Otters fit through both. Patrol launches need deeper water.
+- The gold **Collect** prompt appears in the middle of the screen. Tap to read the new page, then close it with **×**.
+
 ## The first return · 2.5.2
 
 Watch the otter drift through Lantern Gate and meet Hana. The opening plays once per browser, including existing saves. Tap **Skip** or press **Space** or **Escape** to swim right away. Choose **Bay map → Replay opening** to watch again. Reduced motion disables automatic playback.
 
 ## Nagi Village · 2.5
 
-- Tap the **camera** beside the minimap to freeze the scene. Use **Play** to animate your otter in place, then **Pause** to hold a pose. Drag to orbit, then adjust distance, height and pan. **Save PNG** downloads the sky and game scene at the current rendering resolution. **Back to swim** restores your camera.
+- Tap the **Camera** below Missions to freeze the scene. Use **Play** to animate your otter in place, then **Pause** to hold a pose. Drag to orbit, then adjust distance, height and pan. **Save PNG** downloads the sky and game scene at the current rendering resolution. **Back to swim** restores your camera.
 - A discovery makes a page available. Press **Collect** to add it to the journal and open its illustrated spread. Close with **×**. Every waiting page is also available under **Missions**. Pending pages survive reload when storage is available.
 - Open **Bay map → Nagi Village · Local map** or **Missions → Nagi Village → Track**. Swim to the island west of Lantern Gate. Talk to Hana at the landing and Ren by the net. Photograph the empty drying racks.
 - Dive east of the landing. Gather the glowing urchin, then crack it at the surface. Look for the fish, the new canopy and the first stocked rack. Return to the villagers and compare their replies.
@@ -169,7 +175,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 2.5 suite includes 79 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 2.5 suite includes 81 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

@@ -25,7 +25,91 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion})
  }
  toggle.onclick=()=>playback(!playing)
  const clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
+ // Keep flight input separate from swimming and from the portrait clock.
+ const stick=$('photoStick'),knob=$('photoKnob'),held=new Set()
+ let free=false,stickId,verticalId,side=0,forward=0,rise=0
+ function stop(){
+  stickId=verticalId=drag=null
+  side=forward=rise=0
+  held.clear()
+  knob.style.transform=''
+  $('photoRise').classList.remove('held')
+  $('photoDive').classList.remove('held')
+  last=undefined
+ }
+ function fly(){
+  if(!free){
+   // Derive the new view from the actual lens, including pan and lift.
+   const dir=cam.getWorldDirection(pos.clone())
+   angle=Math.atan2(-dir.x,-dir.z)
+   tilt=Math.asin(clamp(-dir.y,-1,1))
+   free=true
+   panel.classList.add('flying')
+   $('photoHint').textContent='Drag to look · Reset to orbit'
+  }
+  schedule()
+ }
+ function steer(e){
+  if(e.pointerId!==stickId)return
+  const r=stick.getBoundingClientRect(),radius=r.width*.33
+  const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
+  const len=Math.hypot(x,y),factor=Math.min(1,radius/(len||1))
+  knob.style.transform='translate('+x*factor+'px,'+y*factor+'px)'
+  const gain=clamp((len/radius-.1)/.9,0,1)**1.5/(len||1)
+  side=x*gain;forward=-y*gain
+  if(side||forward)fly()
+ }
+ stick.onpointerdown=e=>{
+  if(stickId!=null)return
+  stickId=e.pointerId
+  stick.setPointerCapture(stickId)
+  steer(e)
+ }
+ stick.onpointermove=steer
+ stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{
+  if(e.pointerId!==stickId)return
+  stickId=null;side=forward=0;knob.style.transform=''
+ }
+ for(const [button,sign] of [[$('photoRise'),1],[$('photoDive'),-1]]){
+  button.onpointerdown=e=>{
+   if(verticalId!=null)return
+   verticalId=e.pointerId
+   button.setPointerCapture(verticalId)
+   button.classList.add('held')
+   rise=sign
+   fly()
+  }
+  button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>{
+   if(e.pointerId!==verticalId)return
+   verticalId=null;rise=0;button.classList.remove('held')
+  }
+ }
+ panel.onkeydown=e=>{
+  const k=e.key.toLowerCase()
+  if(!/^[wasdqe]$/.test(k)||e.ctrlKey||e.metaKey||e.altKey)return
+  e.preventDefault()
+  if(!e.repeat){held.add(k);fly()}
+ }
+ panel.onkeyup=e=>held.delete(e.key.toLowerCase())
+ window.addEventListener('blur',stop)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+ function move(dt){
+  const x=side+held.has('d')-held.has('a'),z=forward+held.has('w')-held.has('s')
+  const y=rise+held.has('e')-held.has('q')
+  if(!x&&!y&&!z)return
+  const d=dt*4/Math.max(1,Math.hypot(x,z)),p=cam.position
+  p.x+=d*(x*Math.cos(angle)-z*Math.sin(angle))
+  p.z-=d*(x*Math.sin(angle)+z*Math.cos(angle))
+  const limit=Math.max(1,Math.hypot(p.x-pos.x,p.z-pos.z)/32)
+  p.x=pos.x+(p.x-pos.x)/limit;p.z=pos.z+(p.z-pos.z)/limit
+  p.y=clamp(p.y+clamp(y,-1,1)*dt*3,floor(p.x,p.z)+.18,Math.max(28,pos.y+10))
+  schedule()
+ }
  function reset(){
+  stop()
+  free=false
+  panel.classList.remove('flying')
+  $('photoHint').textContent='Drag to orbit · Move to fly'
   const delta=saved.point.clone().sub(pos)
   angle=Math.atan2(delta.x,delta.z)
   tilt=Math.atan2(delta.y,Math.hypot(delta.x,delta.z))
@@ -36,13 +120,18 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion})
  }
  function render(){
   if(!panel.open)return
-  cam.position.setFromSphericalCoords(+$('distance').value,Math.PI/2-tilt,angle).add(pos)
-  cam.position.y=Math.max(cam.position.y,floor(cam.position.x,cam.position.z)+.18)
-  const aim=pos.clone()
-  aim.x+=Math.cos(angle)*Number($('panShot').value)
-  aim.z-=Math.sin(angle)*Number($('panShot').value)
-  aim.y+=.12+Number($('lift').value)
-  cam.lookAt(aim);cam.updateMatrixWorld()
+  if(free){
+   cam.rotation.set(-tilt,angle,0,'YXZ')
+  }else{
+   cam.position.setFromSphericalCoords(+$('distance').value,Math.PI/2-tilt,angle).add(pos)
+   cam.position.y=Math.max(cam.position.y,floor(cam.position.x,cam.position.z)+.18)
+   const aim=pos.clone()
+   aim.x+=Math.cos(angle)*Number($('panShot').value)
+   aim.z-=Math.sin(angle)*Number($('panShot').value)
+   aim.y+=.12+Number($('lift').value)
+   cam.lookAt(aim)
+  }
+  cam.updateMatrixWorld()
   paint(angle)
  }
  function schedule(){
@@ -51,12 +140,15 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion})
  function tick(ms){
   frame=null
   if(!panel.open)return
+  const dt=last===undefined?0:clamp((ms-last)/1000,0,.08)
+  last=ms
+  if(free)move(dt)
   if(playing){
-   if(last!==undefined)elapsed+=Math.min(.08,(ms-last)/1000)
-   last=ms
+   elapsed+=dt
    portrait.pose(elapsed)
    schedule()
   }
+  if(frame==null)last=undefined
   render()
  }
  $('camera').onclick=()=>{
@@ -71,17 +163,18 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion})
   reset()
  }
  surface.onpointerdown=e=>{
+  if(drag)return
   surface.setPointerCapture(e.pointerId)
   drag={x:e.clientX,y:e.clientY,id:e.pointerId}
  }
  surface.onpointermove=e=>{
   if(drag?.id!==e.pointerId)return
   angle-=(e.clientX-drag.x)*.009
-  tilt=clamp(tilt+(e.clientY-drag.y)*.008,-1.42,1.48)
+  tilt=clamp(tilt+(e.clientY-drag.y)*(free?-.008:.008),-1.56,1.56)
   drag.x=e.clientX;drag.y=e.clientY
   schedule()
  }
- surface.onlostpointercapture=()=>drag=null
+ surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>{if(e.pointerId===drag?.id)drag=null}
  $('distance').oninput=$('lift').oninput=$('panShot').oninput=schedule
  $('reframe').onclick=reset
  $('shutter').onclick=()=>{
@@ -95,6 +188,7 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion})
   playback(false)
   if(frame!=null)cancelAnimationFrame(frame)
   frame=null
+  stop()
   portrait.restore()
   delete document.body.dataset.photo
   cam.position.copy(saved.point);cam.quaternion.copy(saved.rotation);cam.updateMatrixWorld()

@@ -42,3 +42,17 @@ test('the first return plays five shots, restores the bay and supports skipping 
  ],{encoding:'utf8'}))
  assert.equal(new Set(Object.values(frames).map(f=>f.sha256)).size,5)
 })
+
+test('swim both ways through the Beacon and Gull shallows above patrol draft',()=>{
+ const {frames}=JSON.parse(execFileSync(process.execPath,[
+  fileURLToPath(new URL('./support/playback.mjs',import.meta.url)),'','passes'
+ ],{encoding:'utf8'}))
+ assert.equal(Object.keys(frames).length,4)
+})
+
+test('free camera renders below and above a stationary surface otter',()=>{
+ const {frames}=JSON.parse(execFileSync(process.execPath,[
+  fileURLToPath(new URL('./support/playback.mjs',import.meta.url)),'','flight'
+ ],{encoding:'utf8'}))
+ assert.equal(new Set(Object.values(frames).map(f=>f.sha256)).size,3)
+})

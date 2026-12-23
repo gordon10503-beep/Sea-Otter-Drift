@@ -1,6 +1,8 @@
 export function capture(){
- if(!intro.active()){wildlife();showBurst();exhale(1/60);surf.draw(time,cam);ocean()}
- scene.updateMatrixWorld();software()
+ if(!studio.open){
+  if(!intro.active()){wildlife();showBurst();exhale(1/60);surf.draw(time,cam);ocean()}
+  scene.updateMatrixWorld();software()
+ }
  return {data:frame.data,width:W,height:H,position:pos.toArray(),camera:cam.position.toArray()}
 }
 export function runScenes(record,assert){
@@ -297,4 +299,58 @@ export function openingScenes(record,assert,start){
  }
  assert.ok(!intro.active())
  assert.deepEqual(snapshot(),before)
+}
+export function passScenes(record,assert){
+ releaseFamily();manual=true;pitch=.24
+ for(const [i,j,m] of [[0,4,6.75],[5,6,8.63]]){
+  const a=isles[i],b=isles[j],l=hypot(b[0]-a[0],b[1]-a[1]),u=(b[0]-a[0])/l,v=(b[1]-a[1])/l
+  const x=a[0]+m*u,z=a[1]+m*v
+  for(const sign of [-1,1]){
+   const point=t=>V(x-v*t*sign,0,z+u*t*sign)
+   pos.copy(point(-3));vel.set(0,0,0);orbit=yaw=Math.atan2(v*sign,-u*sign)
+   clearControls()
+   for(let k=0;k<60;k++){time+=1/60;update(1/60)}
+   record('gap'+i+'_'+sign)
+   keys.w=true
+   for(let k=0;k<120;k++){
+    time+=1/60;update(1/60)
+    assert.equal(pos.y,0)
+   }
+   const travel=((pos.z-z)*u-(pos.x-x)*v)*sign
+   assert.ok(travel>2.1,'crossing '+i+' direction '+sign+' progress '+travel)
+   for(let d=-1.4;d<=1.4;d+=.05)assert.ok(floor(x+d*u,z+d*v)>-1.02)
+  }
+ }
+}
+
+export function flightScenes(record,assert,tick){
+ for(let k=0;k<6;k++){time+=1/60;update(1/60)}
+ record('pier')
+ const start=pos.clone(),view=cam.position.clone(),clock=time
+ studio.showModal=()=>studio.open=true
+ $('camera').onclick()
+ let ms=0
+ const run=(key,n)=>{
+  studio.onkeydown({key,preventDefault(){}})
+  for(let k=0;k<n;k++)tick(ms+=80)
+  studio.onkeyup({key})
+  tick(ms+=80)
+ }
+ run('q',7)
+ assert.ok(cam.position.y<-.5,JSON.stringify([cam.position,studio.open,floor(cam.position.x,cam.position.z)]))
+ const lens=$('compose')
+ lens.setPointerCapture=()=>{}
+ lens.onpointerdown({pointerId:7,clientX:90,clientY:100})
+ lens.onpointermove({pointerId:7,clientX:90,clientY:180})
+ tick(ms+=80)
+ record('under')
+ run('e',20)
+ lens.onpointermove({pointerId:7,clientX:90,clientY:8})
+ tick(ms+=80)
+ assert.ok(cam.position.y>3)
+ record('over')
+ assert.equal(time,clock)
+ assert.ok(pos.equals(start))
+ $('reframe').onclick()
+ assert.ok(cam.position.distanceTo(view)<.02)
 }

@@ -1,6 +1,6 @@
 import {opening} from './arrival.js?v=97'
 import {nagiShore,villageNotes} from './nagi.js?v=95'
-import {photoMode,portraitMotion} from './photo.js?v=96'
+import {photoMode,portraitMotion} from './photo.js?v=98'
 import {listeningBuoy,stationNotes} from './drift.js?v=92'
 import {finds,surveyObjects} from './finds.js?v=88'
 import {nursery,observations} from './nursery.js?v=95'
@@ -24,14 +24,14 @@ import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './dept
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=81'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=95'
+import {makeChart} from './chart.js?v=98'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=82'
 import * as sound from './sound.js?v=92'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
-import {outerBay,bells,zones} from './islands.js?v=67'
-import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=56'
+import {outerBay,bells,zones} from './islands.js?v=98'
+import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=98'
 import {waterfront,moorings} from './waterfront.js?v=97'
 import {harbor,surfboard} from './harbor.js?v=82'
 import {oldHarbour,knockGoal} from './secrets.js?v=82'
@@ -2576,9 +2576,10 @@ function software(){renderer.software({W,H,time,under,frame,zbuf})}
 const studio=photoMode({$,cam,pos,floor,canvas,sky,clear:clearControls,
  motion:()=>portraitMotion({otter,head,chin,tail,limbs,eyes,
   resting:roll>.9,braced:riding||tram.aboard||stats.holding}),
- ready:()=>!dialog.open&&!reveal&&!sequence,
+ ready:()=>!dialog.open&&!reveal&&!sequence&&!intro.active(),
  paint(angle){
-  const prior=under,wet=uniforms.wet.value
+  const prior=under,wet=uniforms.wet.value,sight=uniforms.sight.value.clone()
+  uniforms.sight.value.set(0,0)
   under=cam.position.y<0
   uniforms.wet.value=immersion(cam.position.y)
   dust.visible=under
@@ -2587,7 +2588,7 @@ const studio=photoMode({$,cam,pos,floor,canvas,sky,clear:clearControls,
    if(gl)hardware()
    else{scene.updateMatrixWorld();software()}
   }finally{
-   under=prior;dust.visible=prior;uniforms.wet.value=wet
+   under=prior;dust.visible=prior;uniforms.wet.value=wet;uniforms.sight.value.copy(sight)
   }
  }
 })

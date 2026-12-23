@@ -31,7 +31,7 @@ Object.assign(globalThis,{
     getElementById(id){ if(!nodes.has(id))nodes.set(id,element()); return nodes.get(id) },
     querySelector:element, createElementNS:element, addEventListener:noop
   },
-  innerWidth:180,innerHeight:320,devicePixelRatio:1,location:{search:''},requestAnimationFrame:fn=>{nextFrame=fn},
+  innerWidth:180,innerHeight:320,devicePixelRatio:1,location:{search:''},requestAnimationFrame:fn=>{nextFrame=fn;return 1},
   localStorage:{getItem:k=>saves.get(k)??null,setItem:(k,v)=>saves.set(k,v)},
   onresize:noop,onblur:noop,onkeydown:noop,onkeyup:noop
 })
@@ -60,7 +60,9 @@ function record(name) {
 }
 try {
   assert.deepEqual([game.stats.points,game.stats.shells,game.gear.gifts,game.stats.naughty],[27,7,2,127])
-  if(process.argv[3]==='intro'){
+  if(process.argv[3]==='flight')game.flightScenes(record,assert,ms=>nextFrame(ms))
+  else if(process.argv[3]==='passes')game.passScenes(record,assert)
+  else if(process.argv[3]==='intro'){
     const before=new Map(saves)
     game.openingScenes(record,assert,()=>nextFrame(16))
     before.set('otter-first-return-v1','seen')

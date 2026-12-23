@@ -16,6 +16,14 @@ export const isles=[
  [12,101,8,2.6,'lagoon'],[-10,104,6,2.1,'beach'],
  [-105,7,7,4.9,'crag'],[-100,-12,6,2.4,'beach']
 ]
+// Reserve a shallow throat between facing headlands. The skiffs draw
+// 1.02 m, deeper than the 0.66 slope across either half of the cut.
+const banks=new Map()
+for(const [i,j,offset] of [[0,4,6.75],[5,6,8.63]]){
+ const [x,z]=isles[i],dx=isles[j][0]-x,dz=isles[j][1]-z,d=hypot(dx,dz)
+ banks.set(i,{nx:dx/d,nz:dz/d,limit:offset-1.26})
+ banks.set(j,{nx:-dx/d,nz:-dz/d,limit:d-offset-1.26})
+}
 const divisions=192
 const shapes=new Map()
 for(const [i,isle] of isles.entries()){
@@ -29,7 +37,9 @@ for(const [i,isle] of isles.entries()){
   if(kind==='beach')d-=.246*dip(x,z,-1.03,.166)
   if(kind==='village')d=min(d,.89+.54*abs(z))
   if(kind==='crag')d+=.088*cos(4*a+1.9)
-  curve[j]=r*d
+  const bank=banks.get(i)
+  const dot=bank?x*bank.nx+z*bank.nz:0
+  curve[j]=dot>0?min(r*d,bank.limit/dot):r*d
  }
  curve[divisions]=curve[0]
  shapes.set(isle,curve)
@@ -223,6 +233,19 @@ export function coastModels({Shape,coast,floor,tint,beam,gl}){
      const h=.123+.265*rand()
      bank.tri([X-.025,Y,Z],[X+.04,Y,Z+.046],[X+.091,Y+h,Z+.08],k%2?0xb2bb54:0x8fa642)
      if(beach&&k%2===1)bank.tri([X+.022,Y+h,Z+.08],[X+.139,Y+h+.025,Z+.1],[X+.07,Y+h-.081,Z+.027],k%3?0xffd35c:0xfff8e1)
+    }
+   }
+  }
+  // Tuck protruding boulders into the bank before registering triangles.
+  // Use the same vertices for collision and rendering.
+  const edge=banks.get(index)
+  if(edge){
+   const {nx,nz,limit}=edge,p=stones.p
+   for(let i=0;i<p.length;i+=3){
+    const protrusion=(p[i]-a)*nx+(p[i+2]-b)*nz-limit
+    if(protrusion>0){
+     const trim=protrusion-.29*Math.tanh(protrusion/.45)
+     p[i]-=nx*trim;p[i+2]-=nz*trim
     }
    }
   }

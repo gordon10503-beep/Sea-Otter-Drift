@@ -22,7 +22,7 @@ The last command emits nine PPM images and a JSON report for inspection. It uses
 | 07–08 | Submarine lantern view and surface tour |
 | 09 | High-tier pursuit, followed by confiscation and a blocked boost |
 
-The reference in `tests/support/baseline.json` retains the original movement, camera, saves and frames 02–09. The reviewed 2.4.2 image for 01 includes North Quay’s stepped offices and new brick rooflines in the background and reflections. Default tests check positions and camera coordinates within 0.00001 and compare saved data. Strict mode also fails on any RGB hash difference. When hashes vary across platforms, compare with the original build on the same runtime. For intentional changes, review the actual frames and changed values before replacing any affected reference. Keep the reason in the commit.
+The reference in `tests/support/baseline.json` retains the original movement, camera, saves and frames 02–07 and 09. The reviewed 2.4.2 image for 01 includes North Quay’s stepped offices and new brick rooflines in the background and reflections. The 2.5.3 shallow crossings changed 38 pixels in 01 and four in 08. Both frames were compared with 2.5.2 before updating the hashes. Default tests check positions and camera coordinates within 0.00001 and compare saved data. Strict mode also fails on any RGB hash difference. When hashes vary across platforms, compare with the original build on the same runtime. For intentional changes, review the actual frames and changed values before replacing any affected reference. Keep the reason in the commit.
 
 The renderer test records calls to a simulated GPU and verifies reflection reuse, layer visibility and scene restoration. It cannot detect GPU shader compilation problems or device-specific frame pacing.
 
@@ -87,3 +87,10 @@ In photo mode check that motion starts paused. Play, orbit, pause, pan, save and
 Run `node tests/support/playback.mjs /tmp/arrival-review intro` to capture the five shots. The fixture exercises initial playback, natural completion, button and keyboard skips, camera restoration and save isolation.
 
 On a phone, check Skip at the top right in both orientations, caption contrast at the pier and the transition into swimming. Reload to check the intro stays dismissed. Replay from Bay map underwater and compare the camera on return. Check reduced motion allows manual replay only.
+
+
+## Free camera and shallows
+
+Run `node tests/support/playback.mjs /tmp/flight flight` for the same pose from above and below water. Use `node tests/support/playback.mjs /tmp/crossings passes` for both approaches to each passage. The crossing test checks actual movement and compares depth with the launch draft.
+
+On a phone try holding Dive while moving the joystick and dragging to look. Check Reset, Play, PNG and Back to swim. Check Collect beside Talk to Hana and Camera below Missions in both orientations with a destination tracked.

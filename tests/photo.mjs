@@ -6,14 +6,14 @@ const {photoMode,portraitMotion}=await import(new URL('photo.js',root))
 const {Vector3,PerspectiveCamera,Object3D}=await import(new URL('three.js',root))
 
 test('photo orbit and framing freeze the swimmer and export the two live layers without HUD',t=>{
- const events=[],nodes={},doc={body:{dataset:{}},createElement(tag){
+ const events=[],nodes={},doc={addEventListener(){},body:{dataset:{}},createElement(tag){
   if(tag==='canvas')return {
    getContext:()=>({drawImage:image=>events.push(image)}),
    toDataURL(type){assert.equal(this.width,640);assert.equal(this.height,320);return 'data:'+type}
   }
   return {click(){assert.match(this.download,/\.png$/);assert.equal(this.href,'data:image/png');events.push('download')}}
  }}
- const $=id=>nodes[id]??={setPointerCapture(){},showModal(){this.open=true},close(){this.open=false;this.closed()},addEventListener(_,fn){this.closed=fn}}
+ const $=id=>nodes[id]??={style:{},classList:{add(){},remove(){}},setPointerCapture(){},showModal(){this.open=true},close(){this.open=false;this.closed()},addEventListener(_,fn){this.closed=fn}}
  globalThis.document=doc
  globalThis.window={addEventListener(){}}
  let tick
@@ -55,10 +55,41 @@ test('photo orbit and framing freeze the swimmer and export the two live layers 
  assert.ok(Math.abs(cam.position.distanceTo(pos)-5)<1e-6)
  assert.deepEqual(events.slice(-4),['render',sky,canvas,'download'])
  assert.equal(head.rotation.y,frozen)
- toggle.onclick()
- tick(5000)
+ // One finger steers, a second dives and a third adjusts the lens.
+ $('reframe').onclick()
+ const pad=$('photoStick'),down=$('photoDive'),up=$('photoRise')
+ pad.getBoundingClientRect=()=>({left:0,top:0,width:100,height:100})
+ pad.onpointerdown({pointerId:2,clientX:83,clientY:50})
+ down.onpointerdown({pointerId:3})
+ tick(200);tick(260)
+ assert.ok(cam.position.x>point.x&&cam.position.y<point.y)
+ pad.onpointercancel({pointerId:2})
+ const x=cam.position.x
+ for(let i=1;i<=36;i++)tick(260+i*60)
+ assert.equal(cam.position.x,x)
+ assert.ok(Math.abs(cam.position.y+4.82)<1e-6)
+ down.onlostpointercapture({pointerId:3})
+ tick(2500)
+ const bottom=cam.position.clone()
+ $('compose').onpointerdown({pointerId:4,clientX:10,clientY:10})
+ $('compose').onpointermove({pointerId:4,clientX:10,clientY:210})
+ tick(2600)
+ assert.ok(cam.position.equals(bottom)&&cam.getWorldDirection(new Vector3()).y>.8)
+ up.onpointerdown({pointerId:5})
+ for(let i=0;i<=40;i++)tick(2700+i*60)
+ up.onpointerup({pointerId:5})
+ assert.ok(cam.position.y>1)
  assert.equal(head.rotation.y,frozen)
- tick(5040)
+ $('reframe').onclick()
+ assert.ok(cam.position.distanceTo(point)<1e-6)
+ panel.onkeydown({key:'w',preventDefault(){}})
+ tick(5200);tick(5260)
+ panel.onkeyup({key:'w'})
+ assert.ok(cam.position.z<point.z)
+ toggle.onclick()
+ tick(6000)
+ assert.equal(head.rotation.y,frozen)
+ tick(6040)
  assert.notEqual(head.rotation.y,frozen)
  $('leavePhoto').onclick()
  assert.equal(tick,null)

@@ -1,5 +1,5 @@
 import {LIMIT,passages} from './world.js'
-import {isles} from './coast.js?v=23'
+import {isles} from './coast.js?v=98'
 // The distant coast and its traffic are built from metres in the same
 // coordinate system as the ferry. The new destinations have their own RNG.
 export const bells=[[-45.7,-18],[54,-15],[33,48],[-31,50],[4,-59]]
