@@ -16,6 +16,7 @@ test('every authored landmark can be found once and read after reload',()=>{
   assert.equal(book.visit(p,t++),undefined)
  }
  assert.equal(writes,sites.length)
+ for(const e of sites)book.collect(e.id)
  const nodes={fieldCount:{},fieldPages:{}}
  const reloaded=openJournal({...opts,render:journalView(id=>nodes[id])})
  for(const e of sites){
@@ -39,7 +40,7 @@ test('legacy ID arrays migrate, malformed entries stay inert, future data stays 
  assert.ok(b.has('quay'))
  assert.ok(!b.unlock('bad'))
  b.unlock('gate')
- assert.deepEqual(value,{version:1,found:['quay','<svg>','gate']})
+ assert.deepEqual(value,{version:1,found:['quay','<svg>'],pending:['gate']})
  value={version:99,found:[]}
  const future=openJournal(opts)
  future.unlock('gate')
@@ -122,17 +123,19 @@ test('story cues wait for a free notice, stay local and work on existing saves',
  book.visit(p,4)
  assert.equal(book.cue(),undefined)
  book.visit({x:37,z:-53,y:0},5)
- assert.match(book.cue(),/clock running/)
+ assert.equal(book.cue(),undefined)
+ assert.match(book.collect('clock').title,/Clockmaker/)
 })
 
-test('the five mission trails cover every record and respect prerequisites',async()=>{
+test('the six mission trails cover every record and respect prerequisites',async()=>{
  const {leads}=await moduleAt('journal')
  const {default:photos}=await moduleAt('postcards')
  const {stationNotes}=await moduleAt('drift')
- const all=[...sites,...finds,...observations,...stationNotes]
+ const {villageNotes}=await moduleAt('nagi')
+ const all=[...sites,...finds,...observations,...stationNotes,...villageNotes]
  const saved=new Set()
  const next=()=>leads(all,saved)
- assert.equal(next().length,5)
+ assert.equal(next().length,6)
  assert.ok(!next().some(c=>c.next.id==='tape'))
  for(let n=0;n<all.length;n++){
   const lead=next()[0]
@@ -144,7 +147,7 @@ test('the five mission trails cover every record and respect prerequisites',asyn
   assert.match(photos[e.id],/^data:image\/webp;base64,UklGR/)
   saved.add(e.id)
  }
- assert.equal(saved.size,18)
+ assert.equal(saved.size,20)
  assert.deepEqual(next(),[])
 })
 
@@ -156,7 +159,7 @@ test('debug reset persists an empty slot, preserves unrelated saves and retries 
  assert.equal(b.reset(),null)
  assert.equal(openJournal(opts).firstRun,false)
  assert.ok(!openJournal(opts).has('gift'))
- assert.ok(b.visit(p,1.01));assert.ok(b.cue())
+ assert.ok(b.visit(p,1.01));assert.ok(b.queued('gate'))
  assert.ok(openJournal({...opts,write:()=>false}).reset())
  raw={version:2,found:['future']}
  assert.ok(b.reset())
@@ -229,20 +232,47 @@ test('story pages queue once, support rereading, and clear on discovery reset',(
  const opts={entries:[...sites,...finds,...observations],read:()=>data,write:(_,v)=>{data=v;return true}}
  const b=openJournal(opts)
  b.unlock('gift');b.unlock('kelp')
- assert.equal(b.waiting(),0)
+ assert.equal(b.waiting(),2)
  b.visit({x:37,y:0,z:-53},1)
  b.unlock('token');b.unlock('token')
- assert.equal(b.waiting(),2)
- assert.equal(b.takePage().id,'clock')
- assert.equal(b.cue(),undefined)
- assert.equal(b.takePage('tape'),undefined)
- assert.equal(b.takePage().id,'token')
- assert.equal(b.waiting(),0)
+ assert.equal(b.waiting(),4)
+ assert.equal(b.takePage('token'),undefined)
+ assert.deepEqual(data.found,[])
+ assert.equal(b.collect('clock').id,'clock')
+ assert.equal(b.collect('clock'),undefined)
+ assert.equal(b.collect('tape'),undefined)
  const old=openJournal(opts)
- assert.equal(old.waiting(),0)
+ assert.equal(old.waiting(),3)
  assert.ok(old.takePage('clock').text.includes('last ferry'))
+ assert.equal(old.collect().id,'gift')
+ assert.equal(old.collect().id,'kelp')
+ assert.equal(old.collect().id,'token')
  old.unlock('tape')
  old.reset()
- assert.equal(old.takePage(),undefined)
  assert.equal(old.waiting(),0)
+})
+
+test('every journal category requires an explicit collection, including after reload',async()=>{
+ const {stationNotes}=await moduleAt('drift')
+ const {villageNotes}=await moduleAt('nagi')
+ const entries=[...sites,...finds,...observations,...stationNotes,...villageNotes]
+ let raw
+ const opts={entries,read:()=>raw,write:(_,data)=>{raw=data;return true}}
+ const started=openJournal(opts)
+ for(const e of entries){
+  started.unlock(e.id)
+  assert.equal(started.nextPage().id,e.id)
+  assert.equal(started.takePage(e.id),undefined)
+ }
+ assert.deepEqual(raw.found,[])
+ const back=openJournal(opts)
+ assert.equal(back.waiting(),20)
+ assert.equal(back.complete(),false)
+ for(const e of entries){
+  assert.equal(back.collect(e.id).title,e.title)
+  assert.equal(back.collect(e.id),undefined)
+ }
+ assert.ok(back.complete())
+ assert.equal(raw.pending,undefined)
+ assert.equal(raw.found.length,20)
 })

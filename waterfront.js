@@ -311,7 +311,7 @@ export function waterfront({floor,footing,Shape,group,scene,coast,tint,beam,hoop
  const cast=[]
  function person(x,y,z,coat,style,turn=0,walk=0){
   const body=group(scene,x,y,z),g=new Shape(),j=cast.length
-  const skin=[0xecad76,0xae6951,0xffc594,0xcf906c][j%4],hair=[0x382829,0x603d30,0x26252b][j%3]
+  const skin=[0xecad76,0xae6951,0xffc594,0xcf906c][j%4],hair=style==='elder'||style==='mender'?0xd6d6cc:[0x382829,0x603d30,0x26252b][j%3]
   const pants=[0x385870,0x2f353c,0x504844][j%3],hat=style==='angler'?0xedb755:style==='crew'?red:white
   body.rotation.y=turn
   g.ball(0,.899,0,.202,.132,.123,pants)
@@ -337,7 +337,12 @@ export function waterfront({floor,footing,Shape,group,scene,coast,tint,beam,hoop
    g.ball(d*.119,1.563,0,.026,.04,.03,skin,0,0,0,6)
    g.ball(d*.054,1.592,.13,.013,.018,.011,black,0,0,0,6)
   }
-  if(style==='traveller'){
+  if(style==='elder'){
+   g.ball(0,1.682,-.022,.148,.09,.144,hair)
+   g.ball(0,1.704,-.145,.081,.083,.08,hair)
+   g.box(0,1.089,0,.4,.138,.264,0xc44939)
+   g.box(0,1.29,.137,.041,.29,.032,white,0,.47)
+  }else if(style==='traveller'){
    g.ball(0,1.629,-.15,.086,.079,.096,hair)
    g.box(0,1.164,-.171,.29,.392,.143,0x265462)
    for(let d of [-1,1])g.box(.133*d,1.248,.087,.039,.297,.068,0x536164)
@@ -421,6 +426,8 @@ export function waterfront({floor,footing,Shape,group,scene,coast,tint,beam,hoop
  person(15.6,1.195,-47.53,red,'crew',PI,1.07)
  person(22,1.11,-28.14,gold,'traveller',0,1.72)
  const actions={
+  mender:['Talk to Ren','Mind my nets.'],
+  elder:['Talk to Hana','Welcome back.'],
   operator:['Spin the wheel','One express ride coming up!'],
   traveller:['Pose for a photo','Hold still, little star!'],
   angler:['Splash the angler','That was my good hat!'],
@@ -605,5 +612,5 @@ export function waterfront({floor,footing,Shape,group,scene,coast,tint,beam,hoop
    }
   }
  }
- return {residents:cast.filter(a=>a.safe),update,startle,nearby,react,owners,prompt:a=>a.style==='operator'&&relics.seams.some(s=>s.id.startsWith('quayWheel')&&s.count===relics.knockGoal)?'Check on operator':actions[a.style][0]}
+ return {elder:()=>{person(-15,.97,-87.94,0x284b73,'elder');person(-20.92,.99,-90.42,0x518679,'mender')},residents:cast.filter(a=>a.safe),update,startle,nearby,react,owners,prompt:a=>a.style==='operator'&&relics.seams.some(s=>s.id.startsWith('quayWheel')&&s.count===relics.knockGoal)?'Check on operator':actions[a.style][0]}
 }

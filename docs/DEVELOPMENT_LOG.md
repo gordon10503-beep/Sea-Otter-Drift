@@ -69,3 +69,9 @@ Added 29 planters to the lower storefronts, shed windows, market pier and quay e
 Reworked the 17 buildings on both sides of the district. Brick warehouses have framed windows, gables and a rooftop water tank. Office facades have graded glass, lit rooms and stepped tops. Added recessed shop doors, striped awnings, trade signs, two different loading sheds, stocked stalls, pier ironwork and masonry at water level. Refreshed the North Quay journal picture. The observation tower, contacts, camera and save format are unchanged.
 
 Reviewed the Ferry Cove market, both shores, both tunnel approaches, the sheds and the full skyline in software. The starting pier background and reflection changed in 911 of 57,600 pixels. Updated only the reviewed 01-pier hash. All other reference frames, camera and movement values and legacy saves match. Node 24 syntax checks and all 75 normal and strict tests passed. The static district draws 25,080 triangles offshore and 50,598 close up, compared with 26,304 and 41,816 in 2.4.1. These are geometry counts. Physical phone frame times and WebGL still need device review.
+
+## 2.5 · Nagi Village, photographs and journal collection
+
+Added a local island map, three timber houses, Hana, Ren and a visibly recovering drying rack. Compared the empty landing with the grown bed in software. Added two illustrated records. All 20 records now await Collect before entering the book. Existing collected IDs remain intact. Camera mode freezes the current pose and exports the sky and world together.
+
+All 77 normal and strict Node 24 tests passed. Coverage includes all nine unchanged reference images, village interaction and regrowth, pending saves, explicit page opening, reset and mocked camera controls and PNG download. Physical downloads, touch layout and WebGL remain unverified.

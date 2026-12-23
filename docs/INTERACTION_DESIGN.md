@@ -32,3 +32,7 @@ New history, place and survey entries wait for the swimmer to stop. A two-page v
 ### 2.4 fieldwork
 
 Tracking points to the buoy. A deliberate surface action opens the station page. Nearby pickups, boarding and existing interactions keep priority. The reader can compare the two takes even when muted. Moving 10 m from the mooring enables another reading. Calling companions can change the result. The second entry unlocks even when the count stays the same.
+
+### 2.5 · Collect and photograph
+
+World actions make pages available across every category. The latest offer appears on the HUD. Missions lists all pending pages. Collect opens a paused spread with an explicit × exit. The camera freezes the current pose, permits orbit and framing, and exports a PNG. No photo is required for progression.

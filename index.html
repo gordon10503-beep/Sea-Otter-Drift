@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=94">
+<link rel="modulepreload" href="./bay.js?v=95">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=56">
 <link rel="modulepreload" href="./islands.js?v=67">
@@ -459,7 +459,28 @@ dialog[data-view=entry] #close{background:#294e46;color:#fff8dd;border:1px solid
 #stationLog button{font-size:13px;padding:9px 12px}
 #stationLog button[aria-pressed=true]{background:#863e21}
 #tapeCaption{font:italic 16px/1.4 Georgia,serif;color:#493627}
+#collectNote{position:fixed;left:5%;top:calc(var(--top) + 144px);width:auto;max-width:min(46vw,245px);border-radius:16px;height:auto;min-height:43px;padding:9px 13px;color:#163c40;background:#ffe3a6;font:750 13px/1.3 system-ui;z-index:3}
+#fieldPages button[data-collect]{margin:4px 5px 10px 0;height:auto;min-height:43px}
+dialog[data-view=entry][open]{display:grid}
+dialog[data-view=entry] #spread,dialog[data-view=entry] #close{grid-area:1/1}
+dialog[data-view=entry] #close{position:sticky;top:4px;right:auto;justify-self:end;align-self:start;margin:4px}
+@media(max-height:540px){#collectNote{top:var(--top);left:50%;transform:translateX(-50%);max-width:32vw}}
+#nagiMap{position:static;width:auto;height:36px;border-radius:18px;padding:0 13px;margin:0 auto 8px;background:#195564}
+#camera{z-index:4;position:fixed;right:calc(5% + var(--diameter) + 9px);top:var(--top);background:#113b51de;width:39px;height:39px}
+body[data-photo=yes]>:not(canvas):not(#studio){visibility:hidden}
+#studio{margin:0;inset:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:transparent;backdrop-filter:none;padding:0;overflow:hidden;box-shadow:none}
+#studio::backdrop{background:transparent;backdrop-filter:none}
+#studio #compose{position:absolute;inset:0;touch-action:none;cursor:grab}
+#studio footer{position:absolute;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));padding:11px 15px;width:min(96%,540px);background:#092f40eb;border-radius:20px;display:grid;gap:8px;grid-template-columns:1fr 1fr;font-size:13px}
+#studio label{display:flex;gap:7px;align-items:center;min-width:0}
+#studio input{min-width:0;width:100%;height:32px;accent-color:#91eddb;touch-action:none}
+#studio button{position:static;border-radius:20px;width:auto;padding:0 15px;height:40px;font-size:14px}
+#studio #shutter{color:#103745;background:#ffe2a0}
+#studio #leavePhoto{position:absolute;right:4%;top:var(--top);background:#092f40df}
+#studio small{grid-column:1/-1;text-align:center;color:#c4eee2}
 </style>
+<button id="camera" aria-label="Photo mode" title="Photo mode"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+
 <button id="wakeScreen" hidden><b id="wakeText">Blue Channel</b><small>SKIP</small></button>
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
 <div id="pop" aria-hidden="true"></div>
@@ -484,6 +505,7 @@ dialog[data-view=entry] #close{background:#294e46;color:#fff8dd;border:1px solid
 </aside>
 <div id="hint">Hold Dive to find the urchin just below you</div>
 <button id="do" hidden></button><div id="notice" role="status"></div>
+<button id="collectNote" aria-haspopup="dialog" hidden></button>
 <button id="missions" aria-keyshortcuts="J" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20M6 9L9 10M6 13L9 14M16 5V13L18 11L20 12V5"/></svg>Missions</button>
 <button id="destination" aria-label="Show tracked location" hidden></button>
 <dialog aria-labelledby="mapTitle">
@@ -493,7 +515,7 @@ dialog[data-view=entry] #close{background:#294e46;color:#fff8dd;border:1px solid
 <small id="noteKind"></small>
 <h2 id="noteTitle"></h2>
 <p id="noteText"></p>
-<button id="turnPage" type="button">Keep swimming</button>
+
 </section>
 <section class="plate">
 <figure id="notePicture"><div id="noteImage" class="still" aria-hidden="true"></div><figcaption id="noteCaption"></figcaption></figure>
@@ -524,10 +546,11 @@ dialog[data-view=entry] #close{background:#294e46;color:#fff8dd;border:1px solid
 <label>Dash field of view effect<input type="checkbox" id="fx"></label>
 <button id="cameraReset">Restore defaults</button>
 </div></details>
-<details id="fieldBook" data-page="leads"><summary>Field journal · 2.4.2 <span id="fieldCount"></span></summary>
-<p>2.4 · Project Drift. Follow Fieldwork to compare two recordings and count the otters at the listening buoy.</p><div id="fieldNav"><button id="leads" aria-pressed="true">Explore</button><button id="records" aria-pressed="false">Journal <span id="recordCount"></span></button></div><div id="fieldPages"></div></details>
+<details id="fieldBook" data-page="leads"><summary>Field journal · 2.5 <span id="fieldCount"></span></summary>
+<p>2.5 · Nagi Village. Track Hana to the old drying racks west of Lantern Gate.</p><div id="fieldNav"><button id="leads" aria-pressed="true">Explore</button><button id="records" aria-pressed="false">Journal <span id="recordCount"></span></button></div><div id="fieldPages"></div></details>
 <div id="pages">
 <section id="atlas">
+<button id="nagiMap">Nagi Village · Local map</button>
 <div id="mapTools">
 <div id="layers"><button id="places" aria-pressed="true">Places</button><button id="otters" aria-pressed="false">Otters</button><button id="food" aria-pressed="false">Forage</button><button id="trails">Trails</button></div>
 <div id="mapScale"><button id="mapMinus" aria-label="Zoom out on map">−</button><button id="mapHome">Find me</button><button id="mapPlus" aria-label="Zoom in on map">+</button></div>
@@ -569,5 +592,14 @@ dialog[data-view=entry] #close{background:#294e46;color:#fff8dd;border:1px solid
 <p>Hold W or push forward and drag to steer. Look down to dive or up to rise. Switch off vertical steering in Settings for level swimming. Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=94"></script>
+<dialog id="studio" aria-label="Photo mode">
+<div id="compose"></div>
+<button id="leavePhoto">Back to swim</button>
+<footer><small>Drag the scene to orbit your otter</small>
+<label>Distance<input id="distance" type="range" min="0.85" max="14" step=".01"></label>
+<label>Height<input id="lift" type="range" min="-2" max="3" step=".01"></label>
+<label style="grid-column:1/-1">Pan<input id="panShot" type="range" min="-3" max="3" step=".01"></label>
+<button id="reframe">Reset view</button><button id="shutter">Save PNG</button></footer>
+</dialog>
+<script type=module src="./bay.js?v=95"></script>
 </html>

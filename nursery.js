@@ -19,8 +19,8 @@ const duration=12
 const growth=(b,t)=>.035+.965*ease((t-b.start)/duration)
 const range2=(p,b)=>(p.x-b.x)**2+(p.z-b.z)**2
 
-export function nursery({Shape,floor,book,picks,otter,material,wave=()=>0}){
- const patches=beds.map(b=>{
+export function nursery({Shape,floor,book,picks,otter,material,extra=[],wave=()=>0}){
+ const patches=[...beds,...extra].map(b=>{
   const item=picks.find(q=>q.type&&q.model.position.x===b.x&&Math.abs(q.model.position.z-b.z)<.2)
   if(item)item.bed=b.id
   return {...b,item,y:floor(b.x,b.z),start:book.has(b.id)?-duration:null}

@@ -47,6 +47,7 @@ const places=[
  ['North Bridge',25.62,-19.64,26,-21],['West Fish Shop',6.78,-11.98,5,-10],['Market Hall',12,-11.98,12,-14],
  ['Harbour Wheel',19.5,-58.2,20,-61],['Pier Clock',37,-54.2,39,-55],
  ...gardens.map(([name,x,z])=>[name,x,z,x,z]),
+ ['Nagi Village',-15,-87,-33,-85],['Hana’s reef',-6,-91,-4,-83],
  ...passages.map(([name,x,z])=>[name,x,z,x*1.04,z*1.075])
 ].map(([name,x,z,lx,lz],i)=>({name,x,z,lx,lz,id:'place'+i,kind:'place',local:i>=13&&i<29}))
 function coastline(){
@@ -75,6 +76,8 @@ function coastline(){
   const x=16+cos(k*2.4)*sqrtRadius(k),z=1+sin(k*2.4)*sqrtRadius(k)
   content+=stroke('M'+fmt(x)+' '+fmt(z)+'q-1-1 0-3m0 3 1-2','#88d8a6',.55)
  }
+ content+='<path fill="#c69167" d="M-22 -94h14v4h-14Z M-16.7 -90h3.4v2.5h-3.4Z"/>'
+ for(const x of [-19.6,-15,-10.4])content+='<path fill="#294e62" d="M'+(x-2)+' -91v-2.5l2-1 2 1v2.5Z"/>'
  return content
 }
 function sqrtRadius(k){return 2.4*Math.sqrt(k)}
@@ -332,6 +335,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   }
   redraw()
  }
+ $('nagiMap').onclick=()=>{mode='places';step=3;centerX=-12;centerZ=-91;redraw()}
  $('mapPlus').onclick=()=>zoom(1)
  $('mapMinus').onclick=()=>zoom(-1)
  $('mapHome').onclick=()=>{if(!step)step=1;home()}

@@ -7,28 +7,40 @@ export function openJournal({entries=sites,read=readSave,write=writeSave,render=
  const future=raw?.version>1
  const ids=Array.isArray(raw)?raw:raw?.version===1?raw.found:[]
  const found=new Set(Array.isArray(ids)?ids.filter(id=>typeof id==='string'):[])
+ // Completing the world action and taking a page are separate decisions.
+ const pending=[...new Set(Array.isArray(raw?.pending)?raw.pending:[])]
+  .filter(id=>!found.has(id)&&entries.some(e=>e.id===id))
+ const earned=new Set([...found,...pending])
  const valid=n=>Number.isInteger(n)&&n>=1&&n<=20
- const counts=found.has('listening')&&Array.isArray(raw?.counts)?raw.counts.filter(valid).slice(-2):[]
- const shown=new Set(),pending=[]
- function takePage(id=pending[0]){
+ const counts=earned.has('listening')&&Array.isArray(raw?.counts)?raw.counts.filter(valid).slice(-2):[]
+ const shown=new Set()
+ function takePage(id){
   if(!found.has(id))return
-  const i=pending.indexOf(id)
-  if(i>=0)pending.splice(i,1)
   shown.add(id)
   return entries.find(e=>e.id===id)
  }
+ function collect(id=pending[0]){
+  const i=pending.indexOf(id)
+  if(i<0)return
+  pending.splice(i,1)
+  found.add(id)
+  persist()
+  refresh()
+  return takePage(id)
+ }
  let nearby
  function cue(){
-  if(!nearby?.cue||shown.has(nearby.id))return
+  if(!found.has(nearby?.id)||!nearby?.cue||shown.has(nearby.id))return
   shown.add(nearby.id)
   return nearby.title+' · '+nearby.cue
  }
  let next=0, saved=!future
- function refresh(){render(entries,found,saved)}
+ function refresh(){render(entries,found,saved,pending,earned)}
  function reset(){
   if(future||read(journalKey)?.version>1)return 'Newer journal detected. Update the game before resetting.'
   if(!write(journalKey,{version:1,found:[]}))return 'Storage unavailable. Your journal is unchanged.'
   found.clear()
+  earned.clear()
   counts.length=0
   shown.clear()
   pending.length=0
@@ -40,6 +52,7 @@ export function openJournal({entries=sites,read=readSave,write=writeSave,render=
  }
  function persist(){
   const data={version:1,found:[...found]}
+  if(pending.length)data.pending=pending.slice()
   if(counts.length)data.counts=counts.slice()
   saved=!future&&write(journalKey,data)
  }
@@ -47,15 +60,15 @@ export function openJournal({entries=sites,read=readSave,write=writeSave,render=
   if(!valid(count))return
   counts.push(count)
   if(counts.length>2)counts.shift()
-  const id=found.has('listening')?'rollcall':'listening'
+  const id=earned.has('listening')?'rollcall':'listening'
   if(!unlock(id)){persist();refresh()}
  }
  function unlock(id){
-  if(found.has(id))return false
+  if(earned.has(id))return false
   const entry=entries.find(e=>e.id===id)
   if(!entry)return false
-  if(entry.kind==='History'||entry.kind==='Places'||entry.model)pending.push(id)
-  found.add(id)
+  pending.push(id)
+  earned.add(id)
   persist()
   refresh()
   return true
@@ -72,11 +85,12 @@ export function openJournal({entries=sites,read=readSave,write=writeSave,render=
   }
  }
  refresh()
- return {visit,cue,unlock,reset,takePage,recordCount,counts:()=>counts.slice(),queued:id=>pending.includes(id),waiting:()=>pending.length,firstRun:raw==null,has:id=>found.has(id),complete:()=>entries.every(e=>found.has(e.id))}
+ return {collect,nextPage:()=>pending.length?entries.find(e=>e.id===pending.at(-1)):undefined,visit,cue,unlock,reset,takePage,recordCount,counts:()=>counts.slice(),queued:id=>pending.includes(id),waiting:()=>pending.length,firstRun:raw==null,has:id=>earned.has(id),complete:()=>entries.every(e=>found.has(e.id))}
 }
 
 // Each trail offers one lead at a time. Discovery order is always free.
 const trails=[
+ ['Nagi Village',['hana','nagi']],
  ['The lost crossing',['token','gate','quay','clock']],
  ['Project Drift',['receiver','tape','berth','lamps']],
  ['A forest returns',['fronds','return','raft','shelter','kelp']],
@@ -109,7 +123,7 @@ export function leads(entries,found){
 let pictures
 export function loadPictures(panel){
  if(panel.dataset.photos)return
- pictures??=import('./postcards.js?v=94')
+ pictures??=import('./postcards.js?v=95')
  pictures.then(({default:images})=>{
   panel.dataset.photos="ready"
   for(const [id,url] of Object.entries(images))panel.style.setProperty('--photo-'+id,'url("'+url+'")')
@@ -123,12 +137,12 @@ function button(e){
 }
 // Only authored catalogue text becomes HTML. Persisted IDs never enter markup.
 export function journalView($){
- return (entries,found,saved)=>{
+ return (entries,found,saved,pending=[],earned=found)=>{
   const unlocked=entries.filter(e=>found.has(e.id))
   $('fieldCount').textContent=unlocked.length+' / '+entries.length
   if($('recordCount'))$('recordCount').textContent=$('fieldCount').textContent
   const groups=[...new Set(entries.map(e=>e.kind))]
-  const cards=leads(entries,found).map(({name,next,target,progress,total})=>
+  const cards=leads(entries,earned).map(({name,next,target,progress,total})=>
    '<article>'+photo(next.id)+'<div><small>'+name+' · '+progress+'/'+total+'</small><strong>'+next.title+'</strong><p>'+(next.goal||directions[next.id])+'</p>'+button(target)+'</div></article>'
   ).join('')
   const records=groups.map(kind=>{
@@ -136,14 +150,15 @@ export function journalView($){
    return '<section><h3>'+kind+' · '+seen.length+'/'+all.length+'</h3><div class="cards">'+
     (seen.map(e=>'<article>'+photo(e.id)+'<div><strong>'+e.title+'</strong><p>'+e.text+'</p>'+
      '<div class="noteButtons"><button class="readNote" data-read="'+e.id+'">Read</button>'+
-     (e.r||e.surface||e.station||e.id==='fronds'||e.id==='shelter'?button(e):'')+'</div></div></article>').join('')||'<p>Follow a lead to add notes here.</p>')+'</div></section>'
+     (e.id==='hana'||e.id==='nagi'||e.r||e.surface||e.station||e.id==='fronds'||e.id==='shelter'?button(e):'')+'</div></div></article>').join('')||'<p>Follow a lead to add notes here.</p>')+'</div></section>'
   }).join('')
-  $('fieldPages').innerHTML=(saved?'':'<p>New notes are available this session only.</p>')+
-   '<div class="cards leads">'+(cards||'<p>All trails explored. Revisit your discoveries in the journal.</p>')+'</div><div class="records">'+records+'</div>'
+  const ready=pending.map(id=>'<button type="button" data-collect="'+id+'">Collect · '+entries.find(e=>e.id===id).title+'</button>').join('')
+  $('fieldPages').innerHTML=ready+(saved?'':'<p>New notes are available this session only.</p>')+
+   '<div class="cards leads">'+(cards||'<p>All trails explored. Collect any remaining pages above or revisit your journal.</p>')+'</div><div class="records">'+records+'</div>'
  }
 }
 
-export function showPage($,dialog,entry,number,more,review,counts,fresh){
+export function showPage($,dialog,entry,number,counts,fresh){
  dialog.dataset.view='entry'
  dialog.setAttribute('aria-labelledby','noteTitle')
  $('close').setAttribute('aria-label','Close journal entry')
@@ -157,12 +172,12 @@ export function showPage($,dialog,entry,number,more,review,counts,fresh){
   for(const id of ['oldTake','newTake'])$(id).setAttribute('aria-pressed','false')
  }
  $('noteText').textContent=entry.text
- $('noteCaption').textContent=(entry.station?'Kelp Forest':entry.id==='quay'?'North Quay':'Ferry Cove')+'  /  Plate '+String(number).padStart(2,'0')
+ $('noteCaption').textContent=(['hana','nagi'].includes(entry.id)?'Nagi Village':entry.station?'Kelp Forest':entry.id==='quay'?'North Quay':'Ferry Cove')+'  /  Plate '+String(number).padStart(2,'0')
  $('folio').textContent='Sea Otter Drift   ·   '+number
  $('noteImage').style.backgroundImage='var(--photo-'+entry.id+')'
- $('turnPage').textContent=review?'Back to journal':more?'Next entry →':'Keep swimming'
+
  loadPictures($('notePicture'))
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
- $('turnPage').focus?.({preventScroll:true})
+ $('close').focus?.({preventScroll:true})
 }

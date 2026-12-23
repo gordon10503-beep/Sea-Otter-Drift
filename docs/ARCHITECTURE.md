@@ -76,7 +76,7 @@ fieldNotes.js defines sites and depth bands. journal.js samples the player every
 
 ### Mission presentation
 
-The journal derives five optional leads from the existing IDs. Never use trail order as a pickup gate. The map and Missions views share fieldPages, one waypoint and the pause dialog. The postcard module contains 18 compressed 320 × 160 WebP frames from the game's software renderer. It loads when the field book opens. Keep text and navigation usable without the pictures.
+The journal derives six optional leads from the existing IDs. Never use trail order as a pickup gate. The map and Missions views share fieldPages, one waypoint and the pause dialog. The postcard module contains 20 compressed 320 × 160 WebP frames from the game's software renderer. It loads when the field book opens. Keep text and navigation usable without the pictures.
 
 finds.js batches each persistent fixture into one mesh, created within 24 m. Portable items hide on use. Reuse the shared scallop glint path for both renderers and register each halo only once.
 
@@ -97,3 +97,11 @@ skyline.js batches the old shipyard details and garden ledges with the static qu
 ### North Quay · 2.4.2
 
 district.js supplies buildings, shopfronts, stalls and pier finishes. skyline.js still owns the static mesh, tower, wheel, clock, contact surfaces and gardens. Each facade uses local coordinates facing its stretch of water. Detail builders run once after the offshore geometry. The mesh index range includes close detail inside 29 m of the quay bounds and drops it beyond 32 m. No additional meshes, animation loop or save fields are needed.
+
+### Nagi Village · 2.5
+
+nagi.js builds the landing near Lantern Gate once on approach. waterfront.js appends the two villagers after the existing cast. The reef uses the existing forage site at (−6, −91) and the nursery growth cycle. A local chart view shares the main world and waypoint.
+
+The version 1 journal keeps collected IDs in found and earned but uncollected IDs in pending. Gameplay checks both sets so a skipped page cannot repeat a reward or block growth. Only collect moves an ID to found. Old found arrays remain collected. The session queue described in earlier release notes is superseded.
+
+photo.js uses the pause gate and immediate redraw to copy the sky and scene into a clean PNG canvas. Image data stays on the device.

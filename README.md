@@ -1,4 +1,4 @@
-# Sea Otter Drift 2.4.2 🦦
+# Sea Otter Drift 2.5 🦦
 
 **Explore. Dive. Be naughty.**
 
@@ -6,13 +6,20 @@ A 3D browser game about a small sea otter with a stone, two paws and a talent fo
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
 
+## Nagi Village · 2.5
+
+- Tap the **camera** beside the minimap to freeze the scene. Drag to orbit, then adjust distance, height and pan. **Save PNG** downloads the sky and game scene at the current rendering resolution. **Back to swim** restores your camera.
+- A discovery makes a page available. Press **Collect** to add it to the journal and open its illustrated spread. Close with **×**. Every waiting page is also available under **Missions**. Pending pages survive reload when storage is available.
+- Open **Bay map → Nagi Village · Local map** or **Missions → Nagi Village → Track**. Swim to the island west of Lantern Gate. Talk to Hana at the landing and Ren by the net. Photograph the empty drying racks.
+- Dive east of the landing. Gather the glowing urchin, then crack it at the surface. Look for the fish, the new canopy and the first stocked rack. Return to the villagers and compare their replies.
+
 ## North Quay · 2.4.2
 
 Swim between the wheel and the clock and face the market. Look for the shell signs, lit shop windows and copper crown. On the canal side, follow the low gardens to the red fish shop and the blue marine supplier. Their old loading pulleys are still in place.
 
 ## Project Drift · 2.4
 
-1. Choose **Missions → Project Drift · Fieldwork → Track**. Swim up to the orange listening buoy near the kelp. Stay at the surface and tap **Read listening buoy** or press **F**.
+1. Choose **Missions → Project Drift · Fieldwork → Track**. Swim up to the orange listening buoy near the kelp. Stay at the surface and tap **Read listening buoy** or press **F**. Collect its page.
 2. Compare **Archive · 1987** and **Recent · 2026**. Listen for the replies after the test ping. Both clips have captions.
 3. Swim at least 10 m away, try **Call**, then return and take another reading. The log counts you and every otter within 8 m of the buoy. A solo return also unlocks **Who came back?** The two most recent counts stay in the journal.
 
@@ -20,7 +27,7 @@ At **North Quay**, look up from the market between the wheel and the lighthouse.
 
 ## Field journal · 2.3.1
 
-New history, harbour landmarks and survey finds open as illustrated journal pages when you stop swimming. Turn the page or choose **Keep swimming**. Open **Missions → Journal → Read** to revisit any entry. The kelp blanket now uses overlapping olive and bronze blades.
+Press **Collect** for each discovery and close its page with **×**. Open **Missions → Journal → Read** to revisit any entry. The kelp blanket now uses overlapping olive and bronze blades.
 
 ## Living habitats · 2.3
 
@@ -158,7 +165,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 2.4.2 suite includes 75 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 2.5 suite includes 77 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

@@ -36,3 +36,7 @@ The crossing token pairs the wheel with the gate. The berth tag and service reco
 The old shipyards became market buildings. Look for timber braces, brass pulleys and weathered copper. A fishmonger still carries water to the cuttings left by the last survey crew on the observation tower. Other gardens sit on a few office roofs. The busy glass district, clock and wheel keep their silhouettes.
 
 The buoy near the kelp holds two reconstructions of field recordings. The 1987 take contains the ferry and test ping. In 2026, a call and two replies follow. The buoy logs local sightings, including the player. Two samples cannot establish a population trend. These recordings leave the identity of the reply on Tape 06 open.
+
+## Nagi Village
+
+West of Lantern Gate, Hana remembers counting otters with her father, then filling pages with zeros. Ren remembers losing shelter for young fish. Their accounts describe a single cove. One rack can fill again while its neighbour remains empty. The city still works, and the wider disappearance remains unexplained.

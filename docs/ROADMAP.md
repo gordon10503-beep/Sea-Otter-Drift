@@ -10,6 +10,7 @@
 | 2.2.1 Visibility | Build on the journal | Surface story cues and test old saves. Device validation pending |
 | 2.3 Living habitats | Implemented, device review pending | Measured growth, returning fish, resting in kelp and an illustrated sixteenth discovery |
 | 2.4 Project Drift | Implemented, device review pending | Compare old and recent recordings. A station counts nearby otters on return visits |
+| 2.5 Nagi Village | Implemented, device review pending | Island map, two elders, kelp recovery, explicit collection and downloadable photos |
 | 3.0 The Changing Pacific | Proposed after measuring 2.2 and defining regional environment sampling | Clear skies, rain, storms, fog and snow transition smoothly. Wind and currents affect routes. Temperature affects wildlife, animation and sound. At least one weather-dependent opportunity. Protect waterline and device budgets |
 | 3.1 Frozen Frontier | After temperature and currents | Test regional snow, sheltered breakable ice, safe exits and bounded floating pieces |
 | 3.2 Beyond the Horizon | Proposed after regional conditions and streaming budgets | Each region adds a distinct activity, navigable entrances and map support |
@@ -22,4 +23,4 @@ Pacific City combines ferry routes and urban exploration. Eastern Sanctuary uses
 
 ## Current handoff
 
-2.4.2 adds shopfronts, pier fittings and varied office and warehouse models to the low gardens from 2.4.1. The observation tower keeps its original planting. Review the field book, audio, tower silhouette and frame pacing on phones. The next proposed milestone is 3.0. Measure the waterline and reflection costs before adding weather.
+2.5 brings forward photography and the first Japanese-inspired island community. Review downloads, small-screen framing, page closure and the change in the village after a meal. For the next story pass, consider adding an old survey photograph of the same landing for comparison. Weather remains proposed for 3.0.

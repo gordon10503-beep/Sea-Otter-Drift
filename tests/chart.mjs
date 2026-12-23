@@ -54,5 +54,9 @@ test('quiet radar, timed directional replies, independent chart layers and track
  assert.match($("destination").textContent,/Brass token · 5.0 m deep/)
  $("unpin").onclick()
  assert.ok($("destination").hidden)
+ $('nagiMap').onclick()
+ assert.equal($('baymap')['data-zoom'],'3')
+ assert.match(map(),/Nagi Village/)
+ assert.match(map(),/Hana’s reef/)
  delete globalThis.document
 })

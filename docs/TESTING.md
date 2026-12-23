@@ -61,17 +61,21 @@ Use the studio at [the northern rock](http://127.0.0.1:4173/?scene=bed) and [the
 
 - Compare before, young, growing, grown and blanket in the field playback. Check the silhouette from the side and above. Confirm that one bed can be tall while the other is still bare.
 - Swim through the returning fish. Rise under the floating blades. Try Float, Space, a manual orbit, then Dive or steer away. Check that resting never holds the otter in place, steals the stone action or moves a requested camera angle.
-- Load a 15-entry journal. Track the new note to the surface. Confirm 16/18 after resting if Fieldwork is untouched. Reset discoveries and verify both beds can grow again. Check that points and shell gifts survive.
+- Load a 15-entry journal. Track the new note to the surface. Confirm 16/20 after collecting the resting page if Fieldwork is untouched. Reset discoveries and verify both beds can grow again. Check that points and shell gifts survive.
 - On phone hardware, check height text beside the depth display, thumb reach, card scrolling, frame pacing through both schools and reflections when crossing the waterline.
 
-Check the book at a newly visited landmark. Hold a swim input, then stop. Check page turns, the photo and the complete entry, close, revisit and reopen via Journal → Read. During pursuit, a board ride or a tour, pages wait. Compare the wrap from overhead and both sides while floating.
+Leave several pages pending and reload. Collect one via Missions and one via the HUD. Check that each opens the correct spread, remains open on Escape, and closes with ×. Reopen via Journal → Read.
 
 ### Listening buoy and North Quay
 
 - Load a complete 2.3.1 journal. Track Fieldwork. Check the buoy from the surface and the caged sensor below. Try F, touch, a mounted approach and a deep pass. Only a free swimmer at the surface should see the buoy action.
-- Compare both takes aloud and muted, switch mid-clip, close, then reopen in Journal. Check captions, scroll, focus and both screen orientations. Repeat a reading without leaving. Travel 10 m away, call a friend and return. Check the latest two readings, 18/18, reload and reset.
+- Compare both takes aloud and muted, switch mid-clip, close, then reopen in Journal. Check captions, scroll, focus and both screen orientations. Repeat a reading without leaving. Travel 10 m away, call a friend and return. Check the latest two readings, 18/20 before Nagi Village, reload and reset.
 - Compare the market from the wheel side with the old sheds on the opposite side. Look for the tower garden, clear clock and open tidal tunnels. Inspect the starting pier reflection and check for frame drops near the quay on WebGL.
 
 ### North Quay streets
 
 Swim toward each loading shed, through both channels and back toward the wheel side. Compare the window boxes and awnings with the Ferry Cove market at the same pitch. Watch for gaps at the sills, signs blocking a character, or camera interference. Approach and retreat at the edge of the detail range. The automated skyline test checks both shores, hysteresis, vertex data, mesh reuse and the two static contact batches.
+
+### Nagi Village and photographs
+
+Visit both elders before and after the meal. Verify the landing, rack, underwater glow, school, dialogue, reset and reloaded bed. Check the local map and waypoint. Capture a floating otter, dive and repeat. Verify orbit, framing, pan, rotation of the device, return to swim, actual PNG dimensions, sky and absence of HUD on phones. Check WebGL and software separately.

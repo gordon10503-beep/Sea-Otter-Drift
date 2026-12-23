@@ -1,9 +1,11 @@
+import {nagiShore,villageNotes} from './nagi.js?v=95'
+import {photoMode} from './photo.js?v=95'
 import {listeningBuoy,stationNotes} from './drift.js?v=92'
 import {finds,surveyObjects} from './finds.js?v=88'
-import {nursery,observations} from './nursery.js?v=91'
+import {nursery,observations} from './nursery.js?v=95'
 import {recordPickup,restoreForage,resetBeds} from './forage.js?v=89'
 import {sites as landmarks} from './fieldNotes.js?v=92'
-import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=94'
+import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=95'
 import {bindDepth,keyboardControls} from './controls.js?v=84'
 import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
@@ -21,7 +23,7 @@ import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './dept
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=81'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=89'
+import {makeChart} from './chart.js?v=95'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=82'
 import * as sound from './sound.js?v=92'
 import * as T from './three.js'
@@ -29,7 +31,7 @@ import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
 import {outerBay,bells,zones} from './islands.js?v=67'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=56'
-import {waterfront,moorings} from './waterfront.js?v=72'
+import {waterfront,moorings} from './waterfront.js?v=95'
 import {harbor,surfboard} from './harbor.js?v=82'
 import {oldHarbour,knockGoal} from './secrets.js?v=82'
 import {makeMarks} from './marks.js?v=82'
@@ -655,7 +657,7 @@ $('close').onclick=()=>dialog.close()
 $('score').onclick=$('chart').onclick
 $('destination').onclick=$('chart').onclick
 const keyboard=keyboardControls({
- getKeys:()=>keys,isRevealing:()=>reveal,isPaused:()=>dialog.open,endReveal,hint,
+ getKeys:()=>keys,isRevealing:()=>reveal,isPaused:()=>dialog.open||studio.open,endReveal,hint,
  actions:{j:()=>openPanel(true),c:summon,r:releaseFamily,p:plead,f:perform,k:knockAnywhere,Shift:boost,' ':rest}
 })
 onkeydown=keyboard.down
@@ -1101,7 +1103,7 @@ for(let j=0;j<12;j++){
  piece.tri([0,.016,-.008],[.013,-.011,.005],[-.019,-.007,.004],j%2?0xc78ade:0xffba6d)
  let chip=piece.mesh(otter);chip.visible=false;shellChips.push(chip)
 }
-const catalogue=[...landmarks,...finds,...observations,...stationNotes]
+const catalogue=[...landmarks,...finds,...observations,...stationNotes,...villageNotes]
 const fieldBook=openJournal({entries:catalogue,render:journalView($)})
 const buoy=listeningBuoy({Shape,beam,book:fieldBook,family,wave})
 for(const id of ['oldTake','newTake'])$(id).onclick=()=>{
@@ -1112,30 +1114,32 @@ for(const id of ['oldTake','newTake'])$(id).onclick=()=>{
   'The same ferry hum. A low call, then two higher replies.':'A ferry propeller, a single test ping, then only water.')
 }
 dialog.addEventListener('close',sound.stopTake)
-let reviewing=false
-function readEntry(id,review=!!id){
- sound.stopTake()
- const fresh=!id||fieldBook.queued(id)
- const entry=fieldBook.takePage(id)
+function readEntry(id,fresh=false){
+ const entry=fresh?fieldBook.collect(id):fieldBook.takePage(id)
  if(!entry)return
- reviewing=review
+ sound.stopTake()
  clearControls()
  showUntil=0
  $('notice').style.opacity=0
- showPage($,dialog,entry,catalogue.indexOf(entry)+1,fieldBook.waiting(),reviewing,fieldBook.counts(),fresh)
+ showPage($,dialog,entry,catalogue.indexOf(entry)+1,fieldBook.counts(),fresh)
 }
-$('turnPage').onclick=()=>{
- if(!reviewing&&fieldBook.waiting()){readEntry();return}
- dialog.close()
- if(reviewing){openPanel(true);fieldPage('records')}
-}
+// A new entry remains in view until the reader explicitly closes the book.
+dialog.addEventListener('cancel',e=>{
+ if(dialog.dataset.view==='entry')e.preventDefault()
+})
 function presentEntry(){
- if(!fieldBook.waiting()||dialog.open||sequence||patrol.heat||tram.aboard||riding||reveal||sprinting)return
- if(stick[0]||stick[1]||Object.values(keys).some(Boolean)||vel.lengthSq()>.09)return
- readEntry()
+ const button=$('collectNote'),entry=fieldBook.nextPage()
+ button.hidden=!entry||dialog.open||studio.open||!!sequence||!!reveal||!!patrol.heat||!!tram.aboard||!!riding
+ if(!button.hidden){
+  button.dataset.entry=entry.id
+  setP('collectNote','Collect · '+entry.title+(fieldBook.waiting()>1?'  +'+(fieldBook.waiting()-1):''))
+ }
+}
+$('collectNote').onclick=()=>{
+ if(!dialog.open&&!$('collectNote').hidden)readEntry($('collectNote').dataset.entry,true)
 }
 const survey=surveyObjects({Shape,floor,book:fieldBook,sound,glow})
-const forest=nursery({Shape,floor,book:fieldBook,picks,otter,material:heroBody,wave})
+const forest=nursery({Shape,floor,book:fieldBook,picks,otter,extra:[villageNotes[1]],material:heroBody,wave})
 for(const patch of forest.patches)if(patch.item)glow(patch.item.model,.46)
 let targetFind=null
 const stats=loadStats()
@@ -1230,6 +1234,8 @@ function mischief(n=0,event){
 mischief()
 const atlas=makeChart({$,pos,picks,family,notice,callRadius,moorings})
 $('fieldPages').onclick=e=>{
+ const collect=e.target.closest('[data-collect]')?.dataset.collect
+ if(collect){readEntry(collect,true);return}
  const read=e.target.closest('[data-read]')?.dataset.read
  if(read){readEntry(read);return}
  const id=e.target.closest('[data-field]')?.dataset.field
@@ -1245,7 +1251,7 @@ $('fieldPages').onclick=e=>{
  const canopy=id==='raft'&&forest.patches.filter(b=>b.start!==null)
   .sort((a,b)=>Number(forest.mature(b,time))-Number(forest.mature(a,time))||
    hypot(pos.x-a.x,pos.z-a.z)-hypot(pos.x-b.x,pos.z-b.z))[0]
- const site=landmarks.find(o=>o.id===id)
+ const site=id==='hana'?villageNotes[0]:landmarks.find(o=>o.id===id)
  const shell=id==='gift'&&picks.filter(q=>!q.type&&q.model.visible)
   .sort((a,b)=>pos.distanceToSquared(a.model.position)-pos.distanceToSquared(b.model.position))[0]
  const point=canopy?V(canopy.x,0,canopy.z):target?.point??patch?.item?.model.position??shell?.model?.position??(site&&V(site.x,site.maxY??0,site.z))
@@ -1383,6 +1389,20 @@ function attended(craft){
 function meet(a){
  if(!a||a.busy>time)return
  let message=port.react(a,time)
+ if(a.style==='mender'){
+  notice(rack?.visible?'Ren · “See the young fish hiding in those blades?”':'Ren · “When the kelp went, the little fish lost their hiding place.”',5)
+  return
+ }
+ if(a.style==='elder'){
+  if(fieldBook.unlock('hana')||fieldBook.queued('hana'))notice('Hana has a story for your journal.',3)
+  else if(rack?.visible)notice('Hana · “I wrote one in my book today. That was you.”',5)
+  else if(fieldBook.has('nagi'))notice('Hana · “Look east. The shoots are coming up!”',5)
+  else{
+   atlas.pinField('Hana’s reef',forest.patches.find(b=>b.id==='nagi').item.model.position)
+   notice('Hana · “Dive by the glowing urchin east of my pier.”',5)
+  }
+  return
+ }
  if(a.style==='operator'&&!city.whirl(time))message='The wheel is out of service!'
  if(a.style==='seller'&&a.z< -46&&gear.gifts<rewards.maxGifts){
   gear.gifts++;saveGear();message='A shell for the cutest customer!'
@@ -1655,12 +1675,12 @@ function perform(){
  if(action==='buoy'){
   if(riding||tram.aboard||patrol.heat)return
   const id=buoy.sample(pos)
-  if(id)readEntry(id,false)
+  if(id&&!fieldBook.queued(id))readEntry(id)
   return
  }
  if(action==='find'){
   const result=survey.use(targetFind,pos)
-  if(result)notice(result===targetFind.title?targetFind.cue:result,5)
+  if(result)notice(result,5)
   targetFind=null
   action=''
   $('do').hidden=true
@@ -2083,6 +2103,11 @@ function beginArrival(){
   resolve(shark.position,.84)
  }
 }
+let rack
+function village(){
+ if(!rack&&hypot(pos.x+15,pos.z+90)<48)rack=nagiShore({Shape,coast,beam,port})
+ if(rack)rack.visible=forest.mature(forest.patches.find(b=>b.id==='nagi'),time)
+}
 function wildlife(){
  survey.draw(pos,time)
  buoy.draw(pos,time)
@@ -2186,6 +2211,7 @@ const {catchCollapse,slipFree}=collapseResponse({
  relics,leadSkin,coast,pos,vel,contact,floor,surf,sound
 })
 function update(dt,pose=true){
+ village()
  tram.tick(dt)
  if(pending.length)streamBed(pos)
  if(pinging&&time-callTime>=companionRules.pingSeconds){pinging=false;$('call').setAttribute('data-ping','no')}
@@ -2383,7 +2409,7 @@ function update(dt,pose=true){
  $('depth').textContent=pos.y>-.12?'Surface':(-pos.y).toFixed(1)+' m deep'
  hearts()
  let near=(a,b)=>hypot(pos.x-a,pos.z-b)
- let zone=pos.x>4&&pos.x<44&&pos.z< -25&&pos.z> -65?[24,-48,22,"North Quay"]:zones.find(([a,b,d])=>near(a,b)<d)
+ let zone=near(-15,-90)<13?[-15,-90,13,'Nagi Village']:pos.x>4&&pos.x<44&&pos.z< -25&&pos.z> -65?[24,-48,22,"North Quay"]:zones.find(([a,b,d])=>near(a,b)<d)
  const garden=pos.y< -2&&gardens.find(([,x,z])=>near(x,z)<12)
  if(garden)zone=[0,0,0,garden[0]]
  if(bed&&!riding&&!tram.aboard)setP('location',forest.label(bed,time))
@@ -2397,7 +2423,7 @@ for(let j=0;j<470;j++){
 }
 const dust=specks.mesh()
 let clouds=Array.from({length:42},()=>[rand()*tau,rand()*.29,rand()*.23+.05,Array.from({length:18},()=>[rand()-.5,rand()*.12,rand()*.21+.04])])
-function weather(){
+function weather(orbitAngle=orbit){
  let f=H*cam.projectionMatrix.elements[5]*.5,horizon=H*.5+Math.tan(Math.asin(-cam.matrixWorld.elements[9]))*f
  let g=sc.createLinearGradient(0,0,0,max(H*.25,horizon))
  g.addColorStop(0,under?'#1aa8ac':'#448fd2');g.addColorStop(.69,under?'#096484':'#9cd9f3');g.addColorStop(1,under?'#065367':'#ffeccf')
@@ -2409,7 +2435,7 @@ function weather(){
   s.addColorStop(1,'#0c4560');sc.fillStyle=s;sc.fillRect(0,0,W,H)
   return
  }
- const sunAngle=orbit-.47
+ const sunAngle=orbitAngle-.47
  if(cos(sunAngle)>.25){
   let X=W*.5+f*Math.tan(sunAngle),Y=horizon-f*.46
   let halo=sc.createRadialGradient(X,Y,0,X,Y,.69*f)
@@ -2418,7 +2444,7 @@ function weather(){
   sc.fillStyle=halo;sc.fillRect(0,0,W,H)
  }
  for(let [a,y,w,parts] of clouds){
- let b=a+orbit+time*.003;if(cos(b)<.28)continue
+ let b=a+orbitAngle+time*.003;if(cos(b)<.28)continue
  let X=W/2+f*Math.tan(b),Y=horizon-(y+.055)*f,r=w*f
  if(X<-r||X>W+r)continue
  for(let [x,h,k] of parts){
@@ -2544,10 +2570,26 @@ const renderer=createRenderer({
 function hardware(){renderer.hardware({W,H,time,under})}
 function software(){renderer.software({W,H,time,under,frame,zbuf})}
 
+const studio=photoMode({$,cam,pos,floor,canvas,sky,clear:clearControls,
+ ready:()=>!dialog.open&&!reveal&&!sequence,
+ paint(angle){
+  const prior=under,wet=uniforms.wet.value
+  under=cam.position.y<0
+  uniforms.wet.value=immersion(cam.position.y)
+  dust.visible=under
+  try{
+   weather(angle)
+   if(gl)hardware()
+   else{scene.updateMatrixWorld();software()}
+  }finally{
+   under=prior;dust.visible=prior;uniforms.wet.value=wet
+  }
+ }
+})
 const animate=createFrameLoop({
  revealing:()=>!!reveal,
  revealFrame,
- paused:()=>dialog.open,
+ paused:()=>dialog.open||studio.open,
  balanceFrameTime,
  bursting:()=>sprinting&&time-dashAt<dashDuration,
  boarding:()=>!!riding,
