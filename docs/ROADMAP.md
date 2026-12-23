@@ -25,4 +25,4 @@ Pacific City combines ferry routes and urban exploration. Eastern Sanctuary uses
 
 ## Current handoff
 
-2.5.1 adds in-place Play and Pause to the camera. 2.5 brings forward photography and the first Japanese-inspired island community. Review downloads, small-screen framing, page closure and the change in the village after a meal. For the next story pass, consider adding an old survey photograph of the same landing for comparison. Weather remains proposed for 3.0.
+The 2.5.3 phone review is pending. Check [button alignment](INTERACTION_DESIGN.md#button-alignment-and-hud-style) with Collect and Talk visible together, then try free camera movement with the otter paused and playing. 2.5 brings forward photography and the first Japanese-inspired island community. Review downloads, small-screen framing, page closure and the change in the village after a meal. For the next story pass, consider adding an old survey photograph of the same landing for comparison. Weather remains proposed for 3.0.

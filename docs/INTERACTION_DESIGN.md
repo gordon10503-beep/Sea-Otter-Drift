@@ -1,5 +1,24 @@
 # Interaction catalogue
 
+## Button alignment and HUD style
+
+**Align related buttons as a group.** When adding a control, first choose the row or column it belongs to. Reuse the group's dimensions, spacing and visual treatment. Keep the otter and the surrounding water easy to see.
+
+| Group | Layout and appearance |
+| --- | --- |
+| Map and tools | Stack Missions and Camera beneath the minimap controls, in that order. Match both edges, height, corner radius and icon size. Use an even gap and center each icon and label together. Keep the dark blue background and light text. |
+| Nearby actions | Center Collect in the play area. Reuse the gold action button used for Talk and other interactions. If both appear, stack them on the same centerline with separate tap targets. Let a long journal title wrap inside the button. |
+| Movement | Keep the joystick on the left and paired actions on the right. Align buttons in each row and keep the rows evenly spaced. When an action disappears, keep the remaining controls steady under the player's thumbs. |
+| Photo mode | Keep the same left and right thumb positions for movement and depth. Pair Reset view and Save PNG in the footer. Keep all controls out of the saved image. |
+
+### Layout review
+
+- Use shared grid or flex styles for each group. On short screens, move the group together and preserve its order.
+- Check portrait and landscape with a tracked destination, keyboard hints and a long Collect title while Talk to Hana is available. Make sure labels, icons and touch targets stay clear of one another and the screen edges.
+- Compare the view before and after a prompt appears. Persistent controls should stay put, and the player should still be able to see the otter.
+
+## Interaction catalogue by category
+
 Entries marked planned are approved scope. Proposed entries need evaluation. The log tracks release evidence.
 
 | Category | Interaction and player purpose | Dependencies and feedback | Target / status |

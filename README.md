@@ -185,6 +185,7 @@ Choose a scene and describe the behaviour to preserve. Try one change in the stu
 
 - [Development guide](docs/ARCHITECTURE.md) — module responsibilities and preview presets
 - [Design decisions](docs/GAME_DESIGN.md) — visual references and gameplay principles
+- [Button alignment and HUD style](docs/INTERACTION_DESIGN.md#button-alignment-and-hud-style) — mobile layout and interaction prompts
 - [Behaviour checks](docs/TESTING.md) — automated tests and hands-on release checks
 
 ## Project handbook

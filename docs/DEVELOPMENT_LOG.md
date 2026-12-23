@@ -89,3 +89,7 @@ Added a 22.5-second opening using the live otter, Lantern Gate, Hana and Ferry C
 Added camera-relative joystick movement, independent Rise and Dive and drag to look. The camera stays within 32 m horizontally and above the seabed. Moved Camera below Missions and centered Collect with the gold interaction styling. Cut shallow otter passages near Beacon Isle and Gull Village using shared map contours and collision geometry.
 
 Reviewed the software views above and below the swimmer and both approaches to the crossings. Compared 2.5.2 and 2.5.3 on Node 24. Updated only the pier and surfacing hashes for changes in shoreline detail and reflections. All 81 normal and strict tests passed. Touch inputs were simulated. Browser layout, physical touch and WebGL still need device review.
+
+### UI design guidance after 2.5.3
+
+Recorded [button alignment and HUD style](INTERACTION_DESIGN.md#button-alignment-and-hud-style) as a standing design preference. Future controls should join an existing group where possible, share its alignment and spacing, and stay predictable as prompts appear. This documentation update leaves the game unchanged.
