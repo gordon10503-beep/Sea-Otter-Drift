@@ -13,6 +13,14 @@ export function nagiShore({Shape,coast,beam,port}){
  const wood=0x814530,cedar=0xb7693d,ink=0x213944,paper=0xffe2a2,red=0xc94125
  dock.box(-15,.66,-92,14,.65,4,0x655248)
  dock.box(-15,.73,-88.8,3.4,.45,2.6,wood)
+ // Ren works on the seaward side of the net, clear of the curtain.
+ const benchX=-20.8
+ dock.box(benchX,.78,-89.35,2.12,.32,1.56,wood)
+ for(const dx of [-.87,.87]){
+  dock.pole(benchX+dx,-2.6,-88.76,.12,7.2,wood)
+  town.pole(benchX+dx,1.03,-88.76,.13,.07,paper)
+ }
+ for(let j=0;j<6;j++)town.box(benchX,.955,-89.95+j*.245,2.14,.045,.226,j%2?cedar:wood)
  for(const x of [-21,-18,-16.5,-13.5,-12,-9]){
   const z=Math.abs(x+15)===1.5?-87.81:-90.28
   dock.pole(x,-6,z,.165,14.4,wood)

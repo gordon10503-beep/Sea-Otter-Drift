@@ -39,6 +39,9 @@ test('surface reflections refresh on movement, resize or resurfacing and restore
  assert.ok(uniforms.reflection.value.isTexture)
  assert.ok(!halo.visible&&!tile.visible)
  assert.deepEqual(draw(.01),['main'])
+ cam.zoom=2;cam.updateProjectionMatrix()
+ assert.deepEqual(draw(.01),both)
+ assert.deepEqual(draw(.01),['main'])
  cam.position.z=1
  assert.deepEqual(draw(.02),both)
  assert.deepEqual(draw(.03,false,640),both)

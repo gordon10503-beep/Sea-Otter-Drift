@@ -1,10 +1,16 @@
-# Sea Otter Drift 2.5.4 🦦
+# Sea Otter Drift 2.5.5 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Photo zoom and Ren’s landing · 2.5.5
+
+- Pinch, scroll or use **Zoom** in orbit or free camera. The lens goes from a wide **0.6×** to a **4×** close-up. **Distance** moves the camera in orbit. **Reset view** restores 1×.
+- Dragging turns the camera 30% more slowly at 1×. Zooming in slows it further for precise framing. The photo joystick moves 25% more slowly. Swimming settings are unchanged.
+- At Nagi Village, look for Ren on the short wooden landing in front of the blue curtain beside the fishing net.
 
 ## Free camera and shallow crossings · 2.5.3
 

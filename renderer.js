@@ -42,14 +42,14 @@ export function createRenderer({
  let mirrorPix,mirrorPass=false
  // Reuse a reflection briefly while the lens is still. As soon as the
  // camera moves, turns or zooms, reproject it in the same frame.
- let reflectedAt=-1,mirrorWidth=0,mirrorHeight=0,mirrorFov=0
+ let reflectedAt=-1,mirrorWidth=0,mirrorHeight=0,mirrorFov=0,mirrorZoom=1
  const mirrorPos=V(),mirrorDir=new T.Quaternion()
  function refreshMirror(W,H,time,under){
   if(under){reflectedAt=-1;return false}
   if(time-reflectedAt<(gl?.032:.14)&&W===mirrorWidth&&H===mirrorHeight&&
-     abs(cam.fov-mirrorFov)<.15&&cam.position.distanceToSquared(mirrorPos)<.0016&&
+     cam.zoom===mirrorZoom&&abs(cam.fov-mirrorFov)<.15&&cam.position.distanceToSquared(mirrorPos)<.0016&&
      abs(mirrorDir.dot(cam.quaternion))>.999985)return false
-  mirrorWidth=W;mirrorHeight=H;mirrorFov=cam.fov;reflectedAt=time
+  mirrorWidth=W;mirrorHeight=H;mirrorFov=cam.fov;mirrorZoom=cam.zoom;reflectedAt=time
   mirrorPos.copy(cam.position);mirrorDir.copy(cam.quaternion)
   return true
  }

@@ -612,5 +612,5 @@ export function waterfront({floor,footing,Shape,group,scene,coast,tint,beam,hoop
    }
   }
  }
- return {get villagers(){return cast.filter(a=>a.style==="elder"||a.style==="mender")},elder:()=>{person(-15,.97,-87.94,0x284b73,'elder');person(-20.92,.99,-90.42,0x518679,'mender')},residents:cast.filter(a=>a.safe),update,startle,nearby,react,owners,prompt:a=>a.style==='operator'&&relics.seams.some(s=>s.id.startsWith('quayWheel')&&s.count===relics.knockGoal)?'Check on operator':actions[a.style][0]}
+ return {get villagers(){return cast.filter(a=>a.style==="elder"||a.style==="mender")},elder:()=>{person(-15,.97,-87.94,0x284b73,'elder');person(-20.8,.98,-89.22,0x518679,'mender',.24)},residents:cast.filter(a=>a.safe),update,startle,nearby,react,owners,prompt:a=>a.style==='operator'&&relics.seams.some(s=>s.id.startsWith('quayWheel')&&s.count===relics.knockGoal)?'Check on operator':actions[a.style][0]}
 }

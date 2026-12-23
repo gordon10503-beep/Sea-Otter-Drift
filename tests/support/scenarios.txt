@@ -253,6 +253,11 @@ export function fieldScenes(record,assert){
  pos.set(-6,0,-89.6);vel.set(0,0,0);orbit=.6;pitch=.16;step(8)
  record('nagi')
  collectAll()
+ pos.set(-20.8,0,-86.7);vel.set(0,0,0);orbit=0;pitch=.055;step(17)
+ assert.equal(action,'meet')
+ assert.equal(visitor.style,'mender')
+ assert.ok(visitor.body.position.z> -90)
+ record('ren')
  // Sample the whole itinerary with manual orbit, including water crossings.
  courses.forEach(c=>c.done=true)
  tram.aboard=true

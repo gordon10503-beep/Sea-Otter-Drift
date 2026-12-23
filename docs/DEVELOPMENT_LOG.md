@@ -99,3 +99,9 @@ Recorded [button alignment and HUD style](INTERACTION_DESIGN.md#button-alignment
 Moving Camera below Missions in 2.5.3 left its markup behind the full-screen canvases. Both buttons now follow the canvases and share a positive stacking order. Collect checks proximity and depth every frame and again on tap. Pending pages remain available through Missions. No save migration is required.
 
 All 82 tests passed in normal and strict mode. Checked CSS positions at three portrait and three landscape sizes and exercised leaving Hana, returning, switching sites and collecting through Missions. A live browser and physical phone review remain pending.
+
+### 2.5.5 · Photo zoom and Ren’s landing
+
+Added pinch, wheel and slider zoom from 0.6× to 4× in orbit and free camera. Reduced photo drag sensitivity by 30% at 1× and horizontal joystick speed by 25%. Zooming in further reduces turn speed. Water reflections refresh on lens changes. Leaving Photo mode restores the previous projection.
+
+Moved Ren onto a timber landing in front of the shop curtain beside the net. Compared water-level views from the front and from Hana’s side before and after the move. Checked the interaction target, village route, underwater and overhead shots, zoom controls, pose restoration and simulated reflection passes using the repository code in a V8 harness. The full Node suite, browser layout, WebGL and physical touch review remain pending.

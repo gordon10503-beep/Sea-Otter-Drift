@@ -14,8 +14,18 @@ export function savePicture(doc,sky,world){
 
 export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion}){
  const panel=$('studio'),surface=$('compose')
- let saved,drag,angle,tilt,range,frame,portrait,last
+ let saved,angle,tilt,range,frame,portrait,last
  let playing=false,elapsed=0
+ const pointers=new Map(),lens=$('photoZoom')
+ let pinch
+ function zoomTo(value){
+  lens.value=clamp(value,.6,4).toFixed(2)
+  $('zoomReadout').textContent=Number(lens.value).toFixed(2)+'×'
+  if(cam.zoom!==Number(lens.value)){
+   cam.zoom=Number(lens.value)
+   cam.updateProjectionMatrix()
+  }
+ }
  const toggle=$('playPose')
  function playback(on){
   playing=on
@@ -29,7 +39,8 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion})
  const stick=$('photoStick'),knob=$('photoKnob'),held=new Set()
  let free=false,stickId,verticalId,side=0,forward=0,rise=0
  function stop(){
-  stickId=verticalId=drag=null
+  stickId=verticalId=null
+  pointers.clear();pinch=null
   side=forward=rise=0
   held.clear()
   knob.style.transform=''
@@ -97,7 +108,7 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion})
   const x=side+held.has('d')-held.has('a'),z=forward+held.has('w')-held.has('s')
   const y=rise+held.has('e')-held.has('q')
   if(!x&&!y&&!z)return
-  const d=dt*4/Math.max(1,Math.hypot(x,z)),p=cam.position
+  const d=dt*3/Math.max(1,Math.hypot(x,z)),p=cam.position
   p.x+=d*(x*Math.cos(angle)-z*Math.sin(angle))
   p.z-=d*(x*Math.sin(angle)+z*Math.cos(angle))
   const limit=Math.max(1,Math.hypot(p.x-pos.x,p.z-pos.z)/32)
@@ -108,6 +119,7 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion})
  function reset(){
   stop()
   free=false
+  zoomTo(1)
   panel.classList.remove('flying')
   $('photoHint').textContent='Drag to orbit · Move to fly'
   const delta=saved.point.clone().sub(pos)
@@ -153,7 +165,7 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion})
  }
  $('camera').onclick=()=>{
   if(!ready()||saved)return
-  saved={point:cam.position.clone(),rotation:cam.quaternion.clone()}
+  saved={zoom:cam.zoom,point:cam.position.clone(),rotation:cam.quaternion.clone()}
   clear()
   document.body.dataset.photo='yes'
   portrait=motion()
@@ -162,19 +174,40 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion})
   panel.showModal()
   reset()
  }
+ // Track only fingers on the viewfinder, never joystick or depth touches.
+ const gap=()=>{
+  const [a,b]=pointers.values()
+  return Math.max(8,Math.hypot(a.x-b.x,a.y-b.y))
+ }
  surface.onpointerdown=e=>{
-  if(drag)return
+  if(pointers.size>=2)return
   surface.setPointerCapture(e.pointerId)
-  drag={x:e.clientX,y:e.clientY,id:e.pointerId}
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+  if(pointers.size===2)pinch={span:gap(),zoom:cam.zoom}
  }
  surface.onpointermove=e=>{
-  if(drag?.id!==e.pointerId)return
-  angle-=(e.clientX-drag.x)*.009
-  tilt=clamp(tilt+(e.clientY-drag.y)*(free?-.008:.008),-1.56,1.56)
-  drag.x=e.clientX;drag.y=e.clientY
+  const point=pointers.get(e.pointerId)
+  if(!point)return
+  const dx=e.clientX-point.x,dy=e.clientY-point.y
+  point.x=e.clientX;point.y=e.clientY
+  if(pinch)zoomTo(pinch.zoom*gap()/pinch.span)
+  else{
+   const gain=.7/Math.max(1,cam.zoom)
+   angle-=dx*.009*gain
+   tilt=clamp(tilt+dy*(free?-.008:.008)*gain,-1.56,1.56)
+  }
   schedule()
  }
- surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>{if(e.pointerId===drag?.id)drag=null}
+ surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>{
+  if(pointers.delete(e.pointerId))pinch=null
+ }
+ surface.onwheel=e=>{
+  e.preventDefault()
+  const unit=e.deltaMode===1?16:e.deltaMode===2?400:1
+  zoomTo(cam.zoom*Math.exp(-e.deltaY*unit*.0015))
+  schedule()
+ }
+ lens.oninput=()=>{zoomTo(+lens.value);schedule()}
  $('distance').oninput=$('lift').oninput=$('panShot').oninput=schedule
  $('reframe').onclick=reset
  $('shutter').onclick=()=>{
@@ -192,7 +225,8 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion})
   portrait.restore()
   delete document.body.dataset.photo
   cam.position.copy(saved.point);cam.quaternion.copy(saved.rotation);cam.updateMatrixWorld()
-  saved=drag=null
+  cam.zoom=saved.zoom;cam.updateProjectionMatrix()
+  saved=null
   clear()
  })
  window.addEventListener('resize',()=>{if(panel.open)schedule()})
