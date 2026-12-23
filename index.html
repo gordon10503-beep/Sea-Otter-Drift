@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=96">
+<link rel="modulepreload" href="./bay.js?v=97">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=56">
 <link rel="modulepreload" href="./islands.js?v=67">
@@ -479,7 +479,24 @@ body[data-photo=yes]>:not(canvas):not(#studio){visibility:hidden}
 #studio #playPose{position:absolute;left:4%;top:var(--top);background:#12493aef;color:#fff2c7;min-width:97px}
 #studio #leavePhoto{position:absolute;right:4%;top:var(--top);background:#092f40df}
 #studio small{grid-column:1/-1;text-align:center;color:#c4eee2}
+body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
+#arrival{position:fixed;inset:0;z-index:20;background:linear-gradient(#08273b69,transparent 26%,transparent 54%,#041d2eeb);text-align:center;text-shadow:0 2px 8px #001822}
+#arrival[data-adrift=true]::before{content:"";position:absolute;inset:0;background:linear-gradient(#081b37e3,#16395788 48%,#05172939)}
+#arrivalFade{position:absolute;inset:0;background:#062637}
+#arrivalTitle{position:absolute;top:20%;left:0;width:100%;font:italic bold clamp(32px,7vw,76px) Georgia,serif;color:#fff4d6}
+#arrivalText{position:absolute;bottom:max(8%,env(safe-area-inset-bottom));width:92%;left:4%}
+#arrivalPlace{color:#ffde99;font-size:clamp(11px,2vw,14px);letter-spacing:.18em;text-transform:uppercase}
+#arrivalLine{margin:9px auto 0;max-width:36em;font:clamp(18px,3vw,26px)/1.35 Georgia,serif;text-wrap:balance}
+#skipArrival{position:absolute;right:5%;top:var(--top);background:#072b40cc;border-radius:25px;width:auto;height:42px;padding:0 18px;font-weight:bold}
+#replayArrival{position:static;width:100%;height:42px;margin-top:10px;border-radius:14px}
+@media(max-height:440px){#arrivalText{bottom:4%}#arrivalLine{font-size:16px;margin-top:4px}}
 </style>
+<section id="arrival" hidden aria-label="The first return">
+<div id="arrivalFade"></div><b id="arrivalTitle" hidden>Sea Otter Drift</b>
+<div id="arrivalText" aria-live="polite"><b id="arrivalPlace"></b><p id="arrivalLine"></p></div>
+<button id="skipArrival">Skip ⏭</button>
+</section>
+
 <button id="camera" aria-label="Photo mode" title="Photo mode"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3Z"/><circle cx="12" cy="13" r="4"/></svg></button>
 
 <button id="wakeScreen" hidden><b id="wakeText">Blue Channel</b><small>SKIP</small></button>
@@ -564,6 +581,7 @@ body[data-photo=yes]>:not(canvas):not(#studio){visibility:hidden}
 <div id="totalN"></div>
 <div id="ranking"><div><b id="rankName"></b><span id="rankNext"></span></div><div class="track"><div id="rankFill"></div></div><span id="rankNote"></span></div><div id="tally"></div>
 <div id="pack"><span id="pouch"></span><span id="reserve"></span></div>
+<button id="replayArrival">Replay opening · The first return</button>
 <button id="replayWake" hidden>Replay submarine awakening</button>
 <div id="crewStatus"></div>
 <button id="radio">Prank call the patrol · +5</button>
@@ -603,5 +621,5 @@ body[data-photo=yes]>:not(canvas):not(#studio){visibility:hidden}
 <label style="grid-column:1/-1">Pan<input id="panShot" type="range" min="-3" max="3" step=".01"></label>
 <button id="reframe">Reset view</button><button id="shutter">Save PNG</button></footer>
 </dialog>
-<script type=module src="./bay.js?v=96"></script>
+<script type=module src="./bay.js?v=97"></script>
 </html>

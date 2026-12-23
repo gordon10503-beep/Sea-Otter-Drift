@@ -9,7 +9,7 @@ Era names and the research programme name are provisional. Treat old documents a
 1. **The Living Pacific.** Kelp beds shelter fish near early settlements. Families learn to read the tide.
 2. **The Age of Expansion.** A port connects communities. Engineering, tourism and research grow together. Some beds thin as pressures on the coast increase.
 3. **The Great Silence.** Underwater calls grow scarce in the archive even as ferries still cross the bay. Offshore stations close. Residents, surfers, crews and patrols remain. The silence refers to the recordings. The international Project Drift team studies changing habitats and attempts restoration. Its last expedition leaves a research submarine disabled. Keep the cause of the closures and the fate of the crew open.
-4. **The Return.** A little otter arrives. The working harbour carries on. Others still hold silent machinery. A meal changes one tiny patch of reef. The otter owes nobody a rescue mission.
+4. **The Return.** A storm separates a little otter from its family. The current carries it to Lantern Strait. At Nagi, Hana records the first otter she has seen in the islands after years of zero counts. More arrive over the following weeks. The working harbour carries on. Others still hold silent machinery. A meal changes one tiny patch of reef. The otter owes nobody a rescue mission.
 
 ## Reading the existing world
 

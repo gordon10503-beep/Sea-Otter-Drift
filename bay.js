@@ -1,3 +1,4 @@
+import {opening} from './arrival.js?v=97'
 import {nagiShore,villageNotes} from './nagi.js?v=95'
 import {photoMode,portraitMotion} from './photo.js?v=96'
 import {listeningBuoy,stationNotes} from './drift.js?v=92'
@@ -15,7 +16,7 @@ import {createMaterials} from './materials.js?v=83'
 import {buildLanding} from './landing.js?v=83'
 import {createRenderer} from './renderer.js?v=83'
 import {movementRules as speeds,companionRules,patrolRules,rewards} from './tuning.js?v=82'
-import {slots,readText,readSave,writeSave,loadStats,loadMischief} from './saves.js?v=82'
+import {slots,readText,writeText,readSave,writeSave,loadStats,loadMischief} from './saves.js?v=82'
 import {northQuay} from './skyline.js?v=94'
 import {plush} from './shoal.js?v=71'
 import {seaTram} from './tram.js?v=82'
@@ -31,7 +32,7 @@ import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
 import {outerBay,bells,zones} from './islands.js?v=67'
 import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=56'
-import {waterfront,moorings} from './waterfront.js?v=95'
+import {waterfront,moorings} from './waterfront.js?v=97'
 import {harbor,surfboard} from './harbor.js?v=82'
 import {oldHarbour,knockGoal} from './secrets.js?v=82'
 import {makeMarks} from './marks.js?v=82'
@@ -419,10 +420,10 @@ scene.traverse(m=>{
  if(m.userData.submerged||m.userData.top<-.05||fish.includes(m))m.layers.set(1)
 })
 water.frustumCulled=false
-function ocean(){
+function ocean(center=pos,heading=yaw,pace=speed){
  let p=wa.position.array,c=wa.color.array
  for(let i=0;i<p.length;i+=3){
- let X=p[i]=base[i]+pos.x,Z=p[i+2]=base[i+2]+pos.z
+ let X=p[i]=base[i]+center.x,Z=p[i+2]=base[i+2]+center.z
  let y=p[i+1]=wave(X,Z),r=radii[i/3]
  let w=y*1.22+.028*sin(17*X+25*Z+time*3),l=clamp(r/24)
  let f=clamp((w-.085)*18)*.045,beacon=0
@@ -444,15 +445,15 @@ function ocean(){
   }
  }
  if(r<2.4){
- let xx=base[i]*cos(yaw)-base[i+2]*sin(yaw),zz=base[i]*sin(yaw)+base[i+2]*cos(yaw)
+ let xx=base[i]*cos(heading)-base[i+2]*sin(heading),zz=base[i]*sin(heading)+base[i+2]*cos(heading)
  let edge=abs(xx)-.186-.26*zz+.045*sin(zz*14.-xx*3.+time*4.6)
- let fall=clamp(1+pos.y*2)*clamp(1-zz*.54)*clamp((zz+.5)*4)
+ let fall=clamp(1+center.y*2)*clamp(1-zz*.54)*clamp((zz+.5)*4)
  let ripple=sin(23*r-time*4)*exp(-r*2.3)
- let wake=cos(edge*35+zz*4-time*4)*exp(-abs(edge)*7)*min(1.65,speed)*fall
- p[i+1]+=.017*wake+.019*ripple*clamp(1+pos.y*2)
- f+=.08*ripple*clamp(1+pos.y*2)+.16*max(0,wake)
- shade*=1-.66*clamp(1-hypot(xx*2.8,zz*1.36))*clamp(1+pos.y)
- if(abs(edge)<.16)f+=.42*clamp((w+.09)*4)*clamp(speed)*fall*(1-abs(edge)/.16)
+ let wake=cos(edge*35+zz*4-time*4)*exp(-abs(edge)*7)*min(1.65,pace)*fall
+ p[i+1]+=.017*wake+.019*ripple*clamp(1+center.y*2)
+ f+=.08*ripple*clamp(1+center.y*2)+.16*max(0,wake)
+ shade*=1-.66*clamp(1-hypot(xx*2.8,zz*1.36))*clamp(1+center.y)
+ if(abs(edge)<.16)f+=.42*clamp((w+.09)*4)*clamp(pace)*fall*(1-abs(edge)/.16)
  }
  const depth=bottomDepth(X,Z),shoal=clamp((13.85-depth)/12.3),sand=clamp(1-depth*.55)
  // Green-blue patches mark the kelp canopy. Breakers trace the contours
@@ -477,8 +478,8 @@ function ocean(){
   }
  }
  if(riding&&r<5){
-  const across=base[i]*cos(yaw)-base[i+2]*sin(yaw),back=base[i]*sin(yaw)+base[i+2]*cos(yaw)
-  const wash=clamp(1-abs(abs(across)-.28-back*.3)*4.35)*clamp(back+.54)*clamp(1-back*.23)*clamp(speed)
+  const across=base[i]*cos(heading)-base[i+2]*sin(heading),back=base[i]*sin(heading)+base[i+2]*cos(heading)
+  const wash=clamp(1-abs(abs(across)-.28-back*.3)*4.35)*clamp(back+.54)*clamp(1-back*.23)*clamp(pace)
   f+=wash*(.31+.13*sin(back*28-time*12));p[i+1]+=.037*wash
  }
  if(abs(X-officeX)<2.56&&abs(Z-officeZ)<1.81)shade*=.63
@@ -497,7 +498,7 @@ function ocean(){
  // Touch only the short patch of water occupied by each swimmer.
  for(const o of family){
   if(!o.root.visible||o.body.y<-.36)continue
-  const x=o.body.x-pos.x,z=o.body.z-pos.z,s=sin(o.angle),co=cos(o.angle)
+  const x=o.body.x-center.x,z=o.body.z-center.z,s=sin(o.angle),co=cos(o.angle)
   const left=surf.first(x-1.15),right=surf.first(x+1.15),end=surf.first(z+1.15)
   const height=clamp(1+o.body.y*3)
   for(let v=surf.first(z-1.15);v<end;v++)for(let u=left;u<right;u++){
@@ -509,7 +510,7 @@ function ocean(){
    p[i+1]+=.011*height*sin(28*rr-time*4)*exp(-2*rr)
   }
  }
- surf.wakes(pos,time,wa)
+ surf.wakes(center,time,wa)
  wa.seaInfo.needsUpdate=wa.position.needsUpdate=wa.color.needsUpdate=true
 }
 let pos=V(-2.2,0,7),yaw=2.61,orbit=0,pitch=.229,zoom=2.56,speed=0,stick=[0,0],keys={}
@@ -657,7 +658,7 @@ $('close').onclick=()=>dialog.close()
 $('score').onclick=$('chart').onclick
 $('destination').onclick=$('chart').onclick
 const keyboard=keyboardControls({
- getKeys:()=>keys,isRevealing:()=>reveal,isPaused:()=>dialog.open||studio.open,endReveal,hint,
+ getKeys:()=>keys,isRevealing:()=>reveal||intro.active(),isPaused:()=>dialog.open||studio.open,endReveal,hint,
  actions:{j:()=>openPanel(true),c:summon,r:releaseFamily,p:plead,f:perform,k:knockAnywhere,Shift:boost,' ':rest}
 })
 onkeydown=keyboard.down
@@ -1089,6 +1090,7 @@ function companions(dt,curl,pose){
 }
 
 // Foraging and the ferry use a single context action. Position and inventory determine it.
+const originalParts=otter.children.length
 const pocket=urchin(.043).mesh(otter)
 const {stone:pebble,hold}=makeGrip({Shape,otter,limbs,tint})
 // Companions already share the original materials. Exempt just the hero.
@@ -2519,6 +2521,7 @@ function wakeSub(){
  document.body?.setAttribute('data-wake','yes')
 }
 function endReveal(){
+ if(intro.active()){intro.skip();return}
  if(!reveal)return
  const replay=resumeAge!==null
  if(replay){tram.seek(resumeAge);resumeAge=null}
@@ -2588,9 +2591,86 @@ const studio=photoMode({$,cam,pos,floor,canvas,sky,clear:clearControls,
   }
  }
 })
+// Use the live rig and the same water, island and sky as play. Only the
+// presentation transforms change, so a replay can return to a moving ride.
+let restoreArrival
+const intro=opening({$,read:readText,write:writeText,
+ start(){
+  clearControls()
+  if(!rack)rack=nagiShore({Shape,coast,beam,port})
+  const objects=new Set([cam,dust,rack,...port.villagers.flatMap(a=>[a.body,...a.arms]),...family.flatMap(o=>[o.root,o.distant])])
+  otter.traverse(m=>objects.add(m))
+  const saved=[...objects].map(o=>[o,o.visible,o.position.clone(),o.quaternion.clone(),o.scale.clone()])
+  const {clock,wet,sight}=uniforms
+  const previous=[clock.value,wet.value,sight.value.clone()]
+  const submerged=under,light=$('light').style.opacity
+  restoreArrival=()=>{
+   for(const [o,visible,p,q,s] of saved){
+    o.visible=visible;o.position.copy(p);o.quaternion.copy(q);o.scale.copy(s)
+   }
+   cam.updateMatrixWorld()
+   clock.value=previous[0];wet.value=previous[1];sight.value.copy(previous[2])
+   under=submerged;$('light').style.opacity=light
+   clearControls()
+  }
+  for(const child of otter.children.slice(originalParts))child.visible=false
+  rack.visible=dust.visible=under=false
+  $('light').style.opacity=0
+  uniforms.wet.value=0
+  uniforms.sight.value.set(0,0)
+ },
+ restore(){restoreArrival();restoreArrival=null},
+ draw(shot,t){
+  const {x,z,n,az,range,height,aim,targetX=x}=shot
+  const clock=time
+  time=t
+  try{
+   for(const a of port.villagers){
+    a.body.visible=true
+    a.body.position.set(a.x,a.y,a.z)
+    a.body.rotation.set(0,0,0)
+    if(a.style==='elder')a.arms[0].rotation.x=-1.1-.38*sin(t*4)
+   }
+   const swimming=n===1||n===2,stroke=sin(t*(swimming?6:2.4))
+   const y=wave(x,z)
+   otter.position.set(x,y+.014*stroke,z)
+   otter.rotation.set(.064+.033*stroke,shot.yaw,.053*sin(2.1*t),'YXZ')
+   head.position.set(0,.104+.009*sin(t*3),-.425)
+   head.rotation.set(.045+.095*sin(1.56*t),.19*sin(1.89*t),.063*sin(t*2))
+   tail.rotation.set(.12+.09*stroke,.13*sin(t*3),0)
+   chin.rotation.x=-.038*(1+sin(t*3))
+   for(const eye of eyes)eye.scale.y=clamp(abs(t%4.7-3.1)*10,.065,1)
+   for(const {limb,d,back} of limbs){
+    limb.rotation.set(back?.16+.26*d*stroke:.62+.32*stroke,d*(back?.26:.46)+.22*stroke,0)
+   }
+   family.forEach((o,i)=>{
+    o.root.visible=n===4&&i<3
+    o.distant.visible=false
+    if(o.root.visible){
+     o.root.position.set(-2.2+[-.81,.88,1.61][i],.035*sin(2*t+i),[5.83,5.42,4.97][i])
+     o.root.rotation.set(.03,PI+.25*(i-1),.06*sin(t+i))
+    }
+   })
+   const distance=range*max(1,(n===1?.76:.51)/cam.aspect)
+   cam.position.set(targetX+distance*sin(az),height,z+distance*cos(az))
+   cam.lookAt(targetX,aim,z);cam.updateMatrixWorld()
+   uniforms.clock.value=t
+   ocean(otter.position,shot.yaw,swimming?1.4:.35)
+   weather(az)
+   if(gl)hardware()
+   else{scene.updateMatrixWorld();software()}
+  }finally{time=clock}
+ }
+})
+$('replayArrival').onclick=()=>{
+ if(reveal||sequence||intro.active())return
+ dialog.close()
+ intro.play()
+}
+
 const animate=createFrameLoop({
- revealing:()=>!!reveal,
- revealFrame,
+ revealing:()=>!!reveal||intro.active(),
+ revealFrame:dt=>intro.active()?intro.frame(dt):revealFrame(dt),
  paused:()=>dialog.open||studio.open,
  balanceFrameTime,
  bursting:()=>sprinting&&time-dashAt<dashDuration,
@@ -2608,4 +2688,7 @@ const animate=createFrameLoop({
   else{scene.updateMatrixWorld();software()}
  }
 })
-requestAnimationFrame(animate)
+requestAnimationFrame(ms=>{
+ if(intro.firstRun()&&!reduceMotion?.matches&&!new URLSearchParams(location.search).has('scene')&&!dialog.open&&!studio.open)intro.play()
+ animate(ms)
+})

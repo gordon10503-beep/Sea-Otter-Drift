@@ -1,5 +1,5 @@
 export function capture(){
- wildlife();showBurst();exhale(1/60);surf.draw(time,cam);ocean()
+ if(!intro.active()){wildlife();showBurst();exhale(1/60);surf.draw(time,cam);ocean()}
  scene.updateMatrixWorld();software()
  return {data:frame.data,width:W,height:H,position:pos.toArray(),camera:cam.position.toArray()}
 }
@@ -271,4 +271,30 @@ export function retryScene(assert){
  survey.draw(token.point,time)
  assert.ok(token.mesh.visible)
  assert.equal(survey.use(token,token.point),token.title)
+}
+
+export function openingScenes(record,assert,start){
+ const snapshot=()=>[time,pos.toArray(),cam.position.toArray(),otter.position.toArray(),family.map(o=>o.root.visible)]
+ const before=snapshot()
+ assert.ok(intro.firstRun())
+ start()
+ for(const [dt,label] of [[1.3,'adrift'],[4.5,'gate'],[6.7,'hana'],[4,'return'],[4.2,'later']]){
+  intro.frame(dt)
+  assert.ok(intro.active())
+  record(label)
+ }
+ intro.frame(2)
+ assert.ok(!intro.active()&&!intro.firstRun())
+ assert.deepEqual(snapshot(),before)
+ $('replayArrival').onclick()
+ assert.ok(intro.active())
+ $('skipArrival').onclick()
+ assert.ok(!intro.active())
+ for(const key of ['Escape',' ']){
+  $('replayArrival').onclick()
+  onkeydown({key,preventDefault(){}})
+  assert.ok(!intro.active())
+ }
+ assert.ok(!intro.active())
+ assert.deepEqual(snapshot(),before)
 }

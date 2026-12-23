@@ -35,3 +35,10 @@ test('field trip uses touch and keyboard, opens the recorder, eats and revisits 
  assert.notEqual(result.frames.young.sha256,result.frames.grown.sha256)
  assert.equal(JSON.parse(result.saves['otter-forage-v1']).points,192)
 })
+
+test('the first return plays five shots, restores the bay and supports skipping on replay',()=>{
+ const {frames}=JSON.parse(execFileSync(process.execPath,[
+  fileURLToPath(new URL('./support/playback.mjs',import.meta.url)),'','intro'
+ ],{encoding:'utf8'}))
+ assert.equal(new Set(Object.values(frames).map(f=>f.sha256)).size,5)
+})

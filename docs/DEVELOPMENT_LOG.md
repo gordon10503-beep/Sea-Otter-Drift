@@ -79,3 +79,7 @@ All 77 normal and strict Node 24 tests passed. Coverage includes all nine unchan
 ### 2.5.1 · Photo motion
 
 Play and Pause control a portrait pose clock while the simulation stays frozen. Closing restores the entry pose and camera. Compared three software frames at the pier. The moving frame changed and the restored frame matched the original pixel hash. All 78 strict tests passed, including pause, resume, framing, export and sleeping paws. Phone testing remains open.
+
+### 2.5.2 · The first return
+
+Added a 22.5-second opening using the live otter, Lantern Gate, Hana and Ferry Cove. Completion or Skip writes only `otter-first-return-v1`. Replay is available from the map. Reviewed software captures in portrait and landscape and adjusted the pier shot to include Hana. The 79-test suite covers the opening and nine unchanged gameplay references. Phone controls, final caption layout and WebGL remain open for device review.

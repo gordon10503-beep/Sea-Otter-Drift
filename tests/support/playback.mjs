@@ -6,11 +6,12 @@ import assert from 'node:assert/strict'
 
 const root = new URL(existsSync(new URL('../../dist/bay.js', import.meta.url)) ? '../../dist/' : '../../', import.meta.url)
 const noop = () => {}
-const ctx = { putImageData: noop, createImageData: (w,h) => ({data:new Uint8ClampedArray(w*h*4)}) }
+const gradient=()=>({addColorStop:noop})
+const ctx = {createLinearGradient:gradient,createRadialGradient:gradient,fillRect:noop, putImageData: noop, createImageData: (w,h) => ({data:new Uint8ClampedArray(w*h*4)}) }
 function element() {
   return {
     getContext: t => t === 'webgl2' ? null : ctx,
-    cloneNode: element, querySelector: element, setAttribute: noop, removeAttribute: noop,
+    focus:noop,close:noop,cloneNode: element, querySelector: element, setAttribute: noop, removeAttribute: noop,
     replaceChildren: noop, before: noop, after: noop, lastElementChild: {setAttribute:noop},
     lastChild: {}, style: {setProperty:noop}, classList: {add:noop,remove:noop,toggle:noop},
     addEventListener: noop, append: noop, dataset: {}, children: []
@@ -22,14 +23,15 @@ const saves = new Map([
   ['otter-gear-v1','{"gifts":2,"missing":false,"trial":1}'],
   ['otter-mischief-v1','{"n":127,"done":["canal"]}']
 ])
+let nextFrame
 let seed = 217
 Math.random = () => ((seed = Math.imul(seed,1664525)+1013904223 >>> 0) / 4294967296)
 Object.assign(globalThis,{
-  window:{addEventListener:noop}, document:{
+  window:{addEventListener:noop}, document:{body:element(),
     getElementById(id){ if(!nodes.has(id))nodes.set(id,element()); return nodes.get(id) },
     querySelector:element, createElementNS:element, addEventListener:noop
   },
-  innerWidth:180,innerHeight:320,devicePixelRatio:1,requestAnimationFrame:noop,
+  innerWidth:180,innerHeight:320,devicePixelRatio:1,location:{search:''},requestAnimationFrame:fn=>{nextFrame=fn},
   localStorage:{getItem:k=>saves.get(k)??null,setItem:(k,v)=>saves.set(k,v)},
   onresize:noop,onblur:noop,onkeydown:noop,onkeyup:noop
 })
@@ -58,7 +60,12 @@ function record(name) {
 }
 try {
   assert.deepEqual([game.stats.points,game.stats.shells,game.gear.gifts,game.stats.naughty],[27,7,2,127])
-  if(process.argv[3]==='field'){game.fieldScenes(record,assert)}
+  if(process.argv[3]==='intro'){
+    const before=new Map(saves)
+    game.openingScenes(record,assert,()=>nextFrame(16))
+    before.set('otter-first-return-v1','seen')
+    assert.deepEqual(saves,before)
+  }else if(process.argv[3]==='field'){game.fieldScenes(record,assert)}
   else {
     game.runScenes(record,assert)
     assert.equal(JSON.parse(saves.get('otter-gear-v1')).missing,true)

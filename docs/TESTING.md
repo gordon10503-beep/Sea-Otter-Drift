@@ -81,3 +81,9 @@ Swim toward each loading shed, through both channels and back toward the wheel s
 Visit both elders before and after the meal. Verify the landing, rack, underwater glow, school, dialogue, reset and reloaded bed. Check the local map and waypoint. Capture a floating otter, dive and repeat. Verify orbit, framing, pan, rotation of the device, return to swim, actual PNG dimensions, sky and absence of HUD on phones. Check WebGL and software separately.
 
 In photo mode check that motion starts paused. Play, orbit, pause, pan, save and resume. Compare the frozen image with the PNG. Check a kelp nap and exit during motion. Open again and verify the clock is paused.
+
+## The first return
+
+Run `node tests/support/playback.mjs /tmp/arrival-review intro` to capture the five shots. The fixture exercises initial playback, natural completion, button and keyboard skips, camera restoration and save isolation.
+
+On a phone, check Skip at the top right in both orientations, caption contrast at the pier and the transition into swimming. Reload to check the intro stays dismissed. Replay from Bay map underwater and compare the camera on return. Check reduced motion allows manual replay only.

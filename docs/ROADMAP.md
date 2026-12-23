@@ -11,6 +11,7 @@
 | 2.3 Living habitats | Implemented, device review pending | Measured growth, returning fish, resting in kelp and an illustrated sixteenth discovery |
 | 2.4 Project Drift | Implemented, device review pending | Compare old and recent recordings. A station counts nearby otters on return visits |
 | 2.5 Nagi Village | Implemented, device review pending | Island map, two elders, kelp recovery, explicit collection and downloadable photos |
+| 2.5.2 The first return | Implemented, device review pending | Skippable arrival, first sighting and replay from the bay map |
 | 3.0 The Changing Pacific | Proposed after measuring 2.2 and defining regional environment sampling | Clear skies, rain, storms, fog and snow transition smoothly. Wind and currents affect routes. Temperature affects wildlife, animation and sound. At least one weather-dependent opportunity. Protect waterline and device budgets |
 | 3.1 Frozen Frontier | After temperature and currents | Test regional snow, sheltered breakable ice, safe exits and bounded floating pieces |
 | 3.2 Beyond the Horizon | Proposed after regional conditions and streaming budgets | Each region adds a distinct activity, navigable entrances and map support |
