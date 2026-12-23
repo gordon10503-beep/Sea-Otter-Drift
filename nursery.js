@@ -1,5 +1,5 @@
 import {ease} from './math.js?v=83'
-import {makeBed,makeSchool,makeWrap} from './kelp.js?v=90'
+import {makeBed,makeSchool,makeWrap} from './kelp.js?v=91'
 
 export const beds=[
  {id:'fronds',kind:'Nature',x:14,z:-2,goal:'Gather the glowing purple urchin in the north bed. Rise and crack it.',title:'A little more light',
@@ -12,14 +12,14 @@ export const observations=[
  ...beds,
  {id:'return',kind:'Nature',revisit:true,goal:'Dive among the golden fish once the kelp reaches the surface.',title:'Room for both',
   text:'Eight flashes of orange slip between the stems. Under the new canopy, the first urchin is already on its way back.'},
- {id:'raft',kind:'Nature',revisit:true,surface:true,goal:'At the surface above a grown bed, Float for a moment among the golden bulbs.',title:'A blanket of kelp',
+ {id:'raft',kind:'Nature',revisit:true,surface:true,goal:'At the surface above a grown bed, Float for a moment among the floating blades.',title:'A blanket of kelp',
   text:'The tide pulls at the loose end. One turn of a blade around my belly and I can shut my eyes. The fish can keep watch.'}
 ]
 const duration=12
 const growth=(b,t)=>.035+.965*ease((t-b.start)/duration)
 const range2=(p,b)=>(p.x-b.x)**2+(p.z-b.z)**2
 
-export function nursery({Shape,floor,book,picks,otter,wave=()=>0}){
+export function nursery({Shape,floor,book,picks,otter,material,wave=()=>0}){
  const patches=beds.map(b=>{
   const item=picks.find(q=>q.type&&q.model.position.x===b.x&&Math.abs(q.model.position.z-b.z)<.2)
   if(item)item.bed=b.id
@@ -81,7 +81,7 @@ export function nursery({Shape,floor,book,picks,otter,wave=()=>0}){
   }
   since??=t
   const snug=ease((t-since)/1.2)
-  wrap??=makeWrap(Shape,otter)
+  wrap??=makeWrap(Shape,otter,material)
   wrap.visible=true
   wrap.scale.setScalar(snug)
   return snug

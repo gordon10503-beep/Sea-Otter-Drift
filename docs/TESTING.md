@@ -60,6 +60,8 @@ Open Missions under the minimap or press J while swimming. Check scrolling, both
 Use the studio at [the northern rock](http://127.0.0.1:4173/?scene=bed) and [the mature canopy](http://127.0.0.1:4173/?scene=canopy). Test the regular game separately for saves.
 
 - Compare before, young, growing, grown and blanket in the field playback. Check the silhouette from the side and above. Confirm that one bed can be tall while the other is still bare.
-- Swim through the returning fish. Rise under the golden bulbs. Try Float, Space, a manual orbit, then Dive or steer away. Check that resting never holds the otter in place, steals the stone action or moves a requested camera angle.
+- Swim through the returning fish. Rise under the floating blades. Try Float, Space, a manual orbit, then Dive or steer away. Check that resting never holds the otter in place, steals the stone action or moves a requested camera angle.
 - Load a 15-entry journal. Track the new note to the surface. Confirm 16/16 after resting. Reset discoveries and verify both beds can grow again. Check that points and shell gifts survive.
 - On phone hardware, check height text beside the depth display, thumb reach, card scrolling, frame pacing through both schools and reflections when crossing the waterline.
+
+Check the book at a newly visited landmark. Hold a swim input, then stop. Check page turns, the photo and the complete entry, close, revisit and reopen via Journal → Read. During pursuit, a board ride or a tour, pages wait. Compare the wrap from overhead and both sides while floating.

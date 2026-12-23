@@ -45,3 +45,9 @@ Missions → Debug → Reset discoveries clears the local field slot after confi
 The old patch reached roughly two metres on a much deeper reef. Both beds now grow to local water level over 12 seconds. Shoots, Growing and Canopy share the location display with a height in metres. Eight fish swim into each recovering patch. Float among the golden bulbs for a loose kelp wrap, a resting pose and a sixteenth journal entry. The original 15 IDs and all other saves remain intact. Missions can track the new surface spot, including from a completed 2.2 journal.
 
 Compared the original and revised field captures and reviewed additional views at the roots, in midwater and on the surface. Added two game captures to the journal and two studio presets. Node 24 syntax checks and both normal and strict suites passed all 70 tests. Coverage includes nine unchanged baseline images, both meal beds, touch and keyboard Float, Dive release, camera orbit, the 80-sample tour, reload and reset. Rendering checks used the software renderer. Physical touch, WebGL and phone performance still need device review. Project Drift recording comparisons remain planned for 2.4.
+
+## 2.3.1 · A kelp blanket and illustrated field journal
+
+Replaced the radial fan and belt with folded olive and bronze ribbons that run with the tide. The loose wrap shares the otter’s solid rendering pass to avoid the patterned foreground fade. Compared six orbit views and replaced the blanket postcard. New history, landmark and survey finds queue an illustrated book spread until controls are released and the swimmer is safe. Reopen any recovered page from Journal. The queue is session-only and resets with discoveries. Existing saves and 16 IDs remain unchanged.
+
+All 71 strict tests passed, including page queueing, rereading, reset and the nine unchanged baseline frames. Physical devices remain unverified.

@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=90">
+<link rel="modulepreload" href="./bay.js?v=91">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=56">
 <link rel="modulepreload" href="./islands.js?v=67">
@@ -419,6 +419,41 @@ dialog[data-view=missions] #fieldBook{border:0;margin:0}
 #fieldPages strong{font-size:18px;line-height:1.22}
 #fieldPages p,#fieldBook>p{font-size:14px;line-height:1.48;color:#c6e6ed;margin:6px 0 14px;font-weight:500}
 @media(max-width:699px){#fieldPages .cards{grid-template-columns:1fr}}
+/* A sewn field book. The original map and mission panels share its pause gate. */
+dialog:not([data-view=entry]) #spread,dialog[data-view=entry] > :not(#spread,#close){display:none}
+dialog[data-view=entry]{width:min(94vw,850px);padding:9px;background:#21463f;border:1px solid #8b9b7b;border-radius:11px 18px 18px 11px;box-shadow:0 20px 62px #001a27aa,0 4px #132f2a;color:#283932}
+dialog[data-view=entry]::backdrop{background:#031a277a;backdrop-filter:blur(3px)}
+dialog[data-view=entry] #close{background:#294e46;color:#fff8dd;border:1px solid #fff4cd7a}
+#spread{display:grid;grid-template-columns:1fr 1fr;background:#f5eacc;border-radius:5px 13px 13px 5px;box-shadow:0 2px #c2b08c,0 4px #78684b;overflow:hidden;text-align:left}
+#spread>section{margin:0;padding:clamp(22px,4vw,38px);min-width:0;display:flex;flex-direction:column;justify-content:center;position:relative}
+#spread .leaf{background:linear-gradient(90deg,#aa89522b,transparent 6%,transparent 88%,#73573135 99%,#604c3177),radial-gradient(ellipse at 40% 18%,#fffae8,#efe1bb);gap:16px}
+#spread small,#spread figcaption{font:700 11px/1.4 system-ui;letter-spacing:.14em;text-transform:uppercase;color:#83512f}
+#spread h2{font:700 clamp(25px,3.6vw,37px)/1.06 Georgia,serif;letter-spacing:-.025em;margin:0;color:#17433e}
+#spread p{color:#3c372b;font:normal clamp(16px,2vw,19px)/1.53 Georgia,serif;margin:0;white-space:pre-line}
+#spread .plate{background:linear-gradient(90deg,#59391e55,#74563219 6%,transparent 14%,transparent 96%,#916d3926),repeating-linear-gradient(transparent 0 24px,#52746720 24px 25px);padding-top:58px;gap:12px}
+#spread figure{margin:0;padding:8px 8px 13px;background:#fffdf3;box-shadow:0 3px 10px #5e432d44;transform:rotate(2deg);position:relative}
+#spread figure:before{content:'';position:absolute;top:-9px;left:32%;width:35%;height:22px;transform:rotate(-6deg);background:#d6bd7f9c}
+#spread .still{aspect-ratio:2;background:#c7c1a3 center/cover}
+#spread figcaption{padding:9px 0 0;text-align:center;color:#35554c}
+#spread button{position:static;align-self:flex-start;width:auto;height:auto;min-height:43px;padding:10px 19px;border-radius:24px;background:#1a5149;color:#fff7da;font:700 14px system-ui;box-shadow:none}
+#spread button:focus-visible{outline:3px solid #ad5728;outline-offset:2px}
+#spread .folio{align-self:flex-end;color:#705c42;font:italic 14px Georgia,serif}
+#fieldPages .readNote{background:#fff0c7;color:#413d26}
+#fieldPages .noteButtons{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto}
+@media(max-width:610px) and (orientation:portrait){
+ #spread{grid-template-columns:1fr}
+ #spread .leaf{padding:24px 22px 12px;background:linear-gradient(90deg,#86582a23,transparent 8%),#faf0d4;gap:12px}
+ #spread .plate{padding:15px 27px}
+ #spread small{padding-right:30px}
+ #spread figure{transform:rotate(1deg)}
+}
+@media(max-height:480px){
+ #spread>section{padding:15px}
+ #spread .leaf{gap:9px}
+ #spread .plate{padding:42px 18px 12px}
+ #spread p{font-size:15px;line-height:1.35}
+ #spread h2{font-size:22px}
+}
 </style>
 <button id="wakeScreen" hidden><b id="wakeText">Blue Channel</b><small>SKIP</small></button>
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
@@ -448,6 +483,18 @@ dialog[data-view=missions] #fieldBook{border:0;margin:0}
 <button id="destination" aria-label="Show tracked location" hidden></button>
 <dialog aria-labelledby="mapTitle">
 <button id="close" aria-label="Close map">✕</button>
+<article id="spread">
+<section class="leaf">
+<small id="noteKind"></small>
+<h2 id="noteTitle"></h2>
+<p id="noteText"></p>
+<button id="turnPage" type="button">Keep swimming</button>
+</section>
+<section class="plate">
+<figure id="notePicture"><div id="noteImage" class="still" aria-hidden="true"></div><figcaption id="noteCaption"></figcaption></figure>
+<span class="folio" id="folio"></span>
+</section>
+</article>
 <h2 id="mapTitle">Bay map</h2>
 <button id="debug" aria-expanded="false" aria-controls="debugPanel">Debug</button>
 <section id="debugPanel" hidden>
@@ -467,8 +514,8 @@ dialog[data-view=missions] #fieldBook{border:0;margin:0}
 <label>Dash field of view effect<input type="checkbox" id="fx"></label>
 <button id="cameraReset">Restore defaults</button>
 </div></details>
-<details id="fieldBook" data-page="leads"><summary>Field journal · 2.3 <span id="fieldCount"></span></summary>
-<p>2.3 · Living habitats. Follow A forest returns to grow kelp and find a place to nap.</p><div id="fieldNav"><button id="leads" aria-pressed="true">Explore</button><button id="records" aria-pressed="false">Journal <span id="recordCount"></span></button></div><div id="fieldPages"></div></details>
+<details id="fieldBook" data-page="leads"><summary>Field journal · 2.3.1 <span id="fieldCount"></span></summary>
+<p>2.3.1 · Field journal. Follow A forest returns to grow kelp and find a place to nap.</p><div id="fieldNav"><button id="leads" aria-pressed="true">Explore</button><button id="records" aria-pressed="false">Journal <span id="recordCount"></span></button></div><div id="fieldPages"></div></details>
 <div id="pages">
 <section id="atlas">
 <div id="mapTools">
@@ -512,5 +559,5 @@ dialog[data-view=missions] #fieldBook{border:0;margin:0}
 <p>Hold W or push forward and drag to steer. Look down to dive or up to rise. Switch off vertical steering in Settings for level swimming. Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
 <button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
-<script type=module src="./bay.js?v=90"></script>
+<script type=module src="./bay.js?v=91"></script>
 </html>

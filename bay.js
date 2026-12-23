@@ -1,8 +1,8 @@
 import {finds,surveyObjects} from './finds.js?v=88'
-import {nursery,observations} from './nursery.js?v=90'
+import {nursery,observations} from './nursery.js?v=91'
 import {recordPickup,restoreForage,resetBeds} from './forage.js?v=89'
 import {sites as landmarks} from './fieldNotes.js?v=87'
-import {openJournal,journalView,loadPictures} from './journal.js?v=90'
+import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=91'
 import {bindDepth,keyboardControls} from './controls.js?v=84'
 import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
@@ -608,6 +608,7 @@ function openPanel(missions){
  clearControls()
  debugPanel(false)
  setP('resetStatus','')
+ dialog.setAttribute('aria-labelledby','mapTitle')
  dialog.dataset.view=missions?'missions':'map'
  setP('mapTitle',missions?'Missions':'Bay map')
  $('close').setAttribute('aria-label',missions?'Close missions':'Close map')
@@ -1098,9 +1099,30 @@ for(let j=0;j<12;j++){
  piece.tri([0,.016,-.008],[.013,-.011,.005],[-.019,-.007,.004],j%2?0xc78ade:0xffba6d)
  let chip=piece.mesh(otter);chip.visible=false;shellChips.push(chip)
 }
-const fieldBook=openJournal({entries:[...landmarks,...finds,...observations],render:journalView($)})
+const catalogue=[...landmarks,...finds,...observations]
+const fieldBook=openJournal({entries:catalogue,render:journalView($)})
+let reviewing=false
+function readEntry(id){
+ const entry=fieldBook.takePage(id)
+ if(!entry)return
+ reviewing=!!id
+ clearControls()
+ showUntil=0
+ $('notice').style.opacity=0
+ showPage($,dialog,entry,catalogue.indexOf(entry)+1,fieldBook.waiting(),reviewing)
+}
+$('turnPage').onclick=()=>{
+ if(!reviewing&&fieldBook.waiting()){readEntry();return}
+ dialog.close()
+ if(reviewing){openPanel(true);fieldPage('records')}
+}
+function presentEntry(){
+ if(!fieldBook.waiting()||dialog.open||sequence||patrol.heat||tram.aboard||riding||reveal||sprinting)return
+ if(stick[0]||stick[1]||Object.values(keys).some(Boolean)||vel.lengthSq()>.09)return
+ readEntry()
+}
 const survey=surveyObjects({Shape,floor,book:fieldBook,sound,glow})
-const forest=nursery({Shape,floor,book:fieldBook,picks,otter,wave})
+const forest=nursery({Shape,floor,book:fieldBook,picks,otter,material:heroBody,wave})
 for(const patch of forest.patches)if(patch.item)glow(patch.item.model,.46)
 let targetFind=null
 const stats=loadStats()
@@ -1195,6 +1217,8 @@ function mischief(n=0,event){
 mischief()
 const atlas=makeChart({$,pos,picks,family,notice,callRadius,moorings})
 $('fieldPages').onclick=e=>{
+ const read=e.target.closest('[data-read]')?.dataset.read
+ if(read){readEntry(read);return}
  const id=e.target.closest('[data-field]')?.dataset.field
  if(!id)return
  const target=survey.objects.find(o=>o.id===id)
@@ -2503,7 +2527,7 @@ const animate=createFrameLoop({
   update(dt,pose)
  },
  draw(dt){
-  wildlife();showBurst();exhale(dt);surf.draw(time,cam);ocean();weather()
+  wildlife();presentEntry();showBurst();exhale(dt);surf.draw(time,cam);ocean();weather()
   dust.visible=under
   dust.position.set(Math.round(pos.x/6)*6,0,Math.round(pos.z/6)*6)
   dust.position.y=.15*sin(time*.5)

@@ -222,3 +222,26 @@ test('a completed 2.2 journal leads to the surface without disturbing old notes'
  assert.equal(old.size,15)
  assert.equal(last.progress,last.total-1)
 })
+
+test('story pages queue once, support rereading, and clear on discovery reset',()=>{
+ let data
+ const opts={entries:[...sites,...finds,...observations],read:()=>data,write:(_,v)=>{data=v;return true}}
+ const b=openJournal(opts)
+ b.unlock('gift');b.unlock('kelp')
+ assert.equal(b.waiting(),0)
+ b.visit({x:37,y:0,z:-53},1)
+ b.unlock('token');b.unlock('token')
+ assert.equal(b.waiting(),2)
+ assert.equal(b.takePage().id,'clock')
+ assert.equal(b.cue(),undefined)
+ assert.equal(b.takePage('tape'),undefined)
+ assert.equal(b.takePage().id,'token')
+ assert.equal(b.waiting(),0)
+ const old=openJournal(opts)
+ assert.equal(old.waiting(),0)
+ assert.ok(old.takePage('clock').text.includes('last ferry'))
+ old.unlock('tape')
+ old.reset()
+ assert.equal(old.takePage(),undefined)
+ assert.equal(old.waiting(),0)
+})

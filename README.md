@@ -1,4 +1,4 @@
-# Sea Otter Drift 2.3 🦦
+# Sea Otter Drift 2.3.1 🦦
 
 **Explore. Dive. Be naughty.**
 
@@ -6,11 +6,15 @@ A 3D browser game about a small sea otter with a stone, two paws and a talent fo
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
 
+## Field journal · 2.3.1
+
+New history, harbour landmarks and survey finds open as illustrated journal pages when you stop swimming. Turn the page or choose **Keep swimming**. Open **Missions → Journal → Read** to revisit any entry. The kelp blanket now uses overlapping olive and bronze blades.
+
 ## Living habitats · 2.3
 
 1. Open **Missions → A forest returns → Track**. Dive to the glowing purple urchin. Choose **Gather bed urchin**, rise above the same rock and **Crack & eat**.
 2. Look at the location display for **Shoots → Growing → Canopy** and the height in metres. Dive beside the new stems to meet eight orange fish. The canopy reaches the water in 12 seconds of play.
-3. Rise among the golden bulbs. Tap **Float** or press **Space** and stay still for about two seconds. Your otter wraps up in kelp and closes its eyes. Swim or dive to slip free.
+3. Rise among the floating blades. Tap **Float** or press **Space** and stay still for about two seconds. Your otter wraps up in kelp and closes its eyes. Swim or dive to slip free.
 
 If you finished all 15 earlier entries, track **A blanket of kelp** directly. Your beds are already grown. To watch them grow again, use the optional discovery reset below.
 

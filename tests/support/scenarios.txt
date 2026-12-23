@@ -71,6 +71,28 @@ export function fieldScenes(record,assert){
   if(!locked)assert.notEqual(action,'find')
  }
  assert.ok(!tram.active)
+ assert.ok(fieldBook.waiting())
+ keys.w=true;presentEntry()
+ assert.ok(!dialog.open)
+ keys.w=false;vel.set(0,0,0)
+ presentEntry()
+ assert.equal(dialog.dataset.view,'entry')
+ assert.ok(dialog.open)
+ const titles=[]
+ while(dialog.open&&titles.length<10){
+  titles.push($('noteTitle').textContent)
+  assert.ok($('noteText').textContent.length>20)
+  $('turnPage').onclick()
+ }
+ assert.ok(titles.includes(tape.title)&&titles.includes(coin.title))
+ assert.ok(!dialog.open&&!fieldBook.waiting())
+ $('missions').onclick()
+ $('fieldPages').onclick({target:{closest:()=>({dataset:{read:'tape'}})}})
+ assert.equal($('noteText').textContent,tape.text)
+ $('turnPage').onclick()
+ assert.equal(dialog.dataset.view,'missions')
+ assert.equal($('fieldBook').dataset.page,'records')
+ $('close').onclick()
  const food=picks.find(q=>q.bed==='fronds')
  go(food.model.position,1.12)
  assert.equal(action,'pick')

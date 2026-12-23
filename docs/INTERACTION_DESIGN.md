@@ -15,7 +15,7 @@ Entries marked planned are approved scope. Proposed entries need evaluation. The
 | Ecological restoration | Observe kelp, then eat an urchin from a local patch and revisit it | Existing three taps, controlled shoot growth and a field observation | 2.1 observation implemented, 2.2 prototype implemented |
 | Ecological restoration | Free snagged nets, retrieve floating litter, observe returning fish and bioluminescent swimming | Habitat state, wildlife limits and light budget | 3.1–4.0 proposed |
 | Ecological restoration | Watch kelp rise to the surface and swim beside returning fish | First meal per bed, local height display and a shoal that veers around the swimmer | 2.3 implemented |
-| Authentic sea otter behaviours | Float among the golden bulbs to rest in a loose blade | Empty paws, calm water away from pursuit and a mature bed. Movement or Dive ends the pose | 2.3 implemented |
+| Authentic sea otter behaviours | Float among the floating blades to rest in a loose blade | Empty paws, calm water away from pursuit and a mature bed. Movement or Dive ends the pose | 2.3 implemented |
 | Weather-dependent interactions | Break sheltered ice, push snowballs, surf storm swells | Regional temperature, safe exit, bounded fragments and wave audio | 3.0 storms, 3.1 ice and snow proposed |
 
 Do not replace automatic scallop gifts with mandatory cracking. Defer more rides and physics chains until collision and camera tests cover them. Use natural materials, a nearby action and short feedback. No permanent task markers.
@@ -23,3 +23,7 @@ Do not replace automatic scallop gifts with mandatory cracking. Defer more rides
 ### 2.2 behaviour
 
 Track a single optional lead from the journal. Existing boarding, stone recovery, forage, diver and NPC actions retain priority. A token explains a crossing. The orange receiver opens Tape 06 at a fixed recorder, even if the vessel has already left. Its signal is a sequence of synthesised pings with a written transcript. The ordinary shell gift also records a first find. Urchin gathering remains worth 10 points and the three-strike meal earns the original 40. Only the first meal from each nursery bed starts growth. One return visit unlocks a further observation.
+
+### 2.3.1 field book
+
+New history, place and survey entries wait for the swimmer to stop. A two-page view shares the map pause gate. Ordinary meals and habitat discoveries stay in play. All entries support rereading from Journal.

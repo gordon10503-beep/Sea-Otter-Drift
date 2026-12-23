@@ -17,7 +17,7 @@ export function makeBed(Shape,x,y,z){
  const s=new Shape(),h=-y
  // Staggered stipes leave the front of the urchin rock open.
  for(let j=0;j<7;j++){
-  const a=j*2.4,r=j?.65+.16*(j%3):0,H=h*[1,.54,.82,.38,.94,.68,.29][j]
+  const a=j*2.4,r=j?.65+.16*(j%3):0,H=(h-.24)*[1,.54,.82,.38,.94,.68,.29][j]
   const stem=t=>[r*cos(a)+t*.42*sin(6*t+a),H*t,r*sin(a)+t*.42*cos(5*t+a)]
   const n=Math.ceil(H*1.6)
   s.grid(5,n,(u,t)=>{
@@ -35,16 +35,38 @@ export function makeBed(Shape,x,y,z){
  const plant=s.mesh()
  plant.position.set(x+.45,y,z-.25)
  plant.layers.set(1)
- // A separate fan rides the water instead of stretching as the stalk grows.
- const fan=new Shape()
- for(let j=0;j<13;j++){
-  const angle=j*2.4,r=.6+.18*(j%5),x=r*cos(angle),z=r*sin(angle)
-  fan.grid(2,7,(u,t)=>[x*t-.05*sin(angle)*(u-.5),-.02*(1-t)+.033*sin(5*t+j)*t,z*t+.05*cos(angle)*(u-.5),0x96b636])
-  blade(fan,x,-.002,z,angle+.54,.86+.18*(j%4),-.09,.31,j,0x42772d,0xb8cc42)
-  fan.ball(x,.005,z,.083,.074,.11,0xe6ac32,0,-angle,0,7)
+ // Long blades stream in the same tide. Offset their roots so the surface
+ // reads as a drifting mat, even when viewed from straight overhead.
+ const mat=new Shape()
+ for(let i=0;i<24;i++){
+  const phase=i*2.399+x,side=i%2?1:-1
+  const offset=side*(.47+1.57*(.5+.5*sin(phase)))
+  const start=-2.1+.85*cos(phase*3.1)+.48*(i%4)
+  const length=1.65+1.15*(.5+.5*sin(i*7.9))
+  ribbon(mat,phase,.17+.14*(.5+.5*cos(phase)),(t,w)=>{
+   const u=start+t*length
+   const bend=.22*sin(u*1.7+phase)+.21*u
+   return [u,.018+.062*sin(t*9+phase)+w*.39*sin(phase+12*t),offset+bend+w]
+  })
  }
- const crown=fan.mesh()
+ const crown=mat.mesh()
  return {plant,crown}
+}
+
+// Soft folds across the width, a fine midrib and irregular edges. The
+// colour follows the fold so the software and GPU paths share the shading.
+function ribbon(s,phase,width,point){
+ const olive=.5+.5*sin(phase*3)
+ s.grid(6,30,(u,t)=>{
+  const side=2*u-1
+  const ripple=sin(t*34+phase)+.42*cos(t*53-phase)
+  const span=(.07+.93*sin(PI*t)**.58)*(.94+.1*ripple)
+  const w=side*span*width*.5
+  const [x,y,z]=point(t,w)
+  const light=.78+.16*cos(t*12+phase+side)+.18*olive+.16*(1-Math.abs(side))+(u===.5?.15:0)
+  return [x,y+span*(.012*side*side*ripple+.009*cos(side*4+t*13)),z,
+   [(.47-.13*olive)*light,(.315+.04*olive)*light,.066*light]]
+ })
 }
 
 // One moving mesh per school. Each juvenile swims tangent to its own orbit.
@@ -94,14 +116,22 @@ export function makeSchool(Shape){
  return {mesh,swim}
 }
 
-// A loose blade over the belly, in the otter's local frame. No tether or input lock.
-export function makeWrap(Shape,otter){
+// Curl several overlapping strips across the torso. Keep the neck, paws
+// and webbed feet free. Use the coat's solid pass to avoid screen-door fading.
+export function makeWrap(Shape,otter,material){
  const s=new Shape()
- s.grid(2,22,(u,v)=>{
-  const a=(v-.5)*4.2
-  return [.218*sin(a),-.198*cos(a),.075+.155*sin(a)+(u-.5)*.135,u===.5?0xe6ee55:0x559c38]
- })
- blade(s,.19,-.095,.18,.47,.65,.065,.15,1,0x387632,0xcbd942)
- s.ball(.203,-.052,.213,.04,.053,.044,0xfad150)
- return s.mesh(otter)
+ for(let j=0;j<4;j++){
+  const phase=j*2.41
+  ribbon(s,phase,.165+.026*sin(j*3),(t,w)=>{
+   const a=(t-.5)*(3.9+.4*cos(j))+.22*sin(phase)
+   const r=.19+j*.006+.009*sin(phase+11*t)
+   return [(r+.023)*sin(a),-r*cos(a),-.045+.106*j+w+.102*sin(a+phase*.43)+.016*cos(13*t+j)]
+  })
+ }
+ // Trailing ends drift out to one side of the animal.
+ for(const side of [-1,1])ribbon(s,side*1.4,.15,(t,w)=>[
+  side*(.189+.64*t+.044*sin(t*10)), -.078*(1-t)+.037*sin(11*t)+w*.3,
+  .16+.14*side+.22*t+.09*sin(6*t)+w
+ ])
+ return s.mesh(otter,material)
 }
