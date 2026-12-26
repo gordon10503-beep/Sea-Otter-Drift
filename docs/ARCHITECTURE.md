@@ -61,7 +61,7 @@ At 2.0 the world uses metres, Y up, X/Z chart coordinates. The otter position dr
 
 For 2.1 and 2.2, sample sites at a bounded cadence, persist stable identifiers independently of the eight legacy slots, and render notes inside the existing dialog. Feed local actions into the existing prompt after higher-priority actions. Keep growth local and independent of collision geometry, timing and seeded randomness.
 
-Proposed for 3.0, first profile the existing water pass. Sample shared regional conditions at a low frequency and interpolate for water, sound and wildlife. Keep physics independent of frame rate. Limit ice contacts to nearby cells and pool fragments only if measured costs warrant it. No weather runtime yet.
+The 3.0 climate module samples shelter and latitude four times a second and interpolates weather on the simulation clock. Only active horizontal input receives current, before collision resolution. The existing ocean pass adds near-field rain rings and wave height. A single mesh holds up to 720 falling drops or flakes, reduced to 210 with reduced motion. Create it on first precipitation to preserve the clear startup seed order. Both renderers use the same haze and shade values. Photo mode repositions the precipitation volume at frozen simulation time. No new save keys.
 
 ### 2.1 field notes
 

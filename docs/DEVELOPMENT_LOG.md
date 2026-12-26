@@ -129,3 +129,9 @@ Reviewed software views from above, in front and at water level. All 88 Node tes
 ## 2.6 · Hana’s album
 
 Both Nagi pages now compare their own moment with a childhood photograph. The three matching views use the software renderer and load on opening a Nagi page. This preserves the journal unlocks and keeps the recovery image off the first page. Reviewed all three renders and ran all 88 tests in strict mode. Phone review remains open.
+
+## 3.0 · The Changing Pacific
+
+Automatic weather and a session selector bring rain, storm swells, fog and snow to the bay. Surface travel picks up an eastward current. Dashing with a storm gives a 24% burst bonus. Cold sends fish deeper and softens their tail motion. Rain, wind and cold change the surface sound.
+
+Reviewed software harbour views, a repeated frozen snow portrait and a dive. Delayed particle mesh creation to preserve the clear-scene random sequence. All 91 tests passed in normal and strict modes with the nine original hashes. In one local 100-call Node sample, median ocean geometry update time was 3.35 ms in 2.6, 3.17 ms in clear weather and 3.28 ms in a storm. These figures exclude rendering. Physical phone layout, sound, sky compositing and GPU performance still need review. Sheltered ice remains planned for 3.1.

@@ -94,3 +94,7 @@ On a phone, check Skip at the top right in both orientations, caption contrast a
 Run `node tests/support/playback.mjs /tmp/flight flight` for the same pose from above and below water. Use `node tests/support/playback.mjs /tmp/crossings passes` for both approaches to each passage. The crossing test checks actual movement and compares depth with the launch draft.
 
 On a phone try holding Dive while moving the joystick and dragging to look. Check Reset, Play, PNG and Back to swim. Check Collect beside Talk to Hana and Camera below Missions in both orientations with a destination tracked.
+
+### 3.0 · The Changing Pacific
+
+Run `node tests/support/playback.mjs /tmp/bay-weather weather` to compare the harbour across five conditions, two frozen photo views and a dive. The software harness captures the world layer. Review the separate sky, WebGL reflections, rain sound and exported PNG in a browser. In portrait and landscape, change Weather from the map, close it and allow three seconds. Check the surface hint, then dash east and west. Dive through 3 m, release the stick and resurface. Check that Cuddle remains stationary. Return to Auto and allow a full 252-second cycle.

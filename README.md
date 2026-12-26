@@ -1,10 +1,17 @@
-# Sea Otter Drift 2.6 🦦
+# Sea Otter Drift 3.0 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## The Changing Pacific · 3.0
+
+- The bay starts clear. Every 42 seconds of play the weather shifts through rain, a storm, fog, snow and clearing fog.
+- Choose **Bay map → Settings → Weather** to pick a condition for this session. Close the map and allow three seconds for the change. Camera holds the weather still for your picture.
+- When **Storm · Dash east** appears, dash towards the right side of the north-up map at the surface for a 24% faster burst. The eastward current fades out by 3 m depth. Stop steering to stay in place.
+- Look for rain rings on the water and deeper fish schools in the cold. Try the northern islands in snow.
 
 ## Hana’s album · 2.6
 
@@ -199,7 +206,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 2.5 suite includes 88 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 3.0 suite includes 91 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

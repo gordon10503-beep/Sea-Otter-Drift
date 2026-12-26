@@ -141,6 +141,7 @@ export function createRenderer({
  }
  const floorCoord=v=>Math.floor(v*512)&511
  function software({W,H,time,under,frame,zbuf,focus}){
+  const {x:mist,y:shade}=uniforms.front.value
   const pix=frame.data
   pix.fill(0);zbuf.fill(0)
   if(under)new Uint32Array(pix.buffer).fill(0xff826a0c)
@@ -200,6 +201,11 @@ export function createRenderer({
    }
   }
   let hr=.79,hg=.91,hb=.97
+  if(!under&&mist>0){
+   fog=max(fog,ease((d-3)/(100-mist*80))*min(1,mist*1.6))
+   const dim=1-shade*.76
+   r*=dim;h*=dim;b*=dim;hr*=dim;hg*=dim;hb*=dim
+  }
   if(under){
    let up=clamp(((Y-cam.position.y)/d+.43)*.83)
    const range=sqrt((M[0]*x+M[4]*y+M[8]*z+M[12])**2+(M[1]*x+M[5]*y+M[9]*z+M[13])**2+d*d)

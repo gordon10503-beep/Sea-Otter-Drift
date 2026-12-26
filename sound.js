@@ -108,10 +108,13 @@ export function bubble(delay=0){
  let base=240+random()*520
  note([base,base*1.65,base*1.7],.093,.041,delay,'sine',.005,random()-.5)
 }
-export function wash(speed,t){
+export function wash(speed,t,air){
+ if(ctx&&enabled&&!water&&air?.rain>.03){
+  note(3100,.7,.021*air.rain,0,'noise',.11,0)
+ }
  if(!ctx||!enabled)return
  const flow=.5+.5*Math.sin(t*.82)
- surf.setTargetAtTime(water?.002:.022+.032*flow+.04*speed,ctx.currentTime,.19)
+ surf.setTargetAtTime(water?.002:.022+.032*flow+.04*speed+.05*(air?.wind||0)-.012*(air?.cold||0),ctx.currentTime,.19)
  if(speed>.25){
   if(water)bubble()
   else{

@@ -3,7 +3,7 @@ import {V} from './math.js?v=83'
 
 // Each game instance owns one uniform set shared across all material variants.
 export function createMaterials({undercoat,ripples,grainMap}){
-const uniforms={towerFade:{value:0},spine:{value:new T.Vector4()},sight:{value:new T.Vector2()},reliefMap:{value:grainMap.texture},pile:{value:undercoat.texture},slopeMap:{value:ripples.texture},mirror:{value:0},reflection:{value:null},screenSize:{value:new T.Vector2()},wet:{value:0},clock:{value:0},
+const uniforms={front:{value:new T.Vector2()},towerFade:{value:0},spine:{value:new T.Vector4()},sight:{value:new T.Vector2()},reliefMap:{value:grainMap.texture},pile:{value:undercoat.texture},slopeMap:{value:ripples.texture},mirror:{value:0},reflection:{value:null},screenSize:{value:new T.Vector2()},wet:{value:0},clock:{value:0},
  lamp:{value:V()},lampDir:{value:V()},lit:{value:0}}
 function material(water=false,fur=false,land=false,player=false){
  return new T.ShaderMaterial({defines:fur?{FUR:1}:land?{COAST:1}:{},side:T.DoubleSide,uniforms,vertexColors:true,transparent:water,depthWrite:!water,
@@ -40,7 +40,7 @@ function material(water=false,fur=false,land=false,player=false){
  localPos-=coatNormal*strand.z*(.19*below);
  #endif
  wp=(modelMatrix*vec4(localPos,1.)).xyz;col=color;vec4 p=viewMatrix*vec4(wp,1.);d=-p.z;gl_Position=projectionMatrix*p;}`,
- fragmentShader:`varying vec3 col,wp;varying float d;uniform float wet,clock,mirror;uniform sampler2D reflection,slopeMap;uniform vec2 screenSize;
+ fragmentShader:`varying vec3 col,wp;varying float d;uniform float wet,clock,mirror;uniform vec2 front;uniform sampler2D reflection,slopeMap;uniform vec2 screenSize;
  ${water?'varying vec2 waterData;':''}
  #ifdef TOWER
  uniform float towerFade;
@@ -177,7 +177,8 @@ function material(water=false,fur=false,land=false,player=false){
  haze=mix(haze,vec3(.15,.72,.75),lookUp*.86);
  haze=mix(haze,vec3(.075,.36,.33),canopy*.32);
  float fog=smoothstep(8.,127.,d);
- vec3 dry=mix(c,vec3(.79,.91,.97),fog);
+ fog=max(fog,smoothstep(3.,103.-front.x*80.,d)*min(1.,front.x*1.6));
+ vec3 dry=mix(c*(1.-front.y*.76),vec3(.79,.91,.97)*(1.-front.y*.78),fog);
  if(wet>0.){
   float range=max(0.,length(wp-cameraPosition)-1.55);
   fog=1.-exp(-range*(.025+low*.006+canopy*.006));

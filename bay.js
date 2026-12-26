@@ -1,4 +1,5 @@
 import {opening} from './arrival.js?v=97'
+import {climate,showers} from './climate.js?v=105'
 import {nagiShore,villageNotes} from './nagi.js?v=100'
 import {photoMode,portraitMotion} from './photo.js?v=102'
 import {listeningBuoy,stationNotes} from './drift.js?v=99'
@@ -12,9 +13,9 @@ import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
 import {createFrameLoop} from './frameLoop.js?v=83'
 import {geometryKit} from './geometry.js?v=83'
-import {createMaterials} from './materials.js?v=83'
+import {createMaterials} from './materials.js?v=105'
 import {buildLanding} from './landing.js?v=83'
-import {createRenderer} from './renderer.js?v=102'
+import {createRenderer} from './renderer.js?v=105'
 import {movementRules as speeds,companionRules,patrolRules,rewards} from './tuning.js?v=82'
 import {slots,readText,writeText,readSave,writeSave,loadStats,loadMischief} from './saves.js?v=82'
 import {northQuay} from './skyline.js?v=94'
@@ -26,7 +27,7 @@ import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './form
 import {LIMIT} from './world.js'
 import {makeChart} from './chart.js?v=101'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=82'
-import * as sound from './sound.js?v=92'
+import * as sound from './sound.js?v=105'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
@@ -390,7 +391,10 @@ function bottomDepth(x,z){
   mix(depthAt(k+stride,i,j+1),depthAt(k+stride+1,i+1,j+1),u-i),v-j)
 }
 // A long offshore swell, two crossing capillary trains and a light crosswind.
-const wave=(x,z)=>.021*sin(1.97*x+1.22*z+time*1.59)+.013*sin(3.6*z-2.3*x+time*2.46)+.006*sin(6.84*x+4.83*z-time*3.27)+(.014+.019*clamp((abs(x)+abs(z)-22)/32))*sin(.41*x+.52*z-time*1.12)
+const air=climate()
+$('forecast').value='Auto'
+$('forecast').onchange=()=>air.choose($('forecast').value)
+const wave=(x,z)=>.021*sin(1.97*x+1.22*z+time*1.59)+.013*sin(3.6*z-2.3*x+time*2.46)+.006*sin(6.84*x+4.83*z-time*3.27)+(.014+.039*air.wind+.019*clamp((abs(x)+abs(z)-22)/32))*sin(.41*x+.52*z-time*1.12)
 s=new Shape()
 const N=gl?150:96
 s.grid(N,N,(u,v)=>{let f=t=>t*(4.64+14*t*t+153*t**6);return [f(2*u-1),0,f(2*v-1),0]})
@@ -443,6 +447,16 @@ function ocean(center=pos,heading=yaw,pace=speed){
    let ring=exp(-(((radius-age*.97)/.055)**2))*clamp(1-age*1.36)
    p[i+1]+=.037*ring;f+=.32*ring
   }
+ }
+ if(air.rain>.01&&r<6){
+  // Small expanding rings on the near water grid, anchored to the bay.
+  const cellX=Math.floor(X),cellZ=Math.floor(Z)
+  const phase=cellX*13.23+cellZ*43.72
+  const age=time*1.74+phase-Math.floor(time*1.74+phase)
+  const distance=hypot(X-cellX-.5+.22*sin(phase),Z-cellZ-.5+.22*cos(phase))
+  const drop=air.rain*clamp(1-abs(distance-age*.27)*19)*(1-age)*clamp(6-r)
+  f+=.42*drop
+  p[i+1]+=.015*drop
  }
  if(r<2.4){
  let xx=base[i]*cos(heading)-base[i+2]*sin(heading),zz=base[i]*sin(heading)+base[i+2]*cos(heading)
@@ -798,6 +812,10 @@ function boost(){
  if(input.y>0&&pos.y>=-.01)input.y=0
  if(!input.lengthSq())input.set(...swimVector(0,-1,0,orbit+(pos.y<-.3?0:detour),swimPitch(),pos.y))
  dashVelocity.copy(input).normalize().multiplyScalar(riding&&input.y>=0?speeds.boardDash:speeds.dash)
+ if(air.storm>.65&&pos.y>-.15&&!tram.aboard&&input.x>.72&&abs(input.y)<.25){
+  dashVelocity.multiplyScalar(1.24)
+  notice('Riding the swell!  +24%',1.7)
+ }
  dashVelocity.y*=speeds.dashVerticalScale
  dashAt=time;sprinting=true;neutralTime=0
  surf.impulse(pos,dashVelocity,time,riding)
@@ -2113,7 +2131,7 @@ function opportunities(bed){
   if(line)notice(line,5)
  }
  if(time>showUntil)$('notice').style.opacity=0
- if(time>lastWash){sound.wash(speed,time);lastWash=time+(speed>.2?.31+rand()*.21:.56)}
+ if(time>lastWash){sound.wash(speed,time,air);lastWash=time+(speed>.2?.31+rand()*.21:.56)}
  nearby=null
  let closest=1.94
  for(let item of picks){
@@ -2326,7 +2344,7 @@ function wildlife(){
  const swimmers=[leadSkin,...family.filter(o=>o.root.visible||o.distant.visible).map(o=>o.skin)]
  fish.forEach((f,i)=>{
   let a=time*.35+i*1.05,t=time-(f.userData.patAt??-20)
-  f.position.set((i%2?14:1)+5*sin(a),-2-i*.65,-4+5*cos(a))
+  f.position.set((i%2?14:1)+5*sin(a),-2-i*.65-air.cold*1.3,-4+5*cos(a))
   f.rotation.y=a
   const swim=f.userData.school,P=f.geometry.attributes.position,B=f.userData.base
   const turn=f.quaternion.clone().invert(),away=V()
@@ -2347,7 +2365,7 @@ function wildlife(){
    point.y=clamp(point.y,floor(point.x,point.z)+.27,-.31)
    const shift=point.clone().sub(orig).applyQuaternion(turn)
    let end=swim[j+1]?.start??B.length
-   const flick=.06*sin(time*11+j*1.67+i)
+   const flick=(.06-air.cold*.019)*sin(time*11+j*1.67+i)
    for(let k=part.start;k<end;k+=3){
     P.array[k]=B[k]+shift.x
     P.array[k+1]=B[k+1]+shift.y
@@ -2362,6 +2380,7 @@ const {catchCollapse,slipFree}=collapseResponse({
  relics,leadSkin,coast,pos,vel,contact,floor,surf,sound
 })
 function update(dt,pose=true){
+ air.tick(dt,pos.x,pos.z)
  village()
  tram.tick(dt)
  if(pending.length)streamBed(pos)
@@ -2432,7 +2451,9 @@ function update(dt,pose=true){
  if($('up').lastChild.nodeValue!==txt)$('up').lastChild.nodeValue=txt
  $('up').setAttribute('data-key',txt==='Rise'?'E':'Space')
  const pace=riding?(sprinting?speeds.boardSprint:speeds.board):(sprinting?speeds.sprint:speeds.swim)*(1+swimBonus*.01)
- input.x*=pace;input.z*=pace;input.y*=sprinting?speeds.verticalSprint:speeds.vertical
+ // Only steer into the current during active travel. Never drift off a prompt.
+ const flow=!sequence&&!tram.aboard&&!floating?air.wind*clamp(1+pos.y/3)*min(1,hypot(input.x,input.z)):0
+ input.x=input.x*pace+flow*(riding?1.1:.6);input.z*=pace;input.y*=sprinting?speeds.verticalSprint:speeds.vertical
  const kick=dashing?1-ease((age-speeds.dashHold)/(dashDuration-speeds.dashHold)):0
  // The opening kick blends back into live steering, using the usual collision path.
  if(dashing)vel.copy(input).lerp(dashVelocity,kick)
@@ -2561,7 +2582,7 @@ function update(dt,pose=true){
  $('dial').style.transform='rotate('+(orbit+detour)+'rad)'
  companions(dt,curl,pose)
  joinPaws()
- $('depth').textContent=pos.y>-.12?'Surface':(-pos.y).toFixed(1)+' m deep'
+ $('depth').textContent=pos.y>-.12?(air.name==='Clear'?'Surface':air.storm>.65?"Storm · Dash east":air.name):(-pos.y).toFixed(1)+' m deep'
  hearts()
  let near=(a,b)=>hypot(pos.x-a,pos.z-b)
  let zone=near(-15,-90)<13?[-15,-90,13,'Nagi Village']:pos.x>4&&pos.x<44&&pos.z< -25&&pos.z> -65?[24,-48,22,"North Quay"]:zones.find(([a,b,d])=>near(a,b)<d)
@@ -2578,7 +2599,14 @@ for(let j=0;j<470;j++){
 }
 const dust=specks.mesh()
 let clouds=Array.from({length:42},()=>[rand()*tau,rand()*.29,rand()*.23+.05,Array.from({length:18},()=>[rand()-.5,rand()*.12,rand()*.21+.04])])
+let precipitation
+function atmosphere(){
+ uniforms.front.value.set(air.mist,air.shade)
+ if(air.rain+air.snow>0)precipitation??=showers(Shape)
+ precipitation?.(cam,time,air,reduceMotion?.matches,under)
+}
 function weather(orbitAngle=orbit){
+ atmosphere()
  let f=H*cam.projectionMatrix.elements[5]*.5,horizon=H*.5+Math.tan(Math.asin(-cam.matrixWorld.elements[9]))*f
  let g=sc.createLinearGradient(0,0,0,max(H*.25,horizon))
  g.addColorStop(0,under?'#1aa8ac':'#448fd2');g.addColorStop(.69,under?'#096484':'#9cd9f3');g.addColorStop(1,under?'#065367':'#ffeccf')
@@ -2607,6 +2635,12 @@ function weather(orbitAngle=orbit){
  q.addColorStop(0,'#ffffffcf');q.addColorStop(.6,'#ffffff78');q.addColorStop(1,'#ffffff00')
  sc.fillStyle=q;sc.fillRect(X+x*r-k*r,Y-h*r-k*r,2*k*r,2*k*r)
  }}
+ if(air.mist>0){
+  sc.fillStyle='rgba(195,213,221,'+min(.96,air.mist*1.6)+')'
+  sc.fillRect(0,0,W,H)
+  sc.fillStyle='rgba(33,55,83,'+air.shade+')'
+  sc.fillRect(0,0,W,H)
+ }
 }
 // Reuse a pool of small, camera-facing bubble rims and highlights.
 let bubbles=[],nextBubble=0,breathAt=0,regulatorAt=0

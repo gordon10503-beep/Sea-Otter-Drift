@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=104">
+<link rel="modulepreload" href="./bay.js?v=105">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=98">
 <link rel="modulepreload" href="./islands.js?v=101">
@@ -325,6 +325,7 @@ aside svg{width:26px;height:26px}
 #cameraPanel input{accent-color:#8cead5;cursor:pointer;width:21px;height:21px;margin:0}
 #cameraPanel input[type=range]{width:100%;height:34px;touch-action:none}
 #cameraPanel span{color:#98f4df;font-variant-numeric:tabular-nums}
+#cameraPanel select{max-width:55%;height:38px;border:var(--rim);border-radius:18px;padding:0 12px;background:#09364a;color:#fff;font:inherit}
 #cameraPanel button{position:static;width:auto;height:36px;padding:0 14px;justify-self:start;font:inherit}
 @media(max-width:560px){#cameraPanel{grid-template-columns:1fr;gap:2px}#cameraOptions summary{top:11px;right:58px}}
 #do:after{content:' (F)';font-weight:800}
@@ -605,9 +606,10 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 <label>Auto-turn for Float &amp; patrol<input type="checkbox" id="turns"></label>
 <label>Zoom out for friends<input type="checkbox" id="groupZoom"></label>
 <label>Dash field of view effect<input type="checkbox" id="fx"></label>
-<button id="cameraReset">Restore defaults</button>
+<label>Weather<select id="forecast"><option>Auto</option><option>Clear</option><option>Rain</option><option>Storm</option><option>Fog</option><option>Snow</option></select></label>
+<button id="cameraReset">Reset camera</button>
 </div></details>
-<details id="fieldBook" data-page="leads"><summary>Field journal · 2.6 <span id="fieldCount"></span></summary>
+<details id="fieldBook" data-page="leads"><summary>Field journal · 3.0 <span id="fieldCount"></span></summary>
 <p>2.6 · Hana’s album. Track Hana to the old drying racks west of Lantern Gate.</p><div id="fieldNav"><button id="leads" aria-pressed="true">Explore</button><button id="records" aria-pressed="false">Journal <span id="recordCount"></span></button></div><div id="fieldPages"></div></details>
 <div id="pages">
 <section id="atlas">
@@ -650,6 +652,7 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 <p>Swim over an orange shell for 15 collection points. Gather a purple urchin for 10 and crack it at the surface for 40. Collection points are separate from Naughtiness.</p></details>
 <details><summary>Controls</summary>
 <p>At the surface, tap Float beside a friend, then Hold paws. Once a pup takes your paw, tap Cuddle (H) to let it rest on your tummy. Tap Set down (F) to stay afloat. Move or tap Let go to separate. In Camera, raise Blur for a portrait. Slide Focus all the way left to follow your otter.</p>
+<p>Weather changes automatically. Choose Weather in map Settings to hold a season for photos. In storms, dash east at the surface to ride the swell. Dive 3 m to escape the current.</p>
 <p>Open Settings at the top of the map to adjust sensitivity, smoothing, automatic turns, group zoom and dash effects. At 100% the camera uses the original sensitivity. Zoom manually to keep your own framing. Tap the compass beneath the map to restore auto zoom. At the surface, look around freely. Hold Dive or Q to enter underwater steering. Rise to the surface to return to level swimming. Slide between the two to reverse direction. At the surface, tap Float to raft up with your companions. Tap <b>Dash</b> or press <b>Shift</b> for a burst of speed. Keep steering to swim at twice your usual speed. Let go to slow down. Dash again when the white ring clears.</p>
 <p>Drag to orbit. Pinch, scroll or use + and − to zoom. There are eight powerboards. Surfers can chase along a dock or jump in from a raft. Approach a surfer from the side and use the action prompt to distract them. Take their board within eight seconds to slip away unseen. Swim up to a board to ride it. Jump off or dive to leave it behind.</p>
 <p>Hold W or push forward and drag to steer. Look down to dive or up to rise. Switch off vertical steering in Settings for level swimming. Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
@@ -670,5 +673,5 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 <label class="depthControl">Focus<input id="focusPlane" aria-label="Focus distance, left for automatic" type="range" min="0" max="100" value="0"><span id="focusLabel">Auto</span></label>
 <button id="reframe">Reset view</button><button id="shutter">Save PNG</button></footer>
 </dialog>
-<script type=module src="./bay.js?v=104"></script>
+<script type=module src="./bay.js?v=105"></script>
 </html>

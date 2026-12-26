@@ -78,3 +78,12 @@ test('a pup climbs onto the floating otter, stays for a photo and slides off on 
  assert.deepEqual(Object.keys(frames),['climb','rest','front','side','photo'])
  assert.notEqual(frames.climb.sha256,frames.rest.sha256)
 })
+
+test('weather changes the harbour, boosts an eastbound dash and allows diving',()=>{
+ const {frames}=JSON.parse(execFileSync(process.execPath,[
+  fileURLToPath(new URL('./support/playback.mjs',import.meta.url)),'','weather'
+ ],{encoding:'utf8'}))
+ assert.deepEqual(Object.keys(frames),['Clear','Rain','Storm','Fog','Snow','portrait','repeat','below'])
+ assert.equal(new Set(Object.values(frames).map(f=>f.sha256)).size,7)
+ assert.equal(frames.portrait.sha256,frames.repeat.sha256)
+})

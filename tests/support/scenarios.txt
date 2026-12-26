@@ -520,3 +520,36 @@ export function albumScenes(record){
  })
  photo('archive')
 }
+
+export function weatherScenes(record,assert){
+ const step=n=>{for(let k=0;k<n;k++){time+=1/60;update(1/60)}}
+ step(10)
+ manual=true;orbit=0;pitch=.12
+ for(const mode of ['Clear','Rain','Storm','Fog','Snow']){
+  $('forecast').value=mode
+  $('forecast').onchange()
+  for(let i=0;i<45;i++)air.tick(.1,pos.x,pos.z)
+  step(1);atmosphere()
+  assert.equal(air.name,mode)
+  record(mode)
+  if(mode==='Snow'){
+   const before=time
+   $('camera').onclick();assert.ok(studio.open)
+   record('portrait')
+   $('reframe').onclick();record('repeat')
+   assert.equal(time,before)
+   $('leavePhoto').onclick()
+  }
+  if(mode==='Storm'){
+   keys.d=true;boost()
+   assert.ok(dashVelocity.x>speeds.dash*1.2)
+   keys.d=false;stopSprint()
+  }
+ }
+ const point=pos.clone()
+ step(30)
+ assert.ok(pos.distanceTo(point)<.02)
+ keys.q=true;step(100);atmosphere()
+ assert.ok(under)
+ record('below')
+}
