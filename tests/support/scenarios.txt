@@ -98,7 +98,16 @@ export function fieldScenes(record,assert){
    }
    assert.equal(dialog.dataset.view,'entry')
    assert.ok(dialog.open)
-   titles.push($('noteTitle').textContent)
+   const title=$('noteTitle').textContent
+   titles.push(title)
+   const compare=$('compareLanding')
+   assert.equal(compare.hidden,!['Hana’s empty racks','The first ribbon'].includes(title))
+   if(!compare.hidden){
+    compare.onclick()
+    assert.match($('noteCaption').textContent,/three otters/)
+    compare.onclick()
+    assert.match($('noteCaption').textContent,title==='The first ribbon'?/eastern rack/:/Both racks empty/)
+   }
    assert.ok($('noteText').textContent.length>20)
    $('close').onclick()
   }
@@ -482,4 +491,32 @@ export function cuddleScenes(record,assert,tick){
  assert.ok(cuddle)
  keys.q=true;step(50)
  assert.ok(!cuddle&&!pair&&!floating&&pos.y<-.4)
+}
+
+// Compose the three Nagi journal plates in an isolated playback process.
+export function albumScenes(record){
+ innerWidth=640;innerHeight=320;resize()
+ pos.set(-15,0,-84)
+ for(let i=0;i<12;i++){time+=1/60;update(1/60)}
+ cam.position.set(-15,2.65,-80.7);cam.lookAt(-15,.75,-90);cam.updateMatrixWorld()
+ otter.visible=false
+ studio.open=true
+ const photo=name=>{
+  ocean();scene.updateMatrixWorld();software()
+  const pixels=frame.data
+  for(let i=0;i<pixels.length;i+=4)if(!pixels[i+3])pixels.set([183,220,241,255],i)
+  record(name)
+ }
+ photo('silence')
+ rack.visible=true
+ photo('ribbon')
+ const other=rack.clone()
+ other.position.x=-8;scene.add(other)
+ for(const v of port.villagers)v.body.visible=false
+ family.slice(0,3).forEach((o,i)=>{
+  o.root.visible=true;o.body.set(-16.4+1.35*i,.06,-85.6+.43*i)
+  o.root.rotation.set(.05,-.95+i*.7,PI,'YXZ')
+  o.head.rotation.x=-2.25
+ })
+ photo('archive')
 }

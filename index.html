@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=103">
+<link rel="modulepreload" href="./bay.js?v=104">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=98">
 <link rel="modulepreload" href="./islands.js?v=101">
@@ -446,6 +446,7 @@ dialog[data-view=entry] #close{background:#294e46;color:#fff8dd;border:1px solid
 #spread .still{aspect-ratio:2;background:#c7c1a3 center/cover}
 #spread figcaption{padding:9px 0 0;text-align:center;color:#35554c}
 #spread button{position:static;align-self:flex-start;width:auto;height:auto;min-height:43px;padding:10px 19px;border-radius:24px;background:#1a5149;color:#fff7da;font:700 14px system-ui;box-shadow:none}
+#spread #compareLanding{align-self:center}
 #spread button:focus-visible{outline:3px solid #ad5728;outline-offset:2px}
 #spread .folio{align-self:flex-end;color:#705c42;font:italic 14px Georgia,serif}
 #fieldPages .readNote{background:#fff0c7;color:#413d26}
@@ -577,6 +578,7 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 </section>
 <section class="plate">
 <figure id="notePicture"><div id="noteImage" class="still" aria-hidden="true"></div><figcaption id="noteCaption"></figcaption></figure>
+<button type="button" id="compareLanding" hidden></button>
 <div id="stationLog" hidden>
 <strong id="localCount"></strong>
 <div><button id="oldTake" aria-pressed="false">▶ Archive · 1987</button><button id="newTake" aria-pressed="false">▶ Recent · 2026</button></div>
@@ -605,8 +607,8 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 <label>Dash field of view effect<input type="checkbox" id="fx"></label>
 <button id="cameraReset">Restore defaults</button>
 </div></details>
-<details id="fieldBook" data-page="leads"><summary>Field journal · 2.5 <span id="fieldCount"></span></summary>
-<p>2.5 · Nagi Village. Track Hana to the old drying racks west of Lantern Gate.</p><div id="fieldNav"><button id="leads" aria-pressed="true">Explore</button><button id="records" aria-pressed="false">Journal <span id="recordCount"></span></button></div><div id="fieldPages"></div></details>
+<details id="fieldBook" data-page="leads"><summary>Field journal · 2.6 <span id="fieldCount"></span></summary>
+<p>2.6 · Hana’s album. Track Hana to the old drying racks west of Lantern Gate.</p><div id="fieldNav"><button id="leads" aria-pressed="true">Explore</button><button id="records" aria-pressed="false">Journal <span id="recordCount"></span></button></div><div id="fieldPages"></div></details>
 <div id="pages">
 <section id="atlas">
 <button id="nagiMap">Nagi Village · Local map</button>
@@ -668,5 +670,5 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 <label class="depthControl">Focus<input id="focusPlane" aria-label="Focus distance, left for automatic" type="range" min="0" max="100" value="0"><span id="focusLabel">Auto</span></label>
 <button id="reframe">Reset view</button><button id="shutter">Save PNG</button></footer>
 </dialog>
-<script type=module src="./bay.js?v=103"></script>
+<script type=module src="./bay.js?v=104"></script>
 </html>

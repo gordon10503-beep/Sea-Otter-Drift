@@ -182,6 +182,23 @@ export function showPage($,dialog,entry,number,counts,fresh){
  $('folio').textContent='Sea Otter Drift   ·   '+number
  $('noteImage').style.backgroundImage='var(--photo-'+entry.id+')'
 
+ const compare=$('compareLanding')
+ compare.hidden=!['hana','nagi'].includes(entry.id)
+ if(!compare.hidden){
+  const panel=$('notePicture')
+  const restored=entry.id==='nagi'
+  const view=old=>{
+   const id=old?'archive':restored?'ribbon':'silence'
+   $('noteImage').style.backgroundImage='var(--album-'+id+',var(--photo-'+entry.id+'))'
+   $('noteCaption').textContent=old?'Hana’s childhood · Two full racks and three otters':restored?'The return · Kelp on the eastern rack':'The silence · Both racks empty'
+   compare.textContent=old?'Back to the landing':'See Hana’s old photo'
+   compare.onclick=()=>view(!old)
+  }
+  view(false)
+  import('./album.js?v=104').then(({default:plates})=>{
+   for(const [key,url] of Object.entries(plates))panel.style.setProperty('--album-'+key,'url("'+url+'")')
+  }).catch(()=>{if(dialog.dataset.view==='entry'&&$('noteTitle').textContent===entry.title)compare.hidden=true})
+ }
  loadPictures($('notePicture'))
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0

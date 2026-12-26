@@ -1,10 +1,14 @@
-# Sea Otter Drift 2.5.8 🦦
+# Sea Otter Drift 2.6 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Hana’s album · 2.6
+
+Open Hana’s empty racks or The first ribbon in the journal. Select **See Hana’s old photo** to compare the same landing before the otters disappeared.
 
 ## Pup on tummy · 2.5.8
 

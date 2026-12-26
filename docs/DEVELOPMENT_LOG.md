@@ -125,3 +125,7 @@ Compared solo, pup and adult poses in software and compared the pier with blur o
 Cuddle appears after a pup takes the player's paw. The pup climbs from the side, settles between the forepaws and slides back towards the original contact point when released. Set down keeps the player floating. The camera preserves the pose.
 
 Reviewed software views from above, in front and at water level. All 88 Node tests passed in normal and strict modes, including the original nine frame hashes and new checks for touch, keyboard, photo mode, release and diving. Phone layout and live GPU rendering still need device review.
+
+## 2.6 · Hana’s album
+
+Both Nagi pages now compare their own moment with a childhood photograph. The three matching views use the software renderer and load on opening a Nagi page. This preserves the journal unlocks and keeps the recovery image off the first page. Reviewed all three renders and ran all 88 tests in strict mode. Phone review remains open.
