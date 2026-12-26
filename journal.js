@@ -97,6 +97,7 @@ export function openJournal({entries=sites,read=readSave,write=writeSave,render=
 // Each trail offers one lead at a time. Discovery order is always free.
 const trails=[
  ['Nagi Village',['hana','nagi']],
+ ['Frozen Frontier',['winter']],
  ['The lost crossing',['token','gate','quay','clock']],
  ['Project Drift',['receiver','tape','berth','lamps']],
  ['A forest returns',['fronds','return','raft','shelter','kelp']],
@@ -129,7 +130,7 @@ export function leads(entries,found){
 let pictures
 export function loadPictures(panel){
  if(panel.dataset.photos)return
- pictures??=import('./postcards.js?v=95')
+ pictures??=import('./postcards.js?v=106')
  pictures.then(({default:images})=>{
   panel.dataset.photos="ready"
   for(const [id,url] of Object.entries(images))panel.style.setProperty('--photo-'+id,'url("'+url+'")')
@@ -156,7 +157,7 @@ export function journalView($){
    return '<section><h3>'+kind+' · '+seen.length+'/'+all.length+'</h3><div class="cards">'+
     (seen.map(e=>'<article>'+photo(e.id)+'<div><strong>'+e.title+'</strong><p>'+e.text+'</p>'+
      '<div class="noteButtons"><button class="readNote" data-read="'+e.id+'">Read</button>'+
-     (e.id==='hana'||e.id==='nagi'||e.r||e.surface||e.station||e.id==='fronds'||e.id==='shelter'?button(e):'')+'</div></div></article>').join('')||'<p>Follow a lead to add notes here.</p>')+'</div></section>'
+     (e.id==='winter'||e.id==='hana'||e.id==='nagi'||e.r||e.surface||e.station||e.id==='fronds'||e.id==='shelter'?button(e):'')+'</div></div></article>').join('')||'<p>Follow a lead to add notes here.</p>')+'</div></section>'
   }).join('')
   const ready=pending.map(id=>'<button type="button" data-collect="'+id+'">Collect · '+entries.find(e=>e.id===id).title+'</button>').join('')
   $('fieldPages').innerHTML=ready+(saved?'':'<p>New notes are available this session only.</p>')+
@@ -178,7 +179,7 @@ export function showPage($,dialog,entry,number,counts,fresh){
   for(const id of ['oldTake','newTake'])$(id).setAttribute('aria-pressed','false')
  }
  $('noteText').textContent=entry.text
- $('noteCaption').textContent=(['hana','nagi'].includes(entry.id)?'Nagi Village':entry.station?'Kelp Forest':entry.id==='quay'?'North Quay':'Ferry Cove')+'  /  Plate '+String(number).padStart(2,'0')
+ $('noteCaption').textContent=(['hana','nagi'].includes(entry.id)?'Nagi Village':entry.id==='winter'?'Lantern Strait':entry.station?'Kelp Forest':entry.id==='quay'?'North Quay':'Ferry Cove')+'  /  Plate '+String(number).padStart(2,'0')
  $('folio').textContent='Sea Otter Drift   ·   '+number
  $('noteImage').style.backgroundImage='var(--photo-'+entry.id+')'
 

@@ -105,3 +105,9 @@ nagi.js builds the landing near Lantern Gate once on approach. waterfront.js app
 The version 1 journal keeps collected IDs in found and earned but uncollected IDs in pending. Gameplay checks both sets so a skipped page cannot repeat a reward or block growth. Only collect moves an ID to found. Old found arrays remain collected. The session queue described in earlier release notes is superseded.
 
 photo.js uses the pause gate and immediate redraw to copy the sky and scene into a clean PNG canvas. Image data stays on the device.
+
+## Frozen Frontier · 3.1
+
+frontier.js owns 11 authored surface discs beyond Lantern Gate. Snow intensity integrates on the simulation clock at the site even when the player is south. Growth pauses next to a resting player. Thin plates break on a dash. A strike splits a thick plate and the next breaks it. Horizontal contact removes inward velocity, while ascending across −0.32 m always breaks through. This local response runs after world collision and leaves the underwater route open. Companions dip under floes. Patrol hulls, the shark and paired swimmers clear space without granting discoveries.
+
+Meshes are lazy, hidden beyond 55 m and independent of the generation RNG. Six chips are reused. Nagi’s roof caps follow the existing roof curves. Snow and holes are transient. Only the winter page uses the existing journal slot. The climate selector snapshots its blend on switching modes, even when the target stays the same.

@@ -59,3 +59,7 @@ World actions make pages available across every category. The HUD shows the newe
 ### Floating with a pup
 
 Keep Hold paws available for both adults and pups. Once a pup takes the player's paw, show Cuddle alongside Let go in the same centred row with matching gold buttons. Let the player choose when to bring the pup closer. Set down returns the pup to the water while the player stays afloat. Movement also releases the pup. Opening Camera keeps the pair together.
+
+## Frozen Frontier · 3.1
+
+The depth line gives an ice hint in reach. Use the existing Knock input at the rim, Dash into thin ice or Rise through either thickness. Keep hands free for normal interactions away from floes. A player break offers A little window locally. Leaving the floes hides Collect, and Missions retains the pending page. The illustrated spread uses the same pause and explicit close as other entries.

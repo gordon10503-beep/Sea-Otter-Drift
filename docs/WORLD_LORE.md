@@ -40,3 +40,7 @@ The buoy near the kelp holds two reconstructions of field recordings. The 1987 t
 ## Nagi Village
 
 West of Lantern Gate, Hana remembers counting otters with her father, then filling pages with zeros. Ren remembers losing shelter for young fish. Their accounts describe a single cove. One rack can fill again while its neighbour remains empty. The city still works, and the wider disappearance remains unexplained.
+
+## Frozen Frontier · 3.1
+
+Hana’s father used a pencilled circle to record winter sightings. A broken floe echoes that small window in the ice. The new paw print marks a local return and leaves the wider disappearance unresolved.

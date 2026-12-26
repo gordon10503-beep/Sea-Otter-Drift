@@ -8,3 +8,10 @@ Start with [the log](docs/DEVELOPMENT_LOG.md) for shipped work, [roadmap](docs/R
 - Reuse touch and keyboard prompts. Test action priority around neighbouring objects and when mounted. Avoid camera locks and extra HUD clutter.
 - Review a comparable scene before and after. Follow [testing](docs/TESTING.md), including camera and touch checks. Never regenerate a failing reference silently. Distinguish simulated coverage from physical devices.
 - Work one requested milestone at a time. Update the log and statuses as part of each change. Inspect the diff, exclude unrelated work and secrets, and verify remote commit and tree after authorised pushes. Never force-push.
+
+## Gordon’s handover
+
+- Treat GitHub main as authoritative. Fetch and inspect new commits, preserve local work and run the unchanged suite first. “Go on” continues the agreed roadmap one playable milestone at a time.
+- Gordon authorises tested game updates directly to main when permitted. Push only the reviewed changes, verify the fetched commit and tree, and report automated results, local visual checks, remote state, live deployment and physical phone checks separately. Gordon handles detailed Render playtesting.
+- Give a short play route, triggers, known limitations and next recommendation. Explain tradeoffs before simplifying any existing system. Preserve the option to ignore every story lead.
+- Prioritise Android portrait. Check short landscape too. Keep touch targets aligned, leave room for simultaneous camera and joystick input and test prompts with a tracked destination. Keep the current ocean-blue and gold HUD.

@@ -40,3 +40,9 @@ Use Subnautica for the idea of finding history in place, ABZÛ for ocean atmosph
 ## Independent progression
 
 Naughtiness drives pursuit. Habitat recovery changes local life. Discovery opens records. Never deduct ecological progress for harbour mischief or require good behaviour to hear the story.
+
+## Art direction and recovery
+
+“Even the smallest paws can change the world.” Use May and Kira at Toba Aquarium as references for near-white fluffy faces, small dark eyes, elongated grey bodies and natural floating. Keep pups smaller and fluffier. Avoid glossy fur and exaggerated faces.
+
+Judge regional architecture from a swimming otter’s eye level against the original waterfront. Include real entrances, structural joints, harbour fittings, windows, rooftop equipment and planting appropriate to each place. Break up repeated silhouettes. Compare the same view before and after restoration. Leave attractive but depleted areas with visible losses such as an empty rack, exposed reef and fewer fish. Returning kelp should flow in irregular ribbons. Keep the transformation legible even with the journal closed.

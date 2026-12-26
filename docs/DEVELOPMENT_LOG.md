@@ -135,3 +135,9 @@ Both Nagi pages now compare their own moment with a childhood photograph. The th
 Automatic weather and a session selector bring rain, storm swells, fog and snow to the bay. Surface travel picks up an eastward current. Dashing with a storm gives a 24% burst bonus. Cold sends fish deeper and softens their tail motion. Rain, wind and cold change the surface sound.
 
 Reviewed software harbour views, a repeated frozen snow portrait and a dive. Delayed particle mesh creation to preserve the clear-scene random sequence. All 91 tests passed in normal and strict modes with the nine original hashes. In one local 100-call Node sample, median ocean geometry update time was 3.35 ms in 2.6, 3.17 ms in clear weather and 3.28 ms in a storm. These figures exclude rendering. Physical phone layout, sound, sky compositing and GPU performance still need review. Sheltered ice remains planned for 3.1.
+
+## 3.1 · Frozen Frontier
+
+Started from a6136f2 with 91 passing tests. Added two sheltered groups of floes, thin and thick ice, cracks, two-paw breaking, dash and surfacing breaks, six reusable fragments, ice sounds, a cold idle shake and snow on Nagi roofs. Hana’s illustrated A little window is the 21st journal page. Added a trackable lead and a contextual depth hint. The v3.0 selector could jump backwards when switching to Auto during a blend toward the same front. It now resumes from the current intensity.
+
+Reviewed software frames of formation, strikes, surfacing, the gate and snow-covered roofs. A companion surfaced through a floe in an early capture. Companions now dip under the ice. Local headless Chrome with a temporary in-memory scene setup exercised touch Knock and Collect at 320 × 568 and 568 × 320. Removed a duplicate notice and separated short landscape controls. All 95 Node tests passed in normal and strict mode, including the original nine hashes. Physical Android input, GPU cost, sound and Render playtesting remain pending.

@@ -8,7 +8,11 @@ export function climate(){
  const start=[0,0,0,0],blend=start.slice()
  const air={name:'Clear',rain:0,snow:0,wind:0,storm:0,mist:0,shade:0,cold:0,
   choose(value){
-   if(value==='Auto'||fronts.includes(value))mode=value
+   if(value===mode||value!=='Auto'&&!fronts.includes(value))return
+   // A mode change can keep the same target but change the blend duration.
+   mode=value
+   for(let i=0;i<4;i++)start[i]=blend[i]
+   age=0
   },
   tick(dt,x,z){
    elapsed+=dt

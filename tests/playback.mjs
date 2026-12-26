@@ -79,6 +79,14 @@ test('a pup climbs onto the floating otter, stays for a photo and slides off on 
  assert.notEqual(frames.climb.sha256,frames.rest.sha256)
 })
 
+test('Frozen Frontier opens with knocks, a dash or a stone-free rise and thaws again',()=>{
+ const {frames}=JSON.parse(execFileSync(process.execPath,[
+  fileURLToPath(new URL('./support/playback.mjs',import.meta.url)),'','winter'
+ ],{encoding:'utf8'}))
+ assert.equal(frames.snowPhoto.sha256,frames.stillPhoto.sha256)
+ assert.notEqual(frames.cracked.sha256,frames.window.sha256)
+})
+
 test('weather changes the harbour, boosts an eastbound dash and allows diving',()=>{
  const {frames}=JSON.parse(execFileSync(process.execPath,[
   fileURLToPath(new URL('./support/playback.mjs',import.meta.url)),'','weather'

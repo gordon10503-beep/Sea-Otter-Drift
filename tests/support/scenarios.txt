@@ -298,7 +298,7 @@ export function retryScene(assert){
  assert.equal(localStorage.getItem('otter-field-notes'),original)
  $('debug').onclick()
  $('resetNotes').onclick()
- assert.equal($('fieldCount').textContent,'0 / 20')
+ assert.equal($('fieldCount').textContent,'0 / 21')
  assert.deepEqual(JSON.parse(localStorage.getItem('otter-field-notes')),{version:1,found:[]})
  assert.deepEqual(fieldBook.counts(),[])
  assert.deepEqual([stats.points,stats.naughty,gear.gifts],[points,n,gifts])
@@ -552,4 +552,56 @@ export function weatherScenes(record,assert){
  keys.q=true;step(100);atmosphere()
  assert.ok(under)
  record('below')
+}
+
+export function winterScenes(record,assert){
+ const step=n=>{for(let k=0;k<n;k++){time+=1/60;update(1/60);assert.ok(Number.isFinite(pos.x+cam.position.x))}}
+ const place=(x,y,z)=>{pos.set(x,y,z);vel.set(0,0,0);step(12);atmosphere()}
+ step(10);manual=true;orbit=0;pitch=.38
+ place(7,0,-104)
+ record('open')
+ air.choose('Snow')
+ step(330);atmosphere();record('forming')
+ step(480);atmosphere();record('frozen')
+ place(7,0,-105.95)
+ assert.ok(ice.target(pos)?.floe.thick)
+ knockAnywhere();step(100)
+ assert.ok(ice.target(pos)?.floe.split)
+ record('cracked')
+ assert.ok(!fieldBook.has('winter'))
+ knockAnywhere();step(100);presentEntry()
+ assert.ok(fieldBook.queued('winter'))
+ assert.equal($('collectNote').dataset.entry,'winter')
+ record('window')
+ place(0,0,-108);presentEntry()
+ assert.ok($('collectNote').hidden)
+ place(7,0,-108);presentEntry();$('collectNote').onclick()
+ assert.ok(dialog.open&&!fieldBook.queued('winter'))
+ assert.equal($('noteTitle').textContent,winterNote.title)
+ dialog.close()
+ gear.missing=true
+ place(-6,-1.6,-106.4);record('underIce')
+ keys.e=true;step(110);keys.e=false
+ assert.equal(pos.y,0)
+ assert.ok(Math.hypot(pos.x+6,pos.z+106.4)<.12)
+ gear.missing=false
+ place(4.8,0,-104.15)
+ assert.equal(ice.target(pos)?.floe.thick,false)
+ const thin=ice.target(pos).floe
+ keys.w=true;boost();step(15);keys.w=false;stopSprint()
+ assert.ok(thin.broken>0)
+ innerWidth=640;innerHeight=320;resize()
+ orbit=PI;pitch=.28;place(-7,0,-111.1);step(55);atmosphere()
+ scene.updateMatrixWorld();software()
+ for(let i=0;i<frame.data.length;i+=4)if(!frame.data[i+3])frame.data.set([183,220,241,255],i)
+ studio.open=true;record('winter');studio.open=false
+ $('camera').onclick();record('snowPhoto')
+ $('reframe').onclick();record('stillPhoto')
+ $('leavePhoto').onclick()
+ orbit=0;pitch=-.12;place(-15,0,-80);step(40)
+ under=false;cam.position.set(-15,3,-79);cam.lookAt(-15,2.7,-92);cam.updateMatrixWorld()
+ record('roofs')
+ air.choose('Clear');step(650);atmosphere()
+ assert.equal(ice.snow,0)
+ place(7,0,-104);record('thawed')
 }

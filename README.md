@@ -1,10 +1,19 @@
-# Sea Otter Drift 3.0 🦦
+# Sea Otter Drift 3.1 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Frozen Frontier · 3.1
+
+Choose **Bay map → Settings → Weather → Snow** or wait for snowfall. Close the map and give the sheltered water about twelve seconds to freeze. Track **Missions → Frozen Frontier** and swim north through Lantern Gate. Look on either side of the open channel.
+
+- Dash through cracked ice. Hold **Knock** or press **K** twice at the edge of a thick floe. Watch for the first fracture.
+- Dive below the ice and rise anywhere, even without your stone. The hole stays open for at least 18 seconds.
+- Break a floe, then choose **Collect · A little window** to see Hana’s winter notebook. Close with **×**. Uncollected pages remain available in Missions.
+- Look back toward the gate for a snow portrait or visit the snow-covered roofs of Nagi Village. Switching to Clear lets the ice melt.
 
 ## The Changing Pacific · 3.0
 
@@ -206,7 +215,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 3.0 suite includes 91 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 3.1 suite includes 95 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

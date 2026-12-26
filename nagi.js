@@ -9,7 +9,7 @@ export const villageNotes=[
 ]
 
 export function nagiShore({Shape,coast,beam,port}){
- const dock=new Shape(),town=new Shape(),harvest=new Shape()
+ const caps=new Shape(),dock=new Shape(),town=new Shape(),harvest=new Shape()
  const wood=0x814530,cedar=0xb7693d,ink=0x213944,paper=0xffe2a2,red=0xc94125
  dock.box(-15,.66,-92,14,.65,4,0x655248)
  dock.box(-15,.73,-88.8,3.4,.45,2.6,wood)
@@ -54,6 +54,9 @@ export function nagiShore({Shape,coast,beam,port}){
    town.ball(x+d*1.91,2.51,-90.06,.168,.286,.168,red)
    for(const sign of [-1,1])town.pole(x+d*1.91,2.51+sign*.25,-90.06,.12,.069,ink)
    town.tri([x+2.15*d,h,-94],[x+2.15*d,h,-90.69],[x+2.15*d,h+.94,-92.33],wood)
+   caps.grid(13,5,(u,v)=>[
+    x+4.6*(u-.5),h+1.03*(1-v)**2+.19*Math.abs(2*u-1)**6,-92.33+d*v*2.22,
+    v>.8?0xc3d9eb:0xf5fcff])
    town.grid(26,5,(u,v,i)=>{
     const edge=Math.abs(2*u-1)
     return [x+4.6*(u-.5),h+1.03*(1-v)**2+.19*edge**6,-92.33+d*v*2.22,i%2?0x466372:ink]
@@ -79,6 +82,13 @@ export function nagiShore({Shape,coast,beam,port}){
  for(let j=0;j<6;j++)town.box(-19,1.49+j*.17,-90.07,2.28,.018,.018,0xc8bea2)
  town.mesh().userData.island=true
  const fronds=harvest.mesh()
+ let cover
+ fronds.userData.snow=amount=>{
+  if(!amount&&!cover)return
+  cover??=caps.mesh()
+  cover.visible=amount>.04
+  cover.position.y=.14*amount
+ }
  fronds.visible=false
  port.elder()
  return fronds

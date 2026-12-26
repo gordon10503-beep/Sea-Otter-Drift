@@ -1,13 +1,14 @@
 import {opening} from './arrival.js?v=97'
-import {climate,showers} from './climate.js?v=105'
-import {nagiShore,villageNotes} from './nagi.js?v=100'
+import {frontier,winterNote,inWinterBay} from './frontier.js?v=106'
+import {climate,showers} from './climate.js?v=106'
+import {nagiShore,villageNotes} from './nagi.js?v=106'
 import {photoMode,portraitMotion} from './photo.js?v=102'
 import {listeningBuoy,stationNotes} from './drift.js?v=99'
 import {finds,surveyObjects} from './finds.js?v=88'
 import {nursery,observations} from './nursery.js?v=95'
 import {recordPickup,restoreForage,resetBeds} from './forage.js?v=89'
 import {sites as landmarks} from './fieldNotes.js?v=92'
-import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=104'
+import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=106'
 import {bindDepth,keyboardControls} from './controls.js?v=84'
 import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
@@ -27,7 +28,7 @@ import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './form
 import {LIMIT} from './world.js'
 import {makeChart} from './chart.js?v=101'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=82'
-import * as sound from './sound.js?v=105'
+import * as sound from './sound.js?v=106'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
@@ -1126,6 +1127,7 @@ function companions(dt,curl,pose){
   // Nearby swimmers tread water while watching the stone. Avoid rushing
   // into the space the shoulders occupied before the player reared up.
   const watching=!job&&sequence?.type==='tap'&&p.distanceToSquared(pos)<4
+  if(!job&&pair?.o!==o)dest.y=min(dest.y,-ice.dip(p))
   const isAtSurface=dest.y>-.1
   resolve(dest,.76)
   outer.exclude(dest,time,clearance)
@@ -1232,8 +1234,12 @@ for(let j=0;j<12;j++){
  piece.tri([0,.016,-.008],[.013,-.011,.005],[-.019,-.007,.004],j%2?0xc78ade:0xffba6d)
  let chip=piece.mesh(otter);chip.visible=false;shellChips.push(chip)
 }
-const catalogue=[...landmarks,...finds,...observations,...stationNotes,...villageNotes]
+const catalogue=[...landmarks,...finds,...observations,...stationNotes,...villageNotes,winterNote]
 const fieldBook=openJournal({entries:catalogue,render:journalView($)})
+const ice=frontier({Shape,onBreak(){
+ sound.tap('ice',1)
+ fieldBook.unlock('winter')
+}})
 const buoy=listeningBuoy({Shape,beam,book:fieldBook,family,wave})
 for(const id of ['oldTake','newTake'])$(id).onclick=()=>{
  const recent=id==='newTake'
@@ -1260,6 +1266,7 @@ dialog.addEventListener('cancel',e=>{
 const mealSites=new Map()
 function pageInReach(entry){
  const {id,x,z,r,minY=-Infinity,maxY=Infinity}=entry
+ if(id==='winter')return inWinterBay(pos)
  if(r)return pos.y>=minY&&pos.y<=maxY&&(pos.x-x)**2+(pos.z-z)**2<=r*r
  const object=survey.objects.find(o=>o.id===id)
  if(object)return pos.distanceToSquared(object.point)<(object.range??2.25)**2
@@ -1402,7 +1409,7 @@ $('fieldPages').onclick=e=>{
  const canopy=id==='raft'&&forest.patches.filter(b=>b.start!==null)
   .sort((a,b)=>Number(forest.mature(b,time))-Number(forest.mature(a,time))||
    hypot(pos.x-a.x,pos.z-a.z)-hypot(pos.x-b.x,pos.z-b.z))[0]
- const site=id==='hana'?villageNotes[0]:landmarks.find(o=>o.id===id)
+ const site=id==='winter'?winterNote:id==='hana'?villageNotes[0]:landmarks.find(o=>o.id===id)
  const shell=id==='gift'&&picks.filter(q=>!q.type&&q.model.visible)
   .sort((a,b)=>pos.distanceToSquared(a.model.position)-pos.distanceToSquared(b.model.position))[0]
  const point=canopy?V(canopy.x,0,canopy.z):target?.point??patch?.item?.model.position??shell?.model?.position??(site&&V(site.x,site.maxY??0,site.z))
@@ -1750,6 +1757,7 @@ function chooseTap(){
  // Sample the entire reach in the swimming direction. Especially useful
  // alongside the ferry when a fitting or a swimmer is closer to the nose.
  const reach=pos.clone().addScaledVector(front,.8)
+ consider(ice.target(pos),-.5)
  consider(ferryContact(probe,1.33),-.31)
  consider(contact(reach,.6),-.14)
  consider(contact(probe,1.24))
@@ -1881,6 +1889,14 @@ bindAction('cuddle',cuddlePup)
 
 let burst=null
 function answer(q,job=null){
+ if(q.floe){
+  if(q.floe.size&&q.point.distanceTo(pos)<1.5&&!ice.strike(q.floe,time)){
+   sound.tap('ice')
+   burst={at:time,kind:'ice',point:q.point.clone(),flip:1}
+   setP('pop','CRACK!')
+  }
+  return
+ }
  if(q.seam){
   if(!relics.strike(q.seam,job?job.o.body:pos,time))return
   if(!job&&hajNearby(pos,companionRules.hajHitRadius)&&++hajHits%companionRules.hajHitInterval===0&&q.seam.count<knockGoal&&relics.strike(q.seam,pos,time)){
@@ -2011,7 +2027,7 @@ function tickActivity(dt){
    const held=keys.k||knockPointer!==null
    const repeat=held&&!gear.missing&&(q.seam?
     q.connected&&q.seam.count<knockGoal&&relics.target(pos)?.seam===q.seam:
-    !q.pal&&!q.item&&!q.school&&!q.moving&&q.point.distanceToSquared(pos)<1.5)
+    (!q.floe||q.floe.size>0)&&!q.pal&&!q.item&&!q.school&&!q.moving&&q.point.distanceToSquared(pos)<1.5)
    if(!repeat)q.lowering=true
    else if(q.t>=1.18){
     q.t-=.675
@@ -2106,7 +2122,7 @@ function poseActivity(){
    }
   }
   if(t>=firstBeat&&!q.marked||t>=echoBeat&&q.marked===1){
-   if(!q.seam&&!h?.moving)leaveMark(q.kind,center)
+   if(!q.floe&&!q.seam&&!h?.moving)leaveMark(q.kind,center)
    q.marked=(q.marked||0)+1
   }
   pebble.position.copy(otter.worldToLocal(center))
@@ -2202,7 +2218,7 @@ function impact(){
  if(!burst)return
  const {at,point,kind}=burst
  const wet=kind==='water'||kind==='bubble'||kind==='fish',mud=kind==='sand'
- const colour=wet?[.74,.96,1]:mud?[.88,.74,.5]:[1,.835,.409]
+ const colour=wet||kind==='ice'?[.74,.96,1]:mud?[.88,.74,.5]:[1,.835,.409]
  flecks.forEach((m,j)=>{
   const t=time-at-(j%2)*.235
   m.visible=t>=0&&t<.52
@@ -2273,6 +2289,7 @@ function beginArrival(){
 let rack
 function village(){
  if(!rack&&hypot(pos.x+15,pos.z+90)<48)rack=nagiShore({Shape,coast,beam,port})
+ if(rack)rack.userData.snow(ice.snow)
  if(rack)rack.visible=forest.mature(forest.patches.find(b=>b.id==='nagi'),time)
 }
 function wildlife(){
@@ -2381,6 +2398,7 @@ const {catchCollapse,slipFree}=collapseResponse({
 })
 function update(dt,pose=true){
  air.tick(dt,pos.x,pos.z)
+ ice.tick(dt,air.snow,pos,time)
  village()
  tram.tick(dt)
  if(pending.length)streamBed(pos)
@@ -2468,6 +2486,7 @@ function update(dt,pose=true){
   surf.impulse(pos,V(0,2,0),time,true)
  }
  if(!tram.aboard)resolve(pos,riding?1.04:.84)
+ if(!tram.aboard)ice.resolve(pos,vel,priorY,dashing||riding&&speed>1,time)
  if(pos.y==0&&vel.y>0||vel.y<0&&pos.y<=floor(pos.x,pos.z)+.4601)vel.y=0
  if(tram.aboard){
   if(gear.missing||dashing||input.lengthSq()>.01)exitTour()
@@ -2507,6 +2526,11 @@ function update(dt,pose=true){
  head.rotation.x+=.18*exp(-(((time-callTime-.18)/.14)**2))
  head.rotation.y=(.09*sin(time*1.25)+.11*sin(time*.65))*(1-.93*drive)+.31*bank*swim
  head.rotation.z=.046*sin(time*1.36)-.162*bank*swim
+ if(!reduceMotion?.matches&&!sequence&&!pair&&!riding&&pos.y>-.1&&speed<.1){
+  const shake=air.cold*exp(-(((time%7-3)/.31)**2))
+  head.rotation.y+=shake*.23*sin(time*32)
+  head.rotation.z+=shake*.12*cos(time*32)
+ }
  for(let {limb,d,back} of limbs){
  limb.rotation.z=0
  limb.rotation.y=d*(back?.23+.22*stroke:.47+.38*stroke)
@@ -2582,7 +2606,13 @@ function update(dt,pose=true){
  $('dial').style.transform='rotate('+(orbit+detour)+'rad)'
  companions(dt,curl,pose)
  joinPaws()
- $('depth').textContent=pos.y>-.12?(air.name==='Clear'?'Surface':air.storm>.65?"Storm · Dash east":air.name):(-pos.y).toFixed(1)+' m deep'
+ if(ice.snow){
+  if(pair)ice.clearPath(pair.o.body,.46)
+  for(const c of cutters)if(c.boat.visible)ice.clearPath(c.boat.position,2.4)
+  if(shark)ice.clearPath(shark.position,.74)
+ }
+ const edge=pos.z< -102&&pos.y>-.12&&!sequence&&!gear.missing&&ice.target(pos)
+ $('depth').textContent=edge?(edge.floe.thick?'Thick · Knock ×2':edge.floe.split?'Knock again':'Thin · Dash'):pos.y>-.12?(air.name==='Clear'?'Surface':air.storm>.65?"Storm · Dash east":air.name):(-pos.y).toFixed(1)+' m deep'
  hearts()
  let near=(a,b)=>hypot(pos.x-a,pos.z-b)
  let zone=near(-15,-90)<13?[-15,-90,13,'Nagi Village']:pos.x>4&&pos.x<44&&pos.z< -25&&pos.z> -65?[24,-48,22,"North Quay"]:zones.find(([a,b,d])=>near(a,b)<d)

@@ -98,3 +98,9 @@ On a phone try holding Dive while moving the joystick and dragging to look. Chec
 ### 3.0 · The Changing Pacific
 
 Run `node tests/support/playback.mjs /tmp/bay-weather weather` to compare the harbour across five conditions, two frozen photo views and a dive. The software harness captures the world layer. Review the separate sky, WebGL reflections, rain sound and exported PNG in a browser. In portrait and landscape, change Weather from the map, close it and allow three seconds. Check the surface hint, then dash east and west. Dive through 3 m, release the stick and resurface. Check that Cuddle remains stationary. Return to Auto and allow a full 252-second cycle.
+
+## Frozen Frontier · 3.1
+
+Run `node tests/support/playback.mjs /tmp/drift-winter winter` for the open channel, formation, fracture, breathing hole, underside, landscape portrait, roofs and thaw. The scenario also checks the actual Knock sequence, dash, local Collect range, book and stone-free rise. The separate frontier tests cover 30, 60 and 120 Hz, the central lane, passive traffic and fragment reuse.
+
+On Android, track Frozen Frontier, select Snow, then close the map. Swim through Lantern Gate while dragging the camera. Try holding Knock, dashing through a thin plate, diving and rising under a thick one. Photograph a companion. Check the journal close button and reload. Test both orientations, frame pacing and ice sounds. Set Clear and watch the roofs and ice thaw.
