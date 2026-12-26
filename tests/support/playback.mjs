@@ -11,10 +11,10 @@ const ctx = {createLinearGradient:gradient,createRadialGradient:gradient,fillRec
 function element() {
   return {
     getContext: t => t === 'webgl2' ? null : ctx,
-    focus:noop,close:noop,cloneNode: element, querySelector: element, setAttribute: noop, removeAttribute: noop,
+    focus:noop,showModal(){this.open=true},close(){this.open=false;for(const fn of this.handlers??[])fn()},cloneNode: element, querySelector: element, setAttribute: noop, removeAttribute: noop,
     replaceChildren: noop, before: noop, after: noop, lastElementChild: {setAttribute:noop},
     lastChild: {}, style: {setProperty:noop}, classList: {add:noop,remove:noop,toggle:noop},
-    addEventListener: noop, append: noop, dataset: {}, children: []
+    addEventListener(type,fn){if(type==="close")(this.handlers??=[]).push(fn)}, append: noop, dataset: {}, children: []
   }
 }
 const nodes = new Map()
@@ -31,7 +31,7 @@ Object.assign(globalThis,{
     getElementById(id){ if(!nodes.has(id))nodes.set(id,element()); return nodes.get(id) },
     querySelector:element, createElementNS:element, addEventListener:noop
   },
-  innerWidth:180,innerHeight:320,devicePixelRatio:1,location:{search:''},requestAnimationFrame:fn=>{nextFrame=fn;return 1},
+  cancelAnimationFrame:noop,innerWidth:180,innerHeight:320,devicePixelRatio:1,location:{search:''},requestAnimationFrame:fn=>{nextFrame=fn;return 1},
   localStorage:{getItem:k=>saves.get(k)??null,setItem:(k,v)=>saves.set(k,v)},
   onresize:noop,onblur:noop,onkeydown:noop,onkeyup:noop
 })
@@ -60,7 +60,8 @@ function record(name) {
 }
 try {
   assert.deepEqual([game.stats.points,game.stats.shells,game.gear.gifts,game.stats.naughty],[27,7,2,127])
-  if(process.argv[3]==='paws')game.pawScenes(record,assert)
+  if(process.argv[3]==='cuddle')game.cuddleScenes(record,assert,ms=>nextFrame(ms))
+  else if(process.argv[3]==='paws')game.pawScenes(record,assert)
   else if(process.argv[3]==='electric')game.electricScenes(record,assert)
   else if(process.argv[3]==='flight')game.flightScenes(record,assert,ms=>nextFrame(ms))
   else if(process.argv[3]==='passes')game.passScenes(record,assert)

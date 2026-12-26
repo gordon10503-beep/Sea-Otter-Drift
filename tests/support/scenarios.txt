@@ -448,7 +448,38 @@ export function pawScenes(record,assert){
  step(1);tap();step(155)
  assert.equal(pair?.o,family[1])
  checkContact()
+ assert.ok($('cuddle').hidden)
  record('adult')
  releaseFamily();step(1)
  assert.ok(!pair)
+}
+
+export function cuddleScenes(record,assert,tick){
+ const step=n=>{for(let k=0;k<n;k++){time+=1/60;update(1/60)}}
+ const tap=id=>$(id).onpointerdown({button:0,preventDefault(){}})
+ step(8);manual=true;pitch=1.1;orbit=0;zoom=aimZoom=2
+ rest();step(95)
+ assert.ok($('cuddle').hidden)
+ tap('do');step(120)
+ assert.ok(!$('cuddle').hidden)
+ const pup=pair.o
+ tap('cuddle');step(34);record('climb')
+ step(56);record('rest')
+ assert.ok(cuddle&&pup.body.y>otter.position.y+.16)
+ assert.ok(pup.head.getWorldPosition(V()).y>.18)
+ assert.equal($('do').textContent,'Set down')
+ orbit=yaw+PI;pitch=.32;zoom=aimZoom=1.68;step(6);record('front')
+ orbit+=1.57;step(6);record('side')
+ const high=pup.body.clone()
+ $('camera').onclick();assert.ok(studio.open);tick(16);record('photo')
+ $('leavePhoto').onclick();assert.ok(!studio.open&&cuddle&&pup.body.equals(high))
+ tap('do');step(1)
+ assert.ok(pup.body.distanceTo(high)<.04)
+ step(44)
+ assert.ok(!pair&&!cuddle&&floating&&abs(pup.body.y)<.12)
+ tap('do');step(115)
+ onkeydown({key:'h'});onkeyup({key:'h'});step(80)
+ assert.ok(cuddle)
+ keys.q=true;step(50)
+ assert.ok(!cuddle&&!pair&&!floating&&pos.y<-.4)
 }

@@ -119,3 +119,9 @@ Floating with empty paws near a surface friend offers Hold paws through the exis
 The saved horizontal swipe setting applies to play and photography. Lens blur starts disabled. The software path reads reciprocal depth. WebGL uses a depth texture and two filter passes, releasing the targets on exit. Both use the same focal distance for the view and PNG.
 
 Compared solo, pup and adult poses in software and compared the pier with blur off, automatic focus and focus at 33 m. Ran camera, photo and renderer checks and the paw, gameplay, field and flight scenarios through V8. The Node suite, strict hashes, GPU shader compilation and physical phone layout still need review.
+
+## 2.5.8 · Pup on tummy
+
+Cuddle appears after a pup takes the player's paw. The pup climbs from the side, settles between the forepaws and slides back towards the original contact point when released. Set down keeps the player floating. The camera preserves the pose.
+
+Reviewed software views from above, in front and at water level. All 88 Node tests passed in normal and strict modes, including the original nine frame hashes and new checks for touch, keyboard, photo mode, release and diving. Phone layout and live GPU rendering still need device review.

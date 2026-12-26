@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=102">
+<link rel="modulepreload" href="./bay.js?v=103">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=98">
 <link rel="modulepreload" href="./islands.js?v=101">
@@ -60,33 +60,38 @@ button{font:inherit}
 #sound svg{width:19px}
 
 #call[aria-pressed=true]{background:#096960c4;border-color:#9affde}
-#hint,#do,#notice{position:fixed;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:1.3}
-#hint,#do{bottom:calc(var(--foot) + 193px)}
+#hint,#actionRow,#notice{position:fixed;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:1.3}
+#hint,#actionRow{bottom:calc(var(--foot) + 193px)}
 #hint{background:#052a40a6;font-size:12px}
-#do,#collectNote{width:auto;min-width:142px;padding:0 18px;display:flex;gap:9px;color:#133041;background:linear-gradient(#ffe4a4,#ffbf5a);border:1px solid #fff3cf;border-radius:24px;font-size:14px;font-weight:800;box-shadow:0 3px 0 #a96926,0 6px 16px #001b3570}
-#do:active{transform:translate(-50%,2px)}
+#do,#cuddle,#collectNote{width:auto;min-width:142px;padding:0 18px;display:flex;gap:9px;color:#133041;background:linear-gradient(#ffe4a4,#ffbf5a);border:1px solid #fff3cf;border-radius:24px;font-size:14px;font-weight:800;box-shadow:0 3px 0 #a96926,0 6px 16px #001b3570}
+#actionRow{display:flex;width:max-content;gap:8px;justify-content:center;align-items:center}
+#actionRow button{justify-content:center;white-space:inherit}
+#actionRow button:active{transform:translateY(2px)}
+#actionRow:has(#cuddle:not([hidden])) button{min-width:0;width:clamp(104px,32vw,145px);padding:0 6px;gap:4px}
+#cuddle:after{content:" (H)"}
+@media(max-height:580px){#actionRow:has(#cuddle:not([hidden])) button{width:clamp(103px,19vw,134px);font-size:12px}}
 #notice{top:calc(var(--top) + 116px);font-size:13px;font-weight:680;color:#fff9db;pointer-events:none;background:#062e43d9;border:1px solid #fff4;border-radius:26px;padding:9px 17px;transition:opacity .18s;opacity:0}
 #tally{font-size:13px;color:#ffe4a4;padding:6px 0}
 dialog{max-height:89dvh;overflow:auto;touch-action:pan-y}
 dialog *{touch-action:pan-y}
 dialog p+p{margin-top:9px}
-@media(min-width:700px){#hint,#do{bottom:calc(var(--foot) + 26px)}#notice{top:var(--top)}}
-@media(max-height:580px){#hint,#do{bottom:calc(var(--foot) + 5px)}#notice{top:calc(var(--top) + 40px)}#hint{font-size:11px;padding:6px}#chart{width:72px}}
+@media(min-width:700px){#hint,#actionRow{bottom:calc(var(--foot) + 26px)}#notice{top:var(--top)}}
+@media(max-height:580px){#hint,#actionRow{bottom:calc(var(--foot) + 5px)}#notice{top:calc(var(--top) + 40px)}#hint{font-size:11px;padding:6px}#chart{width:72px}}
 @media(max-width:380px){#focus{position:absolute;top:92px;right:0}#notice{top:calc(var(--top) + 146px)}#hint{font-size:11px}#location{font-size:16px}}
 #knock{color:#173648;background:linear-gradient(#fff0bc,#ffc662);border-color:#fff4d1;box-shadow:0 3px 0 #bd762c,0 5px 14px #04283d35;font-weight:800}
 #knock svg{width:26px;height:26px;stroke-width:1.8}
 #knock:active{background:#ffb941;box-shadow:0 1px 0 #a9651b;transform:translateY(2px)}
 #pop{position:fixed;pointer-events:none;opacity:0;color:#fff1ad;white-space:nowrap;font:italic 1000 clamp(20px,5.7vw,34px)/1.1 system-ui;letter-spacing:-.035em;-webkit-text-stroke:4px #0c3246;paint-order:stroke fill;text-shadow:0 3px 0 #09293c;filter:drop-shadow(0 2px 1px #0b34485c)}
 #notice{max-width:93vw;white-space:normal;width:max-content}
-#hint,#do{bottom:calc(var(--foot) + 243px)}
+#hint,#actionRow{bottom:calc(var(--foot) + 243px)}
 #sounds{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 12px}
 #sounds span{font-size:11px;border:1px solid #b5e3f557;border-radius:15px;padding:3px 8px;color:#c0e0e8}
 #sounds .heard{background:#ffda83;color:#103648;border-color:transparent}
 #repair{position:static;width:100%;height:39px;border-radius:15px;margin:12px 0 0;font-size:13px;color:#ffedcf}
 #knockCount{color:#ffdd8f;float:right}
-@media(min-width:700px){#hint,#do{bottom:calc(var(--foot) + 26px)}}
-@media(max-height:580px){#hint,#do{bottom:calc(var(--foot) + 5px)}#knock svg{width:21px;height:21px}#notice{top:calc(var(--top) + 80px)}}
-@media(max-width:540px) and (max-height:580px){#hint,#do{bottom:calc(var(--foot) + 196px)}}
+@media(min-width:700px){#hint,#actionRow{bottom:calc(var(--foot) + 26px)}}
+@media(max-height:580px){#hint,#actionRow{bottom:calc(var(--foot) + 5px)}#knock svg{width:21px;height:21px}#notice{top:calc(var(--top) + 80px)}}
+@media(max-width:540px) and (max-height:580px){#hint,#actionRow{bottom:calc(var(--foot) + 196px)}}
 #score{height:41px;min-width:124px;gap:8px;padding:0 13px 0 10px;background:#083149cc}
 #score span{display:grid;text-align:left}
 #score small{font-weight:700;font-size:10px;line-height:12px;letter-spacing:.15px;color:#ffeaba}
@@ -127,7 +132,7 @@ dialog details[open] summary{margin-bottom:9px}
 #notice{top:calc(var(--top) + 150px)}
 @media(min-width:750px){#notice{top:var(--top)}}
 @media(max-width:380px){#focus{right:95px;top:0}#location{max-width:29vw}}
-@media(max-height:580px){#zoom{top:calc(var(--top) + 78px);gap:4px}#zoom button{width:32px;height:32px}#notice{top:var(--top);max-width:38vw}#plead{left:calc(6% + 108px);bottom:calc(var(--foot) + 69px);width:103px;height:38px}#watch{top:calc(var(--top) + 103px)}#hint,#do{bottom:calc(var(--foot) + 5px)}}
+@media(max-height:580px){#zoom{top:calc(var(--top) + 78px);gap:4px}#zoom button{width:32px;height:32px}#notice{top:var(--top);max-width:38vw}#plead{left:calc(6% + 108px);bottom:calc(var(--foot) + 69px);width:103px;height:38px}#watch{top:calc(var(--top) + 103px)}#hint,#actionRow{bottom:calc(var(--foot) + 5px)}}
 #watch[data-level="0"] i{display:none}
 #watch[data-level="0"]{background:#0a4058c9}
 #watch:not([data-level="0"]){background:#7e2736ed;border-color:#ffb9ae}
@@ -287,7 +292,7 @@ aside svg{width:26px;height:26px}
  header{gap:7px}
 }
 @media(max-width:699px) and (min-height:581px){
- #hint,#do{bottom:calc(var(--foot) + var(--social) + 2 * var(--key) + 2 * var(--gap) + 15px)}
+ #hint,#actionRow{bottom:calc(var(--foot) + var(--social) + 2 * var(--key) + 2 * var(--gap) + 15px)}
  #notice{top:calc(var(--top) + 169px);max-width:88vw}
  body:has(#destination:not([hidden])) #notice{top:calc(var(--top) + 215px)}
 }
@@ -299,12 +304,12 @@ aside svg{width:26px;height:26px}
  #knock svg,aside svg{width:22px;height:22px}
  #pad{width:98px;height:98px}
  #plead{left:max(5%,env(safe-area-inset-left));bottom:calc(var(--foot) + 109px);width:107px}
- #hint,#do{bottom:var(--foot);max-width:44vw;white-space:normal}
+ #hint,#actionRow{bottom:var(--foot);max-width:44vw;white-space:normal}
  #destination{right:calc(5% + 98px);top:calc(var(--top) + 95px)}
  #notice{top:var(--top);max-width:32vw;left:54%;font-size:12px}
 }
 @media(max-height:580px) and (max-width:555px){
- #hint,#do{bottom:calc(var(--foot) + 191px);max-width:85vw}
+ #hint,#actionRow{bottom:calc(var(--foot) + 191px);max-width:85vw}
  #notice{top:calc(var(--top) + 149px);max-width:84vw}
 }
 @media(max-width:819px) and (min-width:700px) and (min-height:581px){
@@ -468,7 +473,7 @@ dialog[data-view=entry] #close{background:#294e46;color:#fff8dd;border:1px solid
 #collectNote:active{margin-top:2px}
 @media(max-width:699px) and (min-height:581px){
  body:has(#do:not([hidden])) #collectNote{transform:translate(-50%,-110%)}
- body:has(#collectNote:not([hidden])) #do{top:calc(50% + 8px);bottom:auto}
+ body:has(#collectNote:not([hidden])) #actionRow{top:calc(50% + 8px);bottom:auto}
  body:has(#collectNote:not([hidden])) #hint{visibility:hidden}
 }
 @media(max-height:580px){
@@ -556,7 +561,7 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 <button id="fast" aria-label="Dash and keep swimming faster" title="Dash (Shift)"><svg viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-14 7 7-7 7"/></svg><span id="rate">Dash</span></button>
 </aside>
 <div id="hint">Hold Dive to find the urchin just below you</div>
-<button id="do" hidden></button><div id="notice" role="status"></div>
+<div id="actionRow"><button id="do" hidden></button><button id="cuddle" aria-keyshortcuts="H" hidden>Cuddle</button></div><div id="notice" role="status"></div>
 <button id="collectNote" aria-haspopup="dialog" hidden></button>
 <button id="missions" aria-keyshortcuts="J" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20M6 9L9 10M6 13L9 14M16 5V13L18 11L20 12V5"/></svg>Missions</button>
 <button id="camera" aria-label="Photo mode" title="Photo mode"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3Z"/><circle cx="12" cy="13" r="4"/></svg>Camera</button>
@@ -642,7 +647,7 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 <div id="sounds"></div>
 <p>Swim over an orange shell for 15 collection points. Gather a purple urchin for 10 and crack it at the surface for 40. Collection points are separate from Naughtiness.</p></details>
 <details><summary>Controls</summary>
-<p>At the surface, tap Float beside a friend, then Hold paws. Move or tap Let go to separate. In Camera, raise Blur for a portrait. Slide Focus all the way left to follow your otter.</p>
+<p>At the surface, tap Float beside a friend, then Hold paws. Once a pup takes your paw, tap Cuddle (H) to let it rest on your tummy. Tap Set down (F) to stay afloat. Move or tap Let go to separate. In Camera, raise Blur for a portrait. Slide Focus all the way left to follow your otter.</p>
 <p>Open Settings at the top of the map to adjust sensitivity, smoothing, automatic turns, group zoom and dash effects. At 100% the camera uses the original sensitivity. Zoom manually to keep your own framing. Tap the compass beneath the map to restore auto zoom. At the surface, look around freely. Hold Dive or Q to enter underwater steering. Rise to the surface to return to level swimming. Slide between the two to reverse direction. At the surface, tap Float to raft up with your companions. Tap <b>Dash</b> or press <b>Shift</b> for a burst of speed. Keep steering to swim at twice your usual speed. Let go to slow down. Dash again when the white ring clears.</p>
 <p>Drag to orbit. Pinch, scroll or use + and − to zoom. There are eight powerboards. Surfers can chase along a dock or jump in from a raft. Approach a surfer from the side and use the action prompt to distract them. Take their board within eight seconds to slip away unseen. Swim up to a board to ride it. Jump off or dive to leave it behind.</p>
 <p>Hold W or push forward and drag to steer. Look down to dive or up to rise. Switch off vertical steering in Settings for level swimming. Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
@@ -663,5 +668,5 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 <label class="depthControl">Focus<input id="focusPlane" aria-label="Focus distance, left for automatic" type="range" min="0" max="100" value="0"><span id="focusLabel">Auto</span></label>
 <button id="reframe">Reset view</button><button id="shutter">Save PNG</button></footer>
 </dialog>
-<script type=module src="./bay.js?v=102"></script>
+<script type=module src="./bay.js?v=103"></script>
 </html>

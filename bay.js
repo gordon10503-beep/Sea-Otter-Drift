@@ -660,7 +660,7 @@ $('score').onclick=$('chart').onclick
 $('destination').onclick=$('chart').onclick
 const keyboard=keyboardControls({
  getKeys:()=>keys,isRevealing:()=>reveal||intro.active(),isPaused:()=>dialog.open||studio.open,endReveal,hint,
- actions:{j:()=>openPanel(true),c:summon,r:releaseFamily,p:plead,f:perform,k:knockAnywhere,Shift:boost,' ':rest}
+ actions:{j:()=>openPanel(true),c:summon,r:releaseFamily,p:plead,f:perform,h:cuddlePup,k:knockAnywhere,Shift:boost,' ':rest}
 })
 onkeydown=keyboard.down
 onkeyup=keyboard.up
@@ -909,8 +909,54 @@ function beside(o){
  const across=pair.side*.324*(1+o.root.scale.x),along=-.19*(1-o.root.scale.z)
  return V(pos.x+across*cos(yaw)+along*sin(yaw),0,pos.z-across*sin(yaw)+along*cos(yaw))
 }
+// The pup climbs from its own side of the pair. Keep the shoreline exit
+// fixed when the adult starts swimming so the pup never gets dragged along.
+let cuddle=null
+function cuddlePup(){
+ if(cuddle||action!=='paws'||!pair?.o.pup||pair.touch===null||!floating||sequence)return
+ const {o,side}=pair
+ cuddle={o,side,start:time,water:o.body.clone(),exit:null}
+ $('cuddle').hidden=true
+}
+function cradle(o,pose){
+ const c=cuddle
+ if(!c.exit&&pair?.o!==o){
+  c.exit={at:time,from:o.body.clone(),weight:ease((time-c.start)/1.15)}
+ }
+ const leaving=!!c.exit
+ const u=ease(leaving?(time-c.exit.at)/.66:(time-c.start)/1.15)
+ const weight=leaving?c.exit.weight*(1-u):u
+ const size=o.root.scale.x
+ const high=.15+.15*size
+ const restPoint=V(-c.side*.018,-high,.148).applyQuaternion(otter.quaternion).add(otter.position)
+ const p=o.body
+ if(leaving){
+  p.copy(c.exit.from).lerp(c.water,u)
+  p.y+=.065*sin(PI*u)
+ }else{
+  p.copy(c.water).lerp(restPoint,u)
+  p.y+=.125*sin(PI*u)
+  // Bring the adult's forepaws to either side of the pup.
+  for(const {limb,d,back} of limbs)if(!back){
+   limb.rotation.x=mix(limb.rotation.x,1.16,u)
+   limb.rotation.y=mix(limb.rotation.y,-d*.17,u)
+  }
+ }
+ const rock=sin(time*2.2)
+ o.root.rotation.set(.04+.075*weight+.025*rock,o.angle,PI+c.side*(.22*sin(PI*u)+.065*weight),'YXZ')
+ o.head.rotation.set(-2.25+.12*weight+.04*rock,-c.side*.16*weight,.04*rock)
+ o.tail.rotation.x=.22+.48*weight
+ for(const eye of o.eyes)eye.scale.y=clamp(abs(time%4.7-2)*10,.06,1)
+ for(const {limb,d,back} of o.feet){
+  limb.rotation.set(back?.24+.12*rock:1.94+.04*rock,back?d*.23:-d*.53,0)
+ }
+ if(pose)o.spine(0,0)
+ outer.exclude(p,time,1.15*size)
+ o.skin.refresh()
+ if(leaving&&u===1)cuddle=null
+}
 function joinPaws(){
- if(!pair)return
+ if(!pair||cuddle)return
  const {o,side,start}=pair
  if(time-start>4&&pair.touch===null){
   pair=null;notice('Try floating together in open water.',2.4);return
@@ -1046,11 +1092,17 @@ function companions(dt,curl,pose){
   if(!detailed&&o.root.visible&&o.invite&&!reduceMotion?.matches)surf.shake(p,o.angle,time,o.root.scale.x)
   o.distant.visible=active&&!o.root.visible
   const clearance=1.15*o.root.scale.x
-  if(!active&&!follows&&!o.invite){
+  if(!active&&!follows&&!o.invite&&cuddle?.o!==o){
    if(outer.exclude(p,time,clearance))o.skin.refresh()
    return
   }
   if(o.root.visible&&!o.spine)o.spine=o.prepare()
+  if(cuddle?.o===o){
+   cradle(o,pose)
+   if(o.distant.visible){o.distant.position.copy(p);o.distant.quaternion.copy(o.root.quaternion)}
+   placed.push(o.skin)
+   return
+  }
   const job=follows&&sequence?.seam?.count<knockGoal&&sequence.team.find(a=>a.o===o)
   let dest=job?job.dock.clone():familyGoal(o,i,curl)
   // Nearby swimmers tread water while watching the stone. Avoid rushing
@@ -1807,6 +1859,7 @@ function perform(){
  action='';$('do').hidden=true
 }
 bindAction('do',perform)
+bindAction('cuddle',cuddlePup)
 
 let burst=null
 function answer(q,job=null){
@@ -2092,11 +2145,12 @@ function opportunities(bed){
  if(!action&&!sequence&&!targetFind&&!riding&&!patrol.heat&&besideBuoy)action='buoy'
  if(targetFind)action='find'
  if(pair&&(!floating||pos.y<-.1||sequence||stats.holding||patrol.heat||tram.aboard||riding||action))pair=null
- pawFriend=!action&&!sequence&&floating&&roll===1&&!stats.holding&&!patrol.heat&&!riding&&!tram.aboard&&pos.y>=-.1?
+ pawFriend=(!cuddle||pair)&&!action&&!sequence&&floating&&roll===1&&!stats.holding&&!patrol.heat&&!riding&&!tram.aboard&&pos.y>=-.1?
   pair?.o??nearestPawFriend():null
  if(pawFriend)action='paws'
  $('do').hidden=!action
- if(action==='paws')setP('do',pair?'Let go':'Hold paws')
+ $('cuddle').hidden=!!cuddle||action!=='paws'||!pair?.o.pup||pair.touch===null
+ if(action==='paws')setP('do',cuddle?'Set down':pair?'Let go':'Hold paws')
  else if(action==='buoy')setP('do',buoy.prompt())
  else if(targetFind)setP('do',survey.label(targetFind))
  else if(action)setP('do',action==='wave'?'Wave to diver':action==='tour'?tram.aboard?'Hop off':'Ride submarine':action==='meet'?port.prompt(visitor):action==='stone'?'Test stone · '+chance():action==='board'?riding?'Jump off':attended(board)?attended(board).distracted>time?'Sneak aboard':'Steal board':'Ride powerboard':action==='pick'?nearby.bed?'Gather bed urchin   +10':'Gather urchin   +10':action==='crack'?'Crack & eat   +40':hornPaid?'Knock on ferry   +7':'Knock on ferry   +25')
@@ -2492,7 +2546,7 @@ function update(dt,pose=true){
  if(under)$('light').style.setProperty('--sun',(42+sin(orbit+.4)*33+sin(time*.5)*4)+'%')
  sound.setWater(!riding&&pos.y<-.16)
  const bed=forest.near(pos)
- const canRest=floating&&roll===1&&pos.y>=-.1&&!sequence&&!stats.holding&&!riding&&!tram.aboard&&!patrol.heat
+ const canRest=!cuddle&&floating&&roll===1&&pos.y>=-.1&&!sequence&&!stats.holding&&!riding&&!tram.aboard&&!patrol.heat
  const tucked=forest.rest(bed,time,canRest)
  if(tucked===1&&fieldBook.unlock('raft')&&time>showUntil)notice('Journal · A blanket of kelp',3)
  if(tucked){

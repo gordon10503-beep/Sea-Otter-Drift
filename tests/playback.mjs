@@ -70,3 +70,11 @@ test('floating otters can hold paws, let go and swim away',()=>{
  ],{encoding:'utf8'}))
  assert.deepEqual(Object.keys(frames),['float','paws','adult'])
 })
+
+test('a pup climbs onto the floating otter, stays for a photo and slides off on release or dive',()=>{
+ const {frames}=JSON.parse(execFileSync(process.execPath,[
+  fileURLToPath(new URL('./support/playback.mjs',import.meta.url)),'','cuddle'
+ ],{encoding:'utf8'}))
+ assert.deepEqual(Object.keys(frames),['climb','rest','front','side','photo'])
+ assert.notEqual(frames.climb.sha256,frames.rest.sha256)
+})

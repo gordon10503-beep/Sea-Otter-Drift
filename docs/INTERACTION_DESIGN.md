@@ -55,3 +55,7 @@ Tracking points to the buoy. A deliberate surface action opens the station page.
 ### 2.5 · Collect and photograph
 
 World actions make pages available across every category. The HUD shows the newest offer in reach and hides it when the swimmer leaves the area or depth band. Missions lists all pending pages. Collect opens a paused spread with an explicit × exit. The camera freezes the current pose, permits orbit and framing, and exports a PNG. No photo is required for progression.
+
+### Floating with a pup
+
+Keep Hold paws available for both adults and pups. Once a pup takes the player's paw, show Cuddle alongside Let go in the same centred row with matching gold buttons. Let the player choose when to bring the pup closer. Set down returns the pup to the water while the player stays afloat. Movement also releases the pup. Opening Camera keeps the pair together.

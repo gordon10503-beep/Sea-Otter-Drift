@@ -1,10 +1,14 @@
-# Sea Otter Drift 2.5.7 🦦
+# Sea Otter Drift 2.5.8 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Pup on tummy · 2.5.8
+
+With empty paws, **Float** beside a pup and choose **Hold paws** (F). Once your paws touch, tap **Cuddle** (H). The pup climbs onto your tummy and stays there for photos. Choose **Set down** (F) to keep floating, or swim or dive to let the pup slide back into the water.
 
 ## Hold paws and portrait focus · 2.5.7
 
@@ -191,7 +195,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 2.5 suite includes 87 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 2.5 suite includes 88 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 
