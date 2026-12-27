@@ -1,7 +1,8 @@
 import {outerWaters,offshoreNotes} from './outerWaters.js?v=108'
 import {harbourDamage} from './harbourDamage.js?v=323'
 import {yardNote} from './drydock.js?v=323'
-import {outerShelf} from './shelf.js?v=323'
+import {outerShelf} from './shelf.js?v=330'
+import {trenchDepth} from './trench.js?v=330'
 import {opening} from './arrival.js?v=97'
 import {frontier,winterNote,inWinterBay} from './frontier.js?v=322'
 import {weatherHud} from './weatherHud.js?v=321'
@@ -104,7 +105,8 @@ function floor(x,z){
  if(y>=-1)return y
  const fall=-1-y
  const offshore=clamp((hypot(x,z)-12)/52)
- return y-fall*fall/(fall+1.6)*(1.14+.63*offshore+.13*sin(x*.081+z*.067))
+ const depth=y-fall*fall/(fall+1.6)*(1.14+.63*offshore+.13*sin(x*.081+z*.067))
+ return trenchDepth(x,z,depth)
 }
 const nature=coastModels({Shape,coast,floor,tint,beam,gl})
 isles.forEach((isle,i)=>nature.grove(isle,i))
@@ -2723,7 +2725,7 @@ function update(dt,pose=true){
  const garden=pos.y< -2&&gardens.find(([,x,z])=>near(x,z)<12)
  if(garden)zone=[0,0,0,garden[0]]
  if(bed&&!riding&&!tram.aboard)setP('location',forest.label(bed,time))
- else $('location').textContent=zone?zone[3]:near(officeX,officeZ)<3.85?'Ticket Office':near(0,deck)<7||byDeck(pos.x,pos.z)?'Ferry Pier':near(16,1)<11?'Kelp Forest':near(-4.15,-29)<17?'Beacon Isle':near(-19,28)<19?'Pebble Beach':pos.z>19&&hypot(pos.x,pos.z)<110?'Blue Channel':near(-7,-13)<26?'Ferry Cove':'Open Water'
+ else $('location').textContent=near(-118,116)<28?'Starfall Deep':zone?zone[3]:near(officeX,officeZ)<3.85?'Ticket Office':near(0,deck)<7||byDeck(pos.x,pos.z)?'Ferry Pier':near(16,1)<11?'Kelp Forest':near(-4.15,-29)<17?'Beacon Isle':near(-19,28)<19?'Pebble Beach':pos.z>19&&hypot(pos.x,pos.z)<110?'Blue Channel':near(-7,-13)<26?'Ferry Cove':'Open Water'
 }
 // A sparse field of suspended plankton reveals depth as the camera moves.
 const specks=new Shape()

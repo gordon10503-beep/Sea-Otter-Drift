@@ -157,3 +157,7 @@ The incoming 126 tests passed. After integration all 126 passed in strict mode, 
 Started from db5969b with 126 tests. Opened the southeast yard and three replaceable fittings on the earlier shores. Connected two-paw impacts, timed splashes, patrol response, once-only rewards, saved damage and safe rebuilding. Two stowaways is page 27. The boat can be visited under the shed or after launch. Its waypoint follows the boat.
 
 All 128 tests passed in normal and strict runs with the nine reviewed hashes unchanged. Local Chrome with simulated touch and in-memory positioning checked the 320 × 568 approach, tracking, book, a held Knock, a reload into the launched state, repair at 568 × 320 and the three smaller sites. The software route exercised all four breaks and repeated a repaired fitting. Physical Android input, real GPU pacing and live Render play are pending.
+
+## 3.3 terrain checkpoint
+
+Starfall Deep now reaches roughly 36 m at (−118, 116) on the southwest shelf. The core and sloping rim use denser streamed tiles. The earlier submarine circuit and inner islands keep their original depths. This checkpoint contains terrain only. The lookout, grotto, survey sub and pursuit changes are still in development.

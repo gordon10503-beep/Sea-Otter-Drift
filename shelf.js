@@ -1,5 +1,6 @@
 import {HOME_RADIUS,LIMIT} from './world.js?v=323'
 import {isles,outerIsles,seabed} from './coast.js?v=107'
+import {trenchTile} from './trench.js?v=330'
 
 // Continue the original ten-metre grid. The deep ring is streamed, while
 // authored shores keep their rocks, trees and collision surfaces on revisit.
@@ -15,10 +16,16 @@ export function outerShelf({Shape,coast,nature,floor,tint,landscape,prepareBed,s
   coast.revision++
  }
  function load({key,x,z,adjacent}){
-  const g=new Shape(),n=adjacent.length?18:5
+  const g=new Shape(),deep=trenchTile(x,z),n=deep?14:adjacent.length?18:5
   for(const i of adjacent)plant(i)
   g.grid(n,n,(u,v)=>{
    const a=x+u*size,b=z+v*size,h=floor(a,b)
+   if(deep&&h< -20){
+    const sand=seabed(a,b,h,tint),t=Math.min(1,(-20-h)*.11)
+    const vein=.89+.11*Math.cos(a*2.34+Math.sin(b*1.47)+b*.71)
+    const stone=tint(h< -34?0x586386:0x393c68,vein)
+    return [a,h,b,sand.map((v,k)=>v+(stone[k]-v)*t)]
+   }
    return [a,h,b,seabed(a,b,h,tint)]
   })
   const batch=coast.add(g,'sand')
@@ -70,7 +77,7 @@ export function outerShelf({Shape,coast,nature,floor,tint,landscape,prepareBed,s
   let budget=3
   while(queue.length&&(budget>0||queue.at(-1).d<24)){
    const tile=queue.pop()
-   budget-=tile.adjacent.length?3:1
+   budget-=tile.adjacent.length||trenchTile(tile.x,tile.z)?3:1
    load(tile)
   }
  }
