@@ -20,6 +20,9 @@ export function tune(group,defaults,params=new URLSearchParams(location.search))
 
 const scenes={
  pier:'Ferry Cove',
+ cedar:'Cedar Inlet · River otters',
+ station:'Breakwater Station',
+ falls:'Cedar Falls',
  bed:'Kelp bed · gather',
  canopy:'Kelp bed · Float',
  rings:'Lantern Arcade',
@@ -29,7 +32,10 @@ const scenes={
  surface:'Surface tour'
 }
 export function startScene(id,{pos,vel,courses,tram,patrol,mischief,relics,forest,look}){
- if(id==='bed'||id==='canopy'){
+ if(id==='cedar'||id==='falls'||id==='station'){
+  if(id==='station'){pos.set(-116,0,-86);look(0,.18)}
+  else{pos.set(id==='cedar'?140:179,0,0);look(-Math.PI/2,.18)}
+ }else if(id==='bed'||id==='canopy'){
   const bed=forest.patches[0]
   if(id==='canopy'){
    forest.eat(bed.id,-12)

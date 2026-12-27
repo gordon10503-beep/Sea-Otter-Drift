@@ -79,6 +79,16 @@ test('a pup climbs onto the floating otter, stays for a photo and slides off on 
  assert.notEqual(frames.climb.sha256,frames.rest.sha256)
 })
 
+test('the eastern river and northwest repairs use playable routes and explicit collection',()=>{
+ const {frames,saves}=JSON.parse(execFileSync(process.execPath,[
+  fileURLToPath(new URL('./support/playback.mjs',import.meta.url)),'','horizon'
+ ],{encoding:'utf8'}))
+ const ids=JSON.parse(saves['otter-field-notes']).found
+ for(const id of ['riverFriends','leafRun','cedarSign','starter','hydrophone'])assert.ok(ids.includes(id))
+ assert.notEqual(frames.starter.sha256,frames.abandoned.sha256)
+ assert.notEqual(frames.hydrophone.sha256,frames.snagged.sha256)
+})
+
 test('Frozen Frontier opens with knocks, a dash or a stone-free rise and thaws again',()=>{
  const {frames}=JSON.parse(execFileSync(process.execPath,[
   fileURLToPath(new URL('./support/playback.mjs',import.meta.url)),'','winter'

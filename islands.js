@@ -1,9 +1,10 @@
-import {LIMIT,passages} from './world.js'
-import {isles} from './coast.js?v=98'
+import {HOME_RADIUS as LIMIT,passages,outposts} from './world.js?v=107'
+import {isles} from './coast.js?v=107'
 // The distant coast and its traffic are built from metres in the same
 // coordinate system as the ferry. The new destinations have their own RNG.
 export const bells=[[-45.7,-18],[54,-15],[33,48],[-31,50],[4,-59]]
 export const zones=[
+ ...outposts.map(([name,x,z,r])=>[x,z,r,name]),
  ...passages.map(([name,x,z,r])=>[x,z,r,name]),
  [23,-16.4,5.47,'Canal Bridge'],[11.65,-15.35,8.9,'Fish Market'],[31,-15.8,8.1,'Rescue Station'],
  [-52,-20,20,'Gull Village'],[54,-22,20,'Sun Arch'],[36,49,23,'Coral Lagoon'],

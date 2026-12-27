@@ -49,6 +49,18 @@ export class Surfaces{
   }
   return batch
  }
+ // Release exactly the cells covered by one streamed seabed tile.
+ removeTile(batch,x,z,size){
+  if(!batch)return
+  batch.active=false
+  for(let u=cell(x);u<=cell(x+size);u++)for(let v=cell(z);v<=cell(z+size);v++){
+   const key=1024*u+v,list=this.grid.get(key)
+   if(!list)continue
+   const i=list.findIndex(e=>e.batch===batch)
+   if(i>=0)list.splice(i,1)
+   if(!list.length)this.grid.delete(key)
+  }
+ }
  // Small rigid sections use local coordinates. During a collapse the
  // collision mesh follows the same rotation and translation as its paint.
  attach(mesh,shape,kind){

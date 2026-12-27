@@ -16,6 +16,13 @@ export const isles=[
  [12,101,8,2.6,'lagoon'],[-10,104,6,2.1,'beach'],
  [-105,7,7,4.9,'crag'],[-100,-12,6,2.4,'beach']
 ]
+// Append only. The contour phase and grove seed both depend on this order.
+export const outerIsles=[
+ [148,-21,12,5,'pine'],[152,20,12,4,'beach'],[175,-18,10,6,'crag'],
+ [178,17,9,4,'pine'],[191,0,6,4,'crag'],
+ [-122,-121,15,6,'crag'],[-144,-102,8,4,'pine'],[-101,-132,6,3,'crag']
+]
+export const allIsles=[...isles,...outerIsles]
 // Reserve a shallow throat between facing headlands. The skiffs draw
 // 1.02 m, deeper than the 0.66 slope across either half of the cut.
 const banks=new Map()
@@ -26,7 +33,7 @@ for(const [i,j,offset] of [[0,4,6.75],[5,6,8.63]]){
 }
 const divisions=192
 const shapes=new Map()
-for(const [i,isle] of isles.entries()){
+for(const [i,isle] of allIsles.entries()){
  const [,,r,,kind]=isle,p=i*2.32+.85,curve=new Float32Array(divisions+1)
  for(let j=0;j<divisions;j++){
   const a=j*turn/divisions,x=cos(a),z=sin(a)
@@ -51,7 +58,7 @@ export function shore(isle,x,z){
 }
 // Each terrain sample needs only the islands whose shelf reaches its cell.
 const shelves=new Map()
-for(const isle of isles){
+for(const isle of allIsles){
  const [x,z,r]=isle,R=r+16
  for(let i=Math.floor((x-R)/16);i<=(x+R)/16;i++)for(let j=Math.floor((z-R)/16);j<=(z+R)/16;j++){
   const key=i*256+j
@@ -254,8 +261,9 @@ export function coastModels({Shape,coast,floor,tint,beam,gl}){
   if(details.length){
    const low=far.mesh(),under=bank.mesh()
    low.userData.island=under.userData.relief=true
-   stands.push({a,b,r,low,under,details})
+   stands.push({a,b,r,low,under,details,blocks,outer:index>=isles.length})
   }
+  return blocks
  }
  function detail(p){
   for(const stand of stands){
@@ -269,7 +277,8 @@ export function coastModels({Shape,coast,floor,tint,beam,gl}){
     near.userData.island=near.userData.relief=true
    }
    if(stand.near)stand.near.visible=close
-   low.visible=!close
+   if(stand.outer)stand.blocks.visible=d<126
+   low.visible=!close&&stand.blocks.visible
    under.visible=d<(gl?35:24)
   }
  }

@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=106">
+<link rel="modulepreload" href="./bay.js?v=107">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=98">
 <link rel="modulepreload" href="./islands.js?v=101">
@@ -450,7 +450,7 @@ dialog[data-view=entry] #close{background:#294e46;color:#fff8dd;border:1px solid
 #spread .still{aspect-ratio:2;background:#c7c1a3 center/cover}
 #spread figcaption{padding:9px 0 0;text-align:center;color:#35554c}
 #spread button{position:static;align-self:flex-start;width:auto;height:auto;min-height:43px;padding:10px 19px;border-radius:24px;background:#1a5149;color:#fff7da;font:700 14px system-ui;box-shadow:none}
-#spread #compareLanding{align-self:center}
+#spread #compareOtters,#spread #compareLanding{align-self:center}
 #spread button:focus-visible{outline:3px solid #ad5728;outline-offset:2px}
 #spread .folio{align-self:flex-end;color:#705c42;font:italic 14px Georgia,serif}
 #fieldPages .readNote{background:#fff0c7;color:#413d26}
@@ -582,6 +582,7 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 </section>
 <section class="plate">
 <figure id="notePicture"><div id="noteImage" class="still" aria-hidden="true"></div><figcaption id="noteCaption"></figcaption></figure>
+<button type="button" id="compareOtters" hidden></button>
 <button type="button" id="compareLanding" hidden></button>
 <div id="stationLog" hidden>
 <strong id="localCount"></strong>
@@ -612,7 +613,7 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 <label>Weather<select id="forecast"><option>Auto</option><option>Clear</option><option>Rain</option><option>Storm</option><option>Fog</option><option>Snow</option></select></label>
 <button id="cameraReset">Reset camera</button>
 </div></details>
-<details id="fieldBook" data-page="leads"><summary>Field journal · 3.1 <span id="fieldCount"></span></summary>
+<details id="fieldBook" data-page="leads"><summary>Field journal · 3.2 <span id="fieldCount"></span></summary>
 <p>2.6 · Hana’s album. Track Hana to the old drying racks west of Lantern Gate.</p><div id="fieldNav"><button id="leads" aria-pressed="true">Explore</button><button id="records" aria-pressed="false">Journal <span id="recordCount"></span></button></div><div id="fieldPages"></div></details>
 <div id="pages">
 <section id="atlas">
@@ -676,5 +677,5 @@ body[data-arrival=yes]>:not(canvas):not(#arrival){visibility:hidden}
 <label class="depthControl">Focus<input id="focusPlane" aria-label="Focus distance, left for automatic" type="range" min="0" max="100" value="0"><span id="focusLabel">Auto</span></label>
 <button id="reframe">Reset view</button><button id="shutter">Save PNG</button></footer>
 </dialog>
-<script type=module src="./bay.js?v=106"></script>
+<script type=module src="./bay.js?v=107"></script>
 </html>

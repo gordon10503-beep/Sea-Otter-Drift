@@ -96,6 +96,8 @@ export function openJournal({entries=sites,read=readSave,write=writeSave,render=
 
 // Each trail offers one lead at a time. Discovery order is always free.
 const trails=[
+ ['Cedar Inlet',['riverFriends','leafRun','cedarSign']],
+ ['Breakwater Station',['starter','hydrophone']],
  ['Nagi Village',['hana','nagi']],
  ['Frozen Frontier',['winter']],
  ['The lost crossing',['token','gate','quay','clock']],
@@ -130,7 +132,7 @@ export function leads(entries,found){
 let pictures
 export function loadPictures(panel){
  if(panel.dataset.photos)return
- pictures??=import('./postcards.js?v=106')
+ pictures??=import('./postcards.js?v=107')
  pictures.then(({default:images})=>{
   panel.dataset.photos="ready"
   for(const [id,url] of Object.entries(images))panel.style.setProperty('--photo-'+id,'url("'+url+'")')
@@ -157,7 +159,7 @@ export function journalView($){
    return '<section><h3>'+kind+' · '+seen.length+'/'+all.length+'</h3><div class="cards">'+
     (seen.map(e=>'<article>'+photo(e.id)+'<div><strong>'+e.title+'</strong><p>'+e.text+'</p>'+
      '<div class="noteButtons"><button class="readNote" data-read="'+e.id+'">Read</button>'+
-     (e.id==='winter'||e.id==='hana'||e.id==='nagi'||e.r||e.surface||e.station||e.id==='fronds'||e.id==='shelter'?button(e):'')+'</div></div></article>').join('')||'<p>Follow a lead to add notes here.</p>')+'</div></section>'
+     (e.place||e.id==='winter'||e.id==='hana'||e.id==='nagi'||e.r||e.surface||e.station||e.id==='fronds'||e.id==='shelter'?button(e):'')+'</div></div></article>').join('')||'<p>Follow a lead to add notes here.</p>')+'</div></section>'
   }).join('')
   const ready=pending.map(id=>'<button type="button" data-collect="'+id+'">Collect · '+entries.find(e=>e.id===id).title+'</button>').join('')
   $('fieldPages').innerHTML=ready+(saved?'':'<p>New notes are available this session only.</p>')+
@@ -179,10 +181,23 @@ export function showPage($,dialog,entry,number,counts,fresh){
   for(const id of ['oldTake','newTake'])$(id).setAttribute('aria-pressed','false')
  }
  $('noteText').textContent=entry.text
- $('noteCaption').textContent=(['hana','nagi'].includes(entry.id)?'Nagi Village':entry.id==='winter'?'Lantern Strait':entry.station?'Kelp Forest':entry.id==='quay'?'North Quay':'Ferry Cove')+'  /  Plate '+String(number).padStart(2,'0')
+ const place=entry.place||(['hana','nagi'].includes(entry.id)?'Nagi Village':entry.id==='winter'?'Lantern Strait':entry.station?'Kelp Forest':entry.id==='quay'?'North Quay':'Ferry Cove')
+ $('noteCaption').textContent=place+'  /  Plate '+String(number).padStart(2,'0')
  $('folio').textContent='Sea Otter Drift   ·   '+number
  $('noteImage').style.backgroundImage='var(--photo-'+entry.id+')'
 
+ const species=$('compareOtters')
+ species.hidden=entry.id!=='riverFriends'
+ if(!species.hidden){
+  const view=sea=>{
+   const key=sea?'seaProfile':'riverProfile'
+   $('noteImage').style.backgroundImage='var(--photo-'+key+',var(--photo-riverFriends))'
+   $('noteCaption').textContent=sea?'Sea otter · Short, flat tail. Often rests belly up.':'North American river otter · Long tapered tail. Swims belly down.'
+   species.textContent=sea?'See river otter':'See sea otter'
+   species.onclick=()=>view(!sea)
+  }
+  view(false)
+ }
  const compare=$('compareLanding')
  compare.hidden=!['hana','nagi'].includes(entry.id)
  if(!compare.hidden){

@@ -1,3 +1,5 @@
+import {outerWaters,offshoreNotes} from './outerWaters.js?v=107'
+import {outerShelf} from './shelf.js?v=107'
 import {opening} from './arrival.js?v=97'
 import {frontier,winterNote,inWinterBay} from './frontier.js?v=106'
 import {climate,showers} from './climate.js?v=106'
@@ -8,7 +10,7 @@ import {finds,surveyObjects} from './finds.js?v=88'
 import {nursery,observations} from './nursery.js?v=95'
 import {recordPickup,restoreForage,resetBeds} from './forage.js?v=89'
 import {sites as landmarks} from './fieldNotes.js?v=92'
-import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=106'
+import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=107'
 import {bindDepth,keyboardControls} from './controls.js?v=84'
 import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
@@ -25,21 +27,21 @@ import {seaTram} from './tram.js?v=82'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=82'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=102'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
-import {LIMIT} from './world.js'
-import {makeChart} from './chart.js?v=101'
-import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=82'
+import {LIMIT,HOME_RADIUS} from './world.js?v=107'
+import {makeChart} from './chart.js?v=107'
+import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=107'
 import * as sound from './sound.js?v=106'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
-import {outerBay,bells,zones} from './islands.js?v=101'
-import {coastModels,coastalGrain,groundHeight,isles,shore,seabed} from './coast.js?v=98'
+import {outerBay,bells,zones} from './islands.js?v=107'
+import {coastModels,coastalGrain,groundHeight,isles,allIsles,shore,seabed} from './coast.js?v=107'
 import {waterfront,moorings} from './waterfront.js?v=100'
-import {harbor,surfboard} from './harbor.js?v=82'
+import {harbor,surfboard} from './harbor.js?v=107'
 import {oldHarbour,knockGoal} from './secrets.js?v=82'
 import {makeMarks} from './marks.js?v=82'
 import {makeSurf,waveField} from './surf.js?v=54'
-import {Surfaces,skin} from './contacts.js?v=48'
+import {Surfaces,skin} from './contacts.js?v=107'
 import {V,clamp,mix,ease} from './math.js?v=83'
 let seed=3432
 const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
@@ -118,11 +120,11 @@ isles.forEach((isle,i)=>nature.grove(isle,i))
 }
 s=new Shape()
 for(let j=0;j<2;j++)s.grid(340,4,(u,v,i,k)=>{
- let a=tau*u,r=LIMIT+30+j*29+sin(a*9)*9
+ let a=tau*u,r=HOME_RADIUS+30+j*29+sin(a*9)*9
  let h=15+sin(a*7+j)*5+2*sin(a*19)+1.42*sin(a*32+2.5*j)+.71*sin(a*51)+rand()*1.24+7*j
  return [r*sin(a),-4+v*h,r*cos(a),tint(j?0x8ba6bd:0x558689,.77+.22*v+rand()*.1)]
 })
-s.mesh()
+const horizon=s.mesh()
 // The collision grid includes the rendered seabed, so sloping beaches and
 // rocks can be approached from above as well as from the side.
 const pending=[]
@@ -385,11 +387,17 @@ function depthAt(k,i,j){
  const d=depths[k]
  return d===d?d:(depths[k]=-floor(i*.5-reach,j*.5-reach))
 }
+// Preserve the original open-water shading in the bay. Blend in distant
+// shoals on the approach, before the swimmer reaches the outer shelf.
+let outerDepth=0
 function bottomDepth(x,z){
  if(abs(x)>=reach||abs(z)>=reach)return 9
+ const distant=abs(x)>=HOME_RADIUS+12||abs(z)>=HOME_RADIUS+12
+ if(distant&&!outerDepth)return 9
  const u=(x+reach)*2,v=(z+reach)*2,i=u|0,j=v|0,k=j*stride+i
- return mix(mix(depthAt(k,i,j),depthAt(k+1,i+1,j),u-i),
+ const d=mix(mix(depthAt(k,i,j),depthAt(k+1,i+1,j),u-i),
   mix(depthAt(k+stride,i,j+1),depthAt(k+stride+1,i+1,j+1),u-i),v-j)
+ return distant?mix(9,d,outerDepth):d
 }
 // A long offshore swell, two crossing capillary trains and a light crosswind.
 const air=climate()
@@ -425,7 +433,13 @@ scene.traverse(m=>{
  if(m.userData.submerged||m.userData.top<-.05||fish.includes(m))m.layers.set(1)
 })
 water.frustumCulled=false
+const shelf=outerShelf({Shape,coast,nature,floor,tint,landscape,prepareBed,seabedTiles})
 function ocean(center=pos,heading=yaw,pace=speed){
+ // The distant mountain backdrop recedes as the swimmer leaves the original bay.
+ const distance=hypot(center.x,center.z)
+ outerDepth=ease((distance-85)/33)
+ const follow=ease((distance-88)/75)
+ horizon.position.set(center.x*follow,0,center.z*follow)
  let p=wa.position.array,c=wa.color.array
  for(let i=0;i<p.length;i+=3){
  let X=p[i]=base[i]+center.x,Z=p[i+2]=base[i+2]+center.z
@@ -652,6 +666,7 @@ $('resetNotes').onclick=()=>{
  if(!dialog.open||dialog.dataset.view!=='missions'||$('debugPanel').hidden)return
  const error=fieldBook.reset()
  if(!error){
+  offshore.reset()
   mealSites.clear()
   forest.reset()
   buoy.reset()
@@ -707,7 +722,7 @@ function contact(p,r){
 function resolve(p,pad){
  const radius=hypot(p.x,p.z)
  if(radius>LIMIT){p.x*=LIMIT/radius;p.z*=LIMIT/radius}
- for(const isle of isles){
+ for(const isle of allIsles){
   const [a,b,r]=isle,x=p.x-a,z=p.z-b,k=hypot(x,z)
   if(k>r*1.46+pad)continue
   const edge=shore(isle,x,z)+pad
@@ -872,6 +887,10 @@ function summon(){
  }
  sound.call(false)
  if(replies)groupCount()
+ if(!sequence&&!tram.aboard&&!riding&&!patrol.heat&&offshore.call(pos)){
+  $('roam').hidden=false
+  return
+ }
  const coming=family.filter(o=>o.invite).length
  notice(coming?coming+(coming===1?' otter swimming over':' otters swimming over'):near?'Everyone nearby is already following.':'No otters within '+callRadius+' m.')
 }
@@ -899,6 +918,7 @@ function arrivals(){
  hint()
 }
 function releaseFamily(){
+ offshore.release()
  pair=null
  for(const o of family)if(o.following||o.invite){
   o.invite=null
@@ -1045,7 +1065,7 @@ function familyGoal(o,i,curl){
   }
  }
  // When recalled from beyond a headland, steer via a tangent, not through land.
- for(const isle of isles){
+ for(const isle of allIsles){
   const [x,z,r]=isle
   let ax=p.x-x,az=p.z-z,bx=dest.x-p.x,bz=dest.z-p.z
   let w=clamp(-(ax*bx+az*bz)/(bx*bx+bz*bz+.001))
@@ -1215,6 +1235,7 @@ function companions(dt,curl,pose){
   placed.push(o.skin)
  })
  if(family.some(o=>o.invite))arrivals()
+ if(offshore.playing)$('roam').hidden=false
  if(pose)atlas.update(time,orbit+detour,patrol.heat>0)
 }
 
@@ -1234,8 +1255,13 @@ for(let j=0;j<12;j++){
  piece.tri([0,.016,-.008],[.013,-.011,.005],[-.019,-.007,.004],j%2?0xc78ade:0xffba6d)
  let chip=piece.mesh(otter);chip.visible=false;shellChips.push(chip)
 }
-const catalogue=[...landmarks,...finds,...observations,...stationNotes,...villageNotes,winterNote]
+const catalogue=[...landmarks,...finds,...observations,...stationNotes,...villageNotes,winterNote,...offshoreNotes]
 const fieldBook=openJournal({entries:catalogue,render:journalView($)})
+const offshore=outerWaters({book:fieldBook,notice,sound,makeKit(){
+ const root=group(scene)
+ coast.revision++
+ return {...geometryKit(root,solid),scene:root,T,coast,nature,floor,wave,coat,material}
+}})
 const ice=frontier({Shape,onBreak(){
  sound.tap('ice',1)
  fieldBook.unlock('winter')
@@ -1266,6 +1292,7 @@ dialog.addEventListener('cancel',e=>{
 const mealSites=new Map()
 function pageInReach(entry){
  const {id,x,z,r,minY=-Infinity,maxY=Infinity}=entry
+ if(entry.place)return offshore.inReach(entry,pos)
  if(id==='winter')return inWinterBay(pos)
  if(r)return pos.y>=minY&&pos.y<=maxY&&(pos.x-x)**2+(pos.z-z)**2<=r*r
  const object=survey.objects.find(o=>o.id===id)
@@ -1409,7 +1436,7 @@ $('fieldPages').onclick=e=>{
  const canopy=id==='raft'&&forest.patches.filter(b=>b.start!==null)
   .sort((a,b)=>Number(forest.mature(b,time))-Number(forest.mature(a,time))||
    hypot(pos.x-a.x,pos.z-a.z)-hypot(pos.x-b.x,pos.z-b.z))[0]
- const site=id==='winter'?winterNote:id==='hana'?villageNotes[0]:landmarks.find(o=>o.id===id)
+ const site=id==='hana'?villageNotes[0]:catalogue.find(o=>o.id===id&&(o.r||o.place||o.id==='winter'))
  const shell=id==='gift'&&picks.filter(q=>!q.type&&q.model.visible)
   .sort((a,b)=>pos.distanceToSquared(a.model.position)-pos.distanceToSquared(b.model.position))[0]
  const point=canopy?V(canopy.x,0,canopy.z):target?.point??patch?.item?.model.position??shell?.model?.position??(site&&V(site.x,site.maxY??0,site.z))
@@ -1838,6 +1865,10 @@ function perform(){
   else if(floating&&pawFriend&&pawFriend===nearestPawFriend())clasp(pawFriend)
   return
  }
+ if(action==='shore'){
+  if(!riding&&!tram.aboard&&!patrol.heat)offshore.perform(pos)
+  return
+ }
  if(action==='buoy'){
   if(riding||tram.aboard||patrol.heat)return
   const id=buoy.sample(pos)
@@ -2182,9 +2213,13 @@ function opportunities(bed){
  pawFriend=(!cuddle||pair)&&!action&&!sequence&&floating&&roll===1&&!stats.holding&&!patrol.heat&&!riding&&!tram.aboard&&pos.y>=-.1?
   pair?.o??nearestPawFriend():null
  if(pawFriend)action='paws'
+ const shoreAction=!action&&!sequence&&!riding&&!patrol.heat&&offshore.prompt(pos)
+ if(shoreAction)action='shore'
+ const invitation=!riding&&!tram.aboard&&!patrol.heat&&offshore.hint(pos)
  $('do').hidden=!action
  $('cuddle').hidden=!!cuddle||action!=='paws'||!pair?.o.pup||pair.touch===null
  if(action==='paws')setP('do',cuddle?'Set down':pair?'Let go':'Hold paws')
+ else if(action==='shore')setP('do',shoreAction)
  else if(action==='buoy')setP('do',buoy.prompt())
  else if(targetFind)setP('do',survey.label(targetFind))
  else if(action)setP('do',action==='wave'?'Wave to diver':action==='tour'?tram.aboard?'Hop off':'Ride submarine':action==='meet'?port.prompt(visitor):action==='stone'?'Test stone · '+chance():action==='board'?riding?'Jump off':attended(board)?attended(board).distracted>time?'Sneak aboard':'Steal board':'Ride powerboard':action==='pick'?nearby.bed?'Gather bed urchin   +10':'Gather urchin   +10':action==='crack'?'Crack & eat   +40':hornPaid?'Knock on ferry   +7':'Knock on ferry   +25')
@@ -2199,7 +2234,10 @@ function opportunities(bed){
  }else if(!patrol.heat&&forest.mature(bed,time)&&pos.y>=-.1&&!floating){
   setP('hint','Float to wrap up in kelp')
   $('hint').style.opacity='1'
- }else if(guide&&time<13){
+ }else if(invitation){
+  setP('hint',invitation)
+  $('hint').style.opacity='1'
+ }else if(guide&&time<13&&hypot(pos.x+2,pos.z-7)<12){
   setP('hint','Hold Dive to find the urchin below')
   $('hint').style.opacity='1'
  }else $('hint').style.opacity=0
@@ -2398,6 +2436,10 @@ const {catchCollapse,slipFree}=collapseResponse({
 })
 function update(dt,pose=true){
  air.tick(dt,pos.x,pos.z)
+ shelf.stream(pos)
+ const wasPlaying=offshore.playing
+ offshore.tick(dt,time,pos,pose,yaw)
+ if(wasPlaying&&!offshore.playing)groupCount()
  ice.tick(dt,air.snow,pos,time)
  village()
  tram.tick(dt)
@@ -2619,7 +2661,7 @@ function update(dt,pose=true){
  const garden=pos.y< -2&&gardens.find(([,x,z])=>near(x,z)<12)
  if(garden)zone=[0,0,0,garden[0]]
  if(bed&&!riding&&!tram.aboard)setP('location',forest.label(bed,time))
- else $('location').textContent=zone?zone[3]:near(officeX,officeZ)<3.85?'Ticket Office':near(0,deck)<7||byDeck(pos.x,pos.z)?'Ferry Pier':near(16,1)<11?'Kelp Forest':near(-4.15,-29)<17?'Beacon Isle':near(-19,28)<19?'Pebble Beach':pos.z>19?'Blue Channel':near(-7,-13)<26?'Ferry Cove':'Open Water'
+ else $('location').textContent=zone?zone[3]:near(officeX,officeZ)<3.85?'Ticket Office':near(0,deck)<7||byDeck(pos.x,pos.z)?'Ferry Pier':near(16,1)<11?'Kelp Forest':near(-4.15,-29)<17?'Beacon Isle':near(-19,28)<19?'Pebble Beach':pos.z>19&&hypot(pos.x,pos.z)<110?'Blue Channel':near(-7,-13)<26?'Ferry Cove':'Open Water'
 }
 // A sparse field of suspended plankton reveals depth as the camera moves.
 const specks=new Shape()

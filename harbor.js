@@ -1,6 +1,6 @@
 import {patrolRules} from './tuning.js?v=82'
-import {LIMIT} from './world.js'
-import {rescueSwimmer} from './rescue.js?v=58'
+import {LIMIT} from './world.js?v=107'
+import {rescueSwimmer} from './rescue.js?v=107'
 import {Vector3} from './three.js'
 const V=(...v)=>new Vector3(...v)
 const {sin,cos,PI,atan2,min,max,abs,hypot}=Math
@@ -38,12 +38,13 @@ function waterways(coast,ferryContact,floor,other,second){
  }
  // A* can go around a whole island without abandoning the current hull.
  // Cache static water cells, but retest the changing ferry outline each time.
+ const stride=2*LIMIT+3
  const steps=[[0,1],[1,0],[0,-1],[-1,0],[1,1],[-1,1],[-1,-1],[1,-1]]
  let revision=coast.revision
  function cell(x,z){
   if(revision!==coast.revision){cells.clear();revision=coast.revision}
   if(occupied(x,z))return false
-  let key=x*256+z
+  let key=x*stride+z
   if(abs(x+7.6)<10&&abs(z+13)<6)return open(x,z,.045)
   if(!cells.has(key))cells.set(key,open(x,z,.045))
   return cells.get(key)
@@ -80,7 +81,7 @@ function waterways(coast,ferryContact,floor,other,second){
   push(start)
   for(let i=0;queue.length&&i<10000;i++){
    const q=pop()
-   if(q!==start&&q.cost>costs.get(q.x*256+q.z))continue
+   if(q!==start&&q.cost>costs.get(q.x*stride+q.z))continue
    const d=hypot(p.x-q.x,p.z-q.z)
    if(q!==start&&d<score){
     const clear=d<11&&line(q,p,true)
@@ -90,7 +91,7 @@ function waterways(coast,ferryContact,floor,other,second){
    }
    if(best&&score<8&&q.rank>best.cost+14)break
    for(const [dx,dz] of steps){
-    const x=q.x+dx,z=q.z+dz,key=x*256+z,cost=q.cost+(dx&&dz?1.4142:1)
+    const x=q.x+dx,z=q.z+dz,key=x*stride+z,cost=q.cost+(dx&&dz?1.4142:1)
     if((costs.get(key)??Infinity)<=cost||!cell(x,z))continue
     if(dx&&dz&&(!cell(x,q.z)||!cell(q.x,z)))continue
     if(q===start&&!line(a,{x,z}))continue

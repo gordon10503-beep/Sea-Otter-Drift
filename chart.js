@@ -1,9 +1,9 @@
 import {gardens,courses} from './depths.js?v=82'
-import {LIMIT,passages} from './world.js'
+import {LIMIT,passages,outposts} from './world.js?v=107'
 // Both maps use north-up world coordinates. The symbols keep a constant screen
 // size at every scale, including when a tracked object is beyond the radar rim.
-import {isles,shore} from './coast.js?v=98'
-import {bells} from './islands.js?v=101'
+import {allIsles as isles,shore} from './coast.js?v=107'
+import {bells} from './islands.js?v=107'
 const {sin,cos,PI,abs,min,max,hypot,round}=Math
 const clamp=(v,a,b)=>min(b,max(a,v)),fmt=x=>Math.round(x*10)/10
 const ink='#082d42',paper='#fff9e7'
@@ -48,7 +48,8 @@ const places=[
  ['Harbour Wheel',19.5,-58.2,20,-61],['Pier Clock',37,-54.2,39,-55],
  ...gardens.map(([name,x,z])=>[name,x,z,x,z]),
  ['Nagi Village',-15,-87,-33,-85],['Hana’s reef',-6,-91,-4,-83],
- ...passages.map(([name,x,z])=>[name,x,z,x*1.04,z*1.075])
+ ...passages.map(([name,x,z])=>[name,x,z,x*1.04,z*1.075]),
+ ...outposts.map(([name,x,z])=>[name,x,z,x,z-23])
 ].map(([name,x,z,lx,lz],i)=>({name,x,z,lx,lz,id:'place'+i,kind:'place',local:i>=13&&i<29}))
 function coastline(){
  let content='<path d="M-5 -96h10M-6 -95v-2M6 -95v-2" stroke="#ff8e64" stroke-width="1.4"/><path d="M-99 0h10" stroke="#e4dcbc" stroke-dasharray="1 .6" stroke-width="2.5"/>'
@@ -78,6 +79,9 @@ function coastline(){
  }
  content+='<path fill="#c69167" d="M-22 -94h14v4h-14Z M-16.7 -90h3.4v2.5h-3.4Z"/>'
  for(const x of [-19.6,-15,-10.4])content+='<path fill="#294e62" d="M'+(x-2)+' -91v-2.5l2-1 2 1v2.5Z"/>'
+ // The roofs, bridge and open slips in the two outer harbours.
+ content+='<path fill="#d3b183" d="M153 -13h11v6h-3v-3h-2v3h-6Z M170 -12h2v24h-2Z M-130 -99h16v7h-16Z"/>'
+ content+='<path fill="#b15436" d="M154 -12h9v3h-9Z M170 -7h2v14h-2Z M-128 -98h10v4h-10Z"/>'
  return content
 }
 function sqrtRadius(k){return 2.4*Math.sqrt(k)}
@@ -242,7 +246,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   const markup=leaders+marks+use('you',68,68,11.7,view)+echoes(time)
   if(previous!==markup){$('nearby').innerHTML=markup;previous=markup}
  }
- const scale=()=>181/LIMIT*2**step
+ const scale=()=>step?181/120*2**step:181/LIMIT
  function bounds(){
   const lim=step?LIMIT+6-200/scale():0
   centerX=clamp(centerX,-lim,lim);centerZ=clamp(centerZ,-lim,lim)
@@ -274,7 +278,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   }
   for(const o of targetsHere)if(o.kind!=='bell'&&!o.item)mark(o)
   // Give each outer label space in its own compass quadrant first.
-  const labelsInOrder=step?places:[...places.slice(-passages.length),...places.slice(0,-passages.length)]
+  const labelsInOrder=step?places:[...places.slice(-outposts.length),...places.slice(-outposts.length-passages.length,-outposts.length),...places.slice(0,-outposts.length-passages.length)]
   if(mode==='trails'){
    if(mobile.tram.active)labels+=group('tram','<text x="'+dx(mobile.tram.x)+'" y="'+(dy(mobile.tram.z)+23)+'" font-size="11" stroke="#072636" stroke-width="3" fill="#ffd95c" paint-order="stroke">'+mobile.tram.name+'</text>')
    for(const c of courses){
@@ -369,7 +373,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  function open(){
   dialog.scrollTop=0
   step=0
-  if(pos.y<-.7){
+  if(pos.y<-.7&&hypot(pos.x,pos.z)<110){
    mode='trails'
    if(track?.id!=='fieldPin'){step=1;centerX=8;centerZ=13}
   }else if(mode==='trails')mode='places'

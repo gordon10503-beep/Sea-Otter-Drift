@@ -298,7 +298,7 @@ export function retryScene(assert){
  assert.equal(localStorage.getItem('otter-field-notes'),original)
  $('debug').onclick()
  $('resetNotes').onclick()
- assert.equal($('fieldCount').textContent,'0 / 21')
+ assert.equal($('fieldCount').textContent,'0 / 26')
  assert.deepEqual(JSON.parse(localStorage.getItem('otter-field-notes')),{version:1,found:[]})
  assert.deepEqual(fieldBook.counts(),[])
  assert.deepEqual([stats.points,stats.naughty,gear.gifts],[points,n,gifts])
@@ -604,4 +604,105 @@ export function winterScenes(record,assert){
  air.choose('Clear');step(650);atmosphere()
  assert.equal(ice.snow,0)
  place(7,0,-104);record('thawed')
+}
+
+// Full-game routes. Run at 30 Hz to exercise the edges of the collision
+// margins, with stills framed separately from the player's regular camera.
+export function horizonScenes(record,assert){
+ const step=n=>{
+  for(let i=0;i<n;i++){
+   time+=1/30;update(1/30)
+   assert.ok(pos.toArray().concat(cam.position.toArray()).every(Number.isFinite))
+  }
+  presentEntry()
+ }
+ const visit=(x,y,z,n=36)=>{
+  clearControls();pos.set(x,y,z);vel.set(0,0,0);diveMode=y<-.1
+  step(n)
+ }
+ const plate=(name,eye,look,showHero=false)=>{
+  const saved=otter.visible
+  otter.visible=showHero;uniforms.sight.value.set(0,0)
+  cam.position.set(...eye);cam.lookAt(...look);cam.updateMatrixWorld()
+  under=cam.position.y<0;uniforms.wet.value=+under
+  wildlife();surf.draw(time,cam);ocean();scene.updateMatrixWorld();software()
+  for(let i=0;i<frame.data.length;i+=4)if(!frame.data[i+3])frame.data.set([183,220,241,255],i)
+  studio.open=true;record(name);studio.open=false
+  otter.visible=saved
+ }
+ const collect=id=>{
+  presentEntry()
+  assert.ok(fieldBook.queued(id)&&!dialog.open,id+' should wait for Collect')
+  assert.equal($('collectNote').dataset.entry,id)
+  $('collectNote').onclick()
+  assert.ok(dialog.open&&!fieldBook.queued(id))
+  assert.equal($('noteTitle').textContent,catalogue.find(e=>e.id===id).title)
+ }
+ const tap=id=>$(id).onpointerdown({button:0,preventDefault(){}})
+ const use=()=>{onkeydown({key:'f'});onkeyup({key:'f'})}
+ innerWidth=640;innerHeight=320;resize()
+ step(4);releaseFamily();manual=true;pitch=.17;orbit=-PI/2
+ visit(114,0,0)
+ keys.w=true;boost();step(130)
+ keys.w=false;step(25)
+ assert.ok(pos.x>139&&pos.x<149&&pos.y===0,'Cross the old east boundary')
+ assert.equal($('location').textContent,'Cedar Inlet')
+ tap('call')
+ assert.equal(offshore.stage,0)
+ keys.w=true;boost();step(140)
+ keys.w=false;step(15)
+ assert.equal(offshore.stage,2)
+ plate('falls',[175,.95,0],[183,1.35,0])
+ orbit=PI/2;keys.w=true;boost();step(148);keys.w=false;step(24)
+ assert.equal(offshore.stage,3)
+ assert.ok(fieldBook.queued('leafRun'))
+ visit(143,0,0);yaw=0;step(135)
+ plate('leafRun',[143,.62,-2.25],[143,0,0],true)
+ collect('leafRun');dialog.close()
+ keys.q=true;step(20);keys.q=false;step(32)
+ const reed=offshore.friends[0].body
+ plate('riverProfile',[reed.x+.81,reed.y+.19,reed.z-.16],[reed.x,reed.y,reed.z+.08])
+ releaseFamily()
+ visit(155,0,-4.9)
+ assert.equal($('do').textContent,'Talk to Jo')
+ plate('riverFriends',[154.9,.75,-3.99],[155,1.12,-6.12])
+ tap('do');step(2)
+ assert.ok(fieldBook.queued('riverFriends'))
+ visit(155,0,0)
+ assert.ok($('collectNote').hidden)
+ plate('bridge',[154,1,0],[171,2.15,0])
+ visit(155,0,-4.9)
+ collect('riverFriends')
+ assert.equal($('compareOtters').hidden,false)
+ $('compareOtters').onclick()
+ assert.match($('noteCaption').textContent,/Sea otter/)
+ $('compareOtters').onclick()
+ assert.match($('noteCaption').textContent,/river otter/)
+ dialog.close()
+ visit(146,0,0);yaw=0;rest();step(66)
+ plate('seaProfile',[147.19,1.06,-.37],[146,.04,.03],true)
+ rest();step(35)
+ visit(176,0,0);orbit=-PI/2
+ keys.w=true;step(70);keys.w=false;step(30)
+ assert.ok(pos.x>182.6,'Reach the recess on the far side of the curtain')
+ assert.equal($('do').textContent,'Read carving')
+ use();collect('cedarSign');dialog.close()
+ plate('cedarSign',[182.67,.71,0],[184.36,1.02,0])
+ orbit=0
+ visit(-116,0,-91,120)
+ assert.equal($('do').textContent,'Tug starter ring')
+ plate('abandoned',[-119,1.6,-79],[-122,3,-96])
+ use();step(18);collect('starter');dialog.close()
+ plate('starter',[-119,1.6,-79],[-122,3,-96])
+ visit(-126,-4.2,-91)
+ assert.equal($('do').textContent,'Free hydrophone')
+ plate('snagged',[-124,-3,-87],[-126,-4.2,-92])
+ tap('do');step(60);collect('hydrophone');dialog.close()
+ step(5);assert.equal($('do').textContent,'Ping the bay')
+ use();step(14)
+ plate('hydrophone',[-124,-3,-87],[-126,-4.2,-92])
+ visit(-122,0,-89);keys.w=true;step(100);keys.w=false
+ assert.ok(pos.z< -98,'Swim through the open service slip')
+ visit(0,0,0,40)
+ assert.equal(shelf.count,0)
 }
