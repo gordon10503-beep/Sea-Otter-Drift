@@ -1,4 +1,4 @@
-import {HOME_RADIUS,LIMIT} from './world.js?v=107'
+import {HOME_RADIUS,LIMIT} from './world.js?v=323'
 import {isles,outerIsles,seabed} from './coast.js?v=107'
 
 // Continue the original ten-metre grid. The deep ring is streamed, while

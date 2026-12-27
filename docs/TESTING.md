@@ -108,3 +108,7 @@ On Android, track Frozen Frontier, select Snow, then close the map. Swim through
 ## Beyond the Horizon · 3.2
 
 Run `node tests/support/playback.mjs /tmp/drift-horizon horizon` to cross the original perimeter, visit Jo and compare portraits, follow the leaves, reach the carving and restore the listening post. The studio scenes are `?scene=cedar`, `?scene=falls` and `?scene=station`. Try each with and without tracking and check both orientations. Leave the inlet during the swim and try Roam. Reload the regular game between station repairs. Swim back and revisit both shores to check for terrain seams or missing collisions.
+
+## Driftwood Yard · 3.2.2
+
+Run `node tests/support/playback.mjs /tmp/drift-yard yard` or start the studio with `?scene=yard`. Swim into the open slip and leave before collecting. Hold Knock at the cracked post beside the wheel and follow the dory. Try reading the page beside the drifting boat after escaping the patrol. Rebuild from outside the workshop. Test the hoist, fender and tide gauge, then revisit Jo and the starter. Check a normal reload mid-damage and after launch, with the camera in both phone orientations.

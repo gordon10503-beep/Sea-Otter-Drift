@@ -48,3 +48,7 @@ Hana’s father used a pencilled circle to record winter sightings. A broken flo
 ## The two outer shores
 
 At Cedar Inlet, Jo watches Reed and Pip come and go with the tide. Behind the falls, two polished noses on a carving remember a time when both kinds of otter were familiar. At Breakwater Station, a jammed starter and a snagged hydrophone have kept the listening post silent. One small swimmer can bring its lights and voices back.
+
+## Two stowaways
+
+Families used to launch boats from the timber yard on the southeast shelf. During the quiet years, someone kept repainting two small wooden otters on the bow seat. The older carving remembers the last wild otter the child saw. The smaller one waited for the next.

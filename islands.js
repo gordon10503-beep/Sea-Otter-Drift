@@ -1,4 +1,4 @@
-import {HOME_RADIUS as LIMIT,passages,outposts} from './world.js?v=107'
+import {HOME_RADIUS as LIMIT,passages,outposts} from './world.js?v=323'
 import {isles} from './coast.js?v=107'
 // The distant coast and its traffic are built from metres in the same
 // coordinate system as the ferry. The new destinations have their own RNG.

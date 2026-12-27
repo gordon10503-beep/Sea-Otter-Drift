@@ -52,6 +52,13 @@ test('quiet radar, timed directional replies, independent chart layers and track
  chart.open()
  assert.match(map(),/fieldPin/)
  assert.match($("destination").textContent,/Brass token · 5.0 m deep/)
+ let dory={x:132,z:57}
+ chart.pinField('Two stowaways',dory,()=>dory)
+ chart.update(13,0)
+ assert.match($('destination').textContent,/Two stowaways · 144 m/)
+ dory={x:123.7,z:60.4}
+ chart.update(14,0)
+ assert.match($('destination').textContent,/Two stowaways · 138 m/)
  $("unpin").onclick()
  assert.ok($("destination").hidden)
  $('nagiMap').onclick()

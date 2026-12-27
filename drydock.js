@@ -4,7 +4,14 @@ export const shedSite={
  id:'drydock',name:'Driftwood Yard',x:128.08,y:.12,z:54.6,
  hits:18,kind:'wood',region:'yard'
 }
-const X=132,Z=57,turn=-Math.PI/2
+export const yardNote={
+ id:'stowaways',place:shedSite.name,kind:'History',title:'Two stowaways',
+ x:132,z:57,
+ goal:'Swim under the hanging boat southeast of Ferry Cove. If it’s afloat, look just southwest of the yard.',
+ text:'Two wooden otters share the bow seat. Someone has painted their whiskers back on, over and over. Under the seat, in a child’s hand, “One for the last otter we saw. One for the next.”'
+}
+export const doryLanding={x:123.7,z:60.4}
+const {x:X,z:Z}=yardNote,turn=-Math.PI/2
 const {sin,cos,PI,exp,min,max,hypot}=Math
 const sides=[-1,1]
 const iron=0x283b46,tar=0x322a29,cedar=0x84513a,oak=0xb97d4b,
@@ -412,7 +419,7 @@ export function buildYard(kit,site=shedSite){
   // upward rebound at water contact. The current sweeps the bow to port.
   const drop=max(0,t-.093),height=2.079-slack,impact=Math.sqrt(2*height/9.81)
   const wet=max(0,drop-impact),drift=ease(wet/5.6),spin=ease((wet-1)/4.93)
-  const bx=3.4*spin,bz=8.3*drift
+  const bx=(doryLanding.z-Z)*spin,bz=(X-doryLanding.x)*drift
   const bob=wave(X-bz,Z+bx)*.79+.027*cos(time*2.27)
   const by=drop<impact?height-4.905*drop*drop:
     bob+(.074-1.24*sin(wet*7.8))*exp(-wet*2.58)
@@ -439,5 +446,5 @@ export function buildYard(kit,site=shedSite){
   }
  }
  tick(0,0,-Infinity,{x:X,z:Z})
- return {tick}
+ return {tick,boatPosition:boat.position}
 }

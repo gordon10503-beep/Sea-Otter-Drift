@@ -298,7 +298,7 @@ export function retryScene(assert){
  assert.equal(localStorage.getItem('otter-field-notes'),original)
  $('debug').onclick()
  $('resetNotes').onclick()
- assert.equal($('fieldCount').textContent,'0 / 26')
+ assert.equal($('fieldCount').textContent,'0 / 27')
  assert.deepEqual(JSON.parse(localStorage.getItem('otter-field-notes')),{version:1,found:[]})
  assert.deepEqual(fieldBook.counts(),[])
  assert.deepEqual([stats.points,stats.naughty,gear.gifts],[points,n,gifts])
@@ -622,7 +622,7 @@ export function winterScenes(record,assert){
 
 // Full-game routes. Run at 30 Hz to exercise the edges of the collision
 // margins, with stills framed separately from the player's regular camera.
-export function horizonScenes(record,assert){
+function shoreSceneTools(record,assert){
  const step=n=>{
   for(let i=0;i<n;i++){
    time+=1/30;update(1/30)
@@ -656,6 +656,11 @@ export function horizonScenes(record,assert){
  const use=()=>{onkeydown({key:'f'});onkeyup({key:'f'})}
  innerWidth=640;innerHeight=320;resize()
  step(4);releaseFamily();manual=true;pitch=.17;orbit=-PI/2
+ return {step,visit,plate,collect,tap,use}
+}
+
+export function horizonScenes(record,assert){
+ const {step,visit,plate,collect,tap,use}=shoreSceneTools(record,assert)
  visit(114,0,0)
  keys.w=true;boost();step(130)
  keys.w=false;step(25)
@@ -719,4 +724,79 @@ export function horizonScenes(record,assert){
  assert.ok(pos.z< -98,'Swim through the open service slip')
  visit(0,0,0,40)
  assert.equal(shelf.count,0)
+}
+
+export function yardScenes(record,assert){
+ const {step,visit,plate,collect}=shoreSceneTools(record,assert)
+ const key={key:'k'},finger={button:0,pointerId:14,preventDefault(){}}
+ $('knock').setPointerCapture=()=>{}
+ function breakAt(id,touch=false){
+  const target=chooseTap()
+  assert.equal(target.fitting?.site.id,id,id+' selected by Knock at '+pos.toArray())
+  const {site}=target.fitting,before=stats.naughty,again=progress.has(id)
+  const hold=()=>touch?$('knock').onpointerdown(finger):onkeydown(key)
+  const release=()=>touch?$('knock').onpointerup(finger):onkeyup(key)
+  hold()
+  assert.equal(sequence?.fitting?.site.id,id)
+  step(24);release();step(26)
+  assert.equal(target.fitting.count,1,id+' first strike')
+  assert.equal(sequence,null)
+  assert.ok(!$('rebuildDocks').hidden)
+  hold()
+  for(let i=0;i<430&&!docks.fallen(id);i++)step(1)
+  assert.ok(docks.fallen(id),'Finish holding Knock on '+id+' at '+pos.toArray())
+  assert.ok(patrol.heat)
+  assert.equal(stats.naughty,before+(again?0:id==='drydock'?250:25))
+  assert.equal(target.fitting.count,site.hits)
+  step(24);release()
+  assert.equal(sequence,null,'No extra tap after a collapse')
+  assert.ok(!docks.target(pos))
+  assert.ok($('rebuildDocks').disabled)
+  assert.equal($('rebuildDocks').onclick(),false)
+  patrol.finish(time,'escape')
+ }
+ visit(116,0,57,80)
+ assert.equal($('location').textContent,'Driftwood Yard')
+ assert.ok($('rebuildDocks').hidden)
+ assert.match($('fieldPages').innerHTML,/data-field="stowaways"/)
+ plate('yard',[115,1.25,50.5],[131,2.8,56])
+ keys.w=true;boost()
+ for(let i=0;i<210&&pos.x<131;i++)step(1)
+ keys.w=false
+ assert.ok(pos.x>=131&&pos.x<134,'Swim into the slip at '+pos.toArray())
+ assert.equal($('collectNote').dataset.entry,'stowaways')
+ assert.ok(fieldBook.queued('stowaways')&&!dialog.open)
+ visit(127.39,0,54.6)
+ assert.ok($('collectNote').hidden)
+ assert.equal($('hint').textContent,'Hold Knock · Driftwood Yard')
+ breakAt('drydock',true)
+ plate('launch',[118,1.1,54],[130,1.4,57])
+ step(190)
+ plate('afloat',[114,1.9,54],[126,.54,58])
+ plate('stowaways',[121.74,1.07,62.42],[123.11,.54,61.02])
+ visit(132,0,57)
+ assert.ok($('collectNote').hidden)
+ visit(122.33,0,59.2)
+ collect('stowaways');dialog.close()
+ assert.equal($('rebuildDocks').onclick(),true)
+ assert.ok($('rebuildDocks').hidden&&!docks.fallen('drydock'))
+ visit(121,0,57)
+ plate('rebuilt',[115,1.25,50.5],[131,2.8,56])
+ orbit=0
+ visit(164.04,0,-5.47,90)
+ plate('hoist',[164.33,.75,-2.24],[164.59,1.01,-6.19])
+ breakAt('cedarJib')
+ visit(155,0,-4.9)
+ assert.equal($('do').textContent,'Talk to Jo')
+ visit(171,0,-5.34)
+ plate('fender',[171,.75,-2.5],[171,.51,-6.06])
+ breakAt('bridgeFender',true)
+ visit(-129.72,0,-90.97,90)
+ plate('gauge',[-129.72,.75,-87.74],[-129.72,1.01,-91.69])
+ breakAt('stationGauge')
+ visit(-116,0,-91)
+ assert.equal($('do').textContent,'Tug starter ring')
+ assert.equal($('rebuildDocks').onclick(),true)
+ visit(171,0,-5.34)
+ breakAt('bridgeFender')
 }

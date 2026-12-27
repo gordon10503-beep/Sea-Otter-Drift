@@ -1,5 +1,5 @@
 import {companionRules as friends,rewards} from './tuning.js?v=82'
-import {LIMIT} from './world.js?v=107'
+import {LIMIT} from './world.js?v=323'
 // The recovery state is deliberately smaller than the scene. A refresh can't
 // restore confiscated gear, refill shell gifts or reset a failed stone search.
 export function restore(saved,earned){

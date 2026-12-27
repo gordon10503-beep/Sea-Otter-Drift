@@ -1,9 +1,9 @@
 import {gardens,courses} from './depths.js?v=322'
-import {LIMIT,passages,outposts} from './world.js?v=107'
+import {LIMIT,passages,outposts} from './world.js?v=323'
 // Both maps use north-up world coordinates. The symbols keep a constant screen
 // size at every scale, including when a tracked object is beyond the radar rim.
 import {allIsles as isles,shore} from './coast.js?v=107'
-import {bells} from './islands.js?v=107'
+import {bells} from './islands.js?v=323'
 const {sin,cos,PI,abs,min,max,hypot,round}=Math
 const clamp=(v,a,b)=>min(b,max(a,v)),fmt=x=>Math.round(x*10)/10
 const ink='#082d42',paper='#fff9e7'
@@ -79,9 +79,11 @@ function coastline(){
  }
  content+='<path fill="#c69167" d="M-22 -94h14v4h-14Z M-16.7 -90h3.4v2.5h-3.4Z"/>'
  for(const x of [-19.6,-15,-10.4])content+='<path fill="#294e62" d="M'+(x-2)+' -91v-2.5l2-1 2 1v2.5Z"/>'
- // The roofs, bridge and open slips in the two outer harbours.
+ // Roofs, bridge and open slips along the outer shores.
  content+='<path fill="#d3b183" d="M153 -13h11v6h-3v-3h-2v3h-6Z M170 -12h2v24h-2Z M-130 -99h16v7h-16Z"/>'
  content+='<path fill="#b15436" d="M154 -12h9v3h-9Z M170 -7h2v14h-2Z M-128 -98h10v4h-10Z"/>'
+ // Two walls flank the swimmable channel through Driftwood Yard.
+ content+='<path fill="#bd5538" stroke="#ffd999" stroke-width=".7" d="M128 51h8v4h-8Z M128 59h8v4h-8Z"/>'+dot(127.9,52.9,1.34,'#ffcb73')
  return content
 }
 function sqrtRadius(k){return 2.4*Math.sqrt(k)}
@@ -200,6 +202,10 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   if(time-last<.09)return
   last=time;view=-orbit*180/PI;animals()
   if(track){
+   if(track.follow){
+    const p=track.follow()
+    track.x=p.x;track.z=p.z
+   }
    if(track.active===false||track.item?.until||track.id==='fieldPin'&&range(track)<2.1&&abs(track.y-pos.y)<1.7)track=null
    else if(track!==mobile.tram&&track.kind!=='stone'&&(!track.y||abs(track.y-pos.y)<1.4)&&range(track)<(track.kind==='place'?2.9:.93)){
     notice('Reached '+track.name,1.5);track=null
@@ -382,8 +388,8 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   redraw()
  }
  // Only a deliberately selected field goal gets a marker.
- function pinField(name,{x,y,z}){
-  track=all.fieldPin={id:'fieldPin',kind:'goal',name,x,y,z}
+ function pinField(name,{x,y=0,z},follow){
+  track=all.fieldPin={id:'fieldPin',kind:'goal',name,x,y,z,follow}
   last=-10
   label()
  }

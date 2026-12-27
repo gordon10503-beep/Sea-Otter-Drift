@@ -1,10 +1,18 @@
-# Sea Otter Drift 3.2.1 🦦
+# Sea Otter Drift 3.2.2 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Driftwood Yard · 3.2.2
+
+Track **Missions → Driftwood Yard → Two stowaways**. Swim southeast to the red shed with a turning waterwheel. Swim through the open middle under the hanging boat and choose **Collect**. You can also find the page beside the boat after launch.
+
+- Hold **Knock** or **K** at the cracked post just to the right of the wheel. At 18 strikes the workshop folds away and a little dory with two wooden passengers drops into the sea. Follow it southwest for a photo.
+- Try the yellow split plates at the **Cedar Inlet hoist** (8 hits), the **covered bridge fender** (6) and the **tide gauge west of Breakwater Station** (10). Jo, the covered bridge, the carving and the listening post stay in place.
+- Each break alerts the patrol. The first earns 250 Naughtiness for the shed or 25 per fitting. Damage survives a reload. Swim clear and choose **Bay map → Rebuild outer docks** to restore all four immediately.
 
 ## Sky, ice and diving · 3.2.1
 
@@ -219,7 +227,7 @@ From the repository root, use Node.js 24 to start the preview.
 node tools/studio.mjs
 ```
 
-Open [Local preview](http://127.0.0.1:4173/), choose one of eleven scenes and adjust swimming, diving, dash, captain or tour speed. Select **Restart with settings** to try the change. Copy the address to repeat the setup. Progress resets on reload and stays separate from normal saves.
+Open [Local preview](http://127.0.0.1:4173/), choose one of twelve scenes and adjust swimming, diving, dash, captain or tour speed. Select **Restart with settings** to try the change. Copy the address to repeat the setup. Progress resets on reload and stays separate from normal saves.
 
 ## Testing
 
@@ -229,7 +237,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 3.2.1 suite includes 126 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 3.2.2 suite includes 128 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

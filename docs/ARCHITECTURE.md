@@ -117,3 +117,9 @@ Meshes are lazy, hidden beyond 55 m and independent of the generation RNG. Six c
 `world.js` separates the original 120 m construction radius from the 200 m play boundary. Keep the original island array and order for seeded builders. Use `allIsles` for terrain queries. The chart, clamping, return routes and patrol coverage extend to the new perimeter.
 
 `shelf.js` prioritises the nearest 10 m tiles within 94 m, retains them to 114 m and releases geometry and collision grid entries together. Shore groves build once. `outerWaters.js` creates two local scene roots on approach. The station reads the existing journal’s pending and collected identifiers for both halves of the repair. Reed and Pip have their own short, local swim and never occupy a sea otter companion slot. No save migration.
+
+## Outer dock damage · 3.2.2
+
+`harbourDamage.js` builds `drydock.js` and `fittings.js` in local roots on approach. A nearby cracked support wins over ordinary wood contacts after the original wreck check. Recheck reach and the same face on every strike. Completion stops a held swing, releases the removable collision batches, updates patrol routing and marks the first reward in the existing mischief record. The dory hull stays attached to the moving boat. The field pin follows its position while loaded and uses the southwest landing after a distant reload.
+
+`otter-harbour-hardware-v1` holds validated integer hit counts, independent of original wrecks and marks. Never write a fresh slot until a strike. Preserve unreadable and newer versions. Rebuilding blocks until the swimmer clears any returning structure. Repairs leave discoveries, patrol and rewards intact.

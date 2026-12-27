@@ -105,3 +105,15 @@ test('weather changes the harbour, boosts an eastbound dash and allows diving',(
  assert.equal(new Set(Object.values(frames).map(f=>f.sha256)).size,7)
  assert.equal(frames.portrait.sha256,frames.repeat.sha256)
 })
+
+test('outer docks break under touch and keyboard holds, rebuild safely and leave a collectable dory',()=>{
+ const {frames,saves}=JSON.parse(execFileSync(process.execPath,[
+  fileURLToPath(new URL('./support/playback.mjs',import.meta.url)),'','yard'
+ ],{encoding:'utf8'}))
+ assert.notEqual(frames.yard.sha256,frames.launch.sha256)
+ assert.notEqual(frames.afloat.sha256,frames.rebuilt.sha256)
+ assert.ok(JSON.parse(saves['otter-field-notes']).found.includes('stowaways'))
+ assert.deepEqual(JSON.parse(saves['otter-harbour-hardware-v1']).hits,
+  {drydock:0,cedarJib:0,bridgeFender:6,stationGauge:0})
+ assert.equal(saves['otter-cove-salvage-v1'],undefined)
+})

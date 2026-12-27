@@ -5,11 +5,12 @@ import {geometryKit} from '../geometry.js'
 import {Surfaces} from '../contacts.js'
 import {outerShelf} from '../shelf.js'
 import {offshoreNotes} from '../outerWaters.js'
+import {yardNote} from '../drydock.js'
 import {HOME_RADIUS,LIMIT} from '../world.js'
 import photos from '../postcards.js'
 
 test('both otter profiles and each offshore page have separate gameplay photographs',()=>{
- const ids=[...offshoreNotes.map(e=>e.id),'riverProfile','seaProfile']
+ const ids=[...offshoreNotes.map(e=>e.id),yardNote.id,'riverProfile','seaProfile']
  assert.equal(new Set(ids.map(id=>photos[id])).size,ids.length)
  for(const id of ids){
   assert.match(photos[id],/^data:image\/webp;base64,/)

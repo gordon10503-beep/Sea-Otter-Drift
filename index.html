@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='28'%3E%F0%9F%A6%A6%3C/text%3E%3C/svg%3E">
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=322">
+<link rel="modulepreload" href="./bay.js?v=323">
 <link rel="modulepreload" href="./otter.js?v=15">
-<link rel="modulepreload" href="./coast.js?v=98">
-<link rel="modulepreload" href="./islands.js?v=101">
+<link rel="modulepreload" href="./coast.js?v=107">
+<link rel="modulepreload" href="./islands.js?v=323">
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#1a8399;color:white;font:600 14px system-ui,sans-serif;overflow:hidden;--glass:#092d426b;--rim:1px solid #fff8;--top:max(20px,env(safe-area-inset-top));--foot:max(26px,env(safe-area-inset-bottom))}
@@ -183,7 +183,7 @@ dialog #totalN{font-size:18px;padding-top:2px}
 dialog summary{font-size:15px}
 #jobs{font-size:14px;line-height:1.56}
 #jobs li{padding:3px 0}
-#replayWake,#salvage,#repair{width:100%;height:40px;border-radius:14px;margin-top:12px}
+#replayWake,#salvage,#rebuildDocks,#repair{width:100%;height:40px;border-radius:14px;margin-top:12px}
 @media(max-width:730px){
  dialog{width:min(96vw,494px);padding:14px 12px 22px;border-radius:21px}
  #pages{display:flex;flex-direction:column;gap:16px;margin-top:12px}
@@ -698,6 +698,7 @@ dialog[data-view=weather]{width:min(92vw,362px);padding:18px 17px 15px}
 <p>Hold Knock or K to keep swinging without lowering the stone. Look for waterline cracks on the Pilot Tug, Bait Shed, Signal Tower, Ice Works, Bath House and the seawall below West Fish Shop and Market Hall. Try the west support of the red Canal Bridge or the east support of the teal North Bridge. Zoom in on Places to find them. Up to two followers can paddle over and help, one on each side.</p>
 <p>Swim under North Quay at 3–6 m depth between the glowing pillars. Visit the operator for a fast spin or the snack stall for a shell. The Harbour Wheel needs 30 knocks on each of its two seaward supports. The Pier Clock takes 30 on one.</p>
 <p>Try the west foot of Sun Arch, the eastern red post at Lantern Strait or the south face of either short turbine at Windward Point. Watch for sparks after it falls. Dive below 4 m to clear the electric sphere. The tall blue-banded turbine stays on.</p>
+<p>At Driftwood Yard, look for the cracked post beside the waterwheel. Follow the little boat after the shed falls. Try the hoist and bridge fender at Cedar Inlet or the tide gauge at Breakwater Station. Swim clear to rebuild the outer docks.</p>
 <p>Knock on the ferry, ticket office or market seawall to leave a mark. Another hit in the same spot deepens it.</p></details>
 <details><summary>Sounds &amp; foraging</summary>
 <p><b id="knockCount"></b>Knock to hear local sounds. In open water, face a nearby otter and tap Knock for a friendly boop. Three boops start a chorus. Once all five bells have rung, ring any one again to see Haj jump. The patrol lets it slide.</p>
@@ -709,6 +710,7 @@ dialog[data-view=weather]{width:min(92vw,362px);padding:18px 17px 15px}
 <p>Open Settings at the top of the map to adjust sensitivity, smoothing, automatic turns, group zoom and dash effects. At 100% the camera uses the original sensitivity. Zoom manually to keep your own framing. Tap the compass beneath the map to restore auto zoom. At the surface, look around freely. Hold Dive or Q to enter underwater steering. Rise to the surface to return to level swimming. Slide between the two to reverse direction. At the surface, tap Float to raft up with your companions. Tap <b>Dash</b> or press <b>Shift</b> for a burst of speed. Keep steering to swim at twice your usual speed. Let go to slow down. Dash again when the white ring clears.</p>
 <p>Drag to orbit. Pinch, scroll or use + and − to zoom. There are eight powerboards. Surfers can chase along a dock or jump in from a raft. Approach a surfer from the side and use the action prompt to distract them. Take their board within eight seconds to slip away unseen. Swim up to a board to ride it. Jump off or dive to leave it behind.</p>
 <p>Hold W or push forward and drag to steer. Look down to dive or up to rise. Switch off vertical steering in Settings for level swimming. Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
+<button id="rebuildDocks" hidden>Rebuild outer docks</button>
 <button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
 <dialog id="studio" aria-label="Photo mode">
@@ -726,5 +728,5 @@ dialog[data-view=weather]{width:min(92vw,362px);padding:18px 17px 15px}
 <label class="depthControl">Focus<input id="focusPlane" aria-label="Focus distance, left for automatic" type="range" min="0" max="100" value="0"><span id="focusLabel">Auto</span></label>
 <button id="reframe">Reset view</button><button id="shutter">Save PNG</button></footer>
 </dialog>
-<script type=module src="./bay.js?v=322"></script>
+<script type=module src="./bay.js?v=323"></script>
 </html>

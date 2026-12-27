@@ -67,3 +67,7 @@ The depth line gives an ice hint in reach. Use the existing Knock input at the r
 ## Outer shores
 
 Use Talk and Collect separately for Jo. The photo comparison stays inside the paused book until ×. Call near the inlet starts the three-leaf swim. Roam releases the river pair. At Breakwater Station, either repair can come first. Keep both discoveries local, including when just one is left to collect. Check short dialogue beside Missions at 320 × 568 and 568 × 320.
+
+## Driftwood Yard · 3.2.2
+
+Offer the same Collect button under the hanging dory and beside it when it floats away. Losing the stone never locks the story. Show Hold Knock near the split plates and progress in the depth line during swings. Use the existing map repair group and disable rebuilding while the swimmer occupies a damaged site. The older wrecks still rebuild on reload.

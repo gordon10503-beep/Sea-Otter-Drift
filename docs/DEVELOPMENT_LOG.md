@@ -151,3 +151,9 @@ The 200 m bay adds Cedar Inlet and Breakwater Station. Jo, Reed and Pip share a 
 Connected the existing reef preparation to the surface draw loop, one batch per frame. Free-camera dives show submerged scenery without awarding trail progress. The first fracture follows the actual stone contact. A splash accompanies breakup unless reduced motion is enabled. The weather menu fits both short phone orientations. A small otter tab icon replaces the missing favicon.
 
 The incoming 126 tests passed. After integration all 126 passed in strict mode, including the nine original frame hashes, a side knock, the HUD Snow choice and a photo dive. Local headless Chrome with simulated touch selected Snow at 320 × 568 and Clear at 568 × 320. Physical Android performance and live play remain unverified. Driftwood Yard and the outer dock fittings are still standalone modules pending gameplay integration.
+
+## 3.2.2 · Driftwood Yard
+
+Started from db5969b with 126 tests. Opened the southeast yard and three replaceable fittings on the earlier shores. Connected two-paw impacts, timed splashes, patrol response, once-only rewards, saved damage and safe rebuilding. Two stowaways is page 27. The boat can be visited under the shed or after launch. Its waypoint follows the boat.
+
+All 128 tests passed in normal and strict runs with the nine reviewed hashes unchanged. Local Chrome with simulated touch and in-memory positioning checked the 320 × 568 approach, tracking, book, a held Knock, a reload into the launched state, repair at 568 × 320 and the three smaller sites. The software route exercised all four breaks and repeated a repaired fitting. Physical Android input, real GPU pacing and live Render play are pending.

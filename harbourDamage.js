@@ -1,6 +1,6 @@
 import {V} from './math.js?v=83'
 import {readSave,readText,writeSave} from './saves.js?v=82'
-import {buildYard,shedSite} from './drydock.js?v=321'
+import {buildYard,shedSite,yardNote,doryLanding} from './drydock.js?v=323'
 import {buildFitting,fixtureSites} from './fittings.js?v=321'
 
 const key='otter-harbour-hardware-v1'
@@ -57,16 +57,33 @@ export function harbourDamage({makeKit,button,onHit,onFinish}){
   for(const q of parts)show(q,time,pos)
   if(dirty)refresh()
  }
- function target(p){
+ function inReach(p){
   for(const fitting of parts){
    const {site,point,count}=fitting
    if(count===site.hits||!(dist2(p,point)+(p.y-point.y)**2<1.25**2))continue
    // Approach the split timber from the west and the three brass faces
    // from the south. A paw can't reach back through the supporting post.
    if((site===shedSite?point.x-p.x:p.z-point.z)<-.035)continue
-   return {fitting,kind:site.kind,point:point.clone()}
+   return fitting
   }
   return null
+ }
+ function target(p){
+  const fitting=inReach(p)
+  return fitting&&{fitting,kind:fitting.site.kind,point:fitting.point.clone()}
+ }
+ // The hanging boat can be discovered without breaking the building. Once
+ // launched, follow its actual position through the swing and drift.
+ const yard=parts.find(q=>q.site===shedSite)
+ function nearBoat(p){
+  if(!yard.root?.visible||p.y<-.55)return false
+  if(yard.count<shedSite.hits)return Math.abs(p.x-yardNote.x)<2.2&&Math.abs(p.z-yardNote.z)<1.48
+  const boat=yard.model.boatPosition
+  return boat.y<.5&&dist2(p,boat)<3.1**2
+ }
+ function boatGoal(){
+  if(yard.count<shedSite.hits)return yardNote
+  return yard.root?.visible?yard.model.boatPosition:doryLanding
  }
  function strike(fitting,pos,time){
   const hit=target(pos)
@@ -101,5 +118,5 @@ export function harbourDamage({makeKit,button,onHit,onFinish}){
  }
  button.onclick=repair
  refresh()
- return {tick,target,strike,fallen,repair}
+ return {tick,inReach,target,strike,fallen,repair,nearBoat,boatGoal}
 }
