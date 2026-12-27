@@ -1,7 +1,8 @@
-import {outerWaters,offshoreNotes} from './outerWaters.js?v=107'
+import {outerWaters,offshoreNotes} from './outerWaters.js?v=108'
 import {outerShelf} from './shelf.js?v=107'
 import {opening} from './arrival.js?v=97'
 import {frontier,winterNote,inWinterBay} from './frontier.js?v=106'
+import {weatherHud} from './weatherHud.js?v=321'
 import {climate,showers} from './climate.js?v=106'
 import {nagiShore,villageNotes} from './nagi.js?v=106'
 import {photoMode,portraitMotion} from './photo.js?v=102'
@@ -10,7 +11,7 @@ import {finds,surveyObjects} from './finds.js?v=88'
 import {nursery,observations} from './nursery.js?v=95'
 import {recordPickup,restoreForage,resetBeds} from './forage.js?v=89'
 import {sites as landmarks} from './fieldNotes.js?v=92'
-import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=107'
+import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=108'
 import {bindDepth,keyboardControls} from './controls.js?v=84'
 import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
@@ -401,8 +402,18 @@ function bottomDepth(x,z){
 }
 // A long offshore swell, two crossing capillary trains and a light crosswind.
 const air=climate()
-$('forecast').value='Auto'
-$('forecast').onchange=()=>air.choose($('forecast').value)
+const refreshSky=weatherHud({$,air,
+ open(){
+  if(dialog.open||studio.open||sequence||reveal||intro.active())return
+  clearControls()
+  dialog.dataset.view='weather'
+  dialog.setAttribute('aria-labelledby','weatherTitle')
+  $('close').setAttribute('aria-label','Close weather')
+  dialog.showModal()
+  dialog.scrollTop=0
+  $('pick'+$('forecast').value).focus()
+ },close:()=>dialog.close()
+})
 const wave=(x,z)=>.021*sin(1.97*x+1.22*z+time*1.59)+.013*sin(3.6*z-2.3*x+time*2.46)+.006*sin(6.84*x+4.83*z-time*3.27)+(.014+.039*air.wind+.019*clamp((abs(x)+abs(z)-22)/32))*sin(.41*x+.52*z-time*1.12)
 s=new Shape()
 const N=gl?150:96
@@ -2436,6 +2447,7 @@ const {catchCollapse,slipFree}=collapseResponse({
 })
 function update(dt,pose=true){
  air.tick(dt,pos.x,pos.z)
+ refreshSky()
  shelf.stream(pos)
  const wasPlaying=offshore.playing
  offshore.tick(dt,time,pos,pose,yaw)

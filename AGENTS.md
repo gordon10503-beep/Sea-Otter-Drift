@@ -15,3 +15,5 @@ Start with [the log](docs/DEVELOPMENT_LOG.md) for shipped work, [roadmap](docs/R
 - Gordon authorises tested game updates directly to main when permitted. Push only the reviewed changes, verify the fetched commit and tree, and report automated results, local visual checks, remote state, live deployment and physical phone checks separately. Gordon handles detailed Render playtesting.
 - Give a short play route, triggers, known limitations and next recommendation. Explain tradeoffs before simplifying any existing system. Preserve the option to ignore every story lead.
 - Prioritise Android portrait. Check short landscape too. Keep touch targets aligned, leave room for simultaneous camera and joystick input and test prompts with a tracked destination. Keep the current ocean-blue and gold HUD.
+
+- Gordon’s priority for expansions is explorable space with distinctive 3D models, small interactions and stories visible at swimming height. Use local wildlife, poses and short optional conversations to teach through observation. Report each shipped version before continuing.

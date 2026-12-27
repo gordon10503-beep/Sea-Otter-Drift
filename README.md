@@ -1,10 +1,18 @@
-# Sea Otter Drift 3.1 🦦
+# Sea Otter Drift 3.2 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Beyond the Horizon · 3.2
+
+The bay now reaches **200 m** from the centre. Two new shores hide five illustrated discoveries.
+
+- Track **Cedar Inlet** in Missions and swim east beyond Windward Point. Talk to Jo at the boathouse, choose **Collect · Which otter?** and flip between the two otters’ portraits.
+- **Call** near Reed and Pip at the mouth of the inlet. Follow three golden leaves through the covered bridge and home. Stop for a photo or **Roam** whenever you like. Look behind the waterfall for an old carving.
+- Head northwest to **Breakwater Station**. Tug the ring and dive west of the landing to free the hydrophone. Either order works. Return to the station to hear it again.
 
 ## Frozen Frontier · 3.1
 
@@ -146,7 +154,7 @@ At the surface, looking down keeps you level. Press **Dive** to submerge. Underw
 
 Tap the minimap to open **Places**, **Otters** or **Forage**. Select a name or symbol to track it, then follow the yellow ring and distance readout. Zoom and drag to see the smaller landmarks, or tap **Find me** to see your surroundings. The chart faces north. The blue arrow shows which way the camera looks.
 
-The bay extends 120 m from its centre. Head north for Lantern Strait, east for the turbines at Windward Point, south for the sails at Driftwood Keys or west to dive among the ribs at Whale Fall.
+The bay extends 200 m from its centre. Head north for Lantern Strait, east for the turbines at Windward Point, south for the sails at Driftwood Keys or west to dive among the ribs at Whale Fall.
 
 ## Companions
 
@@ -205,7 +213,7 @@ From the repository root, use Node.js 24 to start the preview.
 node tools/studio.mjs
 ```
 
-Open [Local preview](http://127.0.0.1:4173/), choose one of eight scenes and adjust swimming, diving, dash, captain or tour speed. Select **Restart with settings** to try the change. Copy the address to repeat the setup. Progress resets on reload and stays separate from normal saves.
+Open [Local preview](http://127.0.0.1:4173/), choose one of eleven scenes and adjust swimming, diving, dash, captain or tour speed. Select **Restart with settings** to try the change. Copy the address to repeat the setup. Progress resets on reload and stays separate from normal saves.
 
 ## Testing
 
@@ -215,7 +223,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 3.1 suite includes 95 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 3.2 suite includes 109 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

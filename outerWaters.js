@@ -1,5 +1,5 @@
 import {joSite,estuary} from './estuary.js?v=107'
-import {riverOtters,riverCourse} from './riverOtters.js?v=107'
+import {riverOtters,riverCourse} from './riverOtters.js?v=108'
 import {researchIsland,stationPages} from './researchIsland.js?v=107'
 
 const cedar=[

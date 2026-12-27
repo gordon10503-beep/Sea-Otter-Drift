@@ -46,3 +46,9 @@ Naughtiness drives pursuit. Habitat recovery changes local life. Discovery opens
 “Even the smallest paws can change the world.” Use May and Kira at Toba Aquarium as references for near-white fluffy faces, small dark eyes, elongated grey bodies and natural floating. Keep pups smaller and fluffier. Avoid glossy fur and exaggerated faces.
 
 Judge regional architecture from a swimming otter’s eye level against the original waterfront. Include real entrances, structural joints, harbour fittings, windows, rooftop equipment and planting appropriate to each place. Break up repeated silhouettes. Compare the same view before and after restoration. Leave attractive but depleted areas with visible losses such as an empty rack, exposed reef and fewer fish. Returning kelp should flow in irregular ribbons. Keep the transformation legible even with the journal closed.
+
+## Two kinds of otter
+
+Let players notice differences from water level. Reed and Pip swim belly down with long, tapering tails. The player’s shorter, flatter tail and habit of eating on their back give Jo a second clue. Both species can visit the coast. A colour or a saltwater location alone cannot identify one. Jo’s lines and the two optional profile photographs support a playful swim without a quiz.
+
+Reference notes from [Seattle Aquarium on sea otters](https://www.seattleaquarium.org/animal/sea-otter/), [Seattle Aquarium on river otters](https://www.seattleaquarium.org/animal/river-otters/) and [Olympic National Park](https://www.nps.gov/olym/learn/nature/river-otter.htm).

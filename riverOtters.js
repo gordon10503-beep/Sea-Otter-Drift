@@ -13,12 +13,32 @@ const bodyRings=[
  [.496,-.029,.022,.017],[.543,-.03,.017,.013],[.586,-.031,.012,.009],
  [.623,-.03,.007,.005],[.644,-.026,0,0]
 ]
+// Broad cheek bones and a low bridge. The muzzle belongs to the fur mesh,
+// including the two subtle lobes either side of the upper lip.
 const faceRings=[
- [-.134,0,0,0],[-.125,0,.043,.029],[-.108,.002,.061,.041],
- [-.083,.01,.073,.051],[-.057,.021,.083,.064],[-.026,.026,.094,.07],
- [.011,.022,.097,.074],[.048,.014,.093,.072],[.082,0,.077,.063],
- [.104,-.012,.051,.041],[.119,-.02,0,0]
+ [-.131,-.005,0,0],[-.129,-.005,.026,.015],[-.122,-.004,.044,.026],
+ [-.110,-.003,.056,.035],[-.096,.001,.064,.04],[-.081,.009,.078,.052],
+ [-.063,.016,.09,.064],[-.035,.019,.098,.072],[-.003,.019,.101,.075],
+ [.03,.015,.099,.074],[.062,.006,.089,.068],[.088,-.005,.077,.057],
+ [.113,-.017,.05,.037],[.126,-.024,0,0]
 ]
+function cheek(z,x,y){
+ const lip=(abs(x)-.025)/.018
+ return .006*exp(-lip*lip-((y+.003)/.024)**2)*ease((-z-.104)/.022)
+}
+// Find the front of the snout at each lip and whisker root. Only called at
+// construction, so the fine lines stay attached through every head turn.
+function snout(x,y){
+ let lo=0,hi=6
+ for(let step=0;step<10;step++){
+  const r=(lo+hi)*.5,j=Math.floor(r),a=faceRings[j],b=faceRings[j+1]
+  const y0=mix(a[1],b[1],r-j),w=mix(a[2],b[2],r-j),h=mix(a[3],b[3],r-j)
+  if((x/w)**2+((y-y0)/h)**2>1)lo=r
+  else hi=r
+ }
+ const j=Math.floor(hi),z=mix(faceRings[j][0],faceRings[j+1][0],hi-j)
+ return z-cheek(z,x,y)
+}
 const shades=[
  {back:0x56453c,chin:0xe4ded2,ear:0x47352c},
  {back:0x865438,chin:0xe2bc95,ear:0x57352a}
@@ -34,14 +54,17 @@ function coatMesh({Shape,tint,T,coat},parent,profile,palette,face){
   const [za,ya,wa,ha]=profile[max(0,j-1)],[zb,yb,wb,hb]=profile[min(profile.length-1,j+1)]
   const nz=-((wb-wa)*S*S+(yb-ya+(hb-ha)*C)*C)/(zb-za)
   const n=126/hypot(1,nz)
-  const cream=face?ease((.05-C)*2)*(.55+.45*ease((-z+.024)*9)):
+  const x=(w+lift)*S,level=y+(h+lift)*C
+  const bib=.002+.016*ease((-z-.074)*31)-.032*ease((z+.08)*8)
+  const cream=face?ease(.55+(bib-level)*25)*(.62+.38*ease((-z+.024)*10)):
    ease((-C-.09)*1.74)*(.21+.79*ease((-z+.04)*4.1))*(1-ease(z*4))
-  const tone=.97+.092*cos(11*a+z*18)+.05*sin(26*a-z*6)+.05*C-.04*S+lift*19
+  const muzzle=face?ease((-z-.071)*19):0
+  const tone=.97+(.092*cos(11*a+z*18)+.05*sin(26*a-z*6)+.05*C-.04*S)*(1-.92*muzzle)+lift*19
   const rgb=back.map((v,k)=>mix(v,chin[k],cream)*tone)
   if(!face)rings.push(j)
-  strand.push(a/tau+.007*sin(9*a+z*15),z*1.76,lift)
+  strand.push(mix(a/tau+.007*sin(9*a+z*15),.5+x*2.1,muzzle),z*1.76+muzzle*level*1.58,lift)
   normals.push(n*S,n*C,n*nz)
-  return g.v((w+lift)*S,y+(h+lift)*C,z,rgb)
+  return g.v(x,level,face?z-cheek(z,x,level):z,rgb)
  }
  for(let j=0;j<profile.length;j++)for(let i=0;i<=cols;i++){
   const k=vertex(j,i*tau/cols)
@@ -49,7 +72,7 @@ function coatMesh({Shape,tint,T,coat},parent,profile,palette,face){
  }
  const skin=g.i.length,underfur=g.p.length
  // Slightly staggered guard hairs break up the edge at portrait distance.
- for(let j=1;j<(face?9:11);j++)for(let i=0;i<50;i++){
+ for(let j=1;j<(face?profile.length-2:11);j++)for(let i=0;i<50;i++){
   const a=2.399963*i+.97*j
   const k=vertex(j,a,.001)
   vertex(j,a+.07,.001);vertex(j+1,a+.025+.04*sin(i),.0027+.0014*cos(i*4+j))
@@ -70,23 +93,29 @@ function swimmer(kit,index){
  coatMesh(kit,head,faceRings,palette,true)
  const g=new Shape(),eyes=[],feet=[]
  for(const d of [-1,1]){
-  // Rounded ears, high-set eyes, a broad nose pad and two whisker pads.
-  g.ball(.089*d,.057,.033,.013,.019,.019,palette.ear,0,0,0,10)
-  g.ball(.093*d,.057,.022,.011,.012,.011,0x241d1d,0,0,0,8)
-  const eye=group(head,d*.055,.045,-.078),e=new Shape()
-  e.ball(0,0,0,.0122,.0116,.0108,0x0c1014,0,0,0,12)
-  e.ball(-.002,.004,-.010,.0028,.0023,.0017,0xe6f8ff,0,0,0,7)
-  eye.rotation.y=-d*.62;e.mesh(eye);eyes.push(eye)
-  g.ball(.031*d,-.004,-.113,.034,.027,.026,tint(palette.chin,.87),0,d*.03,0,14)
-  // Short dark seam between the lip and the lighter chin.
-  g.grid(7,1,(u,v)=>[d*u*.045,-.026-.003*sin(u*PI)+u*u*.01+.0024*v,
-   -.132+.005*u*u,0x37231f])
-  g.ball(.015*d,.021,-.143,.006,.003,.0023,0x060b11,0,0,d*.46,8)
-  for(let j=0;j<12;j++){
-   const x=.033+.008*(j%3),y=.008-.006*(j%4),l=.076+.029*sin(5*j)
-   g.ball(d*x,y,-.137,.0014,.0015,.0013,0x5c514b,0,0,0,4)
-   g.grid(6,1,(u,v)=>[d*(x+l*u),y+.024*u*cos(j)-.019*u*u+.0015*v*(1-.9*u),
-    -.137+.057*u*u+.018*u*sin(j*4),tint(0xf5f1df,.7+.3*u)])
+  // Small folded pinnae sit just proud of the skull, above the waterline.
+  g.ball(.085*d,.068,.019,.018,.021,.013,palette.ear,.05,-d*.48,d*.14,12)
+  g.ball(.087*d,.070,.012,.012,.014,.008,tint(palette.ear,.49),0,-d*.48,d*.16,10)
+  g.ball(.089*d,.062,.009,.009,.008,.006,tint(palette.back,1.12),0,-d*.35,0,8)
+  const eye=group(head,d*.048,.038,-.080),e=new Shape()
+  e.ball(0,.001,0,.0135,.012,.0095,tint(palette.ear,.70),0,0,0,12)
+  e.ball(0,0,-.003,.0116,.011,.009,0x101014,0,0,0,14)
+  e.ball(.002,.004,-.011,.0028,.0023,.0017,0xf5faff,0,0,0,7)
+  e.ball(-.004,-.001,-.011,.001,.001,.0008,0x8ca0ac,0,0,0,5)
+  eye.rotation.y=-d*.65;e.mesh(eye);eyes.push(eye)
+  // Follow the lower arc of the snout. The curved ends turn into the fur.
+  g.grid(12,1,(u,v)=>{
+   const x=u*.042,y=-.011-.0049*sin(u*PI)+.002*u*u+.0019*v*(1-.7*u*u)
+   return [d*x,y,snout(x,y)-.0015,tint(0x4a332e,.96+u*u)]
+  })
+  for(let j=0;j<13;j++){
+   const a=1.14+j*.105,l=.063+.034*(.5+.5*sin(5*j+index))
+   const x=(.027+.0075*(j%3)+.0025*sin(j*4))*sin(a),Y=.015*cos(a)+.0009*sin(3.74*j),Z=snout(x,Y)
+   g.ball(d*x,Y,Z-.0004,.001,.0009,.0012,tint(palette.back,1.39),0,0,0,5)
+   // Sink the root slightly into the fur. Stagger length, sweep and droop.
+   g.grid(7,1,(u,v)=>[d*(x+l*u),
+    Y+(.02*cos(2*j)-.014)*u+.009*sin(PI*u)+.0011*v*(1-.94*u),
+    Z-.02*u+(.052+.018*sin(j*4))*u*u,tint(0xede5d2,.68+.35*u)])
   }
   // Webbing connects the five toes. Hind feet are small beside the
   // sea otter's broad flippers.
@@ -101,9 +130,20 @@ function swimmer(kit,index){
    feet.push({pivot,d,hind,z})
   }
  }
- g.ball(0,-.029,-.097,.044,.0175,.036,palette.chin,0,0,0,10)
- g.ball(0,.021,-.13,.029,.016,.016,0x17191b,0,0,0,12)
- g.ball(-.006,.032,-.135,.014,.004,.006,0x5a5a58,0,0,0,8)
+ // A dark nose with a shallow central notch, two inset nostrils and a wet rim.
+ g.grid(24,10,(u,v)=>{
+  const a=u*tau,b=PI*(v-.5),r=cos(b),H=sin(b)
+  const x=.028*r*sin(a)*(1+.24*H),z=-.122-.015*r*cos(a)
+  const y=.019+.015*H+.003*(x/.028)**2
+  return [x,y,z,tint(0x201e20,.78+.29*H-.18*sin(a)+.36*exp(-((H-.58)**2)*52))]
+ })
+ for(const d of [-1,1]){
+  g.ball(.0155*d,.019,-.134,.0057,.0026,.0022,0x08080a,0,-d*.28,d*.53,9)
+ }
+ g.grid(1,5,(u,v)=>{
+  const y=.006-v*.017
+  return [(u-.5)*.0019,y,snout(0,y)-.0016,0x503b33]
+ })
  g.mesh(head)
 
  const points=back.mesh.geometry.attributes.position,rest=points.array.slice()

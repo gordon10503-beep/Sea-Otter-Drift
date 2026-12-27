@@ -104,3 +104,7 @@ Run `node tests/support/playback.mjs /tmp/bay-weather weather` to compare the ha
 Run `node tests/support/playback.mjs /tmp/drift-winter winter` for the open channel, formation, fracture, breathing hole, underside, landscape portrait, roofs and thaw. The scenario also checks the actual Knock sequence, dash, local Collect range, book and stone-free rise. The separate frontier tests cover 30, 60 and 120 Hz, the central lane, passive traffic and fragment reuse.
 
 On Android, track Frozen Frontier, select Snow, then close the map. Swim through Lantern Gate while dragging the camera. Try holding Knock, dashing through a thin plate, diving and rising under a thick one. Photograph a companion. Check the journal close button and reload. Test both orientations, frame pacing and ice sounds. Set Clear and watch the roofs and ice thaw.
+
+## Beyond the Horizon · 3.2
+
+Run `node tests/support/playback.mjs /tmp/drift-horizon horizon` to cross the original perimeter, visit Jo and compare portraits, follow the leaves, reach the carving and restore the listening post. The studio scenes are `?scene=cedar`, `?scene=falls` and `?scene=station`. Try each with and without tracking and check both orientations. Leave the inlet during the swim and try Roam. Reload the regular game between station repairs. Swim back and revisit both shores to check for terrain seams or missing collisions.

@@ -111,3 +111,9 @@ photo.js uses the pause gate and immediate redraw to copy the sky and scene into
 frontier.js owns 11 authored surface discs beyond Lantern Gate. Snow intensity integrates on the simulation clock at the site even when the player is south. Growth pauses next to a resting player. Thin plates break on a dash. A strike splits a thick plate and the next breaks it. Horizontal contact removes inward velocity, while ascending across −0.32 m always breaks through. This local response runs after world collision and leaves the underwater route open. Companions dip under floes. Patrol hulls, the shark and paired swimmers clear space without granting discoveries.
 
 Meshes are lazy, hidden beyond 55 m and independent of the generation RNG. Six chips are reused. Nagi’s roof caps follow the existing roof curves. Snow and holes are transient. Only the winter page uses the existing journal slot. The climate selector snapshots its blend on switching modes, even when the target stays the same.
+
+## Beyond the Horizon · 3.2
+
+`world.js` separates the original 120 m construction radius from the 200 m play boundary. Keep the original island array and order for seeded builders. Use `allIsles` for terrain queries. The chart, clamping, return routes and patrol coverage extend to the new perimeter.
+
+`shelf.js` prioritises the nearest 10 m tiles within 94 m, retains them to 114 m and releases geometry and collision grid entries together. Shore groves build once. `outerWaters.js` creates two local scene roots on approach. The station reads the existing journal’s pending and collected identifiers for both halves of the repair. Reed and Pip have their own short, local swim and never occupy a sea otter companion slot. No save migration.

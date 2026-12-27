@@ -63,3 +63,7 @@ Keep Hold paws available for both adults and pups. Once a pup takes the player's
 ## Frozen Frontier · 3.1
 
 The depth line gives an ice hint in reach. Use the existing Knock input at the rim, Dash into thin ice or Rise through either thickness. Keep hands free for normal interactions away from floes. A player break offers A little window locally. Leaving the floes hides Collect, and Missions retains the pending page. The illustrated spread uses the same pause and explicit close as other entries.
+
+## Outer shores
+
+Use Talk and Collect separately for Jo. The photo comparison stays inside the paused book until ×. Call near the inlet starts the three-leaf swim. Roam releases the river pair. At Breakwater Station, either repair can come first. Keep both discoveries local, including when just one is left to collect. Check short dialogue beside Missions at 320 × 568 and 568 × 320.

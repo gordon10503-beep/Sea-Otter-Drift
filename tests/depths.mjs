@@ -2,7 +2,9 @@ import {existsSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 const root=new URL(existsSync(new URL('../dist/depths.js',import.meta.url))?'../dist/':'../',import.meta.url)
-const {circuit}=await import(new URL('depths.js',root))
+const {circuit,depths,courses,gateExit,laneDistance}=await import(new URL('depths.js',root))
+const {geometryKit}=await import(new URL('geometry.js',root))
+const T=await import(new URL('three.js',root))
 test('garden progress is independent and repeated rings pay only once per round',()=>{
  const a=circuit(),b=circuit()
  assert.equal(a(3,1),1)
@@ -16,8 +18,7 @@ test('garden progress is independent and repeated rings pay only once per round'
  assert.equal(b(0,50),2)
 })
 
-test('bent trails have reversible boosts, clear approaches and sufficient spacing',async()=>{
- const {courses,gateExit,laneDistance}=await import(new URL('depths.js',root))
+test('bent trails have reversible boosts, clear approaches and sufficient spacing',()=>{
  for(const {rings} of courses){
   assert.ok(Math.abs(rings[0].angle-rings[1].angle)>.1)
   for(let i=0;i<4;i++){
@@ -30,4 +31,66 @@ test('bent trails have reversible boosts, clear approaches and sufficient spacin
    }
   }
  }
+})
+
+function reef(){
+ const scene=new T.Group(),awards=[],contacts=[]
+ const dive=depths({...geometryKit(scene),T,floor:()=>-14,
+  coast:{add(g,kind){contacts.push(kind)}},award:(...args)=>awards.push(args)})
+ const schools=()=>scene.children.filter(m=>!m.frustumCulled)
+ return {scene,dive,awards,contacts,schools}
+}
+
+test('surface preparation makes one hidden batch per frame and all six schools share one swim update',()=>{
+ const {scene,dive,awards,contacts,schools}=reef()
+ const p=new T.Vector3(),eye=new T.Vector3(1,1,1)
+ dive(p,0,false,eye)
+ for(let i=1;i<=6;i++){
+  dive.prepare(p,eye)
+  assert.equal(schools().length,i)
+  assert.ok(scene.children.every(m=>!m.visible))
+ }
+ const prepared=scene.children.length
+ p.y=eye.y=-2
+ dive(p,1,true,eye)
+ assert.equal(scene.children.length,prepared)
+ const group=schools(),attr=group[0].geometry.attributes.position
+ assert.ok(group.every(m=>m.visible&&m.geometry.attributes.position===attr))
+ assert.equal(new Set(group.map(m=>m.position.x)).size,6)
+ assert.equal(attr.version,1)
+ const first=attr.array.slice(0,9)
+ dive(p,1,true,eye,true)
+ assert.equal(attr.version,1)
+ dive(p,2,true,eye)
+ assert.equal(attr.version,2)
+ assert.notDeepEqual(attr.array.slice(0,9),first)
+ p.set(90,0,1);eye.set(90,1,1)
+ dive(p,3,false,eye)
+ for(let i=0;i<6;i++)dive.prepare(p,eye)
+ const moved=scene.children.length
+ assert.ok(moved>prepared&&scene.children.every(m=>!m.visible))
+ p.y=eye.y=-2
+ dive(p,4,true,eye)
+ assert.equal(scene.children.length,moved)
+ assert.deepEqual(contacts,['reef','reef','reef'])
+ assert.deepEqual(awards,[])
+})
+
+test('a cold photo dive shows the gardens without entering, completing or resetting a gate',()=>{
+ const {dive,scene,schools,awards}=reef()
+ const {rings,name}=courses[0],before=rings.map(r=>r.lit)
+ const eye=new T.Vector3(2,-3,2),surface=new T.Vector3()
+ for(let i=0;i<6;i++)dive(surface,4,true,eye,true)
+ assert.equal(schools().filter(m=>m.visible).length,6)
+ for(const {x,y,z} of rings)dive(new T.Vector3(x,y,z),4,true,eye,true)
+ assert.deepEqual(rings.map(r=>r.lit),before)
+ assert.deepEqual(awards,[])
+ const {x,y,z}=rings[0],player=new T.Vector3(x,y,z)
+ dive(player,4,true,eye)
+ assert.deepEqual(awards,[[name,1,0,false]])
+ dive(surface,4,false,new T.Vector3(0,2,0),true)
+ assert.ok(scene.children.every(m=>!m.visible))
+ dive(player,5,true,eye)
+ assert.equal(awards.length,1)
+ assert.equal(rings[0].lit,true)
 })

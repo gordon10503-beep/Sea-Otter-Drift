@@ -661,7 +661,7 @@ export function horizonScenes(record,assert){
  collect('leafRun');dialog.close()
  keys.q=true;step(20);keys.q=false;step(32)
  const reed=offshore.friends[0].body
- plate('riverProfile',[reed.x+.81,reed.y+.19,reed.z-.16],[reed.x,reed.y,reed.z+.08])
+ plate('riverProfile',[reed.x+.77,reed.y+.13,reed.z-.39],[reed.x,reed.y+.013,reed.z+.03])
  releaseFamily()
  visit(155,0,-4.9)
  assert.equal($('do').textContent,'Talk to Jo')

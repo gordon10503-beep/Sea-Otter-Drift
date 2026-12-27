@@ -49,12 +49,12 @@ export function circuit(){
 export function depths({Shape,beam,coast,floor,tint,T,award}){
  const {sin,cos,PI,hypot}=Math,tau=2*PI
  const brass=0xf8b544,ink=0x235461,stone=0x41848a,lit=[1.85,1.58,.53]
- const beds=[],lights=[],schools=[],drifters=[]
- function put(g){
-  const m=g.mesh()
+ const lights=[],schools=[],drifters=[]
+ function submerged(m){
   m.layers.set(1);m.visible=false;m.userData.submerged=true
   return m
  }
+ const put=g=>submerged(g.mesh())
  function ring(g,x,y,z,r,w,c){
   g.geom(new T.TorusGeometry(r,w,5,36),x,y,z,c)
  }
@@ -156,67 +156,103 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
   return put(g)
  }
  const count=64
- function school(i){
-  const g=new Shape()
+ let spines,swamAt
+ function fish(amber){
+  const g=new Shape(),fin=amber?0xf78127:0xd2b865
   // Ring sections along the spine, with a dark back and pale underside.
-  for(let j=0;j<count;j++){
-   const amber=j%7===0,fin=amber?0xf78127:0xd2b865
-   const axis=[.194,.163,.104,.02,-.064,-.139,-.174]
-   const profile=[.006,.036,.063,.074,.052,.022,.012]
-   g.grid(8,6,(u,v,k,l)=>{
-    const a=tau*u,r=profile[l],h=cos(a)
-    const c=h>.62?(amber?0xb84612:0x215376):h<-.25?0xfff1cd:amber?0xffaf28:0x92c8cc
-    return [axis[l],r*h,r*sin(a)*.63,tint(c,.91+.13*sin(l*1.8)+.1*sin(a))]
-   })
-   for(const d of [-1,1]){
-    g.tri([-.15,0,0],[-.249,d*.079,0],[-.211,0,0],fin)
-    g.tri([.09,0,d*.033],[-.012,-.043,d*.087],[.022,.012,d*.048],amber?0xffc156:0x537e86)
-    g.ball(.134,.014,d*.031,.015,.015,.006,0x101f29,0,0,0,5)
-    g.ball(.139,.019,d*.037,.005,.005,.003,0xffffff,0,0,0,5)
-   }
-   g.tri([.061,.064,0],[-.032,.112,0],[-.084,.034,0],amber?fin:0x315970)
+  const axis=[.194,.163,.104,.02,-.064,-.139,-.174]
+  const profile=[.006,.036,.063,.074,.052,.022,.012]
+  g.grid(8,6,(u,v,k,l)=>{
+   const a=tau*u,r=profile[l],h=cos(a)
+   const c=h>.62?(amber?0xb84612:0x215376):h<-.25?0xfff1cd:amber?0xffaf28:0x92c8cc
+   return [axis[l],r*h,r*sin(a)*.63,tint(c,.91+.13*sin(l*1.8)+.1*sin(a))]
+  })
+  for(const d of [-1,1]){
+   g.tri([-.15,0,0],[-.249,d*.079,0],[-.211,0,0],fin)
+   g.tri([.09,0,d*.033],[-.012,-.043,d*.087],[.022,.012,d*.048],amber?0xffc156:0x537e86)
+   g.ball(.134,.014,d*.031,.015,.015,.006,0x101f29,0,0,0,5)
+   g.ball(.139,.019,d*.037,.005,.005,.003,0xffffff,0,0,0,5)
   }
-  const m=put(g)
-  m.frustumCulled=false
-  m.userData.spines=m.geometry.attributes.position.array.slice()
-  schools.push(m)
+  g.tri([.061,.064,0],[-.032,.112,0],[-.084,.034,0],amber?fin:0x315970)
+  return g
  }
- let ready=false,wasUnder=false
- return (p,t,under,eye)=>{
+ function school(){
+  if(!schools.length){
+   const g=new Shape(),gold=fish(true),silver=fish(false)
+   // Gold and silver differ only in colour. Pose each instance from
+   // one fish's rest coordinates when the first school comes into view.
+   spines=new Float32Array(silver.p)
+   g.p=new Float32Array(count*spines.length)
+   g.c=new Float32Array(g.p.length)
+   for(let j=0;j<count;j++){
+    const offset=j*spines.length
+    g.c.set(j%7?silver.c:gold.c,offset)
+    for(const i of silver.i)g.i.push(offset/3+i)
+   }
+   const m=put(g)
+   m.frustumCulled=false
+   schools.push(m)
+  }else{
+   // Preserve each school's own bounds and object creation order. All six
+   // share the same local swim cycle, so one set of vertex buffers suffices.
+   const first=schools[0],g=new T.BufferGeometry()
+   g.setAttribute('position',first.geometry.attributes.position)
+   g.setAttribute('color',first.geometry.attributes.color)
+   g.setIndex(first.geometry.index)
+   const m=submerged(new T.Mesh(g,first.material))
+   m.frustumCulled=false
+   first.parent.add(m)
+   schools.push(m)
+  }
+ }
+ function plant(){
+  const i=patches.length,model=bed(i),silhouette=bed(i,true).geometry,batch=[]
+  patches.push(batch)
+  for(let j=i;j<600;j+=6){
+   const a=j*2.39996,r=108*Math.sqrt(j/600)
+   let x=cos(a)*r,z=sin(a)*r
+   if(j<60){
+    const [,X,Z]=gardens[j%3]
+    x=X+(j%2?1:-1)*(5.45+1.95*sin(j*14.1));z=Z+12*cos(j*1.72)
+   }
+   if(j>=60&&j<80){x=-2+sin(j*5)*7;z=4+5*cos(j*2)}
+   const y=floor(x,z)
+   if(y> -6||laneDistance(x,z)<5.4)continue
+   batch.push({model,silhouette,x,y,z,j})
+  }
+  school()
+  return batch
+ }
+ function cloneBed(b){
+  const m=b.mesh=b.model.clone()
+  m.position.set(b.x,b.y-.22,b.z)
+  m.rotation.y=b.j*1.6
+  m.scale.setScalar(.58+.28*(1+sin(b.j*9)))
+  b.model.parent.add(m)
+ }
+ let ready=false,wasUnder=false,next=0
+ // Run once per presented surface frame. At most one planting pattern
+ // and its nearby hidden clones, then revisit one batch as we travel.
+ function prepare(p,eye){
+  if(p.y<-.12||eye.y<0)return
+  const batch=patches.length<6?plant():patches[next++%6]
+  for(const b of batch){
+   if(!b.mesh&&(eye.x-b.x)**2+(eye.z-b.z)**2<74**2)cloneBed(b)
+  }
+ }
+ function diveLife(p,t,under,eye,photo=false){
   if(!ready){
    gardens.forEach(build)
    ready=true
   }
   if(!under&&!wasUnder&&p.y>-.15)return
   wasUnder=under
-  // Stream one shared planting per tick and clone only nearby patches.
-  if(p.y<-.12&&patches.length<6){
-   const i=patches.length,model=bed(i),silhouette=bed(i,true).geometry
-   patches.push(model)
-   for(let j=i;j<600;j+=6){
-    const a=j*2.39996,r=108*Math.sqrt(j/600)
-    let x=cos(a)*r,z=sin(a)*r
-    if(j<60){
-     const [,X,Z]=gardens[j%3]
-     x=X+(j%2?1:-1)*(5.45+1.95*sin(j*14.1));z=Z+12*cos(j*1.72)
-    }
-    if(j>=60&&j<80){x=-2+sin(j*5)*7;z=4+5*cos(j*2)}
-    const y=floor(x,z)
-    if(y> -6||laneDistance(x,z)<5.4)continue
-    beds.push({model,silhouette,x,y,z,j})
-   }
-   school(i)
-  }
-  for(const b of beds){
+  // Keep a cold-start path for immediate dives and the free camera.
+  if(patches.length<6&&(p.y<-.12||photo&&under))plant()
+  for(const batch of patches)for(const b of batch){
    const range=(eye.x-b.x)**2+(eye.z-b.z)**2
    const show=under&&range<74**2
-   if(show&&!b.mesh){
-    const m=b.mesh=b.model.clone()
-    m.position.set(b.x,b.y-.22,b.z)
-    m.rotation.y=b.j*1.6
-    m.scale.setScalar(.58+.28*(1+sin(b.j*9)))
-    b.model.parent.add(m)
-   }
+   if(show&&!b.mesh)cloneBed(b)
    if(!b.mesh)continue
    b.mesh.visible=show&&(range>2.9||eye.y>b.y+6)
    // Keep the same seeded stems and crowns, thinning only the small details.
@@ -225,38 +261,40 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
   }
   for(const {name,x,z,gates,touch,building} of lights){
    building.visible=under&&hypot(eye.x-x,eye.z-z)<86
-   touch(null,t)
+   if(!photo)touch(null,t)
    gates.forEach((m,j)=>{
-    const d=p.distanceTo(m.position)
-    // Award progress only once per lap, but fire the jet on every entry.
-    if(d>1.82)m.userData.inside=false
-    if(d<1.31&&!m.userData.inside){
-     m.userData.inside=true
-     m.userData.until=t+1
-     const n=touch(j,t)
-     if(!n)award(name,0,j,false)
-     else{
-      m.userData.used=true
-      if(n===4)for(const gate of gates)gate.userData.reset=t+45
-      const course=courses.find(c=>c.name===name)
-      const first=n===4&&!course.done
-      if(first){
-       course.done=true
-       writeSave(slots.trails,courses.filter(c=>c.done).map(c=>c.name))
+    if(!photo){
+     const d=p.distanceTo(m.position)
+     // Award progress only once per lap, but fire the jet on every entry.
+     if(d>1.82)m.userData.inside=false
+     if(d<1.31&&!m.userData.inside){
+      m.userData.inside=true
+      m.userData.until=t+1
+      const n=touch(j,t)
+      if(!n)award(name,0,j,false)
+      else{
+       m.userData.used=true
+       if(n===4)for(const gate of gates)gate.userData.reset=t+45
+       const course=courses.find(c=>c.name===name)
+       const first=n===4&&!course.done
+       if(first){
+        course.done=true
+        writeSave(slots.trails,courses.filter(c=>c.done).map(c=>c.name))
+       }
+       award(name,n,j,first&&courses.every(c=>c.done))
       }
-      award(name,n,j,first&&courses.every(c=>c.done))
      }
-    }
-    if(t>=m.userData.reset){m.userData.used=d<1.31;delete m.userData.reset}
-    const on=!!m.userData.used
-    courses.find(c=>c.name===name).rings[j].lit=on
-    if(m.userData.green!==on){
-     const c=m.geometry.attributes.color
-     m.userData.base??=c.array.slice()
-     c.array.set(m.userData.base)
-     if(on)for(let i=0;i<c.count;i++)c.setXYZ(i,.15,1.55,1.21)
-     c.needsUpdate=true
-     m.userData.green=on
+     if(t>=m.userData.reset){m.userData.used=d<1.31;delete m.userData.reset}
+     const on=!!m.userData.used
+     courses.find(c=>c.name===name).rings[j].lit=on
+     if(m.userData.green!==on){
+      const c=m.geometry.attributes.color
+      m.userData.base??=c.array.slice()
+      c.array.set(m.userData.base)
+      if(on)for(let i=0;i<c.count;i++)c.setXYZ(i,.15,1.55,1.21)
+      c.needsUpdate=true
+      m.userData.green=on
+     }
     }
     m.visible=building.visible&&(eye.distanceToSquared(m.position)>7||Math.abs((eye.x-m.position.x)*sin(m.rotation.y)+(eye.z-m.position.z)*cos(m.rotation.y))>.84)
     m.rotation.z=.48*t+j
@@ -273,23 +311,25 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
    const a=t*.29+i*3.81
    m.position.set(x+3.3*sin(a),(i===4?-2.1:-4.9)+(i===4?.67:1.64)*sin(a*.7),z+5*cos(a))
    m.visible=under&&eye.distanceToSquared(m.position)<74**2
-   if(!m.visible)return
-   const attr=m.geometry.attributes.position,B=attr.array,src=m.userData.spines
-   const stride=B.length/count
+   if(!m.visible||swamAt===t)return
+   swamAt=t
+   const attr=m.geometry.attributes.position,B=attr.array
    for(let j=0;j<count;j++){
     const u=j*.217+t*.53+.15*sin(j*4.1+t),r=2.6+sin(j*27)*.83
     const dx=cos(u),dz=-sin(u),size=.69+.25*cos(j*11)
     const X=r*sin(u),Y=(j/count-.5)*3.7+sin(j*63+t)*.36,Z=r*dx
     const beat=sin(t*(8+j%4)+j*2.4)*.92
-    for(let b=j*stride,end=b+stride;b<end;b+=3){
-     const l=src[b],tail=Math.max(0,.04-l)
-     const side=src[b+2]+tail*tail*beat
+    for(let k=0,b=j*spines.length;k<spines.length;k+=3,b+=3){
+     const l=spines[k],tail=Math.max(0,.04-l)
+     const side=spines[k+2]+tail*tail*beat
      B[b]=X+size*(dx*l-dz*side)
-     B[b+1]=Y+size*src[b+1]
+     B[b+1]=Y+size*spines[k+1]
      B[b+2]=Z+size*(dz*l+dx*side)
     }
    }
    attr.needsUpdate=true
   })
  }
+ diveLife.prepare=prepare
+ return diveLife
 }

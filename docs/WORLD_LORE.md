@@ -44,3 +44,7 @@ West of Lantern Gate, Hana remembers counting otters with her father, then filli
 ## Frozen Frontier · 3.1
 
 Hana’s father used a pencilled circle to record winter sightings. A broken floe echoes that small window in the ice. The new paw print marks a local return and leaves the wider disappearance unresolved.
+
+## The two outer shores
+
+At Cedar Inlet, Jo watches Reed and Pip come and go with the tide. Behind the falls, two polished noses on a carving remember a time when both kinds of otter were familiar. At Breakwater Station, a jammed starter and a snagged hydrophone have kept the listening post silent. One small swimmer can bring its lights and voices back.
