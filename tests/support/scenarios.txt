@@ -360,6 +360,8 @@ export function passScenes(record,assert){
 export function flightScenes(record,assert,tick){
  for(let k=0;k<6;k++){time+=1/60;update(1/60)}
  record('pier')
+ // Some submerged landmarks are always present. Track what this dive reveals.
+ const atPier=new Set(scene.children.filter(m=>m.visible))
  const start=pos.clone(),view=cam.position.clone(),clock=time
  studio.showModal=()=>studio.open=true
  $('camera').onclick()
@@ -372,6 +374,8 @@ export function flightScenes(record,assert,tick){
  }
  run('q',7)
  assert.ok(cam.position.y<-.5,JSON.stringify([cam.position,studio.open,floor(cam.position.x,cam.position.z)]))
+ const revealed=scene.children.filter(m=>m.userData.submerged&&m.visible&&!atPier.has(m))
+ assert.ok(revealed.length>0,'Diving the free camera reveals the reef while the otter floats')
  const lens=$('compose')
  lens.setPointerCapture=()=>{}
  lens.onpointerdown({pointerId:7,clientX:90,clientY:100})
@@ -382,6 +386,7 @@ export function flightScenes(record,assert,tick){
  lens.onpointermove({pointerId:7,clientX:90,clientY:8})
  tick(ms+=80)
  assert.ok(cam.position.y>3)
+ assert.ok(revealed.every(m=>!m.visible))
  record('over')
  assert.equal(time,clock)
  assert.ok(pos.equals(start))
@@ -526,8 +531,16 @@ export function weatherScenes(record,assert){
  step(10)
  manual=true;orbit=0;pitch=.12
  for(const mode of ['Clear','Rain','Storm','Fog','Snow']){
-  $('forecast').value=mode
-  $('forecast').onchange()
+  if(mode==='Snow'){
+   $('weather').onclick()
+   assert.ok(dialog.open&&dialog.dataset.view==='weather')
+   $('pickSnow').onclick()
+   assert.ok(!dialog.open)
+   assert.equal($('forecast').value,'Snow')
+  }else{
+   $('forecast').value=mode
+   $('forecast').onchange()
+  }
   for(let i=0;i<45;i++)air.tick(.1,pos.x,pos.z)
   step(1);atmosphere()
   assert.equal(air.name,mode)
@@ -563,10 +576,11 @@ export function winterScenes(record,assert){
  air.choose('Snow')
  step(330);atmosphere();record('forming')
  step(480);atmosphere();record('frozen')
- place(7,0,-105.95)
+ place(7.45,0,-105.95)
  assert.ok(ice.target(pos)?.floe.thick)
  knockAnywhere();step(100)
  assert.ok(ice.target(pos)?.floe.split)
+ assert.ok(ice.target(pos).floe.nx>.1,'The crack starts at the stone, east of centre')
  record('cracked')
  assert.ok(!fieldBook.has('winter'))
  knockAnywhere();step(100);presentEntry()

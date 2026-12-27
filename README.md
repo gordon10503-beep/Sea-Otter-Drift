@@ -1,10 +1,16 @@
-# Sea Otter Drift 3.2 🦦
+# Sea Otter Drift 3.2.1 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Sky, ice and diving · 3.2.1
+
+- Tap the **weather icon** beside your location. Pick Clear, Rain, Storm, Fog or Snow for this session. **Auto** follows the changing sky. The map setting stays in sync.
+- In Snow, swim north through Lantern Gate. Knock a thick floe from the side to see the crack start where your stone lands. Knock again for a splash and floating pieces.
+- Nearby reefs and schools prepare as you swim. Try diving with **Camera** while your otter floats at the surface.
 
 ## Beyond the Horizon · 3.2
 
@@ -223,7 +229,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 3.2 suite includes 109 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 3.2.1 suite includes 126 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

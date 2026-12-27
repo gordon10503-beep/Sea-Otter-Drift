@@ -1,7 +1,7 @@
 import {outerWaters,offshoreNotes} from './outerWaters.js?v=108'
 import {outerShelf} from './shelf.js?v=107'
 import {opening} from './arrival.js?v=97'
-import {frontier,winterNote,inWinterBay} from './frontier.js?v=106'
+import {frontier,winterNote,inWinterBay} from './frontier.js?v=322'
 import {weatherHud} from './weatherHud.js?v=321'
 import {climate,showers} from './climate.js?v=106'
 import {nagiShore,villageNotes} from './nagi.js?v=106'
@@ -25,11 +25,11 @@ import {slots,readText,writeText,readSave,writeSave,loadStats,loadMischief} from
 import {northQuay} from './skyline.js?v=94'
 import {plush} from './shoal.js?v=71'
 import {seaTram} from './tram.js?v=82'
-import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=82'
+import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=322'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=102'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT,HOME_RADIUS} from './world.js?v=107'
-import {makeChart} from './chart.js?v=107'
+import {makeChart} from './chart.js?v=322'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=107'
 import * as sound from './sound.js?v=106'
 import * as T from './three.js'
@@ -1273,7 +1273,8 @@ const offshore=outerWaters({book:fieldBook,notice,sound,makeKit(){
  coast.revision++
  return {...geometryKit(root,solid),scene:root,T,coast,nature,floor,wave,coat,material}
 }})
-const ice=frontier({Shape,onBreak(){
+const ice=frontier({Shape,reduced:()=>!!reduceMotion?.matches,onBreak(point,direction){
+ if(!reduceMotion?.matches)surf.impulse(point,direction,time,false)
  sound.tap('ice',1)
  fieldBook.unlock('winter')
 }})
@@ -1932,7 +1933,7 @@ bindAction('cuddle',cuddlePup)
 let burst=null
 function answer(q,job=null){
  if(q.floe){
-  if(q.floe.size&&q.point.distanceTo(pos)<1.5&&!ice.strike(q.floe,time)){
+  if(q.floe.size&&q.point.distanceTo(pos)<1.5&&!ice.strike(q.floe,time,q.point)){
    sound.tap('ice')
    burst={at:time,kind:'ice',point:q.point.clone(),flip:1}
    setP('pop','CRACK!')
@@ -2855,6 +2856,8 @@ const studio=photoMode({$,settings:prefs,cam,pos,floor,canvas,sky,clear:clearCon
   uniforms.wet.value=immersion(cam.position.y)
   dust.visible=under
   try{
+   // The free camera can dive while the otter stays on the surface.
+   diveLife(pos,time,under,cam.position,true)
    weather(angle)
    if(gl)hardware(focus)
    else{scene.updateMatrixWorld();software(focus)}
@@ -2953,7 +2956,9 @@ const animate=createFrameLoop({
   update(dt,pose)
  },
  draw(dt){
-  wildlife();presentEntry();showBurst();exhale(dt);surf.draw(time,cam);ocean();weather()
+  wildlife()
+  if(!under)diveLife.prepare(pos,cam.position)
+  presentEntry();showBurst();exhale(dt);surf.draw(time,cam);ocean();weather()
   dust.visible=under
   dust.position.set(Math.round(pos.x/6)*6,0,Math.round(pos.z/6)*6)
   dust.position.y=.15*sin(time*.5)

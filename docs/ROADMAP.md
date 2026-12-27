@@ -19,6 +19,7 @@
 | 3.0 The Changing Pacific | Implemented, device review pending | Clear skies, rain, storms, fog and snow transition smoothly. Wind and currents affect routes. Temperature affects wildlife, animation and sound. At least one weather-dependent opportunity. Protect waterline and device budgets |
 | 3.1 Frozen Frontier | Implemented, device review pending | Test regional snow, sheltered breakable ice, safe exits and bounded floating pieces |
 | 3.2 Beyond the Horizon | Implemented, device review pending | Visit Cedar Inlet and Breakwater Station. Check streamed terrain, the river otter swim and both station repairs |
+| 3.2.1 Sky, ice and diving | Implemented, device review pending | Check the weather picker, side impacts on ice and the first dive in swim and photo modes |
 | 3.3 Into the Abyss | Proposed after deep travel and camera clearance tests | Optional restoration and upgrades extend the existing tour. Discover recordings, bioluminescent life, caves and wrecks. Keep an unobstructed return path |
 | 4.0 A World Reclaimed | Proposed after local habitat responses prove readable | Link ecosystem changes, wildlife journal, photography, resting cove decoration, social otters and dynamic events. Resolve Project Drift while keeping every sandbox activity playable |
 

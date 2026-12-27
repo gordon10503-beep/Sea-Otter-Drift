@@ -141,3 +141,13 @@ Reviewed software harbour views, a repeated frozen snow portrait and a dive. Del
 Started from a6136f2 with 91 passing tests. Added two sheltered groups of floes, thin and thick ice, cracks, two-paw breaking, dash and surfacing breaks, six reusable fragments, ice sounds, a cold idle shake and snow on Nagi roofs. Hana’s illustrated A little window is the 21st journal page. Added a trackable lead and a contextual depth hint. The v3.0 selector could jump backwards when switching to Auto during a blend toward the same front. It now resumes from the current intensity.
 
 Reviewed software frames of formation, strikes, surfacing, the gate and snow-covered roofs. A companion surfaced through a floe in an early capture. Companions now dip under the ice. Local headless Chrome with a temporary in-memory scene setup exercised touch Knock and Collect at 320 × 568 and 568 × 320. Removed a duplicate notice and separated short landscape controls. All 95 Node tests passed in normal and strict mode, including the original nine hashes. Physical Android input, GPU cost, sound and Render playtesting remain pending.
+
+## 3.2 · Beyond the Horizon
+
+The 200 m bay adds Cedar Inlet and Breakwater Station. Jo, Reed and Pip share a landing, a three-leaf swim and a comparison of two otter species. The listening station has two independent repairs. Five new discoveries use the existing Collect flow. The follow-up on main at 3ac2416 included the reshaped river otter faces, journal photos and HUD weather selector.
+
+## 3.2.1 · Sky, ice and diving
+
+Connected the existing reef preparation to the surface draw loop, one batch per frame. Free-camera dives show submerged scenery without awarding trail progress. The first fracture follows the actual stone contact. A splash accompanies breakup unless reduced motion is enabled. The weather menu fits both short phone orientations. A small otter tab icon replaces the missing favicon.
+
+The incoming 126 tests passed. After integration all 126 passed in strict mode, including the nine original frame hashes, a side knock, the HUD Snow choice and a photo dive. Local headless Chrome with simulated touch selected Snow at 320 × 568 and Clear at 568 × 320. Physical Android performance and live play remain unverified. Driftwood Yard and the outer dock fittings are still standalone modules pending gameplay integration.
