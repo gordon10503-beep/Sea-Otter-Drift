@@ -28,6 +28,7 @@
 | 4.0.2 A softer shark | Implemented, device review pending | Compare head width from above and belly depth at water level |
 | 4.0.3 Lights on the descent | Implemented, device review pending | Return to Ferry Cove from depth, follow schools to the bell and check the cable lights and snowfall |
 | 4.0.4 Starfall current | Implemented, device review pending | Ride twelve gates in both directions. Follow gold tips to three survey wrecks and Call. |
+| 4.0.5 Outer kelp beds | Implemented, device review pending | Explore the shelf, find unmarked machines, ride faster currents and pinch the map |
 
 ## Candidate regional activities
 

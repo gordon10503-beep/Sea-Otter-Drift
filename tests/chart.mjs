@@ -65,5 +65,22 @@ test('quiet radar, timed directional replies, independent chart layers and track
  assert.equal($('baymap')['data-zoom'],'3')
  assert.match(map(),/Nagi Village/)
  assert.match(map(),/Hana’s reef/)
+ // Pinch around a stationary landmark, then release both fingers without selecting it.
+ const svg=$('baymap')
+ svg.setPointerCapture=()=>{}
+ svg.getBoundingClientRect=()=>({width:400,height:400,left:0,top:0})
+ pos.y=0
+ chart.open()
+ const event=(pointerId,clientX)=>({pointerId,clientX,clientY:200,button:0,
+  target:{closest:()=>({getAttribute:()=> 'place0'})}})
+ svg.onpointerdown(event(1,140));svg.onpointerdown(event(2,220))
+ svg.onpointermove(event(1,100));svg.onpointermove(event(2,260))
+ const zoom=Number(svg['data-zoom'])
+ assert.ok(zoom>0&&zoom<1)
+ svg.onpointerup({...event(2,260),type:'pointerup'})
+ svg.onpointerup({...event(1,100),type:'pointerup'})
+ assert.ok($('destination').hidden)
+ $('mapMinus').onclick()
+ assert.equal(svg['data-zoom'],'0')
  delete globalThis.document
 })

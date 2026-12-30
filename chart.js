@@ -1,5 +1,5 @@
-import {currentGates} from './starCurrent.js?v=405'
-import {gardens,courses} from './depths.js?v=404'
+import {currentGates} from './starCurrent.js?v=406'
+import {gardens,courses} from './depths.js?v=406'
 import {LIMIT,passages,outposts as shores} from './world.js?v=323'
 // Both maps use north-up world coordinates. The symbols keep a constant screen
 // size at every scale, including when a tracked object is beyond the radar rim.
@@ -35,24 +35,23 @@ const stroke=(d,c,w)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="
 const line=(x,z,u,v,c,w)=>stroke('M'+fmt(x)+' '+fmt(z)+'L'+fmt(u)+' '+fmt(v),c,w)
 const outposts=[...shores,['Starfall Deep',-119,106],['Resting Cove',0,151]]
 const places=[
- ['North Quay',22,-59,23,-59],
- // Label offsets keep the dense ferry district legible at whole-bay scale.
- ['Beacon Isle',-4,-21,-13,-39],['Ferry Pier',-6,-5,-24,-9],
- ['Fish Market',11,-11,3,-20],['Rescue Station',31,-11,24,-32],
- ['Kelp Forest',16,1,32,6],['Pebble Beach',-14,18,-24,29],
- ['Gull Village',-46,-22,-56,-29],['Sun Arch',54,-23,61,-31],
- ['Coral Lagoon',36,49,39,58],['Wreck Reef',-36,52,-41,59],
- ['Bell Point',4,-60,4,-74],['Blue Channel',8,34,12,34],
- ['Canal Bridge',20.38,-12.55,21,-10],['Ticket Office',-8,-4,-11,-9],
- ['Ferry Cove',-2,7,-1,10],['Pilot Tug',-16,3,-16,3],['Bait Shed',11,13,11,13],
- ['Signal Tower',-39,-18,-39,-18],['Ice Works',43,-8,43,-8],['Bath House',17,41,17,41],
- ['North Bridge',25.62,-19.64,26,-21],['West Fish Shop',6.78,-11.98,5,-10],['Market Hall',12,-11.98,12,-14],
- ['Harbour Wheel',19.5,-58.2,20,-61],['Pier Clock',37,-54.2,39,-55],
- ...gardens.map(([name,x,z])=>[name,x,z,x,z]),
- ['Nagi Village',-15,-87,-33,-85],['Hana’s reef',-6,-91,-4,-83],
- ...passages.map(([name,x,z])=>[name,x,z,x*1.04,z*1.075]),
- ...outposts.map(([name,x,z])=>[name,x,z,x,z-23])
-].map(([name,x,z,lx,lz],i)=>({name,x,z,lx,lz,id:'place'+i,kind:'place',local:i>=13&&i<29}))
+ ['North Quay',22,-59],
+ ['Beacon Isle',-4,-21],['Ferry Pier',-6,-5],
+ ['Fish Market',11,-11],['Rescue Station',31,-11],
+ ['Kelp Forest',16,1],['Pebble Beach',-14,18],
+ ['Gull Village',-46,-22],['Sun Arch',54,-23],
+ ['Coral Lagoon',36,49],['Wreck Reef',-36,52],
+ ['Bell Point',4,-60],['Blue Channel',8,34],
+ ['Canal Bridge',20.38,-12.55],['Ticket Office',-8,-4],
+ ['Ferry Cove',-2,7],['Pilot Tug',-16,3],['Bait Shed',11,13],
+ ['Signal Tower',-39,-18],['Ice Works',43,-8],['Bath House',17,41],
+ ['North Bridge',25.62,-19.64],['West Fish Shop',6.78,-11.98],['Market Hall',12,-11.98],
+ ['Harbour Wheel',19.5,-58.2],['Pier Clock',37,-54.2],
+ ...gardens.map(([name,x,z])=>[name,x,z]),
+ ['Nagi Village',-15,-87],['Hana’s reef',-6,-91],
+ ...passages.map(([name,x,z])=>[name,x,z]),
+ ...outposts.map(([name,x,z])=>[name,x,z])
+].map(([name,x,z],i)=>({name,x,z,id:'place'+i,kind:'place',local:i>=13&&i<29}))
 function coastline(){
  let content='<path d="M-5 -96h10M-6 -95v-2M6 -95v-2" stroke="#ff8e64" stroke-width="1.4"/><path d="M-99 0h10" stroke="#e4dcbc" stroke-dasharray="1 .6" stroke-width="2.5"/>'
  content+='<g fill="#16294d" fill-opacity=".49" stroke="#66a9be" stroke-width=".45"><ellipse cx="-118" cy="116" rx="26" ry="24"/><ellipse cx="-118" cy="116" rx="17" ry="16"/></g>'
@@ -263,9 +262,17 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   const markup=leaders+marks+use('you',68,68,11.7,view)+echoes(time)
   if(previous!==markup){$('nearby').innerHTML=markup;previous=markup}
  }
- const scale=()=>step?181/120*2**step:181/LIMIT
+ const fitScale=181/LIMIT,nearScale=181/60
+ const scale=()=>step<1?fitScale*(nearScale/fitScale)**step:nearScale*2**(step-1)
+ function aim(x,y,d){
+  const next=clamp(pinch.scale*d/pinch.d,fitScale,nearScale*4)
+  step=next===fitScale?0:next<nearScale?Math.log(next/fitScale)/Math.log(nearScale/fitScale):1+Math.log2(next/nearScale)
+  centerX=pinch.x-x/next
+  centerZ=pinch.z-y/next
+  redraw()
+ }
  function bounds(){
-  const lim=step?LIMIT+6-200/scale():0
+  const lim=max(0,LIMIT+6-200/scale())
   centerX=clamp(centerX,-lim,lim);centerZ=clamp(centerZ,-lim,lim)
  }
  const dx=x=>200+(x-centerX)*scale(),dy=z=>200+(z-centerZ)*scale()
@@ -294,10 +301,31 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
    pins+=group(o.id,halo+dot(a,b,r+2,'transparent')+symbol(o.kind,a,b,r))
   }
   for(const o of targetsHere)if(o.kind!=='bell'&&!o.item)mark(o)
-  // Give each outer label space in its own compass quadrant first.
-  const labelsInOrder=step?places:[...places.slice(-outposts.length),...places.slice(-outposts.length-passages.length,-outposts.length),...places.slice(0,-outposts.length-passages.length)]
+  // Score the distance to the nearest text edge, not a hand-placed
+  // offset. Crowded harbour names gain space as the player zooms in.
+  function nearbyLabel(x,y,w,limit=18){
+   let best=Infinity,slot
+   for(const oy of [-20,20,0,-29,29,-40,40]){
+    const v=y+oy
+    if(v<13||v>387)continue
+    for(const ox of [0,-w*.52,w*.52,-w+7,w-7,-w-10,w+10,-w-20,w+20]){
+     const u=clamp(x+ox,3+w,397-w)
+     const gap=hypot(max(0,abs(u-x)-w),max(0,abs(oy)-11))
+     const score=gap+.12*hypot(u-x,oy)
+     if(gap<6||gap>limit||score>=best)continue
+     if(boxes.some(([a,b,hw,hh])=>abs(a-u)<hw+w+2&&abs(b-v)<hh+13))continue
+     best=score;slot=[u,v]
+    }
+   }
+   if(slot)boxes.push([...slot,w,11])
+   return slot
+  }
+  const outer=places.slice(-outposts.length)
+  const labelsInOrder=places.filter(o=>step>=.8||!o.local||o===track)
+   .sort((a,b)=>Number(b===track)-Number(a===track)||Number(outer.includes(b))-Number(outer.includes(a))||Number(a.local)-Number(b.local))
   if(mode==='trails'){
    if(mobile.tram.active)labels+=group('tram','<text x="'+dx(mobile.tram.x)+'" y="'+(dy(mobile.tram.z)+23)+'" font-size="11" stroke="#072636" stroke-width="3" fill="#ffd95c" paint-order="stroke">'+mobile.tram.name+'</text>')
+   for(const g of gates)boxes.push([dx(g.x),dy(g.z),7,7])
    const start=currentGates[0]
    for(const [i,g] of currentGates.entries()){
     const x=dx(g.x),y=dy(g.z),prior=currentGates[i-1]
@@ -305,43 +333,40 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
     if(inside(x,y))pins+=group(g.id,dot(x,y,step?6:3,'#79e5ff'))
    }
    if(inside(dx(start.x),dy(start.z))){
-    const x=clamp(dx(start.x)+57,62,338),y=dy(start.z)+18
+    const [x,y]=nearbyLabel(dx(start.x),dy(start.z),56,31)||[clamp(dx(start.x)+57,62,338),clamp(dy(start.z)+19,14,386)]
     labels+=group(start.id,'<rect x="'+(x-56)+'" y="'+(y-12)+'" width="112" height="24" rx="12" fill="#06314b"/><text x="'+x+'" y="'+(y+4)+'" font-size="12" fill="#9ef0ff">Starfall current</text>')
    }
    for(const c of courses){
-    const a=c.rings[0],b=c.rings[3],x=dx(a.x),y=dy(a.z)
     for(let j=1;j<c.rings.length;j++)links+=line(dx(c.rings[j-1].x),dy(c.rings[j-1].z),dx(c.rings[j].x),dy(c.rings[j].z),'#8ac6ce',2)
-    const right=a.x>0
-    const labelX=clamp(x+(right?54:-54),57,343)
-    labels+='<text x="'+labelX+'" y="'+(y+(c===courses[0]?50:-10))+'" fill="white" font-size="11" stroke="#062c44" stroke-width="3" paint-order="stroke">'+c.name+(c.done?' ✓':'')+'</text>'
+    const w=c.name.length*3.5+8
+    for(const g of c.rings){
+     const gx=dx(g.x),gy=dy(g.z)
+     if(!inside(gx,gy))continue
+     const slot=nearbyLabel(gx,gy,w,31)
+     if(!slot)continue
+     labels+='<text x="'+slot[0]+'" y="'+(slot[1]+4)+'" fill="white" font-size="12" stroke="#062c44" stroke-width="3" paint-order="stroke">'+c.name+(c.done?' ✓':'')+'</text>'
+     break
+    }
     for(const g of c.rings){
      const x=dx(g.x),v=dy(g.z)
-     pins+=group(g.id,dot(x,v,step?8:5,g.lit?'#54ffce':'#ffcd54')+(step?'<text x="'+(x+25)+'" y="'+(v+4)+'" font-size="11" fill="white">'+(-g.y).toFixed(1)+'m</text>':''))
+     pins+=group(g.id,dot(x,v,step?8:5,g.lit?'#54ffce':'#ffcd54')+(step>=1.25&&x<357&&!boxes.some(([a,b,w,h])=>abs(x+26-a)<w+15&&abs(v-b)<h+6)?'<text x="'+(x+25)+'" y="'+(v+4)+'" font-size="11" fill="white">'+(-g.y).toFixed(1)+'m</text>':''))
     }
    }
   }
   if(mode==='places')for(const o of labelsInOrder){
-   if(!step&&o.local)continue
    const x=dx(o.x),y=dy(o.z)
    if(!inside(x,y))continue
-   let u=step?x:dx(o.lx),v=step?y-19:dy(o.lz)
-   const w=o.name.length*(step?3.87:3.38)+7
-   u=clamp(u,w+3,397-w);v=clamp(v,14,386)
-   let best=Infinity,bx=u,by=v
-   for(const ny of [v,v-24,v+24,v-48,v+48,v-72,v+72,v-96,v+96,v-120,v+120]){
-    if(ny<13||ny>387)continue
-    for(let nx=w+3;nx<397-w;nx+=3){
-     const score=hypot(nx-u,ny-v)+.3*hypot(nx-x,ny-y)+(abs(x-200)>110&&(nx-200)*(x-200)<0?400:0)
-     if(score>=best||boxes.some(([a,b,hw,hh])=>abs(a-nx)<hw+w+1&&abs(b-ny)<hh+12))continue
-     best=score;bx=nx;by=ny
-    }
+   const active=track===o,w=o.name.length*(step>=.8?3.87:3.44)+8
+   const slot=nearbyLabel(x,y,w,active||outer.includes(o)?32:19)
+   if(!slot){
+    links+=group(o.id,dot(x,y,4,paper)+dot(x,y,2,ink))
+    continue
    }
-   if(!Number.isFinite(best))continue
-   u=bx;v=by
-   boxes.push([u,v,w,11])
-   const active=track===o
-   links+=line(u,v,x,y,active?'#ffd362':'#91c2c4',1.21)+dot(x,y,2.8,active?'#ffe076':paper)
-   labels+=group(o.id,'<rect x="'+(u-w)+'" y="'+(v-11)+'" width="'+(w*2)+'" height="22" rx="8" fill="'+(active?'#ffda77':'#082f43')+'" fill-opacity=".94"/><text x="'+u+'" y="'+(v+4.6)+'" font-size="'+(step?13.7:12)+'" fill="'+(active?ink:paper)+'">'+o.name+'</text>')
+   const [u,v]=slot
+   const edgeX=clamp(x,u-w,u+w),edgeY=clamp(y,v-11,v+11)
+   links+=line(edgeX,edgeY,x,y,active?'#ffd362':'#c1e7ed',1.5)+dot(x,y,3,active?'#ffe076':paper)
+   boxes.push([x,y,3,3])
+   labels+=group(o.id,'<rect x="'+(u-w)+'" y="'+(v-11)+'" width="'+(w*2)+'" height="22" rx="8" fill="'+(active?'#ffda77':'#082f43')+'" fill-opacity=".94"/><text x="'+u+'" y="'+(v+4.6)+'" font-size="'+(step>=.8?13.7:12)+'" fill="'+(active?ink:paper)+'">'+o.name+'</text>')
   }
   for(const o of targetsHere)if(o.kind==='bell'||o.item)mark(o)
   if(track)links+='<path d="M'+px+' '+py+'L'+dx(track.x)+' '+dy(track.z)+'" stroke="#fff5ae" stroke-width="1.8" stroke-dasharray="4 4"/>'
@@ -360,7 +385,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   centerX=pos.x;centerZ=pos.z;redraw()
  }
  function zoom(by){
-  step=clamp(step+by,0,3)
+  step=clamp((by>0?Math.floor(step):Math.ceil(step))+by,0,3)
   if(step===1&&by===1){
    centerX=track?.x??pos.x;centerZ=track?.z??pos.z
   }
@@ -370,7 +395,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  $('mapPlus').onclick=()=>zoom(1)
  $('mapMinus').onclick=()=>zoom(-1)
  $('mapHome').onclick=()=>{if(!step)step=1;home()}
- for(const id of ['places','otters','food','trails'])$(id).onclick=()=>{mode=id;if(id==='trails'){step=1;centerX=8;centerZ=13}redraw()}
+ for(const id of ['places','otters','food','trails'])$(id).onclick=()=>{mode=id;if(id==='trails'){step=1;centerX=3;centerZ=13}redraw()}
  function choose(el){
   const key=el.closest('[data-key]')?.getAttribute('data-key')
   if(!key)return
@@ -378,33 +403,60 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   last=-10;redraw()
  }
  clear.onclick=()=>{track=null;last=-10;redraw()}
+ const fingers=new Map()
+ let pinch=null
+ function pair(){
+  const [a,b]=fingers.values(),box=map.getBoundingClientRect()
+  return {x:((a.x+b.x)/2-box.left)*400/box.width-200,
+   y:((a.y+b.y)/2-box.top)*400/box.height-200,d:max(1,hypot(a.x-b.x,a.y-b.y))}
+ }
+ function beginDrag(p,moved){
+  drag={...p,cx:centerX,cz:centerZ,scroll:dialog.scrollTop,moved}
+ }
  map.onpointerdown=e=>{
-  if(e.button!==0)return
-  drag={x:e.clientX,y:e.clientY,cx:centerX,cz:centerZ,id:e.pointerId,el:e.target,moved:false}
-  if(step)map.setPointerCapture(e.pointerId)
+  if(e.button!==0||fingers.size>=2)return
+  const p={x:e.clientX,y:e.clientY,el:e.target}
+  fingers.set(e.pointerId,p)
+  map.setPointerCapture(e.pointerId)
+  if(fingers.size===1)beginDrag(p,false)
+  else{
+   const {x,y,d}=pair()
+   pinch={x:centerX+x/scale(),z:centerZ+y/scale(),d,scale:scale()}
+   drag=null
+  }
  }
  map.onpointermove=e=>{
-  if(!step||!drag||drag.id!==e.pointerId)return
-  const x=e.clientX-drag.x,y=e.clientY-drag.y
+  const p=fingers.get(e.pointerId)
+  if(!p)return
+  p.x=e.clientX;p.y=e.clientY
+  if(pinch){
+   const {x,y,d}=pair()
+   aim(x,y,d)
+   return
+  }
+  const x=p.x-drag.x,y=p.y-drag.y
   if(!drag.moved&&hypot(x,y)<6)return
   drag.moved=true
+  if(!step){dialog.scrollTop=drag.scroll-y;return}
   const u=400/map.getBoundingClientRect().width/scale()
   centerX=drag.cx-x*u;centerZ=drag.cz-y*u;redraw()
  }
- map.onpointerup=e=>{
-  if(drag&&e.pointerId===drag.id&&!drag.moved&&hypot(e.clientX-drag.x,e.clientY-drag.y)<7)choose(drag.el)
-  drag=null
+ function endPointer(e){
+  if(!fingers.delete(e.pointerId))return
+  if(e.type==='pointerup'&&drag&&!drag.moved&&hypot(e.clientX-drag.x,e.clientY-drag.y)<7)choose(drag.el)
+  pinch=drag=null
+  if(fingers.size)beginDrag(fingers.values().next().value,true)
  }
- map.onpointercancel=()=>{drag=null}
+ map.onpointerup=map.onpointercancel=map.onlostpointercapture=endPointer
  map.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(e.target)}}
  function open(){
   dialog.scrollTop=0
   step=0
   if(pos.y<-.7&&hypot(pos.x,pos.z)<110){
    mode='trails'
-   if(track?.id!=='fieldPin'){step=1;centerX=8;centerZ=13}
+   if(track?.id!=='fieldPin'){step=1;centerX=3;centerZ=13}
   }else if(mode==='trails')mode='places'
-  drag=null
+  fingers.clear();drag=pinch=null
   animals()
   redraw()
  }

@@ -149,4 +149,8 @@ At 28.4 m near the bell, track a discovery, open Bay map → Settings and tap Re
 
 ## Starfall current · 4.0.4
 
-Tap the Starfall current label in Trails. At 4.5 m swim southwest from the first ring. Try stopping, turning away, switching to Camera, then returning from the bell. Verify no new trial or tram progress. Dive beneath the three amber gates and Call within five metres of each wreck. Check the route with and without a tracked pin and return to Ferry Cove from Settings.
+Tap the Starfall current label in Trails. At 4.5 m swim southwest from the first ring. Try stopping, turning away, switching to Camera, then returning from the bell. Verify no new trial or tram progress. Dive near rings 2, 6 and 9 and Call within five metres of each wreck. Check the route with and without a tracked pin and return to Ferry Cove from Settings.
+
+## Outer kelp beds · 4.0.5
+
+Compare both sides of the shelf at 10–16 m depth. Leave, return and check holdfast positions. Surface and dive with the free camera. Check ring speed, turning out of the current and calling at the unmarked machines. On the map pinch off-centre, pan after lifting one finger and release without tracking. Zoom back out, then try the buttons and tap a place. Check the overview, crowded ferry landing and Trails layer in both orientations.

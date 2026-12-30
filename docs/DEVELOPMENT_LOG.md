@@ -209,3 +209,9 @@ Bay map → Settings → Return to start releases rides, paired poses and moveme
 Restored the original 4.0 shark from f7245c4, retaining ice animations and Return to start. The Trails map tracks a two-way current from Fan Coral Grove to Starfall. Amber gates lead to a thrown-track crawler, a broken listening dish and a downed survey glider. Call for a short signal and a line of history. These are open scenery with no new collision barriers, rewards or saved flags.
 
 Twenty focused tests passed. Local Chrome with simulated phone sizes traversed the twelve gates from each end in roughly nine seconds with steady input and checked all three Call responses. Physical phone and live checks pending.
+
+## 4.0.5 · Outer kelp beds
+
+Local seeds place swaying kelp, seagrass and sponge patches around the expanded shelf. Reusable meshes and up to four nearby schools share geometry. Removed the indicator dots, flashing lights and amber ring tips for the three machines. Their Call responses remain. Both kinds of ring now use a 16.8 m/s boost. The Starfall trip took about six seconds in local Chrome.
+
+Map names use short leaders to their actual coordinates. The overview prioritises outer destinations, with dense labels revealed on zoom. Pinch zoom centres on the gesture and continues as a one-finger pan. The HUD uses the closest overlapping zone. Compared WebGL views at four outer sites, the listening dish and both ring directions. Simulated Chrome touch covered portrait and short landscape. Physical phone performance remains unverified.

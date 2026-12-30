@@ -3,7 +3,7 @@ export const currentGates=[[-44,35],[-52,37],[-60,41],[-66,48],[-70,56],[-74,64]
  .map(([x,z],i)=>({x,y:-4.5,z,kind:'place',id:'flow'+i,name:'Starfall current '+(i+1)}))
 
 const {sin,cos,hypot,PI}=Math
-const wreckGates=[1,5,8]
+export const ringSpeed=16.8
 const wrecks=[
  [-52,33,'The seabed crawler · Its track snapped on the way home.'],
  [-78,62,'The listening dish · Still pointed toward the bell.'],
@@ -33,14 +33,14 @@ export function currentRide(onEnter){
   if(!gate||t>=until)return
   const x=gate.x-p.x,y=gate.y-p.y,z=gate.z-p.z
   if(x*input.x+z*input.z<.22*speed*hypot(x,z)){target=-1;return}
-  input.set(x,y,z).setLength(11.8)
+  input.set(x,y,z).setLength(ringSpeed)
  }
  return {swim,stop}
 }
 
-function eddy({Shape},amber=false){
+function eddy({Shape}){
  const g=new Shape()
- // Broken bands spiral into the flow. Amber tips mark a machine below.
+ // Broken bands spiral into the flow.
  for(let j=0;j<6;j++){
   const a=j*PI/3
   g.grid(12,2,(u,v)=>{
@@ -49,7 +49,7 @@ function eddy({Shape},amber=false){
   })
   for(let i=0;i<4;i++){
    const t=a-.063*i,r=1.47-.042*i,w=.058-.011*i
-   g.ball(r*cos(t),r*sin(t),-.18*i,w,w,w,amber?[2.6,1.36,.16]:[1.25,2.1,2.26],0,0,0,5)
+   g.ball(r*cos(t),r*sin(t),-.18*i,w,w,w,[1.25,2.1,2.26],0,0,0,5)
   }
  }
  return g.mesh()
@@ -58,7 +58,7 @@ function eddy({Shape},amber=false){
 const iron=0x294556,rust=0x94442c,paint=0xe39832,ivory=0xf5ddac,black=0x122736
 function salvage({Shape,beam,T,floor},j){
  const [x,z]=wrecks[j],y=floor(x,z)
- const g=new Shape(),signal=new Shape()
+ const g=new Shape()
  function rim(a,b,c,r,w,col,rx=0,ry=0){
   g.geom(new T.TorusGeometry(r,w,5,20),a,b,c,col,rx,ry)
  }
@@ -112,15 +112,15 @@ function salvage({Shape,beam,T,floor},j){
  }
  const mast=[-.54,0,-.18][j],h=[1.78,3.23,1.56][j]
  beam(g,[mast,.48,0],[mast,h,0],.046,iron)
- for(let i=0;i<3;i++)signal.pole(mast,h-.18*i,0,.113,.109,[2.4,1.45,.32])
+ g.pole(mast,h,0,.083,.17,rust)
  // Pin the silt and loose debris to the local floor, even on the slope.
  for(let i=0;i<22;i++){
   const a=i*2.4,r=1.2+1.5*sin(i*3.76)**2,u=r*cos(a),v=r*sin(a)
   g.ball(u,floor(x+u,z+v)-y-.06,v,.31,.18,.23,i%4?0x435767:rust,0,a,0,6)
  }
- const body=g.mesh(),lamp=signal.mesh(body)
+ const body=g.mesh()
  body.position.set(x,y,z)
- return {body,lamp,reply:0}
+ return {body,reply:0}
 }
 
 export function starCurrent(kit,sound,notice,reduced){
@@ -138,12 +138,11 @@ export function starCurrent(kit,sound,notice,reduced){
  function draw(eye,t,under){
   if(!markers.length){
    if(!under||eye.x> -14||eye.z<7)return
-   const ring=eddy(kit),gold=eddy(kit,true)
+   const ring=eddy(kit)
    currentGates.forEach((g,i)=>{
     const a=currentGates[i-1]||g,b=currentGates[i+1]||g
-    const source=wreckGates.includes(i)?gold:ring
-    const m=show(i<2?source:source.clone())
-    if(i>=2)ring.parent.add(m)
+    const m=show(i?ring.clone():ring)
+    if(i)ring.parent.add(m)
     m.position.set(g.x,g.y,g.z)
     m.rotation.order='YXZ'
     m.rotation.y=Math.atan2(b.x-a.x,b.z-a.z)
@@ -161,21 +160,9 @@ export function starCurrent(kit,sound,notice,reduced){
    const visible=under&&(eye.x-x)**2+(eye.z-z)**2<33**2
    if(!sites[j]&&visible){
     const site=sites[j]=salvage(kit,j)
-    show(site.body);show(site.lamp)
-    const trail=new kit.Shape()
-    const gate=currentGates[wreckGates[j]]
-    for(let k=0;k<7;k++){
-     const f=k/7,h=gate.y-1.85-site.body.position.y
-     trail.ball((gate.x-x)*(1-f)+.24*sin(k*2),h+(3-h)*f,(gate.z-z)*(1-f),.105,.125,.105,[2.4,1.45,.32],0,0,0,6)
-    }
-    site.beads=show(trail.mesh(site.body))
+    show(site.body)
    }
-   const site=sites[j]
-   if(!site)return
-   site.body.visible=visible
-   if(!visible)return
-   site.lamp.visible=reduced()||t<site.reply||sin(t*2+j)>.15
-   site.beads.position.y=reduced()?0:.09*sin(t*1.7)
+   if(sites[j])sites[j].body.visible=visible
   })
  }
  function call(p,t){

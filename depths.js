@@ -1,3 +1,4 @@
+import {shelfLife} from './shelfLife.js?v=406'
 import {slots,readSave,writeSave} from './saves.js?v=82'
 // Otter Drift · Lantern Gardens. Distances in metres. All three currents
 // work in either direction and can be entered at any of their four lights.
@@ -46,7 +47,7 @@ export function circuit(){
   return lit.size
  }
 }
-export function depths({Shape,beam,coast,floor,tint,T,award}){
+export function depths({Shape,beam,coast,floor,tint,T,award,reduced=()=>false}){
  const {sin,cos,PI,hypot}=Math,tau=2*PI
  const brass=0xf8b544,ink=0x235461,stone=0x41848a,lit=[1.85,1.58,.53]
  const lights=[],schools=[],drifters=[]
@@ -179,7 +180,7 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
   g.tri([.061,.064,0],[-.032,.112,0],[-.084,.034,0],amber?fin:0x315970)
   return g
  }
- function school(){
+ function school(extra=false){
   if(!schools.length){
    const g=new Shape(),gold=fish(true),silver=fish(false)
    // Gold and silver differ only in colour. Pose each instance from
@@ -205,9 +206,11 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
    const m=submerged(new T.Mesh(g,first.material))
    m.frustumCulled=false
    first.parent.add(m)
+   if(extra)return m
    schools.push(m)
   }
  }
+ const outerLife=shelfLife({Shape,tint,floor,reduced},()=>school(true),count)
  function plant(){
   const i=patches.length,model=bed(i),silhouette=bed(i,true).geometry,batch=[]
   patches.push(batch)
@@ -251,7 +254,7 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
   if(!under&&!wasUnder&&p.y>-.15)return
   wasUnder=under
   // Keep a cold-start path for immediate dives and the free camera.
-  if(patches.length<6&&(p.y<-.12||photo&&under))plant()
+  if(patches.length<6&&(p.y<-.12||under&&(photo||!schools.length)))plant()
   for(const batch of patches)for(const b of batch){
    const range=(eye.x-b.x)**2+(eye.z-b.z)**2
    const show=under&&range<74**2
@@ -319,6 +322,7 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
     m.userData.route={x,z,y:Math.max(y,floor(x,z)+3.2)}
    }
   }
+  const outerFish=outerLife(eye,t,under)
   schools.forEach((m,i)=>{
    const a=t*.29+i*3.81,route=m.userData.route
    if(route){
@@ -329,9 +333,11 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
     m.position.set(x+3.3*sin(a),(i===4?-2.1:-4.9)+(i===4?.67:1.64)*sin(a*.7),z+5*cos(a))
    }
    m.visible=under&&eye.distanceToSquared(m.position)<(route?31:74)**2
-   if(!m.visible||swamAt===t)return
+  })
+  const visible=outerFish||schools.find(m=>m.visible)
+  if(visible&&swamAt!==t){
    swamAt=t
-   const attr=m.geometry.attributes.position,B=attr.array
+   const attr=visible.geometry.attributes.position,B=attr.array
    for(let j=0;j<count;j++){
     const u=j*.217+t*.53+.15*sin(j*4.1+t),r=2.6+sin(j*27)*.83
     const dx=cos(u),dz=-sin(u),size=.69+.25*cos(j*11)
@@ -346,7 +352,7 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
     }
    }
    attr.needsUpdate=true
-  })
+  }
  }
  diveLife.prepare=prepare
  return diveLife

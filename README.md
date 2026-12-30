@@ -6,11 +6,17 @@ A 3D browser game about a small sea otter with a stone, two paws and a talent fo
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
 
+## Outer kelp beds · 4.0.5
+
+Dive beyond the old bay to find long ribbons of kelp, patches of tube sponges and schools of silver and gold fish. Both the Starfall current and the original trail gates boost you to 16.8 m/s. A normal dash starts at 11.8 m/s.
+
+Pinch the Bay map to zoom around your fingers. Drag to pan. Zoom in for local names near crowded piers, or tap a marker to track it. The plus and minus controls still work.
+
 ## Starfall current · 4.0.4
 
 Choose **Bay map → Trails → Starfall current**. Just beyond Fan Coral Grove, swim southwest through the first blue ring at 4.5 m. Keep swimming to ride all twelve rings to the Starfall bell. Enter from either end, release the stick or turn across the current to leave. The three original trails still unlock the submarine.
 
-At rings 2, 6 and 9, follow the amber lights down to the seabed. Try **Call** beside the crawler, the listening dish and the glider. The old plush shark is back with the animated ice breaks intact.
+Explore the seabed near rings 2, 6 and 9. Try **Call** beside the crawler, the listening dish and the glider. The old plush shark is back with the animated ice breaks intact.
 
 ## Lights on the descent · 4.0.3
 
@@ -289,7 +295,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 4.0 suite includes 173 automated tests. The startup check catches outdated preload links and repeated downloads of the same module under different version numbers. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 4.0 suite includes 174 automated tests. The startup check catches outdated preload links and repeated downloads of the same module under different version numbers. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

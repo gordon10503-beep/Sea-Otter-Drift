@@ -1,4 +1,4 @@
-import {starCurrent} from './starCurrent.js?v=405'
+import {starCurrent,ringSpeed} from './starCurrent.js?v=406'
 import {outerWaters,offshoreNotes} from './outerWaters.js?v=332'
 import {homecoming,covePages} from './homecoming.js?v=400'
 import {swell,shelter} from './tides.js?v=400'
@@ -32,11 +32,11 @@ import {slots,readText,writeText,readSave,writeSave,loadStats,loadMischief} from
 import {northQuay} from './skyline.js?v=94'
 import {plush} from './shoal.js?v=405'
 import {seaTram} from './tram.js?v=82'
-import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=404'
+import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=406'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=102'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT,HOME_RADIUS} from './world.js?v=323'
-import {makeChart} from './chart.js?v=405'
+import {makeChart} from './chart.js?v=406'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=323'
 import * as sound from './sound.js?v=106'
 import * as T from './three.js'
@@ -2413,12 +2413,12 @@ function showBurst(){
 // Schools swerve around the swimmers as individual fish, even when the
 // centre of the whole school is some distance away.
 const current=starCurrent({Shape,T,beam,floor},sound,notice,()=>reduceMotion?.matches)
-const diveLife=makeDepths({Shape,beam,coast,floor,tint,T,award(name,n,j,final){
+const diveLife=makeDepths({Shape,beam,coast,floor,tint,T,reduced:()=>!!reduceMotion?.matches,award(name,n,j,final){
  const course=courses.find(c=>c.name===name)
  const moving=hypot(vel.x,vel.z)>.18
  const next=gateExit(course.rings,j,moving?vel.x:-sin(yaw),moving?vel.z:-cos(yaw))
  if(!sequence&&!tram.aboard&&!gear.missing){
-  dashVelocity.set(next.x-pos.x,next.y-pos.y,next.z-pos.z).setLength(11.8)
+  dashVelocity.set(next.x-pos.x,next.y-pos.y,next.z-pos.z).setLength(ringSpeed)
   dashAt=time;sprinting=true;neutralTime=0
   surf.impulse(pos,dashVelocity,time,false);sound.dash()
  }
@@ -2797,7 +2797,14 @@ function update(dt,pose=true){
   edge?(edge.floe.thick?'Thick · Knock ×2':edge.floe.split?'Knock again':'Thin · Dash'):pos.y>-.12?(air.name==='Clear'?'Surface':air.storm>.65?"Storm · Dash east":air.name):(-pos.y).toFixed(1)+' m deep'
  hearts()
  let near=(a,b)=>hypot(pos.x-a,pos.z-b)
- let zone=near(-15,-90)<13?[-15,-90,13,'Nagi Village']:pos.x>4&&pos.x<44&&pos.z< -25&&pos.z> -65?[24,-48,22,"North Quay"]:zones.find(([a,b,d])=>near(a,b)<d)
+ let zone=near(-15,-90)<13?[-15,-90,13,'Nagi Village']:pos.x>4&&pos.x<44&&pos.z< -25&&pos.z> -65?[24,-48,22,"North Quay"]:null
+ if(!zone){
+  let closest=Infinity
+  for(const site of zones){
+   const distance=near(site[0],site[1])
+   if(distance<site[2]&&distance<closest){zone=site;closest=distance}
+  }
+ }
  const garden=pos.y< -2&&gardens.find(([,x,z])=>near(x,z)<12)
  if(garden)zone=[0,0,0,garden[0]]
  if(bed&&!riding&&!tram.aboard)setP('location',forest.label(bed,time))

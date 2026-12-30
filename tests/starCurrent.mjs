@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {currentRide,currentGates,starCurrent} from '../starCurrent.js'
+import {movementRules} from '../tuning.js'
+import {ringSpeed,currentRide,currentGates,starCurrent} from '../starCurrent.js'
 import * as T from '../three.js'
 import {geometryKit} from '../geometry.js'
 
@@ -28,7 +29,8 @@ test('no current from rest or across a gate, release and turning away cancel the
  v.set(1,0,4);ride.swim(p,v,.1)
  assert.equal(v.z,4)
  ride.swim(p,v.set(-3,0,1),.2)
- assert.ok(v.length()>11)
+ assert.ok(v.length()>movementRules.dash)
+ assert.ok(Math.abs(v.length()-ringSpeed)<1e-6)
  ride.swim(p,v.set(0,0,0),.3)
  ride.swim(p,v.set(-3,0,1),.4)
  assert.equal(v.x,-3)
@@ -50,7 +52,8 @@ test('lost machines answer only nearby calls, share gate geometry and disappear 
   assert.ok(route.call(p,1))
  }
  assert.equal(new Set(notes).size,3)
- assert.equal(scene.children[0].geometry,scene.children[11].geometry)
+ assert.ok(scene.children.slice(0,12).every(m=>m.geometry===scene.children[0].geometry))
+ assert.ok(scene.children.slice(12).every(m=>m.children.length===0))
  route.draw(p,2,false)
  assert.ok(scene.children.every(m=>!m.visible))
 })
