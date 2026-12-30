@@ -187,3 +187,9 @@ All 167 tests passed in ordinary and strict runs. No changes to the 3.3.1 refere
 Chrome requested coast.js, islands.js and camera.js twice with different version numbers. Matched the two page preloads and the camera rig import to the versions used by the game. A fresh local Chrome load went from 73 to 70 JavaScript requests with no console errors. The studio regression check caught both old preloads before the fix. All 167 strict tests passed afterward. No gameplay, save or reference image changes.
 
 At the first public check after 609aaf9, Render still served `bay.js?v=107` and returned HTTP 404 for `homecoming.js?v=400`. The updated entry script is `bay.js?v=401`. Confirm the public version before live playtesting.
+
+## 4.0.1 · Ice and companions
+
+Replaced silent ice removal for paired otters, the shark and patrol boats with the six moving wedges, nearby wake and a quieter ice sound. Kept the five-second traffic cooldown, reduced motion, three-burst pool and player-only notebook. Narrowed the plush shark’s shoulders and belly, reshaped the jaw and fin roots and tapered the tail.
+
+Nine focused ice and startup tests passed. Compared both shark meshes in local Chrome WebGL. Full replay, physical phone and live checks pending.

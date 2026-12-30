@@ -7,7 +7,7 @@ import {yardNote} from './drydock.js?v=323'
 import {outerShelf} from './shelf.js?v=400'
 import {trenchDepth} from './trench.js?v=330'
 import {opening} from './arrival.js?v=97'
-import {frontier,winterNote,inWinterBay} from './frontier.js?v=322'
+import {frontier,winterNote,inWinterBay} from './frontier.js?v=402'
 import {weatherHud} from './weatherHud.js?v=321'
 import {climate,showers} from './climate.js?v=106'
 import {nagiShore,villageNotes} from './nagi.js?v=106'
@@ -29,7 +29,7 @@ import {createRenderer} from './renderer.js?v=331'
 import {movementRules as speeds,companionRules,patrolRules,rewards} from './tuning.js?v=82'
 import {slots,readText,writeText,readSave,writeSave,loadStats,loadMischief} from './saves.js?v=82'
 import {northQuay} from './skyline.js?v=94'
-import {plush} from './shoal.js?v=71'
+import {plush} from './shoal.js?v=402'
 import {seaTram} from './tram.js?v=82'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=322'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=102'
@@ -1320,7 +1320,12 @@ const offshore=outerWaters({book:fieldBook,notice,sound,makeKit(){
 const cove=homecoming({makeKit:shoreKit,book:fieldBook,notice,sound,pages:returning,residents:coveFamily})
 const abyss=createAbyss({makeKit:shoreKit,book:fieldBook,notice,sound})
 const docks=harbourDamage({pots,makeKit:shoreKit,button:$('rebuildDocks'),onHit:dockHit,onFinish:dockBreak})
-const ice=frontier({Shape,reduced:()=>!!reduceMotion?.matches,onBreak(point,direction){
+let lastIceSound=-1
+const ice=frontier({Shape,reduced:()=>!!reduceMotion?.matches,onWake(point,direction){
+ if(point.distanceToSquared(pos)>14*14)return
+ if(!reduceMotion?.matches)surf.impulse(point,direction,time,false)
+ if(time-lastIceSound>.24){sound.tap('ice',.52);lastIceSound=time}
+},onBreak(point,direction){
  if(!reduceMotion?.matches)surf.impulse(point,direction,time,false)
  sound.tap('ice',1)
  fieldBook.unlock('winter')
@@ -2760,9 +2765,9 @@ function update(dt,pose=true){
  companions(dt,curl,pose)
  joinPaws()
  if(ice.snow){
-  if(pair)ice.clearPath(pair.o.body,.46)
-  for(const c of cutters)if(c.boat.visible)ice.clearPath(c.boat.position,2.4)
-  if(shark)ice.clearPath(shark.position,.74)
+  if(pair)ice.clearPath(pair.o.body,.46,time)
+  for(const c of cutters)if(c.boat.visible)ice.clearPath(c.boat.position,2.4,time)
+  if(shark)ice.clearPath(shark.position,.74,time)
  }
  const edge=pos.z< -102&&pos.y>-.12&&!sequence&&!gear.missing&&ice.target(pos)
  const dockTarget=sequence?.fitting

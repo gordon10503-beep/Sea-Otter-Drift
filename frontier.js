@@ -128,7 +128,7 @@ function posePiece(c,t){
  mesh.scale.set(r,c.height*(1-.48*spread)*melt,r)
 }
 
-export function frontier({Shape,onBreak,reduced=()=>false}){
+export function frontier({Shape,onBreak,onWake,reduced=()=>false}){
  const floes=sites.map(([x,z,r],i)=>({x,z,r,delay:i%4*.075,growth:0,size:0,broken:0,split:false}))
  const chips=[]
  let snow=0
@@ -179,22 +179,23 @@ export function frontier({Shape,onBreak,reduced=()=>false}){
   }
   return depth
  }
- function clearPath(p,r){
+ function clearPath(p,r,t){
   if(!snow||p.z> -101||p.y<-.4)return
   for(const f of floes){
    if(f.size&&hypot(p.x-f.x,p.z-f.z)<f.size+r){
-    f.growth=f.size=0;f.broken=5
-    if(f.mesh)f.mesh.visible=false
+    smash(f,t,p,'wake')
    }
   }
  }
  function smash(f,t,point,kind){
   if(!f.size)return
-  const radius=f.size,quiet=reduced()
+  const radius=f.size,quiet=reduced(),wake=kind==='wake'
+  const visible=f.mesh?.visible&&radius>.16
   const direction=kind==='rise'?V(0,1,0):V(f.x-point.x,0,f.z-point.z).normalize()
   // Collision opens immediately, even when the visual pieces are still moving.
-  f.size=f.growth=0;f.broken=18
-  if(f.mesh){
+  f.size=f.growth=0;f.broken=wake?5:18
+  if(visible){
+   if(wake&&!f.split)f.rays=fracture(f,atan2(point.z-f.z,point.x-f.x))
    f.mesh.visible=false
    // Keep up to three overlapping impacts, reusing the oldest burst first.
    let slot=chips.findIndex((c,i)=>i%6===0&&t-c.start>=4.4)
@@ -216,11 +217,13 @@ export function frontier({Shape,onBreak,reduced=()=>false}){
     c.speed=5.6+1.3*cos(5*i+f.x);c.spin=1.28*sin(i*7+f.x)
     c.shrink=.41+.14*sin(i*8.1+f.z)
     c.quiet=quiet;c.height=f.mesh.scale.y;c.radius=radius
-    c.start=t;c.lead=kind==='knock'?0:.18;c.life=3.8+.48*cos(i*4.7)
+    c.start=t;c.lead=kind==='knock'||wake?0:.18;c.life=3.8+.48*cos(i*4.7)
     posePiece(c,t)
    }
   }
-  onBreak(V(point.x,.03,point.z),direction,kind)
+  if(wake){
+   if(visible)onWake?.(V(f.x,.03,f.z).addScaledVector(direction,-radius),direction)
+  }else onBreak(V(point.x,.03,point.z),direction,kind)
  }
  function target(p){
   if(p.y<-.32||p.z> -102)return

@@ -4,17 +4,17 @@ const tau=2*PI
 // Cross sections from the rounded cloth nose to the tail seam.
 const rings=[
  [-1.05,0,0,.018],[-1.035,.107,.083,.018],[-.996,.199,.143,.012],
- [-.92,.273,.208,.006],[-.82,.334,.259,0],[-.69,.386,.308,0],
- [-.52,.426,.35,0],[-.32,.437,.367,0],[-.11,.419,.36,0],
- [.11,.374,.336,0],[.32,.311,.284,0],[.53,.233,.213,0],
- [.74,.158,.146,.01],[.9,.094,.103,.025],[1,.003,.004,.036]
+ [-.92,.258,.179,.006],[-.82,.309,.218,0],[-.69,.347,.252,0],
+ [-.52,.373,.281,0],[-.32,.375,.296,0],[-.11,.349,.279,0],
+ [.11,.302,.246,0],[.32,.246,.202,0],[.53,.18,.151,0],
+ [.74,.115,.106,.01],[.9,.077,.079,.025],[1,.003,.004,.036]
 ]
 function surface(s,a,lower=false){
  const j=min(rings.length-2,Math.floor(s)),t=s-j
  const [z,w,h,y]=rings[j].map((v,i)=>v+(rings[j+1][i]-v)*t)
  const gape=max(0,1-(s/6.28)**2)
  const seam=1-.026*Math.exp(-1200*(cos(a)+.1)**2)
- return [w*sin(a)*seam,y+h*cos(a)*seam-(lower?.134*gape:0),z+(lower?.121*gape:0)]
+ return [w*sin(a)*seam,y+h*cos(a)*seam-(lower?.107*gape:0),z+(lower?.121*gape:0)]
 }
 export function plush(Shape,beam,tint,material,gl){
  const g=new Shape(),trim=new Shape(),blue=0x487992,cream=0xf7f4ee,ink=0x14171d
@@ -67,7 +67,7 @@ export function plush(Shape,beam,tint,material,gl){
    trim.grid(10,4,(u,v)=>{
     const k=.944*j+.04+.927*u
     const p=surface(k,d*lip)
-    const depth=.055*(1-(k/6.28)**2)*sqrt(max(0,1-(u*2-1)**4))
+    const depth=.046*(1-(k/6.28)**2)*sqrt(max(0,1-(u*2-1)**4))
     return [p[0]+d*.005*min(1,k),p[1]+.008-v*(depth+.008),p[2]-.007+.018*v,tint(cream,1-.07*v)]
    })
   }
@@ -85,7 +85,7 @@ export function plush(Shape,beam,tint,material,gl){
   }
   panel(20,16,(u,v)=>{
    const w=sqrt(1-v*v)*(1-.48*v)
-   return [d*(.317+.478*v),-.059-.218*v+.098*w*cos(tau*u),-.269+.353*v+.211*w*sin(tau*u)]
+   return [d*(.261+.481*v),-.048-.176*v+.098*w*cos(tau*u),-.246+.405*v+.211*w*sin(tau*u)]
   },()=>blue,920,.6,.7,-d)
   panel(18,14,(u,v)=>{
    const w=sqrt(1-v*v)*(1-.5*v)
@@ -94,19 +94,19 @@ export function plush(Shape,beam,tint,material,gl){
  }
  panel(20,16,(u,v)=>{
   const w=sqrt(1-v*v)*(1-.5*v)
-  return [.074*w*sin(tau*u),.281+.347*v,.034+.226*v+.237*w*cos(tau*u)]
+  return [.074*w*sin(tau*u),.198+.336*v,.016+.247*v+.237*w*cos(tau*u)]
  },()=>blue,850,.8,.55)
  const skin=g.i.length,underfur=g.p.length
  for(const fill of patches)fill()
  const body=g.mesh(undefined,material),color=body.geometry.attributes.color,coat=color.array.slice()
  body.geometry.setAttribute('strand',new T.Float32BufferAttribute(coords,3))
  body.geometry.setAttribute('coatNormal',new T.Int8BufferAttribute(normals,3,true))
- body.scale.set(.90,.84,1.04)
+ body.scale.set(.90,.84,1.08)
  Object.assign(body.userData,{skin,underfur})
  const lights=[]
  for(let j=0;j<3;j++){
   const lamp=new Shape()
-  for(const side of [-1,1])lamp.ball(.445*side,.029,-.46+.07*j,.014,.027,.013,[.62,1.9,2])
+  for(const side of [-1,1])lamp.ball(.377*side,.029,-.46+.07*j,.014,.027,.013,[.62,1.9,2])
   const mesh=lamp.mesh(body)
   lights.push(mesh)
  }

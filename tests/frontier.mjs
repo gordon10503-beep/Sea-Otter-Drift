@@ -40,7 +40,9 @@ test('thick ice stops a dash, traffic earns no page, and reopened holes reuse th
  const p=V(7,0,-106.3),v=V(0,0,-6)
  ice.resolve(p,v,0,true,12)
  assert.ok(p.z> -106.3&&Math.abs(v.z)<1e-10)
- ice.clearPath(p,2)
+ ice.clearPath(p,2,12)
+ const poolSize=scene.children.length
+ assert.ok(poolSize>11&&poolSize<=29)
  assert.equal(count(),0)
  assert.ok(ice.target(p)?.floe.x!==7)
  advance(15)
@@ -48,7 +50,7 @@ test('thick ice stops a dash, traffic earns no page, and reopened holes reuse th
   const q=V(7,0,-108)
   ice.resolve(q,V(),-.5,false,27+i*30)
   assert.equal(count(),i+1)
-  assert.equal(scene.children.length,17)
+  assert.equal(scene.children.length,poolSize)
   advance(30)
  }
  advance(10,p,0)
@@ -120,4 +122,23 @@ test('reduced motion reveals cracks at once, dash and rise still open holes and 
  }
  assert.equal(events.length,6)
  assert.equal(scene.children.length,plates.length+18)
+})
+
+test('paired otters and sharks scatter six moving pieces without collecting the page',()=>{
+ for(const r of [.46,.74]){
+  const {ice,advance,scene,count}=setup(60)
+  advance(12)
+  const p=V(7,-.5,-106.1),plates=scene.children.length
+  ice.clearPath(p,r,12)
+  assert.equal(scene.children.length,plates)
+  p.y=0
+  ice.clearPath(p,r,12)
+  const pieces=scene.children.slice(plates),start=pieces.map(m=>m.position.clone())
+  assert.equal(pieces.length,6)
+  advance(.15)
+  assert.ok(pieces.every((m,i)=>m.visible&&m.position.y>start[i].y))
+  assert.equal(count(),0)
+  advance(4.5)
+  assert.ok(pieces.every(m=>!m.visible))
+ }
 })

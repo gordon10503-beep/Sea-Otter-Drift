@@ -24,6 +24,7 @@
 | 3.3 Into the Abyss | Implemented, device review pending | Optional restoration and upgrades extend the existing tour. Discover recordings, bioluminescent life, caves and wrecks. Keep an unobstructed return path |
 | 3.3.1 The Pacific shore | Implemented, device review pending | Compare the view from Pebble Beach, the falls, the still bridge reflection and the cold northern water. |
 | 4.0 A World Reclaimed | Implemented, device review pending | Link ecosystem changes, wildlife journal, photography, resting cove decoration, social otters and dynamic events. Resolve Project Drift while keeping every sandbox activity playable |
+| 4.0.1 Ice and companions | Implemented, device review pending | Check companion ice fragments, notebook ownership and the slimmer shark in Snow |
 
 ## Candidate regional activities
 

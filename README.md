@@ -6,6 +6,10 @@ A 3D browser game about a small sea otter with a stone, two paws and a talent fo
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
 
+## Ice and companions · 4.0.1
+
+Try Snow beyond Lantern Gate with a friend. A shark, an otter holding paws or a passing patrol boat now sends pieces of the floe bobbing away. Open your own hole to find Hana’s notebook. The plush shark also has a slimmer belly and a longer, tapering outline.
+
 ## A World Reclaimed · 4.0
 
 Swim south through **Driftwood Keys** and keep going until three islands frame the red roof of **Resting Cove**. Float inside the kelp ring. A mother and pup live here. Try Call, Hold paws and Cuddle. Beside the west post, choose **Change garland** to hang seashells, glass floats or lanterns. The next time you visit, your choice will still be there.
@@ -269,7 +273,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 4.0 suite includes 167 automated tests. The startup check catches outdated preload links and repeated downloads of the same module under different version numbers. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 4.0 suite includes 168 automated tests. The startup check catches outdated preload links and repeated downloads of the same module under different version numbers. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 
