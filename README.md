@@ -1,4 +1,4 @@
-# Sea Otter Drift 3.2.2 🦦
+# Sea Otter Drift 3.3 🦦
 
 **Explore. Dive. Be naughty.**
 
@@ -6,13 +6,23 @@ A 3D browser game about a small sea otter with a stone, two paws and a talent fo
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
 
+## Into the Abyss · 3.3
+
+Track **Missions → Starfall Deep**. Swim southwest to the striped bell and dive down its line to 30 m. The three branches can be explored in any order.
+
+- **Blue** leads to Mica. Choose **Free Mica** beside the net and watch her leave on a survey circuit. She waits if you swim into her path.
+- **Gold** leads to the receiver beneath the dome. Choose **Wake receiver**. With both repairs done, the sightseeing submarine also lights the water ahead on its usual route.
+- **Violet** leads to the north mouth of the grotto. Swim through the two arches or surface through the gap between them. Try **Call** among the glowing sea pens.
+
+**Missions → Lost fishing gear** tracks three fishing traps. Approach each gold latch from the south and hold **Knock** or **K**. It takes three hits at Wreck Reef and Cedar Inlet, four in Starfall Deep. The first release at each earns 35 Naughtiness. Listen for divers after the first tap. Break their line of sight behind the rock or station, then keep quiet until they give up. Come back to **Collect** the page. All six new pictures are optional.
+
 ## Driftwood Yard · 3.2.2
 
 Track **Missions → Driftwood Yard → Two stowaways**. Swim southeast to the red shed with a turning waterwheel. Swim through the open middle under the hanging boat and choose **Collect**. You can also find the page beside the boat after launch.
 
 - Hold **Knock** or **K** at the cracked post just to the right of the wheel. At 18 strikes the workshop folds away and a little dory with two wooden passengers drops into the sea. Follow it southwest for a photo.
 - Try the yellow split plates at the **Cedar Inlet hoist** (8 hits), the **covered bridge fender** (6) and the **tide gauge west of Breakwater Station** (10). Jo, the covered bridge, the carving and the listening post stay in place.
-- Each break alerts the patrol. The first earns 250 Naughtiness for the shed or 25 per fitting. Damage survives a reload. Swim clear and choose **Bay map → Rebuild outer docks** to restore all four immediately.
+- Each break alerts the patrol. The first earns 250 Naughtiness for the shed or 25 per fitting. Damage survives a reload. Swim clear and choose **Bay map → Rebuild docks & traps** to restore all four fittings and all three fishing traps.
 
 ## Sky, ice and diving · 3.2.1
 
@@ -227,7 +237,7 @@ From the repository root, use Node.js 24 to start the preview.
 node tools/studio.mjs
 ```
 
-Open [Local preview](http://127.0.0.1:4173/), choose one of twelve scenes and adjust swimming, diving, dash, captain or tour speed. Select **Restart with settings** to try the change. Copy the address to repeat the setup. Progress resets on reload and stays separate from normal saves.
+Open [Local preview](http://127.0.0.1:4173/), choose one of thirteen scenes and adjust swimming, diving, dash, captain or tour speed. Select **Restart with settings** to try the change. Copy the address to repeat the setup. Progress resets on reload and stays separate from normal saves.
 
 ## Testing
 
@@ -237,7 +247,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 3.2.2 suite includes 128 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 3.3 suite includes 148 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

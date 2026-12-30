@@ -161,3 +161,9 @@ All 128 tests passed in normal and strict runs with the nine reviewed hashes unc
 ## 3.3 terrain checkpoint
 
 Starfall Deep now reaches roughly 36 m at (−118, 116) on the southwest shelf. The core and sloping rim use denser streamed tiles. The earlier submarine circuit and inner islands keep their original depths. This checkpoint contains terrain only. The lookout, grotto, survey sub and pursuit changes are still in development.
+
+## 3.3 · Into the Abyss
+
+Built on c220e4b and its 129-test baseline. Starfall Deep now has a bell descent, the survey sub Mica, a listening station, a glowing swim-through and a chimney. All three can be explored freely. Mica and the receiver bring a survey lamp to the existing tour. Three breakable fish traps and six illustrated entries bring the journal to 33. Divers investigate underwater hits, follow visible movement, split up and search the last known location. A swimmer can lose them behind solid cover.
+
+All 148 tests passed in standard and strict runs. The nine original reference images are unchanged. The software playthrough reached the bottom, opened all three traps and brought a diver within five metres of the deep latch. Local headless Chrome with simulated 320 × 568 and 568 × 320 touch checked a tracked destination, both repairs, Call, Collect, held Knock and saved progress on reload. Physical Android, sustained GPU performance and the live deployment remain unverified. Close manual camera angles can still use the normal foreground fade. Next, vary the trees and water along the islands.

@@ -117,3 +117,14 @@ test('outer docks break under touch and keyboard holds, rebuild safely and leave
   {drydock:0,cedarJib:0,bridgeFender:6,stationGauge:0})
  assert.equal(saves['otter-cove-salvage-v1'],undefined)
 })
+
+test('Starfall Deep, a responding diver and all three underwater releases are playable',()=>{
+ const {frames,saves}=JSON.parse(execFileSync(process.execPath,[
+  fileURLToPath(new URL('./support/playback.mjs',import.meta.url)),'','abyss'
+ ],{encoding:'utf8'}))
+ assert.notEqual(frames.mica.sha256,frames.lift.sha256)
+ assert.notEqual(frames.sleep.sha256,frames.deepLog.sha256)
+ const {found}=JSON.parse(saves['otter-field-notes'])
+ for(const id of ['mica','deepLog','bloom','deepPot','wreckPot','inletPot'])assert.ok(found.includes(id))
+ for(const id of ['deepPot','wreckPot','inletPot'])assert.notEqual(frames[id].sha256,frames[id+'Open'].sha256)
+})

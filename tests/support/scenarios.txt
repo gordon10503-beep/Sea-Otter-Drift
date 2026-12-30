@@ -298,7 +298,7 @@ export function retryScene(assert){
  assert.equal(localStorage.getItem('otter-field-notes'),original)
  $('debug').onclick()
  $('resetNotes').onclick()
- assert.equal($('fieldCount').textContent,'0 / 27')
+ assert.equal($('fieldCount').textContent,'0 / 33')
  assert.deepEqual(JSON.parse(localStorage.getItem('otter-field-notes')),{version:1,found:[]})
  assert.deepEqual(fieldBook.counts(),[])
  assert.deepEqual([stats.points,stats.naughty,gear.gifts],[points,n,gifts])
@@ -799,4 +799,83 @@ export function yardScenes(record,assert){
  assert.equal($('rebuildDocks').onclick(),true)
  visit(171,0,-5.34)
  breakAt('bridgeFender')
+}
+
+export function abyssScenes(record,assert){
+ const {step,visit,plate,collect,tap,use}=shoreSceneTools(record,assert)
+ orbit=PI
+ visit(-117,0,106,110)
+ assert.equal($('location').textContent,'Starfall Deep')
+ assert.match($('fieldPages').innerHTML,/data-field="mica"/)
+ plate('bell',[-116,1.18,102],[-119,.64,106])
+ keys.q=true
+ for(let i=0;i<540&&pos.y> -29;i++)step(1)
+ keys.q=false
+ assert.ok(pos.y< -28,'Dive by the bell at '+pos.toArray())
+ plate('line',[-117,-27.3,102],[-118,-30,112])
+ visit(-109,-31,111.45)
+ assert.equal($('do').textContent,'Free Mica')
+ plate('mica',[-106.1,-30.18,110.1],[-109,-30.94,113.86])
+ use();step(34)
+ assert.ok(fieldBook.queued('mica')&&!dialog.open)
+ plate('lift',[-106.1,-30.18,110.1],[-109,-30.94,113.86])
+ visit(-114,-30,106)
+ assert.ok($('collectNote').hidden)
+ visit(-109,-31,111.45)
+ collect('mica');dialog.close()
+ step(59)
+ assert.equal(uniforms.lit.value,1)
+ visit(-119,-30,119.55)
+ assert.equal($('do').textContent,'Wake receiver')
+ plate('sleep',[-115.5,-26.5,113],[-119,-30,124])
+ use();step(54)
+ plate('deepLog',[-115.5,-26.5,113],[-119,-30,124])
+ collect('deepLog');dialog.close()
+ step(2)
+ assert.equal($('do').textContent,'Replay last watch')
+ use();step(3);assert.ok(!fieldBook.queued('deepLog')&&!dialog.open)
+ visit(-126,-30,105)
+ plate('arch',[-126,-29.8,104],[-125.9,-29.65,112])
+ keys.w=true
+ for(let i=0;i<145&&pos.z<113.7;i++)step(1)
+ keys.w=false
+ assert.ok(abyss.prompt(pos),'Enter through the north arch at '+pos.toArray())
+ tap('call');step(6)
+ plate('bloom',[-126,-30.3,109],[-126,-30,114])
+ collect('bloom');dialog.close()
+ visit(-126,-30,114)
+ keys.e=true;step(490);keys.e=false
+ assert.ok(pos.y>-.1,'Surface through the chimney at '+pos.toArray())
+ orbit=0
+ for(const pot of [...pots].reverse()){
+  const {x,y,z,id}=pot
+  visit(x,y,z+.76,130)
+  assert.equal(chooseTap().fitting?.site.id,id,'Latch at '+pos.toArray())
+  const eye=[x+1.45,y+.77,z+2.55],aim=[x,y,z-.7]
+  plate(id,eye,aim)
+  const before=stats.naughty
+  onkeydown({key:'k'})
+  step(24)
+  assert.ok(patrol.heat&&docks.target(pos),'First strike calls patrol')
+  for(let i=0;i<148&&!docks.fallen(id);i++)step(1)
+  onkeyup({key:'k'})
+  assert.ok(docks.fallen(id),id+' opens at '+pos.toArray())
+  assert.equal(stats.naughty,before+35)
+  assert.ok(!docks.target(pos)&&$('rebuildDocks').disabled)
+  step(16)
+  plate(id+'Open',eye,aim)
+  assert.ok(fieldBook.queued(id)&&$('collectNote').hidden)
+  if(id==='deepPot'){
+   for(let i=0;i<650&&!patrol.diver.visible&&patrol.heat;i++)step(1)
+   assert.ok(patrol.diver.visible,'A diver deploys above the actual trench')
+   for(let i=0;i<540&&patrol.diver.position.distanceTo(pos)>5&&patrol.heat;i++)step(1)
+   assert.ok(patrol.diver.position.distanceTo(pos)<5,'Diver reaches the cage at '+patrol.diver.position.toArray())
+   plate('pursuit',[x+3,y+1.1,z+4],[x,y+1.45,z],true)
+  }
+  patrol.finish(time,'escape');step(10)
+  collect(id);dialog.close()
+ }
+ visit(-31,-12,64)
+ assert.equal($('rebuildDocks').onclick(),true)
+ for(const {id} of pots)assert.ok(!docks.fallen(id)&&fieldBook.has(id))
 }

@@ -99,6 +99,8 @@ const trails=[
  ['Cedar Inlet',['riverFriends','leafRun','cedarSign']],
  ['Breakwater Station',['starter','hydrophone']],
  ['Driftwood Yard',['stowaways']],
+ ['Starfall Deep',['mica','deepLog','bloom']],
+ ['Lost fishing gear',['wreckPot','inletPot','deepPot']],
  ['Nagi Village',['hana','nagi']],
  ['Frozen Frontier',['winter']],
  ['The lost crossing',['token','gate','quay','clock']],
@@ -133,7 +135,7 @@ export function leads(entries,found){
 let pictures
 export function loadPictures(panel){
  if(panel.dataset.photos)return
- pictures??=import('./postcards.js?v=323')
+ pictures??=import('./postcards.js?v=331')
  pictures.then(({default:images})=>{
   panel.dataset.photos="ready"
   for(const [id,url] of Object.entries(images))panel.style.setProperty('--photo-'+id,'url("'+url+'")')

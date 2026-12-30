@@ -1,5 +1,6 @@
 import {outerWaters,offshoreNotes} from './outerWaters.js?v=108'
-import {harbourDamage} from './harbourDamage.js?v=323'
+import {createAbyss,deepNotes,lostGear} from './abyss.js?v=331'
+import {harbourDamage} from './harbourDamage.js?v=331'
 import {yardNote} from './drydock.js?v=323'
 import {outerShelf} from './shelf.js?v=330'
 import {trenchDepth} from './trench.js?v=330'
@@ -14,15 +15,15 @@ import {finds,surveyObjects} from './finds.js?v=88'
 import {nursery,observations} from './nursery.js?v=95'
 import {recordPickup,restoreForage,resetBeds} from './forage.js?v=89'
 import {sites as landmarks} from './fieldNotes.js?v=92'
-import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=323'
+import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=331'
 import {bindDepth,keyboardControls} from './controls.js?v=84'
 import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
 import {createFrameLoop} from './frameLoop.js?v=83'
 import {geometryKit} from './geometry.js?v=83'
-import {createMaterials} from './materials.js?v=105'
+import {createMaterials} from './materials.js?v=331'
 import {buildLanding} from './landing.js?v=83'
-import {createRenderer} from './renderer.js?v=105'
+import {createRenderer} from './renderer.js?v=331'
 import {movementRules as speeds,companionRules,patrolRules,rewards} from './tuning.js?v=82'
 import {slots,readText,writeText,readSave,writeSave,loadStats,loadMischief} from './saves.js?v=82'
 import {northQuay} from './skyline.js?v=94'
@@ -32,7 +33,7 @@ import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './dept
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=102'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT,HOME_RADIUS} from './world.js?v=323'
-import {makeChart} from './chart.js?v=323'
+import {makeChart} from './chart.js?v=331'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=323'
 import * as sound from './sound.js?v=106'
 import * as T from './three.js'
@@ -41,7 +42,7 @@ const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2
 import {outerBay,bells,zones} from './islands.js?v=323'
 import {coastModels,coastalGrain,groundHeight,isles,allIsles,shore,seabed} from './coast.js?v=107'
 import {waterfront,moorings} from './waterfront.js?v=100'
-import {harbor,surfboard} from './harbor.js?v=323'
+import {harbor,surfboard} from './harbor.js?v=331'
 import {oldHarbour,knockGoal} from './secrets.js?v=82'
 import {makeMarks} from './marks.js?v=82'
 import {makeSurf,waveField} from './surf.js?v=54'
@@ -902,6 +903,7 @@ function summon(){
  }
  sound.call(false)
  if(replies)groupCount()
+ if(!sequence&&!tram.aboard&&!riding&&!patrol.heat&&abyss.call(pos))return
  if(!sequence&&!tram.aboard&&!riding&&!patrol.heat&&offshore.call(pos)){
   $('roam').hidden=false
   return
@@ -1270,7 +1272,8 @@ for(let j=0;j<12;j++){
  piece.tri([0,.016,-.008],[.013,-.011,.005],[-.019,-.007,.004],j%2?0xc78ade:0xffba6d)
  let chip=piece.mesh(otter);chip.visible=false;shellChips.push(chip)
 }
-const catalogue=[...landmarks,...finds,...observations,...stationNotes,...villageNotes,winterNote,...offshoreNotes,yardNote]
+const pots=lostGear(floor)
+const catalogue=[...landmarks,...finds,...observations,...stationNotes,...villageNotes,winterNote,...offshoreNotes,yardNote,...deepNotes,...pots.map(p=>p.page)]
 const fieldBook=openJournal({entries:catalogue,render:journalView($)})
 function shoreKit(){
  const root=group(scene)
@@ -1280,7 +1283,8 @@ const offshore=outerWaters({book:fieldBook,notice,sound,makeKit(){
  coast.revision++
  return shoreKit()
 }})
-const docks=harbourDamage({makeKit:shoreKit,button:$('rebuildDocks'),onHit:dockHit,onFinish:dockBreak})
+const abyss=createAbyss({makeKit:shoreKit,book:fieldBook,notice,sound})
+const docks=harbourDamage({pots,makeKit:shoreKit,button:$('rebuildDocks'),onHit:dockHit,onFinish:dockBreak})
 const ice=frontier({Shape,reduced:()=>!!reduceMotion?.matches,onBreak(point,direction){
  if(!reduceMotion?.matches)surf.impulse(point,direction,time,false)
  sound.tap('ice',1)
@@ -1313,6 +1317,7 @@ const mealSites=new Map()
 function pageInReach(entry){
  const {id,x,z,r,minY=-Infinity,maxY=Infinity}=entry
  if(id===yardNote.id)return docks.nearBoat(pos)
+ if(deepNotes.includes(entry)||pots.some(q=>q.page===entry))return abyss.inReach(entry,pos)
  if(entry.place)return offshore.inReach(entry,pos)
  if(id==='winter')return inWinterBay(pos)
  if(r)return pos.y>=minY&&pos.y<=maxY&&(pos.x-x)**2+(pos.z-z)**2<=r*r
@@ -1567,7 +1572,7 @@ function pursuitHUD(){
  if(dive){
   uniforms.lamp.value.copy(patrol.swimmer.lens)
   uniforms.lampDir.value.copy(patrol.swimmer.aim)
- }
+ }else abyss.light(uniforms,tram,pos)
  // Use the rendered camera, including any detour around an obstacle.
  const bearing=orbit+detour-atan2(pos.x-unit.position.x,pos.z-unit.position.z)
  $('bearing').style.transform='rotate('+bearing+'rad)'
@@ -1891,7 +1896,7 @@ function perform(){
   return
  }
  if(action==='shore'){
-  if(!riding&&!tram.aboard&&!patrol.heat)offshore.perform(pos)
+  if(!riding&&!tram.aboard&&!patrol.heat&&!abyss.perform(pos))offshore.perform(pos)
   return
  }
  if(action==='buoy'){
@@ -1950,15 +1955,19 @@ function dockHit({site,count},point){
  if(!soundsFound.has(site.kind)){soundsFound.add(site.kind);journal()}
  burst={at:time,kind:site.kind,point,flip:count%2?1:-1}
  setP('pop',count===site.hits?'CRASH!':count+' / '+site.hits)
- if(count===1)notice(site.name+' · Hold Knock or K',2)
+ if(count===1&&site.region==='deep'){
+  patrol.alert(1,pos)
+  notice('Metal carries underwater. Divers heard that!',2)
+ }else if(count===1)notice(site.name+' · Hold Knock or K',2)
 }
 function dockBreak({site},point){
  knockPointer=null
- const yard=site.region==='yard',reward=progress.has(site.id)?0:yard?250:25
+ const yard=site.region==='yard',deep=site.region==='deep',reward=progress.has(site.id)?0:yard?250:deep?35:25
  if(reward)mischief(reward,site.id)
  dockSplash={at:time+(yard?.72:.48),point:yard?V(yardNote.x,0,yardNote.z):point,id:site.id}
  patrol.alert(yard?2:1,pos)
- const line=yard?'The little boat is free!':site.name+' broke loose!'
+ if(deep)fieldBook.unlock(site.id)
+ const line=deep?'The fish are free!':yard?'The little boat is free!':site.name+' broke loose!'
  notice(line+(reward?'  +'+reward+' Naughtiness':''),3.5)
 }
 function answer(q,job=null){
@@ -2220,6 +2229,7 @@ function poseActivity(){
 }
 function opportunities(bed){
  fieldBook.visit(pos,time)
+ for(const trap of pots)if(abyss.inReach(trap.page,pos)&&docks.fallen(trap.id))fieldBook.unlock(trap.id)
  if(!riding&&!tram.aboard&&!patrol.heat&&docks.nearBoat(pos))fieldBook.unlock(yardNote.id)
  if(time>showUntil&&!sequence&&!patrol.heat&&!tram.aboard&&!dialog.open){
   const line=fieldBook.cue()
@@ -2261,10 +2271,10 @@ function opportunities(bed){
  pawFriend=(!cuddle||pair)&&!action&&!sequence&&floating&&roll===1&&!stats.holding&&!patrol.heat&&!riding&&!tram.aboard&&pos.y>=-.1?
   pair?.o??nearestPawFriend():null
  if(pawFriend)action='paws'
- const shoreAction=!action&&!sequence&&!riding&&!patrol.heat&&offshore.prompt(pos)
+ const shoreAction=!action&&!sequence&&!riding&&!patrol.heat&&!tram.aboard&&(abyss.prompt(pos)||offshore.prompt(pos))
  if(shoreAction)action='shore'
  const fitting=!riding&&!tram.aboard&&!sequence&&!gear.missing&&docks.inReach(pos)
- const invitation=!riding&&!tram.aboard&&!patrol.heat&&offshore.hint(pos)
+ const invitation=!riding&&!tram.aboard&&!patrol.heat&&(abyss.hint(pos)||offshore.hint(pos))
  $('do').hidden=!action
  $('cuddle').hidden=!!cuddle||action!=='paws'||!pair?.o.pup||pair.touch===null
  if(action==='paws')setP('do',cuddle?'Set down':pair?'Let go':'Hold paws')
@@ -2492,6 +2502,7 @@ function update(dt,pose=true){
  shelf.stream(pos)
  const wasPlaying=offshore.playing
  offshore.tick(dt,time,pos,pose,yaw)
+ abyss.tick(time,pos)
  docks.tick(dt,time,pos)
  if(dockSplash&&time>=dockSplash.at){
   const {id,point}=dockSplash
@@ -3012,7 +3023,7 @@ const animate=createFrameLoop({
   presentEntry();showBurst();exhale(dt);surf.draw(time,cam);ocean();weather()
   dust.visible=under
   dust.position.set(Math.round(pos.x/6)*6,0,Math.round(pos.z/6)*6)
-  dust.position.y=.15*sin(time*.5)
+  dust.position.y=.15*sin(time*.5)+min(0,cam.position.y+11)
   if(gl)hardware()
   else{scene.updateMatrixWorld();software()}
  }

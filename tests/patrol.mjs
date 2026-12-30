@@ -12,7 +12,7 @@ const {Vector3,Group}=await import(new URL('three.js',root))
 // and no graphics, browser or sound hardware.
 class Shape{box(){} ball(){} grid(){} pole(){} mesh(){}}
 const noop=()=>{}
-function fixture(points=()=>0,pursuitRate=()=>1){
+function fixture(points=()=>0,pursuitRate=()=>1,{floor=()=>-6,blocked=()=>false}={}){
  const scene=new Group(),markers={},ui={},events=[]
  const $=id=>ui[id]??={style:{},classList:{add:noop},setAttribute(k,v){this[k]=v}}
  function group(parent,x=0,y=0,z=0){
@@ -23,10 +23,10 @@ function fixture(points=()=>0,pursuitRate=()=>1){
  }
  const coast={
   nearest(p,r){
-   return Math.hypot(Math.max(0,Math.abs(p.x-12)-8),Math.max(0,Math.abs(p.z+17)-5))<r
+   return blocked(p,r)||Math.hypot(Math.max(0,Math.abs(p.x-12)-8),Math.max(0,Math.abs(p.z+17)-5))<r
   }
  }
- const patrol=harbor({Shape,scene,group,coast,ferryContact:noop,floor:()=>-6,wave:()=>0,$,
+ const patrol=harbor({Shape,scene,group,coast,ferryContact:noop,floor,wave:()=>0,$,
   sound:{whistle:noop,bubble:noop,collect:noop},notify:noop,award:(pts,event)=>events.push([pts,event]),
   points,pursuitRate,marker:key=>(x,z,visible)=>{markers[key]={x,z,visible}}})
  const p=new Vector3(-2.2,0,7)
@@ -254,6 +254,128 @@ test('a diver keeps up on a deep descent and closes faster than normal swimming'
  for(let i=0;i<180;i++){p.z+=3.2/60;tick(1/60)}
  assert.ok(patrol.diver.visible&&patrol.diver.position.distanceTo(p)<3)
 })
+
+test('a deep knock brings a cutter and swimmer all the way down to the wreck',()=>{
+ const {patrol,alert,tick,p,ui,events}=fixture(()=>0,()=>.88,{floor:()=>-39})
+ p.set(-115,-34.58,112);alert()
+ for(let i=0;i<60&&!patrol.diver.visible;i++)tick(.25)
+ assert.ok(patrol.diver.visible)
+ assert.match(ui.watchText.textContent,/Search/)
+ const diver=patrol.diver.position
+ assert.ok(diver.y> -1.6&&diver.distanceTo(p)>33,'descent starts at the boat')
+ for(let i=0;i<720&&!patrol.canGift(p);i++){
+  const prev=diver.clone()
+  tick(1/60)
+  assert.ok(patrol.heat>0&&prev.distanceTo(diver)<.11)
+ }
+ assert.ok(diver.y< -29&&patrol.canGift(p))
+ tick(6)
+ assert.equal(patrol.heat,0)
+ assert.deepEqual(events,[],'the waiting otter was caught, not awarded an escape')
+})
+
+test('a submerged report is fixed for every boat and diver after the otter swims away',()=>{
+ function dispatch(direction){
+  const {patrol,p,tick,alert,events}=fixture(()=>2500,()=>1,{floor:()=>-39})
+  p.set(-25,-31,60);alert()
+  p.x+=direction*34
+  tick(8)
+  assert.ok(patrol.swimmers.every(u=>u.root.visible&&u.searching))
+  const positions=[patrol.boat,patrol.escort.boat,patrol.reserve.boat,...patrol.swimmers.map(u=>u.root)]
+   .map(node=>node.position.clone())
+  tick(13)
+  assert.deepEqual(events,[[10,'escape']])
+  return positions
+ }
+ assert.deepEqual(dispatch(1),dispatch(-1))
+})
+
+test('the first diver intercepts directly and the second cuts across the swimming lane',()=>{
+ const {patrol,p,tick,alert}=fixture(()=>1000,()=>1,{floor:()=>-25})
+ alert();tick(4.4);p.y=-14;tick(.7)
+ const [lead,wing]=patrol.swimmers
+ const aim=[]
+ for(const unit of [lead,wing]){
+  const swim=unit.swim
+  unit.swim=(dt,t,goal,...args)=>{
+   aim[unit===lead?0:1]=goal.clone()
+   swim(dt,t,goal,...args)
+  }
+ }
+ tick(.15)
+ assert.ok(aim[0].distanceTo(p)<.01)
+ assert.ok(aim[1].distanceTo(p)>1.7)
+ for(let i=0;i<48;i++){p.x+=.04;tick(1/60)}
+ assert.ok(aim[0].x>p.x+.3,'intercept leads a moving swimmer')
+ assert.ok(aim[1].distanceTo(aim[0])>1.5)
+})
+
+test('a bulkhead blocks capture and gifts, and divers search the last sighting',()=>{
+ let shut=false
+ const blocked=(q,r)=>shut&&Math.abs(q.y+4.5)<r+.08
+ function hide(direction){
+  shut=false
+  const {patrol,p,tick,alert,events}=fixture(()=>0,()=>1,{floor:()=>-10,blocked})
+  p.copy(patrol.boat.position);p.y=-5.6;alert()
+  tick(1.55)
+  const diver=patrol.diver.position
+  assert.ok(patrol.canGift(p)&&diver.distanceTo(p)<2.55)
+  shut=true
+  assert.ok(!patrol.canGift(p))
+  p.z+=direction*7
+  tick(1.4)
+  const position=diver.clone()
+  assert.ok(position.y> -4.5)
+  tick(2.3)
+  assert.deepEqual(events,[[10,'escape']])
+  return position
+ }
+ assert.deepEqual(hide(1),hide(-1))
+ hide(0) // Even waiting within grabbing distance is safe behind steel.
+})
+
+test('a diver swims through an offset hatch in a solid deck without jumping',()=>{
+ let z
+ const blocked=(q,r)=>Math.abs(q.y+6)<.16+r&&Math.abs(q.z-z)>1.8-r
+ const {patrol,p,tick,alert}=fixture(()=>0,()=>1,{floor:()=>-18,blocked})
+ p.copy(patrol.boat.position);p.y=-13
+ z=p.z+3.3;alert();tick(.5)
+ const diver=patrol.diver.position
+ let crossed=false
+ for(let i=0;i<380&&patrol.heat&&!patrol.canGift(p);i++){
+  const prev=diver.clone()
+  tick(1/60)
+  assert.ok(!blocked(diver,.36)&&diver.distanceTo(prev)<.11)
+  if(Math.abs(diver.y+6)<.16)crossed=true
+ }
+ assert.ok(crossed&&patrol.canGift(p),JSON.stringify(diver))
+})
+
+test('a visible but impassable shaft limits repeated steering and eventually clears the call',()=>{
+ let x,z,blockedStrokes=0
+ const blocked=(q,r)=>{
+  const radius=Math.hypot(q.x-x,q.z-z)
+  if(q.y>=-1.8+r||radius>=4||radius+r<=.29)return false
+  if(r>.2)blockedStrokes++
+  return true
+ }
+ const {patrol,p,tick,alert,events}=fixture(()=>0,()=>1,{floor:()=>-13,blocked})
+ p.copy(patrol.boat.position);x=p.x;z=p.z;p.y=-10;alert()
+ tick(2)
+ assert.ok(patrol.swimmer.line(p)&&patrol.diver.position.y> -1.8)
+ tick(5)
+ assert.deepEqual(events,[[10,'escape']])
+ assert.ok(blockedStrokes>0&&blockedStrokes<1000,'blocked strokes need a cooldown')
+})
+
+test('an underwater call directly below a blocked keel cannot turn into a surface capture',()=>{
+ const blocked=(q,r)=>q.y<-.4&&q.y> -1.25
+ const {patrol,p,tick,alert,events}=fixture(()=>0,()=>1,{floor:()=>-16,blocked})
+ p.copy(patrol.boat.position);p.y=-12;alert();tick(9)
+ assert.deepEqual(events,[[10,'escape']])
+ assert.equal(patrol.heat,0)
+})
+
 test('third cutter sails from its mooring only at 2500 and carries a diver',()=>{
  let n=2499
  const {patrol,tick,p,alert,markers}=fixture(()=>n)

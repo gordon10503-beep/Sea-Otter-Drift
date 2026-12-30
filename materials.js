@@ -170,23 +170,26 @@ function material(water=false,fur=false,land=false,player=false){
 
  vec3 ray=normalize(wp-cameraPosition);
  float low=smoothstep(0.,17.,depth);
+ float trench=smoothstep(20.,33.,-cameraPosition.y);
  float canopy=1.-smoothstep(4.,12.,length(wp.xz-vec2(16.,1.)));
  float lookUp=smoothstep(-.43,.78,ray.y);
  vec3 haze=mix(vec3(.017,.48,.55),vec3(.025,.29,.46),low);
  haze=mix(haze,mix(vec3(.018,.25,.37),vec3(.012,.16,.31),low),.66*(1.-lookUp));
  haze=mix(haze,vec3(.15,.72,.75),lookUp*.86);
  haze=mix(haze,vec3(.075,.36,.33),canopy*.32);
+ haze=mix(haze,mix(vec3(.025,.069,.21),vec3(.115,.38,.64),lookUp),trench);
  float fog=smoothstep(8.,127.,d);
  fog=max(fog,smoothstep(3.,103.-front.x*80.,d)*min(1.,front.x*1.6));
  vec3 dry=mix(c*(1.-front.y*.76),vec3(.79,.91,.97)*(1.-front.y*.78),fog);
  if(wet>0.){
   float range=max(0.,length(wp-cameraPosition)-1.55);
-  fog=1.-exp(-range*(.025+low*.006+canopy*.006));
+  fog=1.-exp(-range*(.025+low*.006+canopy*.006+trench*.026));
   c*=vec3(1.13,1.12,1.09)*exp(-vec3(.021,.008,.002)*range);
+  c*=mix(vec3(1.),vec3(.74,.8,.99),trench*smoothstep(1.,12.,range));
   c=mix(c,haze,fog);
   vec2 shafts=wp.xz+wp.y*vec2(.37,.19);
   float beam=noise(shafts*.39+clock*.05)*.7+noise(shafts*1.12-clock*.074)*.3;
-  c+=vec3(.14,.29,.25)*pow(smoothstep(.35,.89,beam),3.)*(1.-fog)*.68;
+  c+=vec3(.14,.29,.25)*pow(smoothstep(.35,.89,beam),3.)*(1.-fog)*.68*(1.-trench*.96);
   if(lit>.5){
    vec3 q=wp-lamp;
    float r=length(q),spot=smoothstep(.855,.97,dot(q,lampDir)/max(r,.001));
@@ -194,7 +197,7 @@ function material(water=false,fur=false,land=false,player=false){
    float glow=exp(-5.*length(edge));
    c+=vec3(.96,1.,.76)*(.66*spot*exp(-r*.35)+.78*glow);
   }
-  c=mix(c,vec3(.046,.416,.51),smoothstep(42.,70.,range));
+  c=mix(c,mix(vec3(.046,.416,.51),vec3(.024,.071,.208),trench),smoothstep(42.,70.,range));
  }
  c=mix(dry,c,wet);
  gl_FragColor=vec4(c,a*viewAlpha);

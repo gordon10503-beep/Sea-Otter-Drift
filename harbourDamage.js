@@ -1,6 +1,7 @@
 import {V} from './math.js?v=83'
 import {readSave,readText,writeSave} from './saves.js?v=82'
 import {buildYard,shedSite,yardNote,doryLanding} from './drydock.js?v=323'
+import {buildPot} from './salvagePots.js?v=331'
 import {buildFitting,fixtureSites} from './fittings.js?v=321'
 
 const key='otter-harbour-hardware-v1'
@@ -9,17 +10,19 @@ const dist2=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2
 // Only restore solid timber when the whole swimmer has cleared it. The
 // permanent deep piles, posts and brackets never switch their contacts off.
 function inside(site,p){
- if(!p||p.y< -2.3)return false
+ if(!p)return false
+ if(site.region==='deep')return Math.abs(p.y-site.y)<2.1&&dist2(site,p)<3.3**2
+ if(p.y< -2.3)return false
  if(site.id===shedSite.id)return Math.abs(p.x-132)<5.9&&Math.abs(p.z-57)<7.4
  return dist2(site,p)<3.5**2
 }
 
-export function harbourDamage({makeKit,button,onHit,onFinish}){
+export function harbourDamage({makeKit,button,onHit,onFinish,pots=[]}){
  const saved=readSave(key)
  const valid=saved?.version===1&&saved.hits&&typeof saved.hits==='object'&&!Array.isArray(saved.hits)
  // Leave an unreadable or newer slot untouched, even after a local knock.
  const writable=valid||readText(key)==null
- const parts=[shedSite,...fixtureSites].map(site=>{
+ const parts=[shedSite,...fixtureSites,...pots].map(site=>{
   const n=valid?saved.hits[site.id]:0
   const count=Number.isSafeInteger(n)&&n>=0&&n<=site.hits?n:0
   return {site,point:V(site.x,site.y,site.z),count,lastHit:-Infinity}
@@ -27,7 +30,13 @@ export function harbourDamage({makeKit,button,onHit,onFinish}){
  const label=button.textContent||'Rebuild outer docks'
  let player,now=0,dirty=parts.some(q=>q.count)
  function save(){
-  if(writable)writeSave(key,{version:1,hits:Object.fromEntries(parts.map(q=>[q.site.id,q.count]))})
+  if(!writable)return
+  const hits=valid?{...saved.hits}:{}
+  for(const {site,count} of parts){
+   if(count||site.region!=='deep')hits[site.id]=count
+   else delete hits[site.id]
+  }
+  writeSave(key,{version:1,hits})
  }
  const blocked=()=>parts.some(q=>q.count===q.site.hits&&inside(q.site,player))
  function refresh(){
@@ -39,12 +48,13 @@ export function harbourDamage({makeKit,button,onHit,onFinish}){
  }
  function show(q,time,p){
   const yard=q.site===shedSite
-  const near=dist2(q.site,p)<(yard?110:47)**2
+  const deep=q.site.region==='deep'
+  const near=deep?dist2(q.site,p)+(q.site.y-p.y)**2<44**2:dist2(q.site,p)<(yard?110:47)**2
   if(!q.root){
    if(!near)return
    const kit=makeKit(q.site)
    q.root=kit.scene
-   q.model=(yard?buildYard:buildFitting)(kit,q.site)
+   q.model=(yard?buildYard:deep?buildPot:buildFitting)(kit,q.site)
    kit.coast.revision++
   }
   // Also tick once on exit to hide the dory's moving contact.

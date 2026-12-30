@@ -21,7 +21,7 @@
 | 3.2 Beyond the Horizon | Implemented, device review pending | Visit Cedar Inlet and Breakwater Station. Check streamed terrain, the river otter swim and both station repairs |
 | 3.2.1 Sky, ice and diving | Implemented, device review pending | Check the weather picker, side impacts on ice and the first dive in swim and photo modes |
 | 3.2.2 Driftwood Yard | Implemented, device review pending | Swim through the boat shed or free the dory. Try the three small fittings, tracking and rebuilding. |
-| 3.3 Into the Abyss | Proposed after deep travel and camera clearance tests | Optional restoration and upgrades extend the existing tour. Discover recordings, bioluminescent life, caves and wrecks. Keep an unobstructed return path |
+| 3.3 Into the Abyss | Implemented, device review pending | Optional restoration and upgrades extend the existing tour. Discover recordings, bioluminescent life, caves and wrecks. Keep an unobstructed return path |
 | 4.0 A World Reclaimed | Proposed after local habitat responses prove readable | Link ecosystem changes, wildlife journal, photography, resting cove decoration, social otters and dynamic events. Resolve Project Drift while keeping every sandbox activity playable |
 
 ## Candidate regional activities
@@ -29,5 +29,7 @@
 Pacific City combines ferry routes and urban exploration. Eastern Sanctuary uses tide windows around heritage sites. Frozen Frontier opens paths through sheltered ice. Kelp Kingdom follows returning wildlife. Research Island reconnects abandoned instruments. The Abyss uses light and sound to navigate wrecks. Test one activity per region before extending terrain.
 
 ## Current handoff
+
+For 3.3, track Starfall Deep and the three lost traps. Try hiding from divers behind basalt, check the surface exit between the arches and photograph Mica in motion. The next art pass targets windswept trees, exposed roots, inlet water and rocky shorelines before connected habitat recovery.
 
 On a phone, check Cuddle beside Let go in both orientations. Photograph the pair from water level, then test Set down and diving. Try holding paws with a pup, reversing camera swipes and saving a portrait with background blur. Check the shark and otters around both sparking turbines, then swim underneath. Try pinching to zoom while paused and playing. Check Ren’s face from water level at the west landing. Check Camera stays visible below Missions and Collect clears on leaving Hana. Check [button alignment](INTERACTION_DESIGN.md#button-alignment-and-hud-style) with Collect and Talk visible together, then try free camera movement with the otter paused and playing. 2.5 brings forward photography and the first Japanese-inspired island community. Review downloads, small-screen framing, page closure and the change in the village after a meal. Check the matching landing photographs on both Nagi pages. Check storm visibility, eastbound dashes and snow portraits on mobile alongside the 3.1 ice and snow. Before expanding again, check frame pacing and memory on repeated trips between the two outer shores.

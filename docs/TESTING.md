@@ -112,3 +112,9 @@ Run `node tests/support/playback.mjs /tmp/drift-horizon horizon` to cross the or
 ## Driftwood Yard · 3.2.2
 
 Run `node tests/support/playback.mjs /tmp/drift-yard yard` or start the studio with `?scene=yard`. Swim into the open slip and leave before collecting. Hold Knock at the cracked post beside the wheel and follow the dory. Try reading the page beside the drifting boat after escaping the patrol. Rebuild from outside the workshop. Test the hoist, fender and tide gauge, then revisit Jo and the starter. Check a normal reload mid-damage and after launch, with the camera in both phone orientations.
+
+## Into the Abyss · 3.3
+
+Use the [deep studio start](http://127.0.0.1:4173/?scene=deep) or track the site from the bay. Run `node tests/support/playback.mjs /tmp/drift-deep abyss` for the buoy, sub, receiver, grotto, trap releases and approach of a diver. The scenario also checks a keyboard descent, rising through the chimney, six explicit collections, delayed collection after pursuit and repair clearance. Separate cases cover a full small-phone orbit at the receiver, paired divers, obstructed paths and Mica yielding.
+
+On a phone, hold Knock at the front of each trap. Move behind cover after the first hit, listen for the search to end and return to finish the release. Check a reload mid-repair, photo pause, the launch of the little sub and the lamp on an unlocked sightseeing trip. Deep water needs GPU and touch checks on a real device.

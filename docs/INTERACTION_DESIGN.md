@@ -71,3 +71,7 @@ Use Talk and Collect separately for Jo. The photo comparison stays inside the pa
 ## Driftwood Yard · 3.2.2
 
 Offer the same Collect button under the hanging dory and beside it when it floats away. Losing the stone never locks the story. Show Hold Knock near the split plates and progress in the depth line during swings. Use the existing map repair group and disable rebuilding while the swimmer occupies a damaged site. The older wrecks still rebuild on reload.
+
+## Starfall Deep · 3.3
+
+Keep the three lines optional. A light and its waypoint should both lead to reachable water. Use the normal action for a net or receiver and accept Call as well as the action at the grotto. A replay is available after collecting the receiver page. A trap accepts the usual held knock at its front catch. An escape may take the player far from the released fish, so preserve the queued page and offer Collect again on return. Do not open a book during a chase.

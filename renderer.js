@@ -100,7 +100,9 @@ export function createRenderer({
  // Match the open-water clear colour to the remote end of the fog.
  let lens,scratch
  function hardware({W,H,time,under,focus}){
-  gpu.setClearColor(0x0c6a82,under?1:0)
+  const trench=ease((-cam.position.y-20)/13)
+  const sea=Math.round(12-6*trench)<<16|Math.round(106-88*trench)<<8|Math.round(130-77*trench)
+  gpu.setClearColor(sea,under?1:0)
   for(const item of pearls)item.halo.visible=under&&item.model.visible&&item.halo.position.distanceToSquared(cam.position)<625
   for(const tile of seabedTiles){
    // Deep sand is fully hidden by water and haze well before the horizon.
@@ -144,7 +146,9 @@ export function createRenderer({
   const {x:mist,y:shade}=uniforms.front.value
   const pix=frame.data
   pix.fill(0);zbuf.fill(0)
-  if(under)new Uint32Array(pix.buffer).fill(0xff826a0c)
+  const trench=ease((-cam.position.y-20)/13)
+  const red=Math.round(12-6*trench),green=Math.round(106-88*trench),blue=Math.round(130-77*trench)
+  if(under)new Uint32Array(pix.buffer).fill(0xff000000|blue<<16|green<<8|red)
   vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(vp)
   let focal=H*.5*cam.projectionMatrix.elements[5]
   function draw(obj){
@@ -209,12 +213,17 @@ export function createRenderer({
   if(under){
    let up=clamp(((Y-cam.position.y)/d+.43)*.83)
    const range=sqrt((M[0]*x+M[4]*y+M[8]*z+M[12])**2+(M[1]*x+M[5]*y+M[9]*z+M[13])**2+d*d)
-   fog=clamp(1-exp(-max(0,range-1.55)*(.025+deep*.006)))
+   fog=clamp(1-exp(-max(0,range-1.55)*(.025+deep*.006+trench*.026)))
    hr=.018+up*.081;hg=mix(.39,.22,deep)+(.338+deep*.21)*up;hb=mix(.49,.36,deep)+up*.38
    r*=1.14-fog*.25;h*=1.13-fog*.086;b*=1.09
+   if(trench){
+    hr=mix(hr,.025+.09*up,trench);hg=mix(hg,.069+.311*up,trench);hb=mix(hb,.21+.43*up,trench)
+    const dim=trench*ease((range-2.55)/11)
+    r*=1-.26*dim;h*=1-.2*dim;b*=1-.01*dim
+   }
    const fade=clamp((range-43.55)/28)
    const u=fade*fade*(3-2*fade)
-   r=mix(mix(r,hr,fog),12/255,u);h=mix(mix(h,hg,fog),106/255,u);b=mix(mix(b,hb,fog),130/255,u)
+   r=mix(mix(r,hr,fog),red/255,u);h=mix(mix(h,hg,fog),green/255,u);b=mix(mix(b,hb,fog),blue/255,u)
    fog=0
   }
   T[j+3]=255*mix(r,hr,fog);T[j+4]=255*mix(h,hg,fog);T[j+5]=255*mix(b,hb,fog)

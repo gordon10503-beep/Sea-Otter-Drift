@@ -23,6 +23,7 @@ const scenes={
  cedar:'Cedar Inlet · River otters',
  station:'Breakwater Station',
  yard:'Driftwood Yard',
+ deep:'Starfall Deep',
  falls:'Cedar Falls',
  bed:'Kelp bed · gather',
  canopy:'Kelp bed · Float',
@@ -33,7 +34,8 @@ const scenes={
  surface:'Surface tour'
 }
 export function startScene(id,{pos,vel,courses,tram,patrol,mischief,relics,forest,look}){
- if(id==='yard'){pos.set(116,0,57);look(-Math.PI/2,.13)}
+ if(id==='deep'){pos.set(-118,-29,106);look(Math.PI,.16)}
+ else if(id==='yard'){pos.set(116,0,57);look(-Math.PI/2,.13)}
  else if(id==='cedar'||id==='falls'||id==='station'){
   if(id==='station'){pos.set(-116,0,-86);look(0,.18)}
   else{pos.set(id==='cedar'?140:179,0,0);look(-Math.PI/2,.18)}

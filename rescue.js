@@ -88,9 +88,68 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
   const steps=Math.ceil(p.distanceTo(target)/.26)
   for(let i=1;i<steps;i++){
    test.copy(p).lerp(target,i/steps)
-   if(coast.nearest(test,.13)||ferryContact(test,.14))return false
+   if(coast.nearest(test,.13)||ferryContact(test,.14)||test.y<floor(test.x,test.z))return false
   }
   return true
+ }
+ // A diver can hear an impact but cannot keep following a hidden swimmer.
+ // Aim a little ahead of visible movement and search the last known point
+ // after losing sight. The estimate is sampled at the same cadence as sight.
+ const last=V(),velocity=V(),goal=V(),waypoint=V(),sample=V(),candidate=V()
+ let seen=-Infinity,heard=0,avoid=0,probeAt=0,retryAt=0
+ function report(target){
+  last.copy(target)
+  velocity.set(0,0,0)
+  seen=-Infinity;avoid=probeAt=retryAt=0
+  // A thirty-metre descent takes longer than the ordinary hiding timer.
+  heard=min(9,Math.max(0,(p.distanceTo(last)-11)/4.1)+1.2)
+ }
+ function pursue(dt,t,target,visible,fresh){
+  if(visible&&fresh){
+   const gap=t-seen
+   if(gap>.36)velocity.set(0,0,0)
+   else if(gap>0){
+    sample.subVectors(target,last).multiplyScalar(1/gap).clampLength(0,4.6)
+    velocity.lerp(sample,1-exp(-gap*4))
+   }
+   last.copy(target);seen=t;heard=0
+  }else if(!visible)heard=p.distanceToSquared(last)<6?0:max(0,heard-dt)
+  const lead=visible?min(.55,max(0,(p.distanceTo(last)-2.4)*.082)):0
+  return goal.copy(last).addScaledVector(velocity,lead)
+ }
+ // Probe once per stroke, including when there is no way through. Test a
+ // second leg toward the report so a gap beats a dead end on the other side.
+ function reach(origin,direction,range){
+  let length=0
+  for(let k=.4;k<=range+.05;k+=.4){
+   if(!clear(sample.copy(origin).addScaledVector(direction,k),.42))break
+   length=k
+  }
+  return length
+ }
+ function detour(t,target){
+  if(t<avoid&&waypoint.distanceToSquared(p)>.39)return waypoint
+  if(t<probeAt)return target
+  probeAt=t+.32
+  const dx=target.x-p.x,dz=target.z-p.z,heading=atan2(-dx,-dz)
+  const tilt=atan2(target.y-p.y,hypot(dx,dz)),range=min(p.distanceTo(target),3.6)
+  if(range<1.25)return target
+  if(reach(p,aim.subVectors(target,p).normalize(),range)>=range-.4)return target
+  let best=Infinity
+  for(const [turn,slope] of bypass){
+   const a=heading+turn,b=max(-1.46,min(1.46,(turn?tilt*.32:tilt)+slope))
+   aim.set(-sin(a)*cos(b),sin(b),-cos(a)*cos(b))
+   const length=reach(p,aim,range)
+   if(length<1.2)continue
+   candidate.copy(p).addScaledVector(aim,length)
+   const distance=candidate.distanceTo(target)
+   const next=reach(candidate,aim.subVectors(target,candidate).normalize(),min(distance,2.4))
+   const score=distance+(range-length)*.94+.09*abs(slope)-next
+   if(score<best){best=score;waypoint.copy(candidate)}
+  }
+  if(!Number.isFinite(best))return target
+  avoid=t+.53
+  return waypoint
  }
  // Start directly under the keel. In shallows wait for clearance rather
  // than searching for a convenient spot beside the swimmer.
@@ -100,6 +159,7 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
   point.set(boat.x,-.72,boat.z)
   if(!clear(point,.47)||point.distanceToSquared(target)<.83**2)return false
   p.copy(point);yaw=atan2(p.x-target.x,p.z-target.z);pitch=0
+  report(target)
   root.rotation.set(pitch,yaw,0,'YXZ')
   root.visible=true;breath=Infinity;stuck=0;descent=.43;speed=0
   icon(p.x,p.z,true,yaw)
@@ -111,13 +171,17 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
   root.visible=false
  }
  function swim(dt,t,target,level,tracking,rate=1,partner=null,returning=false){
+  const original=target
+  if(!friendly&&tracking&&descent<=0&&(!returning||stuck>.18)){
+   if(t<avoid||stuck>.14||!returning&&t-seen>.16)target=detour(t,target)
+  }
   const dx=target.x-p.x,dz=target.z-p.z,dy=target.y-p.y
   const heading=atan2(-dx,-dz),tilt=max(-1.54,min(1.35,atan2(dy,hypot(dx,dz))))
   const dist=p.distanceTo(target)
   // Chase a cruising otter, but give a sprinting otter a way out.
   const desired=rate*(3.47+.32*level+min(1.7,max(0,dist-5)*.23))
   if(descent<=0)speed+=max(-dt*10,min(dt*5*rate,desired-speed))
-  const pace=min(speed,max(0,(dist-(returning?.2:1.36))*4))
+  const pace=min(speed,max(0,(dist-(returning||target!==original?.2:1.36))*4))
   let turn=heading,lift=tilt,moving=false
   if(descent>0){
    descent=max(0,descent-dt)
@@ -126,7 +190,7 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
    if(clear(point,.39))p.copy(point)
    lift=-.24;moving=true
    if(!descent)breath=t+.2
-  }else if(tracking&&pace>.02){
+  }else if(tracking&&pace>.02&&t>=retryAt){
    // Probe the mask and trailing fins separately to fit under the keel.
    for(let [side,slope] of [[0,0],[0,-.68],[0,.78],[.64,0],[-.64,0],[1.19,-.39],[-1.19,-.39],[1.65,0],[-1.65,0],[0,1.4]]){
     let a=heading+side,b=max(-1.54,min(1.35,tilt+slope))
@@ -138,6 +202,9 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
        !clear(test.copy(point).addScaledVector(aim,-.75),.24))continue
     turn=a;lift=b;p.copy(point);moving=true;break
    }
+   // A blocked mask or fin means the same ten strokes will still fail on
+   // the very next frame. Pause briefly and abandon the blocked waypoint.
+   if(!moving&&!friendly){avoid=0;retryAt=t+.12}
   }
   stuck=tracking&&!moving&&dist>2.1?stuck+dt:0
   const k=1-exp(-dt*5.8)
@@ -170,5 +237,8 @@ export function rescueSwimmer({Shape,group,scene,floor,coast,ferryContact,marker
   arms[1].rotation.z=lift*(2.24+.4*sin(age*12))
   arms[1].rotation.x+=lift*.54
  }
- return {root,wave,deploy,swim,leave,line,touch,lens,aim,mouth,get stuck(){return stuck},get entering(){return descent>0&&root.visible}}
+ return {root,wave,deploy,swim,leave,line,touch,lens,aim,mouth,report,pursue,
+  get searching(){return heard>0},get stuck(){return stuck},get entering(){return descent>0&&root.visible}}
 }
+const bypass=[[0,.84],[0,-.84],[.78,0],[-.78,0],[1.57,0],[-1.57,0],
+ [0,1.46],[0,-1.46],[1.48,.74],[-1.48,.74],[1.47,-.74],[-1.47,-.74],[1.96,0],[-1.96,0]]

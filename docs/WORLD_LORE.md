@@ -52,3 +52,7 @@ At Cedar Inlet, Jo watches Reed and Pip come and go with the tide. Behind the fa
 ## Two stowaways
 
 Families used to launch boats from the timber yard on the southeast shelf. During the quiet years, someone kept repainting two small wooden otters on the bow seat. The older carving remembers the last wild otter the child saw. The smaller one waited for the next.
+
+## A channel left open
+
+The last team left a listening channel open at Starfall Deep. The yellow survey sub had a name long before the scientists left. Someone small enough to sit on the workshop floor painted it there. The recording asks for a little patience after two taps. A working lamp and a new round of sounds give today's swimmer a chance to answer.

@@ -123,3 +123,9 @@ Meshes are lazy, hidden beyond 55 m and independent of the generation RNG. Six c
 `harbourDamage.js` builds `drydock.js` and `fittings.js` in local roots on approach. A nearby cracked support wins over ordinary wood contacts after the original wreck check. Recheck reach and the same face on every strike. Completion stops a held swing, releases the removable collision batches, updates patrol routing and marks the first reward in the existing mischief record. The dory hull stays attached to the moving boat. The field pin follows its position while loaded and uses the southwest landing after a distant reload.
 
 `otter-harbour-hardware-v1` holds validated integer hit counts, independent of original wrecks and marks. Never write a fresh slot until a strike. Preserve unreadable and newer versions. Rebuilding blocks until the swimmer clears any returning structure. Repairs leave discoveries, patrol and rewards intact.
+
+## Into the Abyss · 3.3
+
+The rendered and physical floor use the same trench profile. The new deep palette starts at camera depth 20 m in both renderers. The bell, Mica, station and grotto live in four local roots. On approach, build one per simulation step and register contacts before swimming nearby. Mica uses one moving hull. Her travel clock waits for a nearby player. The two repair entries activate the sightseeing lamp without rewriting tram state, unlock or course. A diver owns the light during pursuit.
+
+The three catches use the existing harbour damage slot. An intact trap has no new saved field. A partial count restores its crack, a full count disables the solid and a repair drops the extra key. Pages and first rewards survive repairs. An underwater strike reports one position. Launches share that report until the player surfaces. Divers sample velocity only in sight, fan out, test short paths around obstructions and search the last sighting for a bounded time. Deep descents get a short travel allowance.
