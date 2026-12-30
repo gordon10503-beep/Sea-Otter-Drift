@@ -3,14 +3,17 @@ import {V} from './math.js?v=83'
 
 // Each game instance owns one uniform set shared across all material variants.
 export function createMaterials({undercoat,ripples,grainMap}){
-const uniforms={front:{value:new T.Vector2()},towerFade:{value:0},spine:{value:new T.Vector4()},sight:{value:new T.Vector2()},reliefMap:{value:grainMap.texture},pile:{value:undercoat.texture},slopeMap:{value:ripples.texture},mirror:{value:0},reflection:{value:null},screenSize:{value:new T.Vector2()},wet:{value:0},clock:{value:0},
+const uniforms={gust:{value:0},front:{value:new T.Vector2()},towerFade:{value:0},spine:{value:new T.Vector4()},sight:{value:new T.Vector2()},reliefMap:{value:grainMap.texture},pile:{value:undercoat.texture},slopeMap:{value:ripples.texture},mirror:{value:0},reflection:{value:null},screenSize:{value:new T.Vector2()},wet:{value:0},clock:{value:0},
  lamp:{value:V()},lampDir:{value:V()},lit:{value:0}}
 function material(water=false,fur=false,land=false,player=false){
  return new T.ShaderMaterial({defines:fur?{FUR:1}:land?{COAST:1}:{},side:T.DoubleSide,uniforms,vertexColors:true,transparent:water,depthWrite:!water,
  vertexShader:`varying vec3 col,wp;varying float d;
- ${water?'attribute vec2 seaInfo;varying vec2 waterData;':''}
+ ${water?'attribute vec3 seaInfo;varying vec3 waterData;':''}
  #ifdef TOWER
  varying vec2 deck;
+ #endif
+ #ifdef BOUGHS
+ uniform float gust,clock;
  #endif
  #ifdef FUR
  attribute vec3 strand,coatNormal;
@@ -20,6 +23,13 @@ function material(water=false,fur=false,land=false,player=false){
  #endif
  void main(){
  vec3 localPos=position;
+ #ifdef BOUGHS
+ // The two detail meshes bend in the same world-space gust. Bark is
+ // warmer than the needles, which keeps trunks and roots stationary.
+ float tip=smoothstep(.007,.11,color.g-color.r);
+ float gustPhase=position.x*.75+position.z*.38-clock*1.78;
+ localPos.xz+=vec2(1.,.42)*tip*gust*(sin(gustPhase)+.35*sin(2.34*gustPhase+position.y));
+ #endif
  #ifdef TOWER
  deck=position.yz;
  #endif
@@ -41,7 +51,7 @@ function material(water=false,fur=false,land=false,player=false){
  #endif
  wp=(modelMatrix*vec4(localPos,1.)).xyz;col=color;vec4 p=viewMatrix*vec4(wp,1.);d=-p.z;gl_Position=projectionMatrix*p;}`,
  fragmentShader:`varying vec3 col,wp;varying float d;uniform float wet,clock,mirror;uniform vec2 front;uniform sampler2D reflection,slopeMap;uniform vec2 screenSize;
- ${water?'varying vec2 waterData;':''}
+ ${water?'varying vec3 waterData;':''}
  #ifdef TOWER
  uniform float towerFade;
  varying vec2 deck;
@@ -84,7 +94,13 @@ function material(water=false,fur=false,land=false,player=false){
  float mottling=texture2D(reliefMap,wp.xz*.187+wp.y*vec2(-.14,.07)).r-.5;
  float stone=1.-smoothstep(.051,.23,abs(c.r-c.b));
  c*=1.+grain*mix(.46,.91,stone)+.39*mottling;
- c*=1.-.21*(1.-smoothstep(.016,.213,wp.y+grain*.11))*smoothstep(-.75,-.17,wp.y);
+ // A wet edge follows the broken grain. Patches of ochre lichen
+ // interrupt the exposed grey faces above the reach of the wash.
+ float edge=wp.y+grain*.36+mottling*.15;
+ float dampStone=(1.-smoothstep(.015,.46,edge))*smoothstep(-.84,-.16,edge);
+ c*=1.-(.19+.12*stone)*dampStone;
+ float patches=smoothstep(.09,.25,grain+.63*mottling)*smoothstep(.29,.61,edge)*stone;
+ c=mix(c,c*vec3(1.12,1.04,.53),patches*.79);
  #endif
  #ifdef FUR
  float grain=texture2D(pile,hair.xy).r-.51;
@@ -111,6 +127,11 @@ function material(water=false,fur=false,land=false,player=false){
  vec4 chop=texture2D(slopeMap,p*vec2(.203,.323)-wind+field);
  vec4 grain=texture2D(slopeMap,p.yx*vec2(.58,.91)+wind.yx*1.72+(chop.gr-.5)*.043);
  vec2 wrinkle=(drift.rg-.5)*.32+(chop.rg-.5)*.30+(grain.gr-.5)*.16;
+ // Long smooth patches between small capillary ripples. Use the existing
+ // slope samples for streaks so phones need no extra texture reads.
+ float lee=waterData.z;
+ float slick=smoothstep(.37,.7,drift.a*.69+chop.b*.31);
+ wrinkle*=mix(1.,.68,slick)*(1.-lee*.56);
  vec3 geometryNormal=normalize(cross(dFdx(wp),dFdy(wp)));
  if(geometryNormal.y<0.)geometryNormal=-geometryNormal;
  vec3 n=normalize(vec3(wrinkle.x,1.,wrinkle.y)+.46*geometryNormal);
@@ -122,9 +143,12 @@ function material(water=false,fur=false,land=false,player=false){
  float light=dot(vec3(drift.a,chop.a,grain.a)-.5,vec3(.67,.38,.19));
  float foamy=smoothstep(.038,.41,waterData.y*(.53+.96*grain.a+.55*chop.b));
  float crest=smoothstep(.69,.94,drift.a*.49+chop.a*.31+grain.a*.2);
+ float margin=waterData.x+.17*(chop.a-.5)+.1*(grain.a-.5);
+ float lace=1.-smoothstep(.035,.14,abs(margin-.24-.12*drift.a));
+ foamy=max(foamy,lace*smoothstep(.25,.82,grain.b*.58+chop.a*.42)*(.93-.39*lee));
  float roughness=.034+.12*abs(chop.a-.5)+.17*foamy;
  vec2 uv=gl_FragCoord.xy/screenSize;
- uv+=(wrinkle+.18*geometryNormal.xz)*vec2(.058,.169)*(.4+.6*smoothstep(.25,5.,d));
+ uv+=(wrinkle+.18*geometryNormal.xz)*(1.-lee*.31)*vec2(.058,.169)*(.4+.6*smoothstep(.25,5.,d));
  vec4 reflected=texture2D(reflection,clamp(uv,.003,.997));
  vec3 sky=mix(vec3(.24,.54,.73),vec3(.74,.87,.91),pow(1.-abs(eye.y),3.));
  vec3 image=mix(sky,reflected.rgb,reflected.a);
@@ -135,12 +159,13 @@ function material(water=false,fur=false,land=false,player=false){
  c*=.88+.12*transmission;
  c+=vec3(.084,.159,.151)*light+vec3(.012,.028,.036)*crest;
  c+=vec3(.047,.106,.079)*(chop.b+grain.b)*(1.-deep);
- float gloss=clamp(.054+fr*.63+reflected.a*.118-roughness*.51,.045,.60);
+ float gloss=clamp(.054+fr*.63+reflected.a*(.118+.126*lee)+.047*slick-roughness*.51,.045,.74);
  c=mix(c,image,gloss);
  vec3 sun=normalize(vec3(-.45,.46,-.89));
  float align=max(0.,dot(reflect(-eye,n),sun));
  float sparkle=pow(align,328.)*(.043+.065*grain.a)+.013*pow(align,38.);
- c+=vec3(1.,.94,.78)*sparkle;
+ c+=vec3(1.,.94,.78)*sparkle*(1.18+.61*slick);
+ c+=vec3(.048,.09,.097)*crest*(1.-lee);
  c=mix(c,vec3(.806,.963,.94),foamy*(.48+.31*grain.a));
  a=clamp(.207+.66*fr+.083*deep+.038*d+.55*foamy,.24,.997);
  if(wet>.5){

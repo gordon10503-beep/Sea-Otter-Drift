@@ -1,10 +1,16 @@
-# Sea Otter Drift 3.3 🦦
+# Sea Otter Drift 3.3.1 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## The Pacific shore · 3.3.1
+
+Look back at the covered bridge from **Cedar Inlet**. The sheltered surface reflects the trusses. Swim upstream into the spray at the waterfall, then head north to the colder slate water by Lantern Gate. At **Pebble Beach**, follow the high-water line to a forked log and a sea star.
+
+The woods now mix cedar sprays, spruce, bent shore pines and broken trunks. Look up from the water to see the roots on the slopes. In WebGL the boughs move with the weather unless reduced motion is on.
 
 ## Into the Abyss · 3.3
 
@@ -247,7 +253,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 3.3 suite includes 148 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 3.3.1 suite includes 155 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

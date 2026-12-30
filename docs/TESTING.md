@@ -22,7 +22,7 @@ The last command emits nine PPM images and a JSON report for inspection. It uses
 | 07–08 | Submarine lantern view and surface tour |
 | 09 | High-tier pursuit, followed by confiscation and a blocked boost |
 
-The reference in `tests/support/baseline.json` retains the original movement, camera, saves and frames 02–07 and 09. The reviewed 2.4.2 image for 01 includes North Quay’s stepped offices and new brick rooflines in the background and reflections. The 2.5.3 shallow crossings changed 38 pixels in 01 and four in 08. Both frames were compared with 2.5.2 before updating the hashes. Default tests check positions and camera coordinates within 0.00001 and compare saved data. Strict mode also fails on any RGB hash difference. When hashes vary across platforms, compare with the original build on the same runtime. For intentional changes, review the actual frames and changed values before replacing any affected reference. Keep the reason in the commit.
+The reference in `tests/support/baseline.json` retains the original movement, camera, saves and frames 02–05. The reviewed 2.4.2 image for 01 includes North Quay’s stepped offices and new brick rooflines in the background and reflections. The 2.5.3 shallow crossings changed 38 pixels in 01 and four in 08. Both frames were compared with 2.5.2 before updating the hashes. Default tests check positions and camera coordinates within 0.00001 and compare saved data. Strict mode also fails on any RGB hash difference. When hashes vary across platforms, compare with the original build on the same runtime. For intentional changes, review the actual frames and changed values before replacing any affected reference. Keep the reason in the commit.
 
 The renderer test records calls to a simulated GPU and verifies reflection reuse, layer visibility and scene restoration. It cannot detect GPU shader compilation problems or device-specific frame pacing.
 
@@ -118,3 +118,17 @@ Run `node tests/support/playback.mjs /tmp/drift-yard yard` or start the studio w
 Use the [deep studio start](http://127.0.0.1:4173/?scene=deep) or track the site from the bay. Run `node tests/support/playback.mjs /tmp/drift-deep abyss` for the buoy, sub, receiver, grotto, trap releases and approach of a diver. The scenario also checks a keyboard descent, rising through the chimney, six explicit collections, delayed collection after pursuit and repair clearance. Separate cases cover a full small-phone orbit at the receiver, paired divers, obstructed paths and Mica yielding.
 
 On a phone, hold Knock at the front of each trap. Move behind cover after the first hit, listen for the search to end and return to finish the release. Check a reload mid-repair, photo pause, the launch of the little sub and the lamp on an unlocked sightseeing trip. Deep water needs GPU and touch checks on a real device.
+
+## The Pacific shore · 3.3.1
+
+Compared all nine views with 2edc604 on the same Node runtime before updating the five changed hashes. The image differences are listed below. All camera and otter positions, legacy saves and the four other image hashes matched exactly. An intermediate change to bubble placement disappeared after restoring the shared basal trunk primitive.
+
+| View | Pixels changed | Reviewed content |
+| --- | ---: | --- |
+| 01 | 186 | Trees behind the pier and reflections |
+| 06 | 960 | Trees and water through the gap beside the quay |
+| 07 | 22 | Distant water at the edge of the submerged view |
+| 08 | 24,126 | Northern water tint, new hillside silhouettes and reflections |
+| 09 | 1,949 | Beach trees, wrack and reflections |
+
+On a phone approach from open water and check the trunk positions through the detail change. Compare the bridge reflection and the spray at Cedar Falls. Confirm the close camera can still see the carving. Check the inlet in a storm and with reduced motion, then turn south for an exposed swell.

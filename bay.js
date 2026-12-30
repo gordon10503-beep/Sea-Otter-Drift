@@ -1,8 +1,9 @@
-import {outerWaters,offshoreNotes} from './outerWaters.js?v=108'
+import {outerWaters,offshoreNotes} from './outerWaters.js?v=332'
+import {swell,shelter} from './tides.js?v=332'
 import {createAbyss,deepNotes,lostGear} from './abyss.js?v=331'
 import {harbourDamage} from './harbourDamage.js?v=331'
 import {yardNote} from './drydock.js?v=323'
-import {outerShelf} from './shelf.js?v=330'
+import {outerShelf} from './shelf.js?v=332'
 import {trenchDepth} from './trench.js?v=330'
 import {opening} from './arrival.js?v=97'
 import {frontier,winterNote,inWinterBay} from './frontier.js?v=322'
@@ -20,8 +21,8 @@ import {bindDepth,keyboardControls} from './controls.js?v=84'
 import {collapseResponse} from './collapse.js?v=84'
 import {createCameraRig} from './cameraRig.js?v=83'
 import {createFrameLoop} from './frameLoop.js?v=83'
-import {geometryKit} from './geometry.js?v=83'
-import {createMaterials} from './materials.js?v=331'
+import {geometryKit} from './geometry.js?v=332'
+import {createMaterials} from './materials.js?v=332'
 import {buildLanding} from './landing.js?v=83'
 import {createRenderer} from './renderer.js?v=331'
 import {movementRules as speeds,companionRules,patrolRules,rewards} from './tuning.js?v=82'
@@ -33,14 +34,14 @@ import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './dept
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=102'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT,HOME_RADIUS} from './world.js?v=323'
-import {makeChart} from './chart.js?v=331'
+import {makeChart} from './chart.js?v=332'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=323'
 import * as sound from './sound.js?v=106'
 import * as T from './three.js'
 import {makeOtter,growUndercoat,companionCoat,makeGrip,bindSpine} from './otter.js?v=15'
 const $=id=>document.getElementById(id),{sin,cos,PI,sqrt,abs,min,max,hypot,atan2,exp}=Math,tau=2*PI
-import {outerBay,bells,zones} from './islands.js?v=323'
-import {coastModels,coastalGrain,groundHeight,isles,allIsles,shore,seabed} from './coast.js?v=107'
+import {outerBay,bells,zones} from './islands.js?v=332'
+import {coastModels,coastalGrain,groundHeight,isles,allIsles,shore,seabed} from './coast.js?v=332'
 import {waterfront,moorings} from './waterfront.js?v=100'
 import {harbor,surfboard} from './harbor.js?v=331'
 import {oldHarbour,knockGoal} from './secrets.js?v=82'
@@ -109,7 +110,9 @@ function floor(x,z){
  const depth=y-fall*fall/(fall+1.6)*(1.14+.63*offshore+.13*sin(x*.081+z*.067))
  return trenchDepth(x,z,depth)
 }
-const nature=coastModels({Shape,coast,floor,tint,beam,gl})
+const foliage=gl?material(false,false,true):null
+if(foliage)foliage.defines.BOUGHS=1
+const nature=coastModels({Shape,coast,floor,tint,beam,gl,foliage,landscape})
 isles.forEach((isle,i)=>nature.grove(isle,i))
 {
  const [a,b,r,m]=isles[0]
@@ -419,13 +422,13 @@ const refreshSky=weatherHud({$,air,
   $('pick'+$('forecast').value).focus()
  },close:()=>dialog.close()
 })
-const wave=(x,z)=>.021*sin(1.97*x+1.22*z+time*1.59)+.013*sin(3.6*z-2.3*x+time*2.46)+.006*sin(6.84*x+4.83*z-time*3.27)+(.014+.039*air.wind+.019*clamp((abs(x)+abs(z)-22)/32))*sin(.41*x+.52*z-time*1.12)
+const wave=(x,z)=>swell(x,z,time,air.wind)
 s=new Shape()
 const N=gl?150:96
 s.grid(N,N,(u,v)=>{let f=t=>t*(4.64+14*t*t+153*t**6);return [f(2*u-1),0,f(2*v-1),0]})
 let water=s.mesh(scene,liquid),wa=water.geometry.attributes,base=wa.position.array.slice()
-const seaInfo=new Float32Array(wa.position.count*2)
-water.geometry.setAttribute('seaInfo',new T.BufferAttribute(seaInfo,2).setUsage(T.DynamicDrawUsage))
+const seaInfo=new Float32Array(wa.position.count*3)
+water.geometry.setAttribute('seaInfo',new T.BufferAttribute(seaInfo,3).setUsage(T.DynamicDrawUsage))
 wa.position.setUsage(T.DynamicDrawUsage);wa.color.setUsage(T.DynamicDrawUsage)
 const radii=Float32Array.from({length:base.length/3},(_,j)=>hypot(base[3*j],base[3*j+2]))
 const surf=makeSurf(scene,solid,wave,N,base)
@@ -459,7 +462,8 @@ function ocean(center=pos,heading=yaw,pace=speed){
  let p=wa.position.array,c=wa.color.array
  for(let i=0;i<p.length;i+=3){
  let X=p[i]=base[i]+center.x,Z=p[i+2]=base[i+2]+center.z
- let y=p[i+1]=wave(X,Z),r=radii[i/3]
+ const lee=shelter(X,Z)
+ let y=p[i+1]=swell(X,Z,time,air.wind,lee),r=radii[i/3]
  let w=y*1.22+.028*sin(17*X+25*Z+time*3),l=clamp(r/24)
  let f=clamp((w-.085)*18)*.045,beacon=0
  if(gl)f*=.24
@@ -500,6 +504,14 @@ function ocean(center=pos,heading=yaw,pace=speed){
  shade*=1-.66*clamp(1-hypot(xx*2.8,zz*1.36))*clamp(1+center.y)
  if(abs(edge)<.16)f+=.42*clamp((w+.09)*4)*clamp(pace)*fall*(1-abs(edge)/.16)
  }
+ // Rings of white water spread from the foot of Cedar Falls.
+ if(X>177&&X<186&&abs(Z)<4){
+  const radius=hypot((X-182.04)*1.37,Z*.79)
+  const pool=clamp(1-radius/3.23)
+  const rush=sin(11*radius-time*6.4+.61*sin(4*Z+time))
+  p[i+1]+=.036*pool*rush
+  f+=pool*pool*(.36+.19*rush+.14*sin(Z*9+time*7))
+ }
  const depth=bottomDepth(X,Z),shoal=clamp((13.85-depth)/12.3),sand=clamp(1-depth*.55)
  // Green-blue patches mark the kelp canopy. Breakers trace the contours
  // rather than drifting with the camera as the water mesh recentres.
@@ -508,7 +520,7 @@ function ocean(center=pos,heading=yaw,pace=speed){
  const current=sin(.61*X-.21*Z+time*.32+1.22*sin(.36*Z+.33*X))
  if(depth<1.72&&depth>-.2){
   let crest=depth-.42-.22*sin(1.92*time+X*.72-Z*.4)-.073*ripple
-  f+=(.44*exp(-crest*crest*55)+.12*exp(-((crest-.44)**2)*71))*(.77+.23*ripple)
+  f+=(.44*exp(-crest*crest*55)+.12*exp(-((crest-.44)**2)*71))*(.77+.23*ripple)*(1-lee*.52)
   p[i+1]+=.032*exp(-crest*crest*12)
  }
  for(const cutter of cutters) if(cutter.boat.visible){
@@ -528,13 +540,26 @@ function ocean(center=pos,heading=yaw,pace=speed){
   f+=wash*(.31+.13*sin(back*28-time*12));p[i+1]+=.037*wash
  }
  if(abs(X-officeX)<2.56&&abs(Z-officeZ)<1.81)shade*=.63
- const j=i/3*2
- seaInfo[j]=depth
- seaInfo[j+1]=f
+ seaInfo[i]=depth
+ seaInfo[i+1]=f
+ seaInfo[i+2]=lee
  const chop=w*.54+.021*current+.009*ripple
  c[i]=(.017+.046*shoal+.26*sand+.045*l+chop*.38)*shade+f*.81
  c[i+1]=(.388+.337*shoal+.093*sand-.107*l+chop+.043*canopy)*shade+f
  c[i+2]=(.525+.161*shoal-.026*sand-.076*l+chop-.142*canopy)*shade+f
+ // Cool slate in the north, tannin-stained shallows by the cedars.
+ // Leave foam bright and taper the pigment near shore.
+ const pigment=shade*clamp(1-f*1.5)*(.57+.43*shoal)
+ if(lee&&X>117){
+  const v=lee*pigment
+  c[i]+=.078*v;c[i+1]-=.043*v;c[i+2]-=(.134+.032*current)*v
+ }else if(Z< -70){
+  const v=pigment*clamp((-Z-70)/23)
+  c[i]+=.038*v;c[i+1]-=.044*v;c[i+2]+=.044*v
+ }else if(depth>19){
+  const v=pigment*clamp((depth-19)/12)
+  c[i]+=.015*v;c[i+1]-=.19*v;c[i+2]-=.106*v
+ }
  if(beacon){
   c[i]+=.37*beacon*(.5+.5*sin(time*8))
   c[i+2]+=.28*beacon*(.5-.5*sin(time*8))
@@ -1277,7 +1302,7 @@ const catalogue=[...landmarks,...finds,...observations,...stationNotes,...villag
 const fieldBook=openJournal({entries:catalogue,render:journalView($)})
 function shoreKit(){
  const root=group(scene)
- return {...geometryKit(root,solid),scene:root,T,coast,nature,floor,wave,coat,material}
+ return {...geometryKit(root,solid),scene:root,T,coast,nature,floor,wave,coat,material,landscape}
 }
 const offshore=outerWaters({book:fieldBook,notice,sound,makeKit(){
  coast.revision++
@@ -2749,6 +2774,7 @@ let clouds=Array.from({length:42},()=>[rand()*tau,rand()*.29,rand()*.23+.05,Arra
 let precipitation
 function atmosphere(){
  uniforms.front.value.set(air.mist,air.shade)
+ uniforms.gust.value=reduceMotion?.matches?0:.014+.054*air.wind
  if(air.rain+air.snow>0)precipitation??=showers(Shape)
  precipitation?.(cam,time,air,reduceMotion?.matches,under)
 }

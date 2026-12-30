@@ -381,7 +381,7 @@ function plaque(frame,trim){
 
 // Paired basalt shoulders enclose a short passage behind the falls.
 // The spray and falling highlights share one indexed, reusable buffer.
-function waterfall({Shape,nature,tint,coast,wave}){
+function waterfall({Shape,nature,tint,coast,wave,landscape}){
  const stone=new Shape(),frame=new Shape(),trim=new Shape(),river=new Shape()
  for(const d of ends){
   nature.rock(stone,185.147,.792,d*2.671,1.746,2.995,1.201,d*.21,0x766c61)
@@ -403,21 +403,23 @@ function waterfall({Shape,nature,tint,coast,wave}){
   }
  }
  coast.add(stone,'rock');coast.add(frame,'wood')
- const rock=stone.mesh(),board=frame.mesh(),carving=trim.mesh()
+ const rock=stone.mesh(undefined,landscape),board=frame.mesh(),carving=trim.mesh()
  rock.userData.island=board.userData.island=carving.userData.fine=true
  const fall=(u,v)=>[
-  184.753-2.518*v+.068*cos(16*u+2.5*v)+.099*sin(9*u),
+  184.753-2.518*v+.068*cos(16*u+2.5*v)+.099*sin(9*u)+.13*v*cos(31*u),
   3.429-.19*v-3.431*v*v+.062*sin(u*9),
-  (u-.5)*(2.14+.79*v)+.052*sin(12*u+v*4)]
+  (u-.5)*(2.14+1.04*v)+.052*sin(12*u+v*4)+.039*v*cos(26*u+5*v)]
  river.grid(16,6,(u,v)=>[184.73+3.49*v,3.422+.416*v+.076*sin(9*u+v*4),(u-.5)*(2.144+.287*v),tint(0x6ec8dd,.88+.177*sin(9*u+5*v))])
  const curtainStart=river.p.length
  for(let i=0;i<16;i++){
   // A few narrow gaps between veils catch the glint of the carving from outside.
   const narrow=i===5||i===10
   river.grid(1,14,(s,v)=>{
-   const u=(i+s*(narrow?.55:1))/16
+   const u=(i+s*(narrow?.68+.24*cos(7*v+i):1))/16
    const [x,y,z]=fall(u,v)
-   return [x,y,z,tint(i%3?0x85cfe8:0xafddec,.9+.086*sin(i*14+v*3)+.17*v)]
+   const vein=.5+.5*cos(48*u+2.5*v+sin(13*u))
+   const cloud=.33+.37*v+.26*vein+.13*sin(22*u-1.59*v)
+   return [x,y,z,[.065+.68*cloud,.35+.55*cloud,.44+.52*cloud]]
   })
  }
  const water=river.mesh(),foam=new Shape(),count=62
@@ -431,6 +433,7 @@ function waterfall({Shape,nature,tint,coast,wave}){
   const low=max(0,min(1,(3-river.p[i+1])*2.4))
   for(let k=0;k<3;k++)offsets[i+3+k]=(river.p[i+k]-river.p[i+3+k])*low*edge
  }
+ const streaks=water.geometry.attributes.color
  let mist=-1
  for(let i=0;i<count;i++){
   const n=4*i
@@ -454,11 +457,26 @@ function waterfall({Shape,nature,tint,coast,wave}){
    }
    surface.needsUpdate=true
   }
+  // Light travels along the ballistic fall. Each filament picks up
+  // aeration before the next one, breaking up the flat vertical bands.
+  if(distance<24){
+   for(let i=curtainStart;i<offsets.length;i+=6){
+    const j=(i-curtainStart)/6,ribbon=Math.floor(j/15),v=j%15/14
+    const a=13.1*ribbon+v*16-t*(14+2.7*cos(ribbon))
+    const foam=(.44+.38*sin(a)+.17*cos(1.6*a+.38*ribbon))**3
+    const white=.47*foam+.34*v**5
+    for(let k=i;k<i+6;k++){
+     const colour=river.c[k]
+     streaks.array[k]=colour+(1.21-colour)*white
+    }
+   }
+   streaks.needsUpdate=true
+  }
   for(let i=0;i<count;i++){
    const n=4*i
    if(i<28){
     const u=(i*.618)%1,a=(t*(.92+.18*sin(3*i))+i*.271)%1
-    const r=.004+.012*sin(3*i)**2
+    const r=.005+(.006+.024*a)*sin(3*i)**2
     for(let k=0;k<4;k++){
      const v=min(1,a+(k>1?.062+.067*sin(i)**2:0))
      const [x,y,z]=fall(u,v)

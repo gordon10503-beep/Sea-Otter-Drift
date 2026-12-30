@@ -2,8 +2,8 @@ import {gardens,courses} from './depths.js?v=322'
 import {LIMIT,passages,outposts as shores} from './world.js?v=323'
 // Both maps use north-up world coordinates. The symbols keep a constant screen
 // size at every scale, including when a tracked object is beyond the radar rim.
-import {allIsles as isles,shore} from './coast.js?v=107'
-import {bells} from './islands.js?v=323'
+import {allIsles as isles,shore} from './coast.js?v=332'
+import {bells} from './islands.js?v=332'
 const {sin,cos,PI,abs,min,max,hypot,round}=Math
 const clamp=(v,a,b)=>min(b,max(a,v)),fmt=x=>Math.round(x*10)/10
 const ink='#082d42',paper='#fff9e7'

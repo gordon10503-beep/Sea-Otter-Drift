@@ -1,3 +1,6 @@
+import {strand} from './strand.js?v=332'
+import {pacificTrees} from './pacificTrees.js?v=332'
+
 // Every contour uses the same radial samples, from the chart to the seabed
 // and the otters' collision boundary. Distances are in metres, +Z is south.
 const {PI,sin,cos,atan2,abs,hypot,min,max,exp}=Math, turn=2*PI
@@ -98,7 +101,7 @@ export function seabed(x,z,h,tint){
  return tint(c,.968+.057*grain+.071*m)
 }
 
-export function coastModels({Shape,coast,floor,tint,beam,gl}){
+export function coastModels({Shape,coast,floor,tint,beam,gl,foliage,landscape}){
  const stands=[],shadows=[]
  // A warped polygon with a tilted, stepped crown. Adjacent faces keep
  // separate colours for fractured edges and share a waterline stain.
@@ -162,28 +165,7 @@ export function coastModels({Shape,coast,floor,tint,beam,gl}){
    }
   }
  }
- function fir(g,x,y,z,h,rand,detail){
-  const p=rand()*turn,slant=h*(rand()*.177-.023),spread=.81+rand()*.52
-  const bark=0x654433,c=[0x1e674f,0x25644a,0x326e4d,0x2c7861][rand()*4|0]
-  if(detail)beam(g,[x,y-.18,z],[x+slant*.83,y+.85*h,z],.026*h,bark)
-  else g.pole(x,y+h*.21,z,h*.03,h*.53,bark,h*.022,5)
-  for(let k=0;k<(detail?7:3);k++){
-   const u=k/(detail?6:2),r=h*(.208-.143*u)*spread
-   const Y=y+h*(.26+.61*u)
-   crown(g,x+slant*u,Y,z,r,h*(detail?.212-.07*u:.385-.22*u),tint(c,.67+.57*u),p+k*2.4,detail?9:6,detail)
-  }
- }
- function windPine(g,x,y,z,h,rand,detail){
-  const p=rand()*turn,f=cos(p),s=sin(p),bark=0x624432
-  const base=[x,y-.135,z],fork=[x+f*.16*h,y+.39*h,z+s*.16*h],trunk=[x+f*.137*h,y+.67*h,z+s*.136*h]
-  beam(g,base,fork,h*.043,bark);beam(g,fork,trunk,h*.029,bark)
-  for(let j=0;j<(detail?6:3);j++){
-   const u=j/(detail?5:2),a=p+2.397*j,r=h*(.265-.23*u)
-   const end=[trunk[0]+r*cos(a),y+h*(.51+.368*u),trunk[2]+r*sin(a)]
-   if(detail)beam(g,u>.45?trunk:fork,end,h*.018,bark)
-   crown(g,...end,h*(.233-.065*u),h*.126,tint(0x418453,.72+.53*u),p+j,detail?9:6,detail)
-  }
- }
+ const {fir,windPine}=pacificTrees({floor,tint})
  function grove(isle,index){
   const [a,b,r,,kind]=isle,rand=rng(10473+index*32323)
   const details=[],far=new Shape(),stones=new Shape(),bank=new Shape()
@@ -200,7 +182,7 @@ export function coastModels({Shape,coast,floor,tint,beam,gl}){
    const h=(1.54+rand()*3.5)*(kind==='beacon'?.77:beach?.84:1)*(.87+.25*(1-t))
    const tree=rand()<(beach?.63:kind==='crag'?.11:.27)?windPine:fir
    const seed=(rand()*4294967296)>>>0
-   details.push(g=>tree(g,x,y-.14,z,h,rng(seed),true));tree(far,x,y-.14,z,h,rng(seed),false)
+   details.push(g=>tree(g,x,y-.14,z,h,rng(seed),true,kind));tree(far,x,y-.14,z,h,rng(seed),false,kind)
    trees.push([x,z])
    shadows.push([x+.122*h,z+.069*h,.332*h,.22])
    if(kind==='beach'&&h>2.3){
@@ -208,9 +190,12 @@ export function coastModels({Shape,coast,floor,tint,beam,gl}){
      const X=x+cos(u*9+k*2.37),Z=z+sin(u*9+k*2.37)
      const Y=floor(X,Z)
      if(Y<.77)continue
-     const samples=[rand(),rand(),rand(),rand()]
-     details.push(g=>{let k=0;fir(g,X,Y-.09,Z,h*.43,()=>samples[k++],true)})
-     fir(far,X,Y-.09,Z,h*.43,rand,false)
+     // Both distances share a silhouette. Preserve the eight draws used by
+     // the two older crowns so the remaining trees and rocks stay put.
+     const sapling=(rand()*4294967296)>>>0
+     for(let j=1;j<8;j++)rand()
+     details.push(g=>fir(g,X,Y-.09,Z,h*.43,rng(sapling),true,kind))
+     fir(far,X,Y-.09,Z,h*.43,rng(sapling),false,kind)
     }
    }
   }
@@ -259,7 +244,8 @@ export function coastModels({Shape,coast,floor,tint,beam,gl}){
   coast.add(stones,'rock')
   const blocks=stones.mesh();blocks.userData.island=blocks.userData.relief=true
   if(details.length){
-   const low=far.mesh(),under=bank.mesh()
+   strand(bank,{tint,beam,shore,floor},isle,index)
+   const low=far.mesh(undefined,foliage||undefined),under=bank.mesh(undefined,landscape)
    low.userData.island=under.userData.relief=true
    stands.push({a,b,r,low,under,details,blocks,outer:index>=isles.length})
   }
@@ -273,7 +259,7 @@ export function coastModels({Shape,coast,floor,tint,beam,gl}){
     const fine=new Shape()
     for(const add of stand.details)add(fine)
     stand.details=null
-    const near=stand.near=fine.mesh(undefined,under.material)
+    const near=stand.near=fine.mesh(undefined,foliage||under.material)
     near.userData.island=near.userData.relief=true
    }
    if(stand.near)stand.near.visible=close

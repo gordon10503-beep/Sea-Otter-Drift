@@ -129,3 +129,9 @@ Meshes are lazy, hidden beyond 55 m and independent of the generation RNG. Six c
 The rendered and physical floor use the same trench profile. The new deep palette starts at camera depth 20 m in both renderers. The bell, Mica, station and grotto live in four local roots. On approach, build one per simulation step and register contacts before swimming nearby. Mica uses one moving hull. Her travel clock waits for a nearby player. The two repair entries activate the sightseeing lamp without rewriting tram state, unlock or course. A diver owns the light during pursuit.
 
 The three catches use the existing harbour damage slot. An intact trap has no new saved field. A partial count restores its crack, a full count disables the solid and a repair drops the extra key. Pages and first rewards survive repairs. An underwater strike reports one position. Launches share that report until the player surfaces. Divers sample velocity only in sight, fan out, test short paths around obstructions and search the last sighting for a bounded time. Deep descents get a short travel allowance.
+
+## The Pacific shore · 3.3.1
+
+The tree builder shares the same trunk, branch and palette choices at both distances. A private seed handles the twigs and root flare. Keep the old grove samples, including both sets of draws on a beach sapling. Intertidal pockets use the bank mesh and a separate seed. Only the bough material reads the gust uniform.
+
+The wave sampled by the otter, hulls and water grid comes from `tides.js`. The third sea attribute carries shelter into the normal and reflection calculations. The water pass reuses the existing slope textures. Local wakes, rain and the waterfall plume are layered over the common swell. The camera can still see the plaque through the thinner strips near Cedar Falls.

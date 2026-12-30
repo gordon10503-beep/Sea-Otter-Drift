@@ -44,10 +44,10 @@ export function geometryKit(scene,solid){
    this.geom(g,x,y,z,color,rx,ry,rz,w,h,l)
   }
   box(x,y,z,w,h,l,color,ry=0,rz=0){this.geom(unitBox,x,y,z,color,0,ry,rz,w,h,l)}
-  pole(x,y,z,r,h,color,top=r,n=10){
-   const key=n+':'+top/r
+  pole(x,y,z,r,h,color,top=r,n=10,open=false){
+   const key=n+':'+top/r+(open?':open':'')
    let g=poleCache.get(key)
-   if(!g){g=new T.CylinderGeometry(top/r,1,1,n);poleCache.set(key,g)}
+   if(!g){g=new T.CylinderGeometry(top/r,1,1,n,1,open);poleCache.set(key,g)}
    this.geom(g,x,y,z,color,0,0,0,r,h,r)
   }
   mesh(parent=scene,mat=solid){
