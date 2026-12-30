@@ -193,3 +193,7 @@ At the first public check after 609aaf9, Render still served `bay.js?v=107` and 
 Replaced silent ice removal for paired otters, the shark and patrol boats with the six moving wedges, nearby wake and a quieter ice sound. Kept the five-second traffic cooldown, reduced motion, three-burst pool and player-only notebook. Narrowed the plush shark’s shoulders and belly, reshaped the jaw and fin roots and tapered the tail.
 
 Nine focused ice and startup tests passed. Compared both shark meshes in local Chrome WebGL. Full replay, physical phone and live checks pending.
+
+## 4.0.2 · A softer shark
+
+The previous pass took too much height out of the belly. Adjust width and depth independently. The widest cross section now sits behind the gills. Restored a deeper belly, moved the fin roots and lights, rounded the snout and reduced eye and tooth sizes. Reviewed side, three-quarter, front and overhead WebGL previews against 4.0.1. No changes to movement or contact distances.

@@ -6,6 +6,10 @@ A 3D browser game about a small sea otter with a stone, two paws and a talent fo
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
 
+## A softer shark · 4.0.2
+
+Look down at the plush shark to see the narrower snout, then swing the camera to water level for the round belly and little stitched eyes.
+
 ## Ice and companions · 4.0.1
 
 Try Snow beyond Lantern Gate with a friend. A shark, an otter holding paws or a passing patrol boat now sends pieces of the floe bobbing away. Open your own hole to find Hana’s notebook. The plush shark also has a slimmer belly and a longer, tapering outline.

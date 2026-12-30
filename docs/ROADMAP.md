@@ -25,6 +25,7 @@
 | 3.3.1 The Pacific shore | Implemented, device review pending | Compare the view from Pebble Beach, the falls, the still bridge reflection and the cold northern water. |
 | 4.0 A World Reclaimed | Implemented, device review pending | Link ecosystem changes, wildlife journal, photography, resting cove decoration, social otters and dynamic events. Resolve Project Drift while keeping every sandbox activity playable |
 | 4.0.1 Ice and companions | Implemented, device review pending | Check companion ice fragments, notebook ownership and the slimmer shark in Snow |
+| 4.0.2 A softer shark | Implemented, device review pending | Compare head width from above and belly depth at water level |
 
 ## Candidate regional activities
 
