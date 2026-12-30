@@ -6,6 +6,8 @@
 
 Run from the project root with Node 24.
 
+After changing an import version, run `node --test tests/studio.mjs`. The preview walks the imports from the page’s entry script. Each preload must match a requested URL including its query, and each file must have only one URL. In a fresh browser session check the Network panel for one request each for coast.js, islands.js and camera.js.
+
 ```sh
 node --test tests/*.mjs
 STRICT_FRAMES=1 node --test tests/*.mjs

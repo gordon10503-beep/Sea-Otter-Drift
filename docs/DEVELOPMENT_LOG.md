@@ -181,3 +181,9 @@ Started with b5f2f2f and 155 strict tests. Added three southern islands, the Res
 The first phone check caught Play intercepting the landscape subject button and the portrait sliders covering the animals. Fixed the button bounds and added a compact preset with Adjust. Continued the blue haze behind the water to remove a bright tile boundary in the seal portrait.
 
 All 167 tests passed in ordinary and strict runs. No changes to the 3.3.1 reference frames. Local headless Chrome with in-memory positioning and prior quiet milestones exercised touch at 320 × 568 and 568 × 320. Checked all four framing presets, the actual HUD-free skate PNG, the comparison page, closing story, and reload with the selected garland and a pending page. The software scenario checked all garlands and no new Naughtiness along the quiet path. Physical Android performance and Render play remain unverified. Next, check low-end device performance and explore a chain of tidal pools.
+
+### 4.0 startup follow-up
+
+Chrome requested coast.js, islands.js and camera.js twice with different version numbers. Matched the two page preloads and the camera rig import to the versions used by the game. A fresh local Chrome load went from 73 to 70 JavaScript requests with no console errors. The studio regression check caught both old preloads before the fix. All 167 strict tests passed afterward. No gameplay, save or reference image changes.
+
+At the first public check after 609aaf9, Render still served `bay.js?v=107` and returned HTTP 404 for `homecoming.js?v=400`. The updated entry script is `bay.js?v=401`. Confirm the public version before live playtesting.

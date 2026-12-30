@@ -26,7 +26,7 @@ test('the arcade preview starts four metres before the first gate, facing throug
  assert.equal(vel.length(),0)
 })
 
-test('the preview serves all linked game modules and isolates saves and tooling',async t=>{
+test('startup loads one URL per module, reuses preloads and isolates preview saves and tooling',async t=>{
  const server=studio().listen(0,'127.0.0.1')
  t.after(()=>server.close())
  await once(server,'listening')
@@ -40,6 +40,11 @@ test('the preview serves all linked game modules and isolates saves and tooling'
   const src=files[path.split('?')[0]]=await response.text()
   for(const [,dep] of src.matchAll(/from\s*['"]\.\/([^'"]+)['"]/g))pending.add(dep)
  }
+ // Browsers cache the complete URL. A stale query can fetch a module twice.
+ const preloads=Array.from(entry.matchAll(/rel="modulepreload" href="\.\/([^"]+)"/g),m=>m[1])
+ assert.ok(preloads.length)
+ assert.deepEqual(preloads.filter(path=>!pending.has(path)),[],'unused module preloads')
+ assert.equal(pending.size,Object.keys(files).length,'multiple versions of one module')
  assert.ok(files['panel.mjs'])
  assert.match(files['saves.js'],/const localStorage=/)
  assert.match(files['tuning.js'],/export const movementRules=tune/)
