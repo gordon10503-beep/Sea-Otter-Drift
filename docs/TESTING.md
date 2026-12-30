@@ -142,3 +142,7 @@ Open [Resting Cove in the studio](http://127.0.0.1:4173/?scene=cove). Swim in fr
 Run `node tests/support/playback.mjs /tmp/drift-home home` for the cove, three garlands, three paired wildlife views, eelgrass and the closing gathering. The scenario supplies earlier quiet-route milestones through the journal, then plays the actual interactions. Earlier field, horizon and abyss scenarios exercise those source activities. Additional tests cover each trap alternative, restoration on reload, lamp state, camera return and unreadable saves.
 
 On a phone try Call at the old helmet, surface east of the inlet trap and visit the deep sea fans. Choose Camera, the visitor name, Adjust, Reset view and Back to swim. Check all buttons in portrait and short landscape, including a PNG with no HUD. Return to the hut, float and call with three lamps lit. Collect and close the entry, then leave the cove by swimming or diving.
+
+## Starfall return · 4.0.3
+
+At 28.4 m near the bell, track a discovery, open Bay map → Settings and tap Return to start. Check the start pier, normal camera movement, tracked page and unchanged gear. Repeat while aboard. Check the same buttons in short landscape. Swim southwest below the surface through Blue Channel and compare cable colours from the bell. Check flakes against the dark shore in Snow and the transition back to rain.

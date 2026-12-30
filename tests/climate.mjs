@@ -1,6 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {climate} from '../climate.js'
+import {Group,PerspectiveCamera} from '../three.js'
+import {geometryKit} from '../geometry.js'
+import {climate,showers} from '../climate.js'
 
 test('the automatic cycle clears again and manual transitions start from the current blend',()=>{
  const a=climate()
@@ -46,4 +48,21 @@ test('switching to Auto during the same rain front keeps the current intensity',
  a.choose('Auto')
  assert.equal(a.tick(0,0,0).rain,before)
  assert.ok(a.tick(.1,0,0).rain>=before)
+})
+
+test('snow has six tips, keeps rain streaks separate and disappears underwater',()=>{
+ const scene=new Group(),draw=showers(geometryKit(scene).Shape)
+ const cam=new PerspectiveCamera(),air={snow:.5,rain:.5}
+ cam.position.x=4
+ draw(cam,1,air,true,false)
+ const [rain,snow]=scene.children
+ assert.equal(rain.geometry.drawRange.count,105*6)
+ assert.equal(snow.geometry.drawRange.count,105*36)
+ const p=snow.geometry.attributes.position
+ for(let j=1;j<=12;j++){
+  const radius=Math.hypot(p.getX(j)-p.getX(0),p.getY(j)-p.getY(0))
+  assert.ok(Math.abs(radius-.034*(j%2?1:.46))<1e-5)
+ }
+ draw(cam,2,air,false,true)
+ assert.ok(!rain.visible&&!snow.visible)
 })

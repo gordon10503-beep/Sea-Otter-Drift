@@ -26,6 +26,7 @@
 | 4.0 A World Reclaimed | Implemented, device review pending | Link ecosystem changes, wildlife journal, photography, resting cove decoration, social otters and dynamic events. Resolve Project Drift while keeping every sandbox activity playable |
 | 4.0.1 Ice and companions | Implemented, device review pending | Check companion ice fragments, notebook ownership and the slimmer shark in Snow |
 | 4.0.2 A softer shark | Implemented, device review pending | Compare head width from above and belly depth at water level |
+| 4.0.3 Lights on the descent | Implemented, device review pending | Return to Ferry Cove from depth, follow schools to the bell and check the cable lights and snowfall |
 
 ## Candidate regional activities
 

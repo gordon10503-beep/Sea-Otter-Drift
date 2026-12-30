@@ -197,3 +197,9 @@ Nine focused ice and startup tests passed. Compared both shark meshes in local C
 ## 4.0.2 · A softer shark
 
 The previous pass took too much height out of the belly. Adjust width and depth independently. The widest cross section now sits behind the gills. Restored a deeper belly, moved the fin roots and lights, rounded the snout and reduced eye and tooth sizes. Reviewed side, three-quarter, front and overhead WebGL previews against 4.0.1. No changes to movement or contact distances.
+
+## 4.0.3 · Lights on the descent
+
+Bay map → Settings → Return to start releases rides, paired poses and movement, then returns the swimmer and camera to Ferry Cove. No save reset. Seven distance-limited schools share the existing swim buffers. Coloured light pools and a single WebGL glow batch mark the three survey cables. The snow mesh has rotating six-point flakes and separate rain streaks.
+
+37 focused tests passed. Simulated Chrome touch at 320 × 568 and 568 × 320 returned from the bell at 28.4 m and from a simulated mounted state. Compared the descent before and after, checked the approach fish, lamps and snow, aligned the two Settings buttons and moved the first two schools clear of shallows after sampling the bed. The specific obstruction in the phone screenshot was not reproduced. No solid was removed. Physical Android and live play pending.

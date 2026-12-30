@@ -46,42 +46,60 @@ export function climate(){
  return air
 }
 
-// One indexed mesh, deterministic world-space streaks and flakes. Keep
-// the same positions when the photographer changes the viewing direction.
+// Two fixed buffers keep rain at two triangles per drop. Snow uses a
+// six-point silhouette that turns on the camera plane as the flake falls.
 export function showers(Shape){
- const batch=new Shape(),limit=720
- for(let i=0;i<limit;i++){
-  const n=4*i,c=i%3?0xe2f3ff:0xfcffff
-  for(let j=0;j<4;j++)batch.v(0,0,0,c)
-  batch.i.push(n,n+1,n+2,n,n+2,n+3)
- }
- const mesh=batch.mesh(),g=mesh.geometry,p=g.attributes.position
- mesh.visible=false;mesh.frustumCulled=false;mesh.userData.fine=true
- const wrap=(v,l)=>v-l*Math.floor(v/l)
- return (cam,t,air,reduced,under)=>{
-  const count=under?0:Math.round((reduced?210:limit)*(air.rain+air.snow))
-  mesh.visible=count>0
-  if(!count)return
-  const {x,y,z}=cam.position,m=cam.matrixWorld.elements
-  const flakes=Math.round(count*air.snow/(air.snow+air.rain))
-  const height=Math.max(y-6,.09)
-  mesh.position.set(x,height,z)
-  for(let i=0;i<count;i++){
-   const snow=i<flakes
-   const phase=i*2.39996,drift=snow?.43:2.1
-   const X=wrap(phase*4.14+t*drift+(snow?.28*Math.sin(t+phase):0)-x+9,18)-9
-   const Z=wrap(i*6.75487-z+9,18)-9
-   const Y=wrap(i*8.137-t*(snow?1.04:10.6)-height,12)
-   const w=X*X+Z*Z<1.44?0:(snow?.031:.014)*(1+.24*Math.sin(phase))
-   const h=snow?w:.094,dx=snow?0:-.02
-   const a=i*4
-   p.setXYZ(a,X-w*m[0],Y,Z-w*m[2])
-   p.setXYZ(a+1,X+w*m[0],Y,Z+w*m[2])
-   p.setXYZ(a+2,X+w*m[0]+dx,Y+2*h,Z+w*m[2])
-   p.setXYZ(a+3,X-w*m[0]+dx,Y+2*h,Z-w*m[2])
+ const limit=720,wrap=(v,l)=>v-l*Math.floor(v/l)
+ function batch(snow){
+  const shape=new Shape(),stride=snow?13:4
+  for(let i=0;i<limit;i++){
+   const n=i*stride,c=i%3?0xe2f3ff:0xfcffff
+   for(let j=0;j<stride;j++)shape.v(0,0,0,c)
+   if(snow)for(let j=0;j<12;j++)shape.i.push(n,n+1+j,n+1+(j+1)%12)
+   else shape.i.push(n,n+1,n+2,n,n+2,n+3)
   }
-  g.setDrawRange(0,count*6)
-  p.needsUpdate=true
-  mesh.updateMatrixWorld()
+  const mesh=shape.mesh()
+  mesh.visible=false;mesh.frustumCulled=false;mesh.userData.fine=true
+  return mesh
+ }
+ const rain=batch(false),snowfall=batch(true)
+ const rim=Array.from({length:12},(_,j)=>[Math.cos(j*Math.PI/6),Math.sin(j*Math.PI/6)])
+ return (cam,t,air,reduced,under)=>{
+  const scale=under?0:reduced?210:limit
+  const {x,y,z}=cam.position,m=cam.matrixWorld.elements
+  const height=Math.max(y-6,.09)
+  for(const mesh of [rain,snowfall]){
+   const snow=mesh===snowfall,g=mesh.geometry,p=g.attributes.position
+   const count=Math.min(limit,Math.round(scale*(snow?air.snow:air.rain)))
+   mesh.visible=count>0
+   if(!count)continue
+   mesh.position.set(x,height,z)
+   for(let i=0;i<count;i++){
+    const phase=i*2.39996,drift=snow?.43:2.1
+    const X=wrap(phase*4.14+t*drift+(snow?.28*Math.sin(t+phase):0)-x+9,18)-9
+    const Z=wrap(i*6.75487-z+9,18)-9
+    const Y=wrap(i*8.137-t*(snow?1.04:10.6)-height,12)
+    const w=X*X+Z*Z<1.44?0:(snow?.034:.014)*(1+.32*Math.sin(phase))
+    if(snow){
+     const a=i*13,angle=phase+(reduced?0:t*(i%2?.73:-.51))
+     const u=w*Math.cos(angle),v=w*Math.sin(angle)
+     p.setXYZ(a,X,Y,Z)
+     for(let j=0;j<12;j++){
+      const [cx,cy]=rim[j],r=j%2?.46:1
+      const dx=(u*cx-v*cy)*r,dy=(v*cx+u*cy)*r
+      p.setXYZ(a+1+j,X+dx*m[0]+dy*m[4],Y+dx*m[1]+dy*m[5],Z+dx*m[2]+dy*m[6])
+     }
+    }else{
+     const a=i*4
+     p.setXYZ(a,X-w*m[0],Y,Z-w*m[2])
+     p.setXYZ(a+1,X+w*m[0],Y,Z+w*m[2])
+     p.setXYZ(a+2,X+w*m[0]-.02,Y+.188,Z+w*m[2])
+     p.setXYZ(a+3,X-w*m[0]-.02,Y+.188,Z-w*m[2])
+    }
+   }
+   g.setDrawRange(0,count*(snow?36:6))
+   p.needsUpdate=true
+   mesh.updateMatrixWorld()
+  }
  }
 }

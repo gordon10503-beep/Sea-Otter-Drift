@@ -6,6 +6,12 @@ A 3D browser game about a small sea otter with a stone, two paws and a talent fo
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
 
+## Lights on the descent · 4.0.3
+
+Stuck underwater? Open **Bay map → Settings → Return to start**. You’ll resurface at Ferry Cove. Your journal, gear, score and patrol state stay intact.
+
+Swim southwest underwater through Blue Channel and follow the schools down to Starfall Deep. In WebGL, cyan lights lead to Mica, gold to the receiver and violet to the grotto. Choose Snow on the weather button for six-point flakes.
+
 ## A softer shark · 4.0.2
 
 Look down at the plush shark to see the narrower snout, then swing the camera to water level for the round belly and little stitched eyes.
@@ -277,7 +283,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 4.0 suite includes 168 automated tests. The startup check catches outdated preload links and repeated downloads of the same module under different version numbers. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 4.0 suite includes 170 automated tests. The startup check catches outdated preload links and repeated downloads of the same module under different version numbers. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

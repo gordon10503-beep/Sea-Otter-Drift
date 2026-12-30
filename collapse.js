@@ -50,5 +50,5 @@ export function collapseResponse({relics,leadSkin,coast,pos,vel,contact,floor,su
   }else if(t.rise&&pos.y<-.001)vel.y=min(3.6,vel.y+24*dt)
   else tumble=null
  }
- return {catchCollapse,slipFree}
+ return {catchCollapse,slipFree,cancelTumble(){tumble=null}}
 }

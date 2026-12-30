@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='28'%3E%F0%9F%A6%A6%3C/text%3E%3C/svg%3E">
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=403">
+<link rel="modulepreload" href="./bay.js?v=404">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=400">
 <link rel="modulepreload" href="./islands.js?v=400">
@@ -327,7 +327,9 @@ aside svg{width:26px;height:26px}
 #cameraPanel input[type=range]{width:100%;height:34px;touch-action:none}
 #cameraPanel span{color:#98f4df;font-variant-numeric:tabular-nums}
 #cameraPanel select{max-width:55%;height:38px;border:var(--rim);border-radius:18px;padding:0 12px;background:#09364a;color:#fff;font:inherit}
-#cameraPanel button{position:static;width:auto;height:36px;padding:0 14px;justify-self:start;font:inherit}
+#cameraPanel button{position:static;width:100%;min-height:44px;padding:6px 10px;font:inherit;border-radius:18px}
+#cameraPanel label:last-of-type{grid-column:1/-1}
+#returnStart{color:#ffdc98;border:1px solid #ffdc9877}
 @media(max-width:560px){#cameraPanel{grid-template-columns:1fr;gap:2px}#cameraOptions summary{top:11px;right:58px}}
 #do:after{content:' (F)';font-weight:800}
 #pardonText:after{content:' (P)';font-weight:900}
@@ -672,8 +674,9 @@ dialog[data-view=weather]{width:min(92vw,362px);padding:18px 17px 15px}
 <label>Dash field of view effect<input type="checkbox" id="fx"></label>
 <label>Weather<select id="forecast"><option>Auto</option><option>Clear</option><option>Rain</option><option>Storm</option><option>Fog</option><option>Snow</option></select></label>
 <button id="cameraReset">Reset camera</button>
+<button id="returnStart" title="Stuck? Return to Ferry Cove with your progress intact">Return to start</button>
 </div></details>
-<details id="fieldBook" data-page="leads"><summary>Field journal · 3.2 <span id="fieldCount"></span></summary>
+<details id="fieldBook" data-page="leads"><summary>Field journal <span id="fieldCount"></span></summary>
 <p>2.6 · Hana’s album. Track Hana to the old drying racks west of Lantern Gate.</p><div id="fieldNav"><button id="leads" aria-pressed="true">Explore</button><button id="records" aria-pressed="false">Journal <span id="recordCount"></span></button></div><div id="fieldPages"></div></details>
 <div id="pages">
 <section id="atlas">
@@ -740,5 +743,5 @@ dialog[data-view=weather]{width:min(92vw,362px);padding:18px 17px 15px}
 <label class="depthControl">Focus<input id="focusPlane" aria-label="Focus distance, left for automatic" type="range" min="0" max="100" value="0"><span id="focusLabel">Auto</span></label>
 <button id="reframe">Reset view</button><button id="shutter">Save PNG</button></footer>
 </dialog>
-<script type=module src="./bay.js?v=403"></script>
+<script type=module src="./bay.js?v=404"></script>
 </html>

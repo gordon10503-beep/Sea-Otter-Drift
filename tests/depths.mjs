@@ -94,3 +94,19 @@ test('a cold photo dive shows the gardens without entering, completing or resett
  assert.equal(awards.length,1)
  assert.equal(rings[0].lit,true)
 })
+
+test('the Starfall approach shares the swim cycle and only draws nearby schools',()=>{
+ const {dive,schools}=reef()
+ const p=new T.Vector3(-73,-4,65)
+ for(let i=0;i<7;i++)dive(p,i,true,p)
+ const route=schools().filter(m=>m.userData.route)
+ assert.equal(route.length,7)
+ assert.ok(route.some(m=>m.visible)&&route.some(m=>!m.visible))
+ for(const m of route){
+  assert.equal(m.geometry.attributes.position,schools()[0].geometry.attributes.position)
+  assert.ok(m.geometry.drawRange.count<m.geometry.index.count)
+ }
+ p.set(0,0,0)
+ dive(p,8,false,p)
+ assert.ok(route.every(m=>!m.visible))
+})

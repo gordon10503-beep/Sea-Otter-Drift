@@ -215,6 +215,19 @@ function material(water=false,fur=false,land=false,player=false){
   vec2 shafts=wp.xz+wp.y*vec2(.37,.19);
   float beam=noise(shafts*.39+clock*.05)*.7+noise(shafts*1.12-clock*.074)*.3;
   c+=vec3(.14,.29,.25)*pow(smoothstep(.35,.89,beam),3.)*(1.-fog)*.68*(1.-trench*.96);
+  // Pools of coloured light follow the three cables without shadow passes.
+  if(trench>0. && wp.y< -19.){
+   vec3 site=wp-vec3(-119.,-30.,106.);
+   vec3 east=site-vec3(8.,-1.,4.);
+   vec3 west=site-vec3(-7.,0.,7.);
+   vec3 south=site-vec3(0.,0.,14.);
+   vec3 pools=vec3(.06,.55,.65)/(1.+.16*dot(east,east))
+             +vec3(.44,.17,.68)/(1.+.14*dot(west,west))
+             +vec3(.8,.41,.11)/(1.+.12*dot(south,south));
+   float pulse=.85+.15*sin(clock*1.3+site.x*.52+site.z*.23);
+   c+=trench*(1.-fog)*smoothstep(19.,26.,-wp.y)*pulse*
+      (pools*.62+vec3(.05,.33,.39)/(1.+.16*dot(site,site)));
+  }
   if(lit>.5){
    vec3 q=wp-lamp;
    float r=length(q),spot=smoothstep(.855,.97,dot(q,lampDir)/max(r,.001));

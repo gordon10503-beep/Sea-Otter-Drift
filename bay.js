@@ -1,7 +1,7 @@
 import {outerWaters,offshoreNotes} from './outerWaters.js?v=332'
 import {homecoming,covePages} from './homecoming.js?v=400'
 import {swell,shelter} from './tides.js?v=400'
-import {createAbyss,deepNotes,lostGear} from './abyss.js?v=331'
+import {createAbyss,deepNotes,lostGear} from './abyss.js?v=404'
 import {harbourDamage} from './harbourDamage.js?v=331'
 import {yardNote} from './drydock.js?v=323'
 import {outerShelf} from './shelf.js?v=400'
@@ -9,7 +9,7 @@ import {trenchDepth} from './trench.js?v=330'
 import {opening} from './arrival.js?v=97'
 import {frontier,winterNote,inWinterBay} from './frontier.js?v=402'
 import {weatherHud} from './weatherHud.js?v=321'
-import {climate,showers} from './climate.js?v=106'
+import {climate,showers} from './climate.js?v=404'
 import {nagiShore,villageNotes} from './nagi.js?v=106'
 import {photoMode,portraitMotion} from './photo.js?v=400'
 import {listeningBuoy,stationNotes} from './drift.js?v=99'
@@ -19,11 +19,11 @@ import {recordPickup,restoreForage,resetBeds} from './forage.js?v=89'
 import {sites as landmarks} from './fieldNotes.js?v=92'
 import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=400'
 import {bindDepth,keyboardControls} from './controls.js?v=84'
-import {collapseResponse} from './collapse.js?v=84'
+import {collapseResponse} from './collapse.js?v=404'
 import {createCameraRig} from './cameraRig.js?v=400'
 import {createFrameLoop} from './frameLoop.js?v=83'
 import {geometryKit} from './geometry.js?v=332'
-import {createMaterials} from './materials.js?v=332'
+import {createMaterials} from './materials.js?v=404'
 import {buildLanding} from './landing.js?v=83'
 import {createRenderer} from './renderer.js?v=331'
 import {movementRules as speeds,companionRules,patrolRules,rewards} from './tuning.js?v=82'
@@ -31,11 +31,11 @@ import {slots,readText,writeText,readSave,writeSave,loadStats,loadMischief} from
 import {northQuay} from './skyline.js?v=94'
 import {plush} from './shoal.js?v=403'
 import {seaTram} from './tram.js?v=82'
-import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=322'
+import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=404'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=102'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT,HOME_RADIUS} from './world.js?v=323'
-import {makeChart} from './chart.js?v=400'
+import {makeChart} from './chart.js?v=404'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=323'
 import * as sound from './sound.js?v=106'
 import * as T from './three.js'
@@ -584,7 +584,8 @@ function ocean(center=pos,heading=yaw,pace=speed){
  surf.wakes(center,time,wa)
  wa.seaInfo.needsUpdate=wa.position.needsUpdate=wa.color.needsUpdate=true
 }
-let pos=V(-2.2,0,7),yaw=2.61,orbit=0,pitch=.229,zoom=2.56,speed=0,stick=[0,0],keys={}
+const startPoint=V(-2.2,0,7),startYaw=2.61
+let pos=startPoint.clone(),yaw=startYaw,orbit=0,pitch=.229,zoom=2.56,speed=0,stick=[0,0],keys={}
 const vel=V(),dialog=document.querySelector('dialog')
 let manual=false,autoFrame=true,frameScale=1,aimZoom=zoom,zoomPress=0,faceUntil=0
 function changeZoom(step){
@@ -666,6 +667,22 @@ for(const key in defaults){
   if(key==='groupZoom'&&prefs.groupZoom)autoFrame=true
   syncCamera(true)
  }
+}
+// Only the swimmer and camera move. Journal, gear and patrol state stay live.
+$('returnStart').onclick=()=>{
+ clearControls()
+ if(tram.aboard)exitTour()
+ dismount()
+ cancelTumble()
+ pair=null
+ if(cuddle){cuddle.o.body.copy(cuddle.water);cuddle=null}
+ floating=diveMode=manual=false
+ showPose=roll=speed=bank=tiltBias=detour=faceUntil=orbit=0
+ pos.copy(startPoint);vel.set(0,0,0);yaw=startYaw
+ pitch=.229;autoFrame=true;frameScale=1;aimZoom=zoom=2.56
+ lens.reset()
+ dialog.close()
+ notice('Back at Ferry Cove',2.4)
 }
 $('cameraReset').onclick=()=>{Object.assign(prefs,defaults);autoFrame=true;showPose=0;syncCamera(true)}
 syncCamera(false)
@@ -1311,7 +1328,7 @@ const catalogue=[...landmarks,...finds,...observations,...stationNotes,...villag
 const fieldBook=openJournal({entries:catalogue,render:journalView($)})
 function shoreKit(){
  const root=group(scene)
- return {...geometryKit(root,solid),scene:root,T,coast,nature,floor,wave,coat,material,landscape}
+ return {...geometryKit(root,solid),scene:root,T,coast,nature,floor,wave,coat,material,landscape,gl}
 }
 const offshore=outerWaters({book:fieldBook,notice,sound,makeKit(){
  coast.revision++
@@ -2534,7 +2551,7 @@ function wildlife(){
  })
 }
 let tiltBias=0,detour=0
-const {catchCollapse,slipFree}=collapseResponse({
+const {catchCollapse,slipFree,cancelTumble}=collapseResponse({
  relics,leadSkin,coast,pos,vel,contact,floor,surf,sound
 })
 function update(dt,pose=true){

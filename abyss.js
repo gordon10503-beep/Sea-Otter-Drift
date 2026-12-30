@@ -35,7 +35,37 @@ export const deepNotes=deep
 
 // The float is visible from the surface. A separate, submerged draw carries
 // the plumb line and three sets of survey lights, clear of the descent lane.
-function bell({scene,Shape,coast,beam,hoop,wave,floor}){
+// One soft point per bulb, batched across the three cables. Opaque
+// bulbs still mark the route in software and behind the glow.
+function cableGlow(T,scene,points,colours){
+ const g=new T.BufferGeometry(),clock={value:0}
+ g.setAttribute('position',new T.Float32BufferAttribute(points,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(colours,3))
+ const mat=new T.ShaderMaterial({
+  uniforms:{clock},vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  vertexShader:`uniform float clock;
+  varying vec3 tint;
+  void main(){
+   vec4 p=modelViewMatrix*vec4(position,1.);
+   float pulse=.88+.12*sin(clock*1.6+position.z);
+   tint=color*pulse*(1.-smoothstep(11.,27.,-p.z));
+   gl_PointSize=clamp(470.*pulse/max(.5,-p.z),2.,100.);
+   gl_Position=projectionMatrix*p;
+  }`,
+  fragmentShader:`varying vec3 tint;
+  void main(){
+   vec2 q=gl_PointCoord-.5;
+   float d=dot(q,q);
+   gl_FragColor=vec4(tint,.33*exp(-22.*d)+.42*exp(-150.*d));
+  }`
+ })
+ const lamps=new T.Points(g,mat)
+ lamps.layers.set(1)
+ scene.add(lamps)
+ return clock
+}
+function bell({scene,Shape,coast,beam,hoop,wave,floor,T,gl}){
+ const bulbs=[],hues=[]
  const x=-119,z=106,iron=0x27384b,rust=0xe95323,cream=0xffe9ba,gold=0xf4b346
  const g=new Shape(),line=new Shape()
  g.pole(0,-.09,0,.51,.53,rust,.82,16)
@@ -73,14 +103,17 @@ function bell({scene,Shape,coast,beam,hoop,wave,floor}){
    const t=j/6
    const b=[x+(to.x-x)*t,-30+(to.maxY+30)*t-.76*sin(PI*t),z+(to.z-z)*t]
    beam(line,a,b,.026,iron)
+   bulbs.push(...b);hues.push(...colours[i])
    line.ball(...b,.117,.128,.117,colours[i],0,0,0,6)
    a=b
   }
  }
+ const clock=gl&&cableGlow(T,scene,bulbs,hues)
  const cable=line.mesh(scene)
  cable.userData.submerged=true
  cable.layers.set(1)
  return {tick(time){
+  if(clock)clock.value=time
   bob.position.set(x,wave(x,z),z)
   bob.rotation.z=.065*sin(time*1.32)
  }}

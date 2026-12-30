@@ -156,6 +156,9 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
   return put(g)
  }
  const count=64
+ // West of the ferry lanes, follow the shelf down to the bell.
+ const approach=[[-44,32,-3,1],[-65,45,-3.7,.79],[-73,65,-3.8,1.18],
+  [-88,80,-7,.91],[-105,92,-4,1.06],[-116,103,-13,.87],[-120,108,-22,.76]]
  let spines,swamAt
  function fish(amber){
   const g=new Shape(),fin=amber?0xf78127:0xd2b865
@@ -306,11 +309,26 @@ export function depths({Shape,beam,coast,floor,tint,T,award}){
    m.position.set(X+.5*sin(t*.8+Z),Y+.45*sin(t*1.5+Z),Z)
    m.scale.y=1+.15*sin(3*t+Z)
   }
+  // Clone only the mesh handles. All schools share the animated fish buffer.
+  if(under&&schools.length===6&&eye.x< -14&&eye.z>12){
+   for(const [x,z,y,size] of approach){
+    school()
+    const m=schools.at(-1)
+    m.geometry.setDrawRange(0,m.geometry.index.count/count*(24+schools.length%4*8))
+    m.scale.setScalar(size)
+    m.userData.route={x,z,y:Math.max(y,floor(x,z)+3.2)}
+   }
+  }
   schools.forEach((m,i)=>{
-   const [,x,z]=i===4?["Cove",-3,2]:gardens[i%3]
-   const a=t*.29+i*3.81
-   m.position.set(x+3.3*sin(a),(i===4?-2.1:-4.9)+(i===4?.67:1.64)*sin(a*.7),z+5*cos(a))
-   m.visible=under&&eye.distanceToSquared(m.position)<74**2
+   const a=t*.29+i*3.81,route=m.userData.route
+   if(route){
+    m.rotation.y=i*1.7+t*.12
+    m.position.set(route.x+2.1*sin(a),route.y+.55*cos(a*.69),route.z+1.8*cos(a))
+   }else{
+    const [,x,z]=i===4?["Cove",-3,2]:gardens[i%3]
+    m.position.set(x+3.3*sin(a),(i===4?-2.1:-4.9)+(i===4?.67:1.64)*sin(a*.7),z+5*cos(a))
+   }
+   m.visible=under&&eye.distanceToSquared(m.position)<(route?31:74)**2
    if(!m.visible||swamAt===t)return
    swamAt=t
    const attr=m.geometry.attributes.position,B=attr.array
