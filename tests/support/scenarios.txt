@@ -298,7 +298,7 @@ export function retryScene(assert){
  assert.equal(localStorage.getItem('otter-field-notes'),original)
  $('debug').onclick()
  $('resetNotes').onclick()
- assert.equal($('fieldCount').textContent,'0 / 33')
+ assert.equal($('fieldCount').textContent,'0 / 38')
  assert.deepEqual(JSON.parse(localStorage.getItem('otter-field-notes')),{version:1,found:[]})
  assert.deepEqual(fieldBook.counts(),[])
  assert.deepEqual([stats.points,stats.naughty,gear.gifts],[points,n,gifts])
@@ -878,4 +878,87 @@ export function abyssScenes(record,assert){
  visit(-31,-12,64)
  assert.equal($('rebuildDocks').onclick(),true)
  for(const {id} of pots)assert.ok(!docks.fallen(id)&&fieldBook.has(id))
+}
+
+export function homeScenes(record,assert){
+ const {step,visit,plate,collect,tap,use}=shoreSceneTools(record,assert)
+ orbit=PI
+ const friends=family.length
+ visit(0,0,141,170)
+ assert.equal(family.length,friends+2)
+ assert.equal($('location').textContent,'Resting Cove')
+ assert.ok(family.at(-1).pup&&!family.at(-2).pup)
+ assert.match($('fieldPages').innerHTML,/data-field="resting"/)
+ plate('arrival',[-4,1.05,143],[0,1.82,155])
+ keys.w=true
+ for(let i=0;i<210&&pos.z<150.66;i++)step(1)
+ keys.w=false
+ assert.ok(pos.z>=150,'Swim from the northern entrance into the kelp ring')
+ visit(0,0,151);tap('call');step(30)
+ assert.ok(family.slice(-2).some(o=>o.invite||o.following))
+ assert.ok(!fieldBook.has('homecoming'))
+ rest();step(61)
+ collect('resting');dialog.close()
+ plate('resting',[2.36,1.71,147.37],[0,.76,152.3],true)
+ if(floating)rest()
+ visit(-3.11,0,153.17)
+ assert.equal($('do').textContent,'Change garland')
+ plate('shells',[-3.86,1.14,150.42],[-.3,1.2,154.4])
+ use();step(10)
+ plate('glass',[-3.86,1.14,150.42],[-.3,1.2,154.4])
+ use();step(10)
+ plate('lanterns',[-3.86,1.14,150.42],[-.3,1.2,154.4])
+ releaseFamily()
+ orbit=yaw=0
+ const sites=[
+  ['octopus','fronds',[-28.24,-14.23,62.27],[-28,-14.53,59.63]],
+  ['seal','leafRun',[131.62,.21,5.85],[131,.16,4.9]],
+  ['skate','deepLog',[-111.8,-31.98,120.5],[-113,-33.12,117.44]]
+ ]
+ for(const [id,source,eye,aim] of sites){
+  const page=catalogue.find(e=>e.id===id)
+  const {x,z,maxY}=page
+  visit(x,maxY,z,110)
+  assert.ok(!fieldBook.has(id))
+  tap('call');step(3)
+  assert.ok(!fieldBook.has(id),'Calls before recovery do not unlock a page')
+  const below=id==='seal'?[132,-12.83,8.3]:eye,view=id==='seal'?[130.9,-14,2]:aim
+  plate(id+'Before',below,view)
+  if(id==='skate')fieldBook.unlock('mica')
+  // The three quiet paths also work for players with an earlier save.
+  fieldBook.unlock(source);step(265)
+  assert.ok(!fieldBook.has(id))
+  assert.match($('fieldPages').innerHTML,new RegExp('data-field="'+id+'"'))
+  assert.equal($('do').textContent,'Call · '+page.title)
+  yaw=0
+  if(id==='octopus')use()
+  else tap('call')
+  step(id==='octopus'?86:122)
+  assert.ok(!dialog.open&&fieldBook.queued(id))
+  plate(id,eye,aim)
+  const framing=cove.photo(pos,cam.aspect)
+  assert.equal(framing.label.toLowerCase(),id)
+  assert.ok(framing.offset.length()<6)
+  if(id==='seal')plate('eelgrass',below,view)
+  visit(x+6,maxY,z,4)
+  assert.notEqual($('collectNote').dataset.entry,id)
+  visit(x,maxY,z,15)
+  collect(id)
+  assert.ok(!$('compareLanding').hidden)
+  $('compareLanding').onclick();assert.match($('noteCaption').textContent,/Before/)
+  $('compareLanding').onclick();assert.match($('noteCaption').textContent,/new neighbour/)
+  dialog.close()
+ }
+ assert.match($('fieldPages').innerHTML,/data-field="homecoming"/)
+ orbit=yaw=PI
+ visit(0,0,151,137)
+ assert.equal(family.length,friends+2)
+ rest();step(45)
+ tap('call');step(149)
+ assert.ok(family.slice(-2).every(o=>o.following&&o.body.distanceTo(pos)<4))
+ plate('homecoming',[-2,1.26,146.5],[0,.85,153],true)
+ collect('homecoming');dialog.close()
+ tap('call');step(8)
+ assert.ok(!fieldBook.queued('homecoming')&&!dialog.open)
+ assert.equal(stats.naughty,127,'The entire quiet route works without mischief')
 }

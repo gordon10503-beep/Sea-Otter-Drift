@@ -12,9 +12,9 @@ export function savePicture(doc,sky,world){
  link.click()
 }
 
-export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion,settings={}}){
+export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion,settings={},subject=()=>null}){
  const panel=$('studio'),surface=$('compose')
- let saved,angle,tilt,range,frame,portrait,last
+ let saved,angle,tilt,range,frame,portrait,last,guest,pivot,framed=false
  let playing=false,elapsed=0
  const pointers=new Map(),lens=$('photoZoom')
  let pinch
@@ -116,14 +116,21 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion,s
   p.y=clamp(p.y+clamp(y,-1,1)*dt*3,floor(p.x,p.z)+.18,Math.max(28,pos.y+10))
   schedule()
  }
- function reset(){
+ function compact(on){
+  framed=on
+  panel.classList[on?'add':'remove']('framed')
+  if(guest)$('frameGuest').textContent=on?'Adjust':guest.label
+ }
+ function reset(target=false){
   stop()
+  compact(target)
+  pivot=framed&&guest?guest.point:pos
   free=false
   zoomTo(1)
   $('aperture').value=$('focusPlane').value=0
   panel.classList.remove('flying')
   $('photoHint').textContent='Drag to orbit · Move to fly'
-  const delta=saved.point.clone().sub(pos)
+  const delta=framed&&guest?guest.offset:saved.point.clone().sub(pos)
   angle=Math.atan2(delta.x,delta.z)
   tilt=Math.atan2(delta.y,Math.hypot(delta.x,delta.z))
   range=delta.length()
@@ -136,9 +143,9 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion,s
   if(free){
    cam.rotation.set(-tilt,angle,0,'YXZ')
   }else{
-   cam.position.setFromSphericalCoords(+$('distance').value,Math.PI/2-tilt,angle).add(pos)
+   cam.position.setFromSphericalCoords(+$('distance').value,Math.PI/2-tilt,angle).add(pivot)
    cam.position.y=Math.max(cam.position.y,floor(cam.position.x,cam.position.z)+.18)
-   const aim=pos.clone()
+   const aim=pivot.clone()
    aim.x+=Math.cos(angle)*Number($('panShot').value)
    aim.z-=Math.sin(angle)*Number($('panShot').value)
    aim.y+=.12+Number($('lift').value)
@@ -148,7 +155,7 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion,s
   const strength=Number($('aperture').value)/100
   const manual=Number($('focusPlane').value)
   // Depth along the optical axis stays correct when framing off-centre.
-  const distance=manual? .3*Math.pow(250,manual/100):Math.max(.3,-pos.clone().applyMatrix4(cam.matrixWorldInverse).z)
+  const distance=manual? .3*Math.pow(250,manual/100):Math.max(.3,-pivot.clone().applyMatrix4(cam.matrixWorldInverse).z)
   const label=manual?distance.toFixed(distance<10?1:0)+' m':'Auto'
   if($('focusLabel').textContent!==label)$('focusLabel').textContent=label
   paint(angle,strength?{distance,strength,band:manual?.07:.5}:null)
@@ -175,6 +182,9 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion,s
   saved={zoom:cam.zoom,point:cam.position.clone(),rotation:cam.quaternion.clone()}
   clear()
   document.body.dataset.photo='yes'
+  guest=subject()
+  $('frameGuest').hidden=!guest
+  if(guest)$('frameGuest').textContent=guest.label
   portrait=motion()
   elapsed=0
   playback(false)
@@ -216,7 +226,12 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion,s
  }
  lens.oninput=()=>{zoomTo(+lens.value);schedule()}
  $('aperture').oninput=$('focusPlane').oninput=$('distance').oninput=$('lift').oninput=$('panShot').oninput=schedule
- $('reframe').onclick=reset
+ $('reframe').onclick=()=>reset()
+ $('frameGuest').onclick=()=>{
+  if(!saved||!guest)return
+  if(framed)compact(false)
+  else reset(true)
+ }
  $('shutter').onclick=()=>{
   render()
   try{savePicture(document,sky,canvas)}
@@ -233,7 +248,7 @@ export function photoMode({$,cam,pos,canvas,sky,ready,clear,paint,floor,motion,s
   delete document.body.dataset.photo
   cam.position.copy(saved.point);cam.quaternion.copy(saved.rotation);cam.updateMatrixWorld()
   cam.zoom=saved.zoom;cam.updateProjectionMatrix()
-  saved=null
+  saved=guest=pivot=null
   clear()
  })
  window.addEventListener('resize',()=>{if(panel.open)schedule()})

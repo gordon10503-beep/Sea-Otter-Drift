@@ -96,6 +96,8 @@ export function openJournal({entries=sites,read=readSave,write=writeSave,render=
 
 // Each trail offers one lead at a time. Discovery order is always free.
 const trails=[
+ ['Resting Cove',['resting','homecoming']],
+ ['Wildlife',['octopus','seal','skate']],
  ['Cedar Inlet',['riverFriends','leafRun','cedarSign']],
  ['Breakwater Station',['starter','hydrophone']],
  ['Driftwood Yard',['stowaways']],
@@ -123,10 +125,15 @@ export function leads(entries,found){
  return trails.flatMap(([name,ids])=>{
   const steps=ids.map(id=>entries.find(e=>e.id===id)).filter(Boolean)
   if(!steps.length)return []
-  const next=steps.find(e=>!found.has(e.id)&&(!e.needs||found.has(e.needs))&&(!e.revisit||grown))
+  const available=steps.filter(e=>!found.has(e.id)&&(!e.needs||found.has(e.needs))&&
+   (!e.needsAll||e.needsAll.every(id=>found.has(id)))&&(!e.revisit||grown))
+  const has=id=>found.has(id)
+  const next=available.find(e=>!e.guide?.(has))??available[0]
   if(!next)return []
   const progress=steps.filter(e=>found.has(e.id)).length
-  return [{name,next,target:next.revisit&&!next.surface?grown:next,progress,total:steps.length}]
+  const guide=next.guide?.(has)
+  const target=guide?entries.find(e=>e.id===guide.id):next.revisit&&!next.surface?grown:next
+  return [{name,next,target:target??next,guide,progress,total:steps.length}]
  })
 }
 
@@ -135,7 +142,7 @@ export function leads(entries,found){
 let pictures
 export function loadPictures(panel){
  if(panel.dataset.photos)return
- pictures??=import('./postcards.js?v=331')
+ pictures??=import('./postcards.js?v=400')
  pictures.then(({default:images})=>{
   panel.dataset.photos="ready"
   for(const [id,url] of Object.entries(images))panel.style.setProperty('--photo-'+id,'url("'+url+'")')
@@ -154,8 +161,8 @@ export function journalView($){
   $('fieldCount').textContent=unlocked.length+' / '+entries.length
   if($('recordCount'))$('recordCount').textContent=$('fieldCount').textContent
   const groups=[...new Set(entries.map(e=>e.kind))]
-  const cards=leads(entries,earned).map(({name,next,target,progress,total})=>
-   '<article>'+photo(next.id)+'<div><small>'+name+' · '+progress+'/'+total+'</small><strong>'+next.title+'</strong><p>'+(next.goal||directions[next.id])+'</p>'+button(target)+'</div></article>'
+  const cards=leads(entries,earned).map(({name,next,target,progress,total,guide})=>
+   '<article>'+photo(next.id)+'<div><small>'+name+' · '+progress+'/'+total+'</small><strong>'+next.title+'</strong><p>'+(guide?.goal||next.goal||directions[next.id])+'</p>'+button(target)+'</div></article>'
   ).join('')
   const records=groups.map(kind=>{
    const all=entries.filter(e=>e.kind===kind),seen=all.filter(e=>found.has(e.id))
@@ -202,8 +209,17 @@ export function showPage($,dialog,entry,number,counts,fresh){
   view(false)
  }
  const compare=$('compareLanding')
- compare.hidden=!['hana','nagi'].includes(entry.id)
- if(!compare.hidden){
+ compare.hidden=!entry.before&&!['hana','nagi'].includes(entry.id)
+ if(entry.before){
+  const view=index=>{
+   const id=index===1?entry.before:index===2?entry.after:entry.id
+   $('noteImage').style.backgroundImage='var(--photo-'+id+')'
+   $('noteCaption').textContent=place+[' · A new neighbour',' · Before the return',' · A new neighbour below'][index]
+   compare.textContent=['See the old reef','See the return','Back to the seal'][index]
+   compare.onclick=()=>view((index+1)%(entry.after?3:2))
+  }
+  view(0)
+ }else if(!compare.hidden){
   const panel=$('notePicture')
   const restored=entry.id==='nagi'
   const view=old=>{

@@ -60,7 +60,8 @@ function record(name) {
 }
 try {
   assert.deepEqual([game.stats.points,game.stats.shells,game.gear.gifts,game.stats.naughty],[27,7,2,127])
-  if(process.argv[3]==='abyss')game.abyssScenes(record,assert)
+  if(process.argv[3]==='home')game.homeScenes(record,assert)
+  else if(process.argv[3]==='abyss')game.abyssScenes(record,assert)
   else if(process.argv[3]==='yard')game.yardScenes(record,assert)
   else if(process.argv[3]==='horizon')game.horizonScenes(record,assert)
   else if(process.argv[3]==='winter')game.winterScenes(record,assert)

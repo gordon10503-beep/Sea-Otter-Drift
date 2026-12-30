@@ -135,3 +135,11 @@ The three catches use the existing harbour damage slot. An intact trap has no ne
 The tree builder shares the same trunk, branch and palette choices at both distances. A private seed handles the twigs and root flare. Keep the old grove samples, including both sets of draws on a beach sapling. Intertidal pockets use the bank mesh and a separate seed. Only the bough material reads the gust uniform.
 
 The wave sampled by the otter, hulls and water grid comes from `tides.js`. The third sea attribute carries shelter into the normal and reflection calculations. The water pass reuses the existing slope textures. Local wakes, rain and the waterfall plume are layered over the common swell. The camera can still see the plaque through the thinner strips near Cedar Falls.
+
+## A World Reclaimed · 4.0
+
+Three new islands are appended to the shelf array. The hut, mother and pup build once on approach. The existing companion array keeps its earlier order. The chart appends markers for the new residents on the next animal update. The cove is inside the existing 200 m radius.
+
+`homecoming.js` links existing journal actions to three deterministic gardens and their wildlife. Either the local trap release or the corresponding quiet activity starts the recovery clock. A saved action, including one waiting for collection, restores the full garden. Rebuilding equipment leaves those actions and memories intact. The separate `otter-resting-cove-v1` decoration slot stores only a version and bounded choice index. Cycling decorations cannot overwrite a future or unreadable slot.
+
+The wildlife viewfinder captures the subject and offset on entry. The optional portrait button supplies a second orbit centre. Adjust restores the sliders without changing framing. Reset returns to the player. Flight stays within 32 m of the swimmer. Closing restores the original camera. The photo shutter still copies only sky and scene.

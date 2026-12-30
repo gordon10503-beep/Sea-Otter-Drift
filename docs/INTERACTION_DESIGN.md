@@ -75,3 +75,9 @@ Offer the same Collect button under the hanging dory and beside it when it float
 ## Starfall Deep · 3.3
 
 Keep the three lines optional. A light and its waypoint should both lead to reachable water. Use the normal action for a net or receiver and accept Call as well as the action at the grotto. A replay is available after collecting the receiver page. A trap accepts the usual held knock at its front catch. An escape may take the player far from the released fish, so preserve the queued page and offer Collect again on return. Do not open a book during a chase.
+
+## Wildlife and Resting Cove · 4.0
+
+Wildlife tracks an available visitor first. Otherwise it offers a quiet activity. Lost fishing gear still tracks each gold latch. Call or the contextual action can invite a visitor. Let the player swim away, return and Collect at leisure. The journal shares a comparison button between wildlife and Hana’s album and replaces the handler on every page.
+
+By the west piling the regular action changes the garland. In the kelp ring Float, Call, Hold paws and Cuddle keep their ordinary meanings. Never move the play camera for a photo. When a guest or family is in range the camera adds one button between Play and Back to swim. Keep all three tap areas separate. The compact view retains flight, shutter and reset. Adjust restores the full controls.

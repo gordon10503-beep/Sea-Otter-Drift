@@ -2,8 +2,8 @@ import {gardens,courses} from './depths.js?v=322'
 import {LIMIT,passages,outposts as shores} from './world.js?v=323'
 // Both maps use north-up world coordinates. The symbols keep a constant screen
 // size at every scale, including when a tracked object is beyond the radar rim.
-import {allIsles as isles,shore} from './coast.js?v=332'
-import {bells} from './islands.js?v=332'
+import {allIsles as isles,shore} from './coast.js?v=400'
+import {bells} from './islands.js?v=400'
 const {sin,cos,PI,abs,min,max,hypot,round}=Math
 const clamp=(v,a,b)=>min(b,max(a,v)),fmt=x=>Math.round(x*10)/10
 const ink='#082d42',paper='#fff9e7'
@@ -32,7 +32,7 @@ const symbol=(k,x,y,r=11,angle=0)=>'<g transform="translate('+fmt(x)+' '+fmt(y)+
 const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
 const stroke=(d,c,w)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'
 const line=(x,z,u,v,c,w)=>stroke('M'+fmt(x)+' '+fmt(z)+'L'+fmt(u)+' '+fmt(v),c,w)
-const outposts=[...shores,['Starfall Deep',-119,106]]
+const outposts=[...shores,['Starfall Deep',-119,106],['Resting Cove',0,151]]
 const places=[
  ['North Quay',22,-59,23,-59],
  // Label offsets keep the dense ferry district legible at whole-bay scale.
@@ -138,6 +138,12 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   }
  }
  function animals(){
+  // New residents join the live array when their remote island is first built.
+  while(crew.length<family.length){
+   const i=crew.length,id='crew'+i
+   const member={id,body:family[i].body,active:true}
+   crew.push(member);records.push(member);all[id]=member
+  }
   crew.forEach((o,i)=>{
    o.incoming=!!family[i].invite
    o.kind=family[i].following||o.incoming?'follow':'local'

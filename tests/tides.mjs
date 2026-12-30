@@ -3,7 +3,7 @@ import {test} from 'node:test'
 import {shelter,swell} from '../tides.js'
 
 test('inlet shelter eases across the mouths and leaves the open sea undamped',()=>{
- for(const [x,z] of [[162,0],[-55,-25],[0,-96]]){
+ for(const [x,z] of [[162,0],[-55,-25],[0,-96],[0,153]]){
   assert.ok(shelter(x,z)>.8)
   for(const [a,b] of [[1,0],[0,1]]){
    let last=0

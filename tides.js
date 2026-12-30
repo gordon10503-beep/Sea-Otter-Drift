@@ -1,8 +1,10 @@
 import {ease,clamp} from './math.js?v=83'
 
-// The three sheltered channels have wide, feathered mouths. This field
+// The sheltered channels have wide, feathered mouths. This field
 // stays in world space when the sea mesh recentres or the camera flies.
 export function shelter(x,z){
+ if(z>132&&z<174&&Math.abs(x)<22)
+  return .94*ease(1-(x/22)**2-((z-153)/21)**2)
  if(x>117&&x<200&&Math.abs(z)<25)
   return ease((x-117)/40)*ease((25-Math.abs(z))/16)*ease((200-x)/12)
  if(x< -36&&x> -80&&z< -7&&z> -43)

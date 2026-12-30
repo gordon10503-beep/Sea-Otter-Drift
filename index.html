@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='28'%3E%F0%9F%A6%A6%3C/text%3E%3C/svg%3E">
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=332">
+<link rel="modulepreload" href="./bay.js?v=400">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=107">
 <link rel="modulepreload" href="./islands.js?v=323">
@@ -512,11 +512,22 @@ body[data-photo=yes]>:not(canvas):not(#studio){visibility:hidden}
 #studio input{min-width:0;width:100%;height:32px;accent-color:#91eddb;touch-action:none}
 #studio button{position:static;border-radius:20px;width:auto;padding:0 15px;height:40px;font-size:14px}
 #studio #shutter{color:#103745;background:#ffe2a0}
-#studio #playPose{position:absolute;left:4%;top:var(--top);background:#12493aef;color:#fff2c7;min-width:97px}
-#studio #leavePhoto{position:absolute;right:4%;top:var(--top);background:#092f40df}
+#studio #playPose{position:absolute;right:auto;left:max(4%,env(safe-area-inset-left));top:var(--top);background:#12493aef;color:#fff2c7;min-width:97px}
+#studio #leavePhoto{position:absolute;right:max(4%,env(safe-area-inset-right));top:var(--top);background:#092f40df}
+#studio #frameGuest{position:absolute;right:auto;left:50%;transform:translateX(-50%);top:var(--top);background:#ffe2a0;color:#103745;min-width:88px}
+@media(max-width:420px){
+ #studio:has(#frameGuest:not([hidden])) :is(#playPose,#frameGuest,#leavePhoto){min-width:0;width:30%;font-size:12px;height:44px;line-height:1.1;padding:0 3px}
+ #studio #playPose{left:max(3%,env(safe-area-inset-left))}
+ #studio #leavePhoto{right:max(3%,env(safe-area-inset-right))}
+}
 #studio small{grid-column:1/-1;text-align:center;color:#c4eee2}
 #studio{--padSize:clamp(86px,23vmin,112px);--flightBottom:calc(242px + env(safe-area-inset-bottom));touch-action:none}
 #studio.flying label:not(#lensControl):not(.depthControl){display:none}
+#studio.framed footer :is(label,small){display:none}
+#studio.framed{--flightBottom:calc(80px + env(safe-area-inset-bottom))}
+@media(max-width:420px){
+ body:has(#do[hidden]) #collectNote:is([data-entry=seal],[data-entry=octopus],[data-entry=skate]){top:60%}
+}
 #studio.flying #lensControl{grid-column:1/-1}
 #studio #zoomReadout,#studio #focusLabel{white-space:nowrap;font-variant-numeric:tabular-nums;color:#ffe2a0;font-size:12px}
 #studio #lensControl{gap:4px}
@@ -715,6 +726,7 @@ dialog[data-view=weather]{width:min(92vw,362px);padding:18px 17px 15px}
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
 <dialog id="studio" aria-label="Photo mode">
 <div id="compose"></div>
+<button id="frameGuest" type="button" hidden>Wildlife</button>
 <button id="playPose" type="button">▶ Play</button>
 <button id="leavePhoto">Back to swim</button>
 <div id="photoStick" role="group" aria-label="Move camera with joystick or WASD"><div id="photoKnob"></div></div>
@@ -728,5 +740,5 @@ dialog[data-view=weather]{width:min(92vw,362px);padding:18px 17px 15px}
 <label class="depthControl">Focus<input id="focusPlane" aria-label="Focus distance, left for automatic" type="range" min="0" max="100" value="0"><span id="focusLabel">Auto</span></label>
 <button id="reframe">Reset view</button><button id="shutter">Save PNG</button></footer>
 </dialog>
-<script type=module src="./bay.js?v=332"></script>
+<script type=module src="./bay.js?v=400"></script>
 </html>

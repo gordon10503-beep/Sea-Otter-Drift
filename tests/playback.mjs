@@ -128,3 +128,16 @@ test('Starfall Deep, a responding diver and all three underwater releases are pl
  for(const id of ['mica','deepLog','bloom','deepPot','wreckPot','inletPot'])assert.ok(found.includes(id))
  for(const id of ['deepPot','wreckPot','inletPot'])assert.notEqual(frames[id].sha256,frames[id+'Open'].sha256)
 })
+
+test('Resting Cove gathers a family and links three wildlife visits to the quiet restoration routes',()=>{
+ const {frames,saves}=JSON.parse(execFileSync(process.execPath,[
+  fileURLToPath(new URL('./support/playback.mjs',import.meta.url)),'','home'
+ ],{encoding:'utf8'}))
+ const {found}=JSON.parse(saves['otter-field-notes'])
+ for(const id of ['resting','octopus','seal','skate','homecoming'])assert.ok(found.includes(id))
+ for(const id of ['octopus','seal','skate'])assert.notEqual(frames[id].sha256,frames[id+'Before'].sha256)
+ assert.notEqual(frames.sealBefore.sha256,frames.eelgrass.sha256)
+ assert.equal(new Set(['shells','glass','lanterns'].map(k=>frames[k].sha256)).size,3)
+ assert.deepEqual(JSON.parse(saves['otter-resting-cove-v1']),{version:1,style:2})
+ assert.equal(saves['otter-harbour-hardware-v1'],undefined)
+})

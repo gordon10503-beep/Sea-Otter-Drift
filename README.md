@@ -1,10 +1,26 @@
-# Sea Otter Drift 3.3.1 🦦
+# Sea Otter Drift 4.0 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## A World Reclaimed · 4.0
+
+Swim south through **Driftwood Keys** and keep going until three islands frame the red roof of **Resting Cove**. Float inside the kelp ring. A mother and pup live here. Try Call, Hold paws and Cuddle. Beside the west post, choose **Change garland** to hang seashells, glass floats or lanterns. The next time you visit, your choice will still be there.
+
+**Missions → Wildlife** tracks a quiet way to bring back each visitor. You can also open the nearby fishing trap. Earlier visits and completed repairs count. Each place changes over about eight seconds.
+
+| Visitor | Quiet way to help | Where to Call |
+| --- | --- | --- |
+| Giant Pacific octopus | Eat an urchin from either Kelp Forest bed | At the brass helmet west of the Wreck Reef pot, about 14 m down |
+| Harbour seal | Finish the leaf swim with Reed and Pip | At the surface east of the Cedar Inlet trap |
+| Skate | Free Mica and wake the deep receiver | By the orange fans south of the survey cage, about 33 m down |
+
+Wait a moment for a wave, head tilt or bank. **Camera** offers the animal’s name while you are nearby. Tap it to frame a portrait. **Adjust** brings back the sliders and **Reset view** returns the orbit to your otter. **Collect** opens an illustrated wildlife page with a comparison of the reef before and after recovery.
+
+Every new neighbour lights one of the three floats on the hut. With all three lit, **Float** and **Call** in the ring for the last Project Drift recording. Try **Camera → Family**. You can replay the gathering and keep exploring after the story. There are now 38 journal entries.
 
 ## The Pacific shore · 3.3.1
 
@@ -243,7 +259,7 @@ From the repository root, use Node.js 24 to start the preview.
 node tools/studio.mjs
 ```
 
-Open [Local preview](http://127.0.0.1:4173/), choose one of thirteen scenes and adjust swimming, diving, dash, captain or tour speed. Select **Restart with settings** to try the change. Copy the address to repeat the setup. Progress resets on reload and stays separate from normal saves.
+Open [Local preview](http://127.0.0.1:4173/), choose one of fourteen scenes and adjust swimming, diving, dash, captain or tour speed. Select **Restart with settings** to try the change. Copy the address to repeat the setup. Progress resets on reload and stays separate from normal saves.
 
 ## Testing
 
@@ -253,7 +269,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 3.3.1 suite includes 155 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 4.0 suite includes 167 automated tests. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

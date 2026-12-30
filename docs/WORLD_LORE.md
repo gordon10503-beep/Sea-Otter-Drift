@@ -56,3 +56,9 @@ Families used to launch boats from the timber yard on the southeast shelf. Durin
 ## A channel left open
 
 The last team left a listening channel open at Starfall Deep. The yellow survey sub had a name long before the scientists left. Someone small enough to sit on the workshop floor painted it there. The recording asks for a little patience after two taps. A working lamp and a new round of sounds give today's swimmer a chance to answer.
+
+## The watch hut
+
+At Resting Cove the lowest lights hang barely a paw above the water. Whoever built the last watch hut expected a small visitor. First one, then two, then three little lights come back. The empty helmet has a tenant, a spotted seal watches from the inlet and a skate passes over the deep fans.
+
+An otter and her pup answer from the sheltered water. The last Project Drift entry is a live gathering. There is no ceremony. An old form has room for today’s date, and the question of the last sighting finally has a different answer.

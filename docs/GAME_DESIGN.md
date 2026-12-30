@@ -52,3 +52,9 @@ Judge regional architecture from a swimming otter’s eye level against the orig
 Let players notice differences from water level. Reed and Pip swim belly down with long, tapering tails. The player’s shorter, flatter tail and habit of eating on their back give Jo a second clue. Both species can visit the coast. A colour or a saltwater location alone cannot identify one. Jo’s lines and the two optional profile photographs support a playful swim without a quiz.
 
 Reference notes from [Seattle Aquarium on sea otters](https://www.seattleaquarium.org/animal/sea-otter/), [Seattle Aquarium on river otters](https://www.seattleaquarium.org/animal/river-otters/) and [Olympic National Park](https://www.nps.gov/olym/learn/nature/river-otter.htm).
+
+## Returning neighbours
+
+Give a familiar place a second life before adding more icons. The diving helmet is empty, the eelgrass rocks bare and the deep fan ledges covered with urchins at first. A successful action brings back motion, colour and a visitor. The changes connect islands in the fictional archipelago and compress time for play. They are not predictions about any real habitat.
+
+There are two ways to welcome each animal. A gentle swim or a kelp meal can matter as much as an underwater prank. Call invites a short, repeatable photo pose. Keep wildlife independent of the sea otter group. Each encounter lights a float at Resting Cove. The last recording is optional and leaves the bay open.

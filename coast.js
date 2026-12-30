@@ -23,7 +23,8 @@ export const isles=[
 export const outerIsles=[
  [148,-21,12,5,'pine'],[152,20,12,4,'beach'],[175,-18,10,6,'crag'],
  [178,17,9,4,'pine'],[191,0,6,4,'crag'],
- [-122,-121,15,6,'crag'],[-144,-102,8,4,'pine'],[-101,-132,6,3,'crag']
+ [-122,-121,15,6,'crag'],[-144,-102,8,4,'pine'],[-101,-132,6,3,'crag'],
+ [-1,173,12,5,'pine'],[-17,154,9,5.1,'crag'],[16,155,8,3.7,'beach']
 ]
 export const allIsles=[...isles,...outerIsles]
 // Reserve a shallow throat between facing headlands. The skiffs draw

@@ -132,3 +132,11 @@ Compared all nine views with 2edc604 on the same Node runtime before updating th
 | 09 | 1,949 | Beach trees, wrack and reflections |
 
 On a phone approach from open water and check the trunk positions through the detail change. Compare the bridge reflection and the spray at Cedar Falls. Confirm the close camera can still see the carving. Check the inlet in a storm and with reduced motion, then turn south for an exposed swell.
+
+## A World Reclaimed · 4.0
+
+Open [Resting Cove in the studio](http://127.0.0.1:4173/?scene=cove). Swim in from the north. Test the mother and pup, Float, change the garland beside the west post, then leave and return. Normal game saves retain the choice. Studio saves intentionally reset.
+
+Run `node tests/support/playback.mjs /tmp/drift-home home` for the cove, three garlands, three paired wildlife views, eelgrass and the closing gathering. The scenario supplies earlier quiet-route milestones through the journal, then plays the actual interactions. Earlier field, horizon and abyss scenarios exercise those source activities. Additional tests cover each trap alternative, restoration on reload, lamp state, camera return and unreadable saves.
+
+On a phone try Call at the old helmet, surface east of the inlet trap and visit the deep sea fans. Choose Camera, the visitor name, Adjust, Reset view and Back to swim. Check all buttons in portrait and short landscape, including a PNG with no HUD. Return to the hut, float and call with three lamps lit. Collect and close the entry, then leave the cove by swimming or diving.

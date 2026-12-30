@@ -25,9 +25,9 @@ test('photo orbit and framing freeze the swimmer and export the two live layers 
  const point=cam.position.clone(),rot=cam.quaternion.clone()
  const otter=new Object3D(),head=new Object3D(),chin=new Object3D(),tail=new Object3D()
  const motion=()=>portraitMotion({otter,head,chin,tail,limbs:[],eyes:[]})
- let ready=false,depth
+ let ready=false,depth,subject
  const settings={invertX:false}
- const panel=photoMode({settings,motion,$,cam,pos,canvas,sky,ready:()=>ready,clear(){},floor:()=>-5,paint:(_,focus)=>{depth=focus;events.push('render')}})
+ const panel=photoMode({settings,motion,$,cam,pos,canvas,sky,subject:()=>subject,ready:()=>ready,clear(){},floor:()=>-5,paint:(_,focus)=>{depth=focus;events.push('render')}})
  $('camera').onclick()
  assert.ok(!panel.open)
  ready=true
@@ -136,6 +136,21 @@ test('photo orbit and framing freeze the swimmer and export the two live layers 
  assert.ok(cam.position.equals(point)&&cam.quaternion.equals(rot))
  assert.deepEqual(pos.toArray(),[1,0,2])
  assert.equal(doc.body.dataset.photo,undefined)
+ assert.equal($('frameGuest').hidden,true)
+ subject={label:'Seal',point:new Vector3(3,0,4),offset:new Vector3(1,.47,1.9)}
+ $('camera').onclick()
+ assert.equal($('frameGuest').textContent,'Seal')
+ $('frameGuest').onclick()
+ assert.equal($('frameGuest').textContent,'Adjust')
+ assert.ok(cam.position.distanceTo(new Vector3(4,.47,5.9))<1e-5)
+ const atGuest=cam.position.clone()
+ $('frameGuest').onclick()
+ assert.equal($('frameGuest').textContent,'Seal')
+ assert.ok(cam.position.equals(atGuest))
+ $('reframe').onclick()
+ assert.ok(cam.position.distanceTo(point)<1e-5)
+ $('leavePhoto').onclick()
+ assert.ok(cam.position.equals(point)&&cam.quaternion.equals(rot))
 })
 
 test('a kelp nap keeps closed eyes and tucked paws, while the tail moves',()=>{
