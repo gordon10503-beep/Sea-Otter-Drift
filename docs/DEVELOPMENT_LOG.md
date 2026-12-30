@@ -203,3 +203,9 @@ The previous pass took too much height out of the belly. Adjust width and depth 
 Bay map → Settings → Return to start releases rides, paired poses and movement, then returns the swimmer and camera to Ferry Cove. No save reset. Seven distance-limited schools share the existing swim buffers. Coloured light pools and a single WebGL glow batch mark the three survey cables. The snow mesh has rotating six-point flakes and separate rain streaks.
 
 37 focused tests passed. Simulated Chrome touch at 320 × 568 and 568 × 320 returned from the bell at 28.4 m and from a simulated mounted state. Compared the descent before and after, checked the approach fish, lamps and snow, aligned the two Settings buttons and moved the first two schools clear of shallows after sampling the bed. The specific obstruction in the phone screenshot was not reproduced. No solid was removed. Physical Android and live play pending.
+
+## 4.0.4 · Starfall current
+
+Restored the original 4.0 shark from f7245c4, retaining ice animations and Return to start. The Trails map tracks a two-way current from Fan Coral Grove to Starfall. Amber gates lead to a thrown-track crawler, a broken listening dish and a downed survey glider. Call for a short signal and a line of history. These are open scenery with no new collision barriers, rewards or saved flags.
+
+Twenty focused tests passed. Local Chrome with simulated phone sizes traversed the twelve gates from each end in roughly nine seconds with steady input and checked all three Call responses. Physical phone and live checks pending.

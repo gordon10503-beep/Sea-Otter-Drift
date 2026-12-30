@@ -146,3 +146,7 @@ On a phone try Call at the old helmet, surface east of the inlet trap and visit 
 ## Starfall return · 4.0.3
 
 At 28.4 m near the bell, track a discovery, open Bay map → Settings and tap Return to start. Check the start pier, normal camera movement, tracked page and unchanged gear. Repeat while aboard. Check the same buttons in short landscape. Swim southwest below the surface through Blue Channel and compare cable colours from the bell. Check flakes against the dark shore in Snow and the transition back to rain.
+
+## Starfall current · 4.0.4
+
+Tap the Starfall current label in Trails. At 4.5 m swim southwest from the first ring. Try stopping, turning away, switching to Camera, then returning from the bell. Verify no new trial or tram progress. Dive beneath the three amber gates and Call within five metres of each wreck. Check the route with and without a tracked pin and return to Ferry Cove from Settings.

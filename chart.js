@@ -1,3 +1,4 @@
+import {currentGates} from './starCurrent.js?v=405'
 import {gardens,courses} from './depths.js?v=404'
 import {LIMIT,passages,outposts as shores} from './world.js?v=323'
 // Both maps use north-up world coordinates. The symbols keep a constant screen
@@ -113,7 +114,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  const crew=family.map((o,i)=>({id:'crew'+i,body:o.body,active:true}))
  const buoys=bells.map(([x,z],i)=>({x,z,kind:'bell',id:'bell'+i,name:'Bell buoy '+(i+1)}))
  const food=picks.map(item=>({id:'food'+item.site,x:item.model.position.x,z:item.model.position.z,kind:item.type?'urchin':'shell',name:item.type?'Sea urchin':'Scallop shell',item}))
- const gates=courses.flatMap(c=>c.rings)
+ const gates=courses.flatMap(c=>c.rings).concat(currentGates)
  const records=[...gates,...Object.values(mobile),...food,...buoys,...crew,...places]
  const all=Object.fromEntries(records.map(o=>[o.id,o]))
  let track=null,step=0,centerX=0,centerZ=0,mode='places',view=0,last=-10,drag=null
@@ -204,7 +205,8 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  function label(){
   const name=track?track.name+(track.y<0?' · '+(-track.y).toFixed(1)+' m deep':'')+' · '+round(range(track))+' m':'Tap a name or symbol to track it.'
   if(sheet.textContent!==name)sheet.textContent=name
-  if(track&&guide.textContent!==name)guide.textContent=name
+  const short=track&&currentGates.includes(track)?'Ring '+(currentGates.indexOf(track)+1)+' · 4.5m ↓ · '+round(range(track))+'m':name
+  if(track&&guide.textContent!==short)guide.textContent=short
   guide.hidden=clear.hidden=!track
  }
  function update(time,orbit,chase=false){
@@ -296,6 +298,16 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   const labelsInOrder=step?places:[...places.slice(-outposts.length),...places.slice(-outposts.length-passages.length,-outposts.length),...places.slice(0,-outposts.length-passages.length)]
   if(mode==='trails'){
    if(mobile.tram.active)labels+=group('tram','<text x="'+dx(mobile.tram.x)+'" y="'+(dy(mobile.tram.z)+23)+'" font-size="11" stroke="#072636" stroke-width="3" fill="#ffd95c" paint-order="stroke">'+mobile.tram.name+'</text>')
+   const start=currentGates[0]
+   for(const [i,g] of currentGates.entries()){
+    const x=dx(g.x),y=dy(g.z),prior=currentGates[i-1]
+    if(prior)links+=line(dx(prior.x),dy(prior.z),x,y,'#79e5ff',2)
+    if(inside(x,y))pins+=group(g.id,dot(x,y,step?6:3,'#79e5ff'))
+   }
+   if(inside(dx(start.x),dy(start.z))){
+    const x=clamp(dx(start.x)+57,62,338),y=dy(start.z)+18
+    labels+=group(start.id,'<rect x="'+(x-56)+'" y="'+(y-12)+'" width="112" height="24" rx="12" fill="#06314b"/><text x="'+x+'" y="'+(y+4)+'" font-size="12" fill="#9ef0ff">Starfall current</text>')
+   }
    for(const c of courses){
     const a=c.rings[0],b=c.rings[3],x=dx(a.x),y=dy(a.z)
     for(let j=1;j<c.rings.length;j++)links+=line(dx(c.rings[j-1].x),dy(c.rings[j-1].z),dx(c.rings[j].x),dy(c.rings[j].z),'#8ac6ce',2)

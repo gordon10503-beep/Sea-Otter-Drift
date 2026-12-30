@@ -1,3 +1,4 @@
+import {starCurrent} from './starCurrent.js?v=405'
 import {outerWaters,offshoreNotes} from './outerWaters.js?v=332'
 import {homecoming,covePages} from './homecoming.js?v=400'
 import {swell,shelter} from './tides.js?v=400'
@@ -29,13 +30,13 @@ import {createRenderer} from './renderer.js?v=331'
 import {movementRules as speeds,companionRules,patrolRules,rewards} from './tuning.js?v=82'
 import {slots,readText,writeText,readSave,writeSave,loadStats,loadMischief} from './saves.js?v=82'
 import {northQuay} from './skyline.js?v=94'
-import {plush} from './shoal.js?v=403'
+import {plush} from './shoal.js?v=405'
 import {seaTram} from './tram.js?v=82'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=404'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=102'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT,HOME_RADIUS} from './world.js?v=323'
-import {makeChart} from './chart.js?v=404'
+import {makeChart} from './chart.js?v=405'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=323'
 import * as sound from './sound.js?v=106'
 import * as T from './three.js'
@@ -673,7 +674,7 @@ $('returnStart').onclick=()=>{
  clearControls()
  if(tram.aboard)exitTour()
  dismount()
- cancelTumble()
+ cancelTumble();current.stop()
  pair=null
  if(cuddle){cuddle.o.body.copy(cuddle.water);cuddle=null}
  floating=diveMode=manual=false
@@ -953,7 +954,7 @@ function summon(){
  }
  sound.call(false)
  if(replies)groupCount()
- if(!sequence&&!tram.aboard&&!riding&&!patrol.heat&&(abyss.call(pos)||cove.call(pos)))return
+ if(!sequence&&!tram.aboard&&!riding&&!patrol.heat&&(abyss.call(pos)||cove.call(pos)||current.call(pos,time)))return
  if(!sequence&&!tram.aboard&&!riding&&!patrol.heat&&offshore.call(pos)){
   $('roam').hidden=false
   return
@@ -2332,7 +2333,7 @@ function opportunities(bed){
  const shoreAction=!action&&!sequence&&!riding&&!patrol.heat&&!tram.aboard&&(abyss.prompt(pos)||cove.prompt(pos)||offshore.prompt(pos))
  if(shoreAction)action='shore'
  const fitting=!riding&&!tram.aboard&&!sequence&&!gear.missing&&docks.inReach(pos)
- const invitation=!riding&&!tram.aboard&&!patrol.heat&&(cove.hint(pos)||abyss.hint(pos)||offshore.hint(pos))
+ const invitation=!riding&&!tram.aboard&&!patrol.heat&&(cove.hint(pos)||current.hint(pos,time)||abyss.hint(pos)||offshore.hint(pos))
  $('do').hidden=!action
  $('cuddle').hidden=!!cuddle||action!=='paws'||!pair?.o.pup||pair.touch===null
  if(action==='paws')setP('do',cuddle?'Set down':pair?'Let go':'Hold paws')
@@ -2411,6 +2412,7 @@ function showBurst(){
 }
 // Schools swerve around the swimmers as individual fish, even when the
 // centre of the whole school is some distance away.
+const current=starCurrent({Shape,T,beam,floor},sound,notice,()=>reduceMotion?.matches)
 const diveLife=makeDepths({Shape,beam,coast,floor,tint,T,award(name,n,j,final){
  const course=courses.find(c=>c.name===name)
  const moving=hypot(vel.x,vel.z)>.18
@@ -2494,6 +2496,7 @@ function wildlife(){
   shark.rotation.x=clamp(delta.y,-.34,.34)+cute*.56+.68*sin(tau*jump)-.54*ram
   shark.rotation.z=.14*sin(time*4)+cute*.41*sin(time*10)+arc*.42
  }
+ current.draw(cam.position,time,under)
  diveLife(pos,time,under,cam.position)
  nature.detail(cam.position)
  outer.spin(time)
@@ -2646,6 +2649,8 @@ function update(dt,pose=true){
  // Only steer into the current during active travel. Never drift off a prompt.
  const flow=!sequence&&!tram.aboard&&!floating?air.wind*clamp(1+pos.y/3)*min(1,hypot(input.x,input.z)):0
  input.x=input.x*pace+flow*(riding?1.1:.6);input.z*=pace;input.y*=sprinting?speeds.verticalSprint:speeds.vertical
+ if(dashing||tram.aboard||riding||sequence||gear.missing||keys.q||keys.e||keys.up||keys.down)current.stop()
+ else current.swim(pos,input,time)
  const kick=dashing?1-ease((age-speeds.dashHold)/(dashDuration-speeds.dashHold)):0
  // The opening kick blends back into live steering, using the usual collision path.
  if(dashing)vel.copy(input).lerp(dashVelocity,kick)
@@ -2989,6 +2994,7 @@ const studio=photoMode({$,settings:prefs,cam,pos,floor,canvas,sky,clear:clearCon
   dust.visible=under
   try{
    // The free camera can dive while the otter stays on the surface.
+   current.draw(cam.position,time,under)
    diveLife(pos,time,under,cam.position,true)
    weather(angle)
    if(gl)hardware(focus)
