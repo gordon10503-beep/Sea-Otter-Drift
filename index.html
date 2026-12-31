@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='28'%3E%F0%9F%A6%A6%3C/text%3E%3C/svg%3E">
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=431">
+<link rel="modulepreload" href="./bay.js?v=440">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=400">
 <link rel="modulepreload" href="./islands.js?v=400">
@@ -512,6 +512,8 @@ body[data-photo=yes]>:not(canvas):not(#studio){visibility:hidden}
 #studio #compose{position:absolute;inset:0;touch-action:none;cursor:grab}
 #studio footer{position:absolute;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));padding:11px 15px;width:min(96%,540px);background:#092f40eb;border-radius:20px;display:grid;gap:8px;grid-template-columns:1fr 1fr;font-size:13px}
 #studio label{display:flex;gap:7px;align-items:center;min-width:0}
+html[lang=zh-Hant] #studio label{white-space:nowrap}
+html[lang=zh-Hant] #studio input{flex:1 1 0}
 #studio input{min-width:0;width:100%;height:32px;accent-color:#91eddb;touch-action:none}
 #studio button{position:static;border-radius:20px;width:auto;padding:0 15px;height:40px;font-size:14px}
 #studio #shutter{color:#103745;background:#ffe2a0}
@@ -719,7 +721,7 @@ html[lang=zh-Hant] :is(#noteText,#fieldPages p,[data-guide]){line-height:1.6;let
 <p data-guide><span lang="en">To charm the captain, surface in clear view within 10 m and tap <b>Plead ♡</b>. Underwater, collect orange shells to store up to three gifts. Within 5 m of a diver, use <b>Bribe</b> or P to offer one for forgiveness.</span><span lang="zh-Hant">在船長看得到的十米內浮上水面，按「求情」。或在潛水員五米內按 P 送貝殼。游過橙色貝殼便可收集，最多帶三枚。</span></p>
 <p data-guide><span lang="en">If caught, you keep your points but lose your stone. Dash and Knock stay locked until you dive to the turquoise marker and test a replacement. Your chances rise from 33.3% to 66.7%, then 100%.</span><span lang="zh-Hant">被捉後會失去石頭，分數保留。跟着藍綠色標記下潛，試用新石頭。成功率由三分之一升到三分之二，第三次一定成功。找到後便可再衝刺和敲擊。</span></p>
 <p data-guide><span lang="en">West of Whale Fall, listen underwater at Whale Sound. Try Call beside the calf. Look for lost equipment on the seabed south of Pacific City, Driftwood Yard and Breakwater Station.</span><span lang="zh-Hant">游過 Whale Fall 往西到 Whale Sound，潛水聽鯨魚的聲音。試試呼喚小鯨魚。太平洋城、漂流木船廠和防波堤站南面的海床都有舊設備。</span></p>
-<p data-guide><span lang="en">In Pacific City, follow the canal under the red bridge to the yellow crane. Lower its basket, then swim close for a shell gift.</span><span lang="zh-Hant">在 Pacific City 游過紅橋，找到黃色吊臂。放下吊籃，再游近取貝殼。</span></p>
+<p data-guide><span lang="en">In Pacific City, follow the canal under the red bridge to the yellow crane. Lower its basket, then swim close for a shell gift. South of the hotel, dive to 15 m at Old Drain. Look for the red valve and a sunken boat.</span><span lang="zh-Hant">在 Pacific City 游過紅橋，找到黃色吊臂。放下吊籃，再游近取貝殼。到酒店南面的 Old Drain 下潛十五米，找紅色閥門和沉船。</span></p>
 <p data-guide><span lang="en">At Chime Pools, Float between the rocks to ride the tide. Swim to leave the current. Try Call beside a crab.</span><span lang="zh-Hant">到 Chime Pools 的石縫間仰浮，順着潮水漂。游動就能離開。試試呼喚螃蟹。</span></p>
 <p data-guide><span lang="en">Track Starfall current on Trails. Swim through the blue rings at 4.5 m. Keep swimming to ride, steer aside to leave. Look among the rocks for lost machines and Call beside them.</span><span lang="zh-Hant">在「路線」追蹤 Starfall 洋流。下潛 4.5 米穿過藍色光圈，繼續向前游便可加速。轉向就能離開。在岩石間找舊機器，試試呼喚。</span></p>
 <p data-guide><span lang="en">Dive south of Ferry Cove. Swim through four gold rings for 100 points and a shell. Open Trails for two more routes. Tap a ring to check its depth. Rings always give you a boost. Finish all three routes for a bonus. Press F near a blue diver for a shell if you have room. Track the submarine on Trails. When it wakes, swim to the deck and press F to get on or off.</span><span lang="zh-Hant">從 Ferry Cove 往南潛入水下拱廊。穿過四個金環可得 100 分和貝殼。在「路線」點光環看深度，重遊也能加速。向藍衣潛水員揮手（F）可獲貝殼。完成三條路線有獎勵。追蹤潛艇，啟動後靠近甲板按 F 上落。</span></p>
@@ -757,5 +759,5 @@ html[lang=zh-Hant] :is(#noteText,#fieldPages p,[data-guide]){line-height:1.6;let
 <label class="depthControl">Focus<input id="focusPlane" aria-label="Focus distance, left for automatic" type="range" min="0" max="100" value="0"><span id="focusLabel">Auto</span></label>
 <button id="reframe">Reset view</button><button id="shutter">Save PNG</button></footer>
 </dialog>
-<script type=module src="./bay.js?v=431"></script>
+<script type=module src="./bay.js?v=440"></script>
 </html>

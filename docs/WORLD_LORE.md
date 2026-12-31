@@ -70,3 +70,7 @@ Fish Market used to be the last stop on the line. Beneath the new quays, a strip
 ## Giants of the Pacific · 4.3
 
 A freight container rests off Pacific City. Inside, the wheels for a streetcar outlasted the line. Mussels have settled on the old yard winch. South of Breakwater Station an abandoned listening array still picks up a second, higher voice beside the first.
+
+## Echoes Below · 4.4
+
+Before opening the storm drains, the service crew rang a bell to warn swimmers at the canal mouth. The boat now lies just beyond the outlet. Mussels cover the frame, and shore crabs have found their way into the old pump.

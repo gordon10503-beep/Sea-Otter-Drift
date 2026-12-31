@@ -73,7 +73,11 @@ export function shelfLife(kit,makeSchool,schoolSize){
    if(y< -10){
     let top=y
     for(let k=0;k<8;k++)top=Math.max(top,floor(x+5*cos(k*.7854),z+5*sin(k*.7854)))
-    if(top< -7)candidates.push({x,z,d,y:Math.max(top+3.4,y*(rnd()<.42?.33:.78)),phase:rnd()*6.28})
+    if(top< -7){
+     // Consume the same local draws even when the swim path crosses Old Drain.
+     const spot={x,z,d,y:Math.max(top+3.4,y*(rnd()<.42?.33:.78)),phase:rnd()*6.28}
+     if(!(x>103&&x<126&&z< -70&&z> -105))candidates.push(spot)
+    }
    }
    const bearing=1.18*sin(x*.05+z*.033)+.48*rnd()
    for(let k=0;k<5;k++){
@@ -81,6 +85,7 @@ export function shelfLife(kit,makeSchool,schoolSize){
     const a=x+along*cos(bearing)-across*sin(bearing),b=z+along*sin(bearing)+across*cos(bearing)
     const h=floor(a,b),id=(k===1||k===4||h> -5?8:0)+Math.floor(rnd()*4)+(k===2&&h<=-5?4:0)
     const scale=.67+.86*rnd(),angle=bearing+rnd()*1.6,phase=rnd()*6.28
+    if(a>107&&a<121&&b< -74&&b> -101)continue
     if(h> -2.6||h< -23||d>39&&k>1||d>28&&k>3)continue
     const model=templates[id]??=tuft(kit,id)
     model.visible=false

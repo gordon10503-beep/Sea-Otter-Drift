@@ -34,6 +34,7 @@
 | 4.2.1 Further underwater views | Implemented, device review pending | Follow the Starfall current to see machinery and rings earlier |
 | 4.3 Giants of the Pacific | Implemented, device review pending | Swim west through Whale Fall to Whale Sound |
 | 4.3.1 English and 繁體中文 | Reading and core controls implemented | Finish remaining dialogue, live notices and photo labels after device review |
+| 4.4 Echoes Below | Implemented, Android review pending | Swim through Old Drain, free three crabs and ring the service boat bell. Expanded Traditional Chinese dialogue and photo controls. |
 
 ## Candidate regional activities
 

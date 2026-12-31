@@ -89,3 +89,7 @@ Call near the western pair gives the calf a short wave and a vocal reply. Leave 
 ## English and Traditional Chinese · 4.3.1
 
 Use short, familiar English and Traditional Chinese in the journal and help. Explain unfamiliar equipment through what it does. Leave place names readable against the map. Let players switch language without closing a spread. Pinch or scroll directly over either map. A drag or pinch on the live minimap must never also open the map.
+
+## Echoes Below · 4.4
+
+Keep the passage open even when the pump grate is shut. Only the crabs pass through it. The valve and bell use the shore action, leaving the stone, camera and free swimming available. The rescue persists during that visit to the game and can be replayed by reloading.

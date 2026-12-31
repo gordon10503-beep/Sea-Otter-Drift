@@ -6,7 +6,8 @@ The game runs as browser ES modules with a bundled copy of Three.js r170. No bun
 
 ## Try an idea without publishing it
 
-Run `node tools/studio.mjs` and open [Local preview](http://127.0.0.1:4173/). Expand the panel, pick a scene, adjust a value and press **Restart with settings**. The address stores the starting scene and trial settings. Save it alongside feedback. Changing a value restarts the scene so even values read once at startup take effect.
+Run `node tools/studio.mjs` and open [Local preview](http://127.0.0.1:4173/). Expand the panel, pick a scene, adjust a value and press **Restart with settings**. The address stores tgit add .
+he starting scene and trial settings. Save it alongside feedback. Changing a value restarts the scene so even values read once at startup take effect.
 
 | Starting point | Useful for |
 | --- | --- |
@@ -159,3 +160,7 @@ giants.js uses a closed 88 s circuit, elapsed simulation time for the fin and ta
 ## English and Traditional Chinese · 4.3.1
 
 language.js stores en or zh-Hant in otter-language-v1. Use stable page IDs for story, title and goal translations. Keep place names consistent with the map. Render paired help paragraphs via the document language. Preserve option values and action IDs. A text-node observer handles changing journal and panel content in Chinese. Minimap scale is session-only and independent of the full chart and camera.
+
+## Echoes Below · 4.4
+
+echoes.js builds a fixed site on approach using shoreKit. Only the tunnel, pump casing and wreck structure register static surfaces. Camera and swim views sample the same simulation time. The valve uses a session timestamp and the bell has a separate three-second cooldown. Keep nearby shelf plants and fish out of this route without changing the local random draws. The map destination is appended after Whale Sound.

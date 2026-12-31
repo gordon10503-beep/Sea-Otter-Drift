@@ -19,6 +19,9 @@ test('English is the default, language reads only its own slot and keeps numeric
  try{
   const {translate:t}=await import('../language.js?traditional')
   assert.equal(t('Dive'),'下潛')
+  assert.equal(t('Turn red valve'),'轉動紅色閥門')
+  assert.equal(t('“One express ride coming up!”  +5 collection'),'「坐穩了，要加速了！」 +5 收藏分')
+  assert.equal(t('▶ Play'),'▶ 播放')
   assert.equal(t('12.5 m deep'),'水深 12.5 米')
   assert.equal(t('Roam · 3'),'解散 · 3')
   assert.equal(t('Starfall Deep'),'Starfall Deep')

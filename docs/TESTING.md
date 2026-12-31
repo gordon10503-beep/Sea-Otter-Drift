@@ -170,3 +170,7 @@ Swim west from Whale Fall to Whale Sound. In portrait, look for two plumes, dive
 ## English and Traditional Chinese · 4.3.1
 
 Switch from Missions, open a collected story, switch back and check that the page and collection count stay put. Reopen in Traditional Chinese and reload. Check the weather option still selects the right mode. Pinch the live minimap while moving, release both fingers, then tap it once. Wheel over a landmark on the full map. Test on Android in portrait and short landscape.
+
+## Echoes Below · 4.4
+
+Track Old Drain on Places. Try both entrances at 15 m, rise through the middle and orbit the camera by the ladder. Check the valve before and after a touch or F, leave and return, then reload. At 12 m swim through the stern towards the bell. Confirm it cannot ring from above the cabin. Check both languages in short landscape and portrait.

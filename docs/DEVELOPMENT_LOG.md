@@ -237,3 +237,7 @@ Added a swimming pair with surfacing breaths, a Call response, three repeatable 
 ## English and Traditional Chinese · 4.3.1
 
 Added a language switch to Missions, the journal spread and map Settings. Translated the 38 journal stories and leads, opening captions, 25 help paragraphs and core controls. Shortened English help and explained the difference between camera and map zoom. Added independent live minimap pinch and wheel zoom, plus wheel zoom around the pointer on the full map. Chrome phone emulation covered a two-finger pinch, tap to open, journal language switching and reload.
+
+## Echoes Below · 4.4
+
+Added Old Drain and a sunken service boat south of Pacific City with a two-part swim route, a valve rescue and a swinging bell. Added Traditional Chinese for waterfront dialogue, wildlife encounters, photo controls and additional chase and exploration prompts. Local Chrome review used emulated phone sizes. The first preview caught an already-open grate. The regression test now checks that time alone cannot move the crabs.

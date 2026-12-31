@@ -1,4 +1,4 @@
-# Sea Otter Drift 4.3.1 🦦
+# Sea Otter Drift 4.4 🦦
 
 **Explore. Dive. Be naughty.**
 
@@ -6,9 +6,17 @@ A 3D browser game about a small sea otter with a stone, two paws and a talent fo
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
 
+## Echoes Below · 4.4
+
+Find **Old Drain** on Places, just south of Pacific City’s hotel. Dive to 15 m. Follow the blue lamps through the arches and tap **Turn red valve** or press **F** at the red wheel on the east wall. Watch the grate beside it. This rescue resets when you reload. You can surface between the arches.
+
+Leave through the south opening and turn left towards the sunken service boat. Swim into the open stern at 12 m and ring the bell beneath the cabin roof. Try a photo from the broken deck.
+
+到太平洋城酒店南面的 **Old Drain**，下潛十五米。沿藍燈游到東面牆邊，轉動紅色閥門，看看鐵閘後面藏着甚麼。從南面出口左轉，游到沉船的船尾，在十二米深處敲響船鐘。
+
 ## Read in Traditional Chinese · 4.3.1
 
-Open **Missions → 繁體中文**, switch on an open journal page or use map Settings. The browser remembers the language. The 38 journal stories, their main clues, opening captions, 25 help paragraphs and common controls have Traditional Chinese text. Map place names stay in English for navigation. Some brief dialogue, live notices and photo labels are still in English.
+Open **Missions → 繁體中文**, switch on an open journal page or use map Settings. The browser remembers the language. The 38 journal stories, their main clues, opening captions, 25 help paragraphs and common controls have Traditional Chinese text. Map place names stay in English for navigation. Some live progress messages and labels still use English.
 
 打開 **Missions**，按 **繁體中文**。閱讀日誌時也可以直接切換語言。地圖保留英文地名，方便對照線索。
 
@@ -327,7 +335,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 4.3.1 suite includes 185 automated tests. The startup check catches outdated preload links and repeated downloads of the same module under different version numbers. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 4.4 suite includes 188 automated tests. The startup check catches outdated preload links and repeated downloads of the same module under different version numbers. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 
