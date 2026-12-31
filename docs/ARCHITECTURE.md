@@ -151,3 +151,7 @@ The western inlet uses tideLevel, poolBed and drift in tides.js. Keep the shared
 ## Pacific City · 4.2
 
 pacificCity.js builds the four quays on approach. Distance gates trim, the launch and the submerged car separately. The launch follows a timed loop with a moving hull contact. The crane and fare bell use the shore prompt and independent session timers. Shell gifts use the existing cap and save path. City fittings supply stable IDs and reuse harbour damage designs. The city pin follows existing destinations in chart.js.
+
+## Giants of the Pacific · 4.3
+
+giants.js uses a closed 88 s circuit, elapsed simulation time for the fin and tail poses and a separate 22 s breathing cycle. Both bodies deform reusable position buffers. The free camera samples poses silently. Three local seabed sites use independent timers and the existing shore interaction. They have no solid collision walls or persistent flags. sound.js routes calls, breaths and hardware through the existing Web Audio filter and mute.

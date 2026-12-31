@@ -66,3 +66,7 @@ An otter and her pup answer from the sheltered water. The last Project Drift ent
 ## Pacific City · 4.2
 
 Fish Market used to be the last stop on the line. Beneath the new quays, a strip of track still holds a single car. Its bell still rings.
+
+## Giants of the Pacific · 4.3
+
+A freight container rests off Pacific City. Inside, the wheels for a streetcar outlasted the line. Mussels have settled on the old yard winch. South of Breakwater Station an abandoned listening array still picks up a second, higher voice beside the first.

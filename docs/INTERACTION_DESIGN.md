@@ -81,3 +81,7 @@ Keep the three lines optional. A light and its waypoint should both lead to reac
 Wildlife tracks an available visitor first. Otherwise it offers a quiet activity. Lost fishing gear still tracks each gold latch. Call or the contextual action can invite a visitor. Let the player swim away, return and Collect at leisure. The journal shares a comparison button between wildlife and Hana’s album and replaces the handler on every page.
 
 By the west piling the regular action changes the garland. In the kelp ring Float, Call, Hold paws and Cuddle keep their ordinary meanings. Never move the play camera for a photo. When a guest or family is in range the camera adds one button between Play and Back to swim. Keep all three tap areas separate. The compact view retains flight, shutter and reset. Adjust restores the full controls.
+
+## Giants of the Pacific · 4.3
+
+Call near the western pair gives the calf a short wave and a vocal reply. Leave the group free to swim past. Keep the underwater machinery repeatable, within the existing shore action and without map markers or automatic journal entries.

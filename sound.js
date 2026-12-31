@@ -238,3 +238,25 @@ export function fieldTake(recent){
  }
  return true
 }
+
+// Original nonmusical calls. Keep the upper partial audible on phone speakers.
+export function whales(level,reply){
+ const delay=reply?.52:0
+ for(const [f,v] of [[1,.115],[2,.036],[3,.013]]){
+  note([148,117,112,124,106,86].map(h=>f*h),2.65,v*level,delay,'sine',.54,-.24)
+ }
+ note([325,372,378,341,276],1.38,level*.056,delay+1.48,'sine',.25,.28)
+}
+export function blow(level){
+ note(940,1.43,.15*level,0,'noise',.12)
+ note(310,1.64,.22*level,.08,'noise',.09)
+}
+export function salvage(id){
+ if(id===2){
+  for(const d of [0,.32,.66])note([823,812],.48,.094/(1+d*7),d)
+  whales(.58,true)
+ }else{
+  note([123,86,144,82],1.05,.046,0,'triangle',.17)
+  for(let i=0;i<(id?9:4);i++)note(522, .19,.083,i*.27,'noise')
+ }
+}

@@ -229,3 +229,7 @@ Opened four quays in existing northeast waters with two red bridges and a moving
 ## Further underwater views · 4.2.1
 
 Extended ring visibility from 32 to 58 m and wrecks from 33 to 65 m. Extended submerged terrain on WebGL to 88 m. The software fallback retains its conservative cap. Added checks inside and outside detail ranges and corrected the 4.2 playback expectation for both new undamaged fittings. No reference images changed. Compare dives during a ring boost on Android.
+
+## Giants of the Pacific · 4.3
+
+Added a swimming pair with surfacing breaths, a Call response, three repeatable seabed interactions and original procedural sound effects. Checked the adult and calf in Chrome, tapped all three prompts and checked mute with simulated phone input. Tightened the short landscape location label so the hydrophone notice clears it. Physical phone audio and frame pacing remain open.

@@ -162,3 +162,7 @@ Track Chime Pools on Places. Enter at the bell on a flood or the north opening o
 ## Pacific City · 4.2
 
 Run node --test tests/pacificCity.mjs for canal clearance, the moving hull, delivery timing, fare bell and fitting repair. On a phone, approach from the south with Places on. Lower the basket in portrait and collect once. Dive under the southwest market in landscape and ring the bell. Check camera clearance under the launch, then swim away and return to check detail transitions.
+
+## Giants of the Pacific · 4.3
+
+Swim west from Whale Fall to Whale Sound. In portrait, look for two plumes, dive to 5 m, Call and follow the calf. Test Camera with motion paused. Check mute during the reply. In short landscape, approach the cargo door (100, -90), capstan (125, 82) and hydrophone (-120, -68) from the south at 12–15 m. Tap once, leave and come back after ten seconds. Check the prompts disappear on leaving and do not displace mounted actions.

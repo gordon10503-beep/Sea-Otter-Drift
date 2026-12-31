@@ -1,3 +1,4 @@
+import {soundPin} from './giants.js?v=430'
 import {cityPin} from './pacificCity.js?v=421'
 import {channel} from './tides.js?v=410'
 import {currentGates} from './starCurrent.js?v=421'
@@ -35,7 +36,7 @@ const symbol=(k,x,y,r=11,angle=0)=>'<g transform="translate('+fmt(x)+' '+fmt(y)+
 const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
 const stroke=(d,c,w)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'
 const line=(x,z,u,v,c,w)=>stroke('M'+fmt(x)+' '+fmt(z)+'L'+fmt(u)+' '+fmt(v),c,w)
-const outposts=[...shores,['Starfall Deep',-119,106],['Resting Cove',0,151],[channel.name,channel.x,channel.z],cityPin]
+const outposts=[...shores,['Starfall Deep',-119,106],['Resting Cove',0,151],[channel.name,channel.x,channel.z],cityPin,soundPin]
 const places=[
  ['North Quay',22,-59],
  ['Beacon Isle',-4,-21],['Ferry Pier',-6,-5],
