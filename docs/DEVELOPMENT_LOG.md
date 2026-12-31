@@ -261,3 +261,7 @@ Reduced repeat sampling on the outer shelf and skipped redundant inner bed trans
 ## Harbour weather · 4.5.2
 
 Replaced opaque rain strips with varied tapered drops, stronger eastward storm slant and soft WebGL edges. Added two layers of overcast and low coastal fog. Snow, weather selection, dash rules and saves are unchanged. Reviewed Blue Channel and Ferry Cove in local Chrome phone layouts. Physical Android testing pending.
+
+## Companions · 4.5.3
+
+Sea otters now return in order after refresh. Roam persists an empty group. Added two missing formation positions for the maximum 21 swimmers. In landscape the book and camera share a slim column beside the minimap and the action buttons omit shortcut text. Local portrait and landscape Chrome touch simulation confirmed three followers, five including the cove residents, unchanged gifts and zero after release. Physical phone review pending.

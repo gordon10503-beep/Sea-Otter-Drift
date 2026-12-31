@@ -9,7 +9,8 @@ test('real game playback preserves camera, movement, saves and rendered scenes',
  const actual=JSON.parse(execFileSync(process.execPath,[
   fileURLToPath(new URL('./support/playback.mjs',import.meta.url))
  ],{encoding:'utf8'}))
- const {'otter-field-notes':notes,...legacy}=actual.saves
+ const {'otter-field-notes':notes,'otter-companions-v1':crew,...legacy}=actual.saves
+ assert.deepEqual(JSON.parse(crew),{version:1,ids:[]})
  assert.deepEqual(legacy,expected.saves)
  assert.deepEqual(JSON.parse(notes),{version:1,found:[],pending:['gift','lamps','clock']})
  assert.deepEqual(Object.keys(actual.frames),Object.keys(expected.frames))

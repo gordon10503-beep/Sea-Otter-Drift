@@ -175,3 +175,7 @@ shelfLife.js caches seeded habitat data in 13 m cells. A 9 by 9 search retains o
 ## Harbour weather · 4.5.2
 
 climate.js keeps the existing precipitation limits. Rain uses four vertices per streak, with a soft transparent WebGL shader and a tapered software silhouette. Two cloud layers share one lazy 512 × 128 canvas with its own seed. WebGL varies fog with height and position. Reduced motion stops the new cloud and fog drift. The simulation clock controls rain travel independently of the camera.
+
+## Companions · 4.5.3
+
+companions.js reads otter-companions-v1 once and writes ordered IDs on successful arrivals and Roam. Keep original friendId values stable for both gifts and membership. The starter has a separate save ID. An empty array means solo. Load the Resting Cove pair once if needed. Restore formation at the ordinary start without running rewards. No player position or temporary invites are stored.

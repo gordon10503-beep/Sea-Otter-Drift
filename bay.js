@@ -40,7 +40,8 @@ import {plush} from './shoal.js?v=405'
 import {seaTram} from './tram.js?v=82'
 import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './depths.js?v=451'
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=102'
-import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
+import {companionSave} from './companions.js?v=453'
+import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=453'
 import {LIMIT,HOME_RADIUS} from './world.js?v=323'
 import {makeChart} from './chart.js?v=451'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=323'
@@ -868,10 +869,12 @@ function makeFriend([x,z,size],i){
  const feet=limbs.map(l=>({...l,limb:bone(l.limb)}))
  return {friendId:i?x+','+z:null,home:V(x,0,z),pup,following:i===0,reply:-10,prepare,distant,skin:skin(root,pup,bone(head)),root,side,body:root.position,head:bone(head),chin:bone(chin),tail:bone(tail),eyes:eyes.map(bone),feet,angle:side*.35+PI,phase:i*2,rest:0}
 }
+const residents=[[-3.12,148.4,.95],[-2.2,148.75,.52]]
+let coveSpawned=false
 function coveFamily(){
- const mother=makeFriend([-3.12,148.4,.95],family.length)
- const pup=makeFriend([-2.2,148.75,.52],family.length+1)
- family.push(mother,pup)
+ if(coveSpawned)return
+ coveSpawned=true
+ for(const resident of residents)family.push(makeFriend(resident,family.length))
 }
 let travel=0,bank=0
 const {dashDuration,dashCooldown}=speeds
@@ -945,6 +948,13 @@ function groupCount(){
  $('roam').hidden=!n&&!family.some(o=>o.invite)
  $('roam').textContent=n?'Roam · '+n:'Roam'
 }
+const crewSave=companionSave(family)
+if(residents.some(([x,z])=>crewSave.includes(x+','+z)))coveFamily()
+crewSave.restore((o,rank)=>{
+ const {side,lead,y}=station(rank,0,0,0,0,o.pup)
+ o.body.set(pos.x+side,y,pos.z-lead)
+ resolve(o.body,.76)
+})
 groupCount()
 let joined=0,welcomeGifts=0
 function summon(){
@@ -986,6 +996,7 @@ function arrivals(){
  }
  if(changed)groupCount()
  if(!added)return
+ crewSave.save()
  saveGear()
  if(gifts)sound.collect()
  joined+=added;welcomeGifts+=gifts
@@ -1001,6 +1012,7 @@ function releaseFamily(){
   o.invite=null
   o.following=false;o.home.copy(o.body);o.home.y=0
  }
+ crewSave.save()
  groupCount();sound.call(true);notice('The group is free to roam.');hint()
 }
 bindAction('call',summon)

@@ -40,6 +40,7 @@
 | 4.5 Living Coastlines | Implemented, phone review pending | Star Garden and Puffin Rock cleanups, animal responses and portraits |
 | 4.5.1 Shelf performance | Implemented, phone review pending | Bounded local terrain cache and less work for fixed beds |
 | 4.5.2 Harbour weather | Implemented, phone review pending | Tapered rain, windblown storms and coastal fog |
+| 4.5.3 Companions | Implemented, phone review pending | Restore joined sea otters or solo swimming after Roam, compact landscape HUD |
 
 ## Candidate regional activities
 

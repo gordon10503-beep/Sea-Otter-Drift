@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='28'%3E%F0%9F%A6%A6%3C/text%3E%3C/svg%3E">
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=452">
+<link rel="modulepreload" href="./bay.js?v=453">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=400">
 <link rel="modulepreload" href="./islands.js?v=400">
@@ -626,6 +626,21 @@ html[lang=zh-Hant] :is(#noteText,#fieldPages p,[data-guide]){line-height:1.6;let
  #nagiMap{grid-area:3/2;margin:0 auto}
  #keyGrid{grid-column:1/-1}
 }
+/* Short phones: keep the camera and log beside the chart, leaving a
+   clear strip between the upper controls and the swimming buttons. */
+@media(orientation:landscape) and (max-height:580px){
+ body{--diameter:84px;--key:clamp(54px,14dvh,60px);--gap:8px;--social:38px;--corner:max(4%,env(safe-area-inset-right))}
+ nav{right:var(--corner)}
+ #missions,#camera{right:calc(var(--corner) + 92px);width:38px;height:38px;padding:0;border-radius:50%;gap:0}
+ #missions{top:var(--top);font-size:0}
+ body[data-keyboard=yes] #missions:after,
+ aside :is(#callText,#roam,#rate,#knock,#up,#down):after{display:none}
+ #camera{top:calc(var(--top) + 46px)}
+ #missions svg,#camera svg{width:21px;height:21px}
+ #zoom{right:var(--corner);top:calc(var(--top) + 90px);width:130px;justify-content:space-between;gap:0}
+ #zoom button,#zoom #focus{width:36px;height:36px}
+ #destination{right:calc(var(--corner) + 140px);top:calc(var(--top) + 91px);max-width:min(38vw,calc(91vw - 330px));font-size:11px;padding:0 7px}
+}
 </style>
 <section id="arrival" hidden aria-label="The first return">
 <div id="arrivalFade"></div><b id="arrivalTitle" hidden>Sea Otter Drift</b>
@@ -659,7 +674,7 @@ html[lang=zh-Hant] :is(#noteText,#fieldPages p,[data-guide]){line-height:1.6;let
 <div id="hint">Hold Dive to find the urchin just below you</div>
 <div id="actionRow"><button id="do" hidden></button><button id="cuddle" aria-keyshortcuts="H" hidden>Cuddle</button></div><div id="notice" role="status"></div>
 <button id="collectNote" aria-haspopup="dialog" hidden></button>
-<button id="missions" aria-keyshortcuts="J" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20M6 9L9 10M6 13L9 14M16 5V13L18 11L20 12V5"/></svg>Missions</button>
+<button id="missions" title="Missions" aria-keyshortcuts="J" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20M6 9L9 10M6 13L9 14M16 5V13L18 11L20 12V5"/></svg>Missions</button>
 <button id="camera" aria-label="Photo mode" title="Photo mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h2.7L9.4 4h5.2l1.7 2.5H19a3 3 0 0 1 3 3V17a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9.5a3 3 0 0 1 3-3Z"/><circle cx="12" cy="13" r="4.3"/><circle cx="18.8" cy="9.5" r="1" fill="#ffd675" stroke="none"/></svg></button>
 <button id="destination" aria-label="Show tracked location" hidden></button>
 <dialog aria-labelledby="mapTitle">
@@ -786,5 +801,5 @@ html[lang=zh-Hant] :is(#noteText,#fieldPages p,[data-guide]){line-height:1.6;let
 <label class="depthControl">Focus<input id="focusPlane" aria-label="Focus distance, left for automatic" type="range" min="0" max="100" value="0"><span id="focusLabel">Auto</span></label>
 <button id="reframe">Reset view</button><button id="shutter">Save PNG</button></footer>
 </dialog>
-<script type=module src="./bay.js?v=452"></script>
+<script type=module src="./bay.js?v=453"></script>
 </html>

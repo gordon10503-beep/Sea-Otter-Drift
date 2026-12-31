@@ -190,3 +190,7 @@ tests/depths.mjs checks short backtracking, long travel, eviction and determinis
 ## Harbour weather · 4.5.2
 
 At Blue Channel switch Rain → Storm → Fog → Snow. Check the streak angle against rooftops, fog near the waterline and the six-point flakes. Try reduced motion, frozen Camera and a dive. The software fallback uses solid tapered drops and distance fog.
+
+## Companions · 4.5.3
+
+Call at Ferry Cove. After arrivals refresh and compare the count and gifts. Repeat with Resting Cove residents, revisit the cove and check for duplicates. Roam and reload to verify solo play. An untouched browser should still start with a pup.
