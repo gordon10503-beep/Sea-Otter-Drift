@@ -217,7 +217,7 @@ export function buildPot(kit,site){
    coast.revision++
   }
   const distance=(p.x-site.x)**2+(p.y-site.y)**2+(p.z-site.z)**2
-  root.visible=distance<44**2
+  root.visible=distance<66**2
   if(!root.visible)return
   const age=count&&Number.isFinite(lastHit)?max(0,time-lastHit):Infinity
   const damage=min(1,count/site.hits)

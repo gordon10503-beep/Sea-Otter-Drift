@@ -204,11 +204,11 @@ export function starGrotto(kit){
  })
  function tick(time,active,p){
   const distance=(p.x-X)**2+(p.z-Z)**2+(p.y+30)**2
-  root.visible=distance<74**2
+  root.visible=distance<94**2
   if(!root.visible)return
-  tipMesh.visible=plumeMesh.visible=distance<34**2
+  tipMesh.visible=plumeMesh.visible=distance<54**2
   for(const {mesh,pulse,x,y,z,phase} of lights){
-   mesh.visible=distance<43**2
+   mesh.visible=distance<61**2
    if(!mesh.visible)continue
    const t=time+phase
    mesh.position.set(x+.29*cos(t*.73),y+.27*sin(t*.91),z+.23*sin(t*.86))

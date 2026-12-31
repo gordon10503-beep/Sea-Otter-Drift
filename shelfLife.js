@@ -62,15 +62,15 @@ export function shelfLife(kit,makeSchool,schoolSize){
   const candidates=[]
   const spacing=13
   const cx=Math.floor(eye.x/spacing),cz=Math.floor(eye.z/spacing)
-  for(let i=cx-3;i<=cx+3;i++)for(let j=cz-3;j<=cz+3;j++){
+  for(let i=cx-4;i<=cx+4;i++)for(let j=cz-4;j<=cz+4;j++){
    const rnd=random(Math.imul(i,73856093)^Math.imul(j,19349663)^23459)
    const x=(i+.08+.84*rnd())*spacing,z=(j+.08+.84*rnd())*spacing
    const d=hypot(eye.x-x,eye.z-z)
-   if(d>35||hypot(x,z)<105||hypot(x,z)>LIMIT+4)continue
+   if(d>50||hypot(x,z)<105||hypot(x,z)>LIMIT+4)continue
    // Keep authored structures and the deep basalt basin clear.
    if(hypot(x+118,z-116)<25||hypot(x,z-151)<12)continue
    const y=floor(x,z)
-   if(y< -10&&d<32){
+   if(y< -10){
     let top=y
     for(let k=0;k<8;k++)top=Math.max(top,floor(x+5*cos(k*.7854),z+5*sin(k*.7854)))
     if(top< -7)candidates.push({x,z,d,y:Math.max(top+3.4,y*(rnd()<.42?.33:.78)),phase:rnd()*6.28})
@@ -81,7 +81,7 @@ export function shelfLife(kit,makeSchool,schoolSize){
     const a=x+along*cos(bearing)-across*sin(bearing),b=z+along*sin(bearing)+across*cos(bearing)
     const h=floor(a,b),id=(k===1||k===4||h> -5?8:0)+Math.floor(rnd()*4)+(k===2&&h<=-5?4:0)
     const scale=.67+.86*rnd(),angle=bearing+rnd()*1.6,phase=rnd()*6.28
-    if(h> -2.6||h< -23||d>26&&k>1||d>19&&k>3)continue
+    if(h> -2.6||h< -23||d>39&&k>1||d>28&&k>3)continue
     const model=templates[id]??=tuft(kit,id)
     model.visible=false
     let m=beds[used]
@@ -99,7 +99,7 @@ export function shelfLife(kit,makeSchool,schoolSize){
    }
   }
   candidates.sort((a,b)=>a.d-b.d)
-  for(const spot of candidates.slice(0,4)){
+  for(const spot of candidates.slice(0,6)){
    const m=fish[groups]??=makeSchool()
    groups++
    m.userData.spot=spot
@@ -107,10 +107,10 @@ export function shelfLife(kit,makeSchool,schoolSize){
    m.geometry.setDrawRange(0,(m.geometry.index.count/schoolSize)*(16+Math.floor(spot.phase*3)))
   }
  }
- return function update(eye,t,under){
-  const near=under&&hypot(eye.x,eye.z)>94
+ function update(eye,t,under){
+  const near=under&&hypot(eye.x,eye.z)>56
   if(!active&&!near)return
-  if(near&&(!active||hypot(eye.x-lastX,eye.z-lastZ)>4))place(eye)
+  if(near)update.prepare(eye)
   active=near
   const still=reduced()
   beds.forEach((m,i)=>{
@@ -126,4 +126,8 @@ export function shelfLife(kit,makeSchool,schoolSize){
   })
   return near&&groups?fish[0]:null
  }
+ update.prepare=eye=>{
+  if(hypot(eye.x,eye.z)>56&&hypot(eye.x-lastX,eye.z-lastZ)>4)place(eye)
+ }
+ return update
 }

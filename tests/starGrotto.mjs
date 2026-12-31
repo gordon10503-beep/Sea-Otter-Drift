@@ -82,6 +82,8 @@ test('comb jellies drift on simulation time, plumes answer the swimmer and all b
  }
  assert.ok(all.some((m,i)=>m.position.distanceTo(before[i])>.1))
  tick(7,true,V(-80,-20,100))
+ assert.equal(meshes().length,all.length)
+ tick(7,true,V(-60,-20,100))
  assert.equal(meshes().length,1)
  tick(8,true,V(0,0,0))
  assert.equal(meshes().length,0)

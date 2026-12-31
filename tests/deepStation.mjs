@@ -93,6 +93,8 @@ test('the survey dish and meter animate on the simulation clock with bounded reu
  restored.tick(16,true)
  assert.deepEqual(restored.visible().find(m=>m.position.y>2).rotation.toArray(),dish.rotation.toArray())
  tick(17,true,V(-119,-30,88))
+ assert.equal(visible().length,awake.length)
+ tick(17,true,V(-119,-30,64))
  assert.ok(visible().length<awake.length)
  tick(18,true,V(0,0,0))
  assert.equal(visible().length,0)

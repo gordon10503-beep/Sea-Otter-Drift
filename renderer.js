@@ -106,7 +106,7 @@ export function createRenderer({
   for(const item of pearls)item.halo.visible=under&&item.model.visible&&item.halo.position.distanceToSquared(cam.position)<625
   for(const tile of seabedTiles){
    // Deep sand is fully hidden by water and haze well before the horizon.
-   const reach=under?76:tile.userData.top< -1.75?26:Infinity
+   const reach=under?88:tile.userData.top< -1.75?26:Infinity
    const sphere=tile.geometry.boundingSphere
    tile.visible=sphere.center.distanceToSquared(cam.position)<(reach+sphere.radius)**2
   }

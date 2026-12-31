@@ -225,3 +225,7 @@ Three linked basalt pools occupy the western shelf at (−143, −33). The local
 ## Pacific City · 4.2
 
 Opened four quays in existing northeast waters with two red bridges and a moving pilot boat. Added a crane delivery, two repairable fittings and a sunken streetcar beneath the clock market. Reviewed the approach, shell pickup and fare bell in local Chrome with emulated phone viewports. All 29 focused tests passed. Render and physical Android review remain pending.
+
+## Further underwater views · 4.2.1
+
+Extended ring visibility from 32 to 58 m and wrecks from 33 to 65 m. Extended submerged terrain on WebGL to 88 m. The software fallback retains its conservative cap. Added checks inside and outside detail ranges and corrected the 4.2 playback expectation for both new undamaged fittings. No reference images changed. Compare dives during a ring boost on Android.

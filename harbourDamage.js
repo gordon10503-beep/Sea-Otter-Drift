@@ -1,7 +1,7 @@
 import {V} from './math.js?v=83'
 import {readSave,readText,writeSave} from './saves.js?v=82'
 import {buildYard,shedSite,yardNote,doryLanding} from './drydock.js?v=323'
-import {buildPot} from './salvagePots.js?v=331'
+import {buildPot} from './salvagePots.js?v=421'
 import {buildFitting,fixtureSites} from './fittings.js?v=420'
 
 const key='otter-harbour-hardware-v1'
@@ -49,7 +49,7 @@ export function harbourDamage({makeKit,button,onHit,onFinish,pots=[],extra=[]}){
  function show(q,time,p){
   const yard=q.site===shedSite
   const deep=q.site.region==='deep'
-  const near=deep?dist2(q.site,p)+(q.site.y-p.y)**2<44**2:dist2(q.site,p)<(yard?110:47)**2
+  const near=deep?dist2(q.site,p)+(q.site.y-p.y)**2<66**2:dist2(q.site,p)<(yard?110:47)**2
   if(!q.root){
    if(!near)return
    const kit=makeKit(q.site)

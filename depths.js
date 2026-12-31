@@ -1,4 +1,4 @@
-import {shelfLife} from './shelfLife.js?v=406'
+import {shelfLife} from './shelfLife.js?v=421'
 import {slots,readSave,writeSave} from './saves.js?v=82'
 // Otter Drift · Lantern Gardens. Distances in metres. All three currents
 // work in either direction and can be entered at any of their four lights.
@@ -242,8 +242,9 @@ export function depths({Shape,beam,coast,floor,tint,T,award,reduced=()=>false}){
  function prepare(p,eye){
   if(p.y<-.12||eye.y<0)return
   const batch=patches.length<6?plant():patches[next++%6]
+  if(patches.length===6)outerLife.prepare(eye)
   for(const b of batch){
-   if(!b.mesh&&(eye.x-b.x)**2+(eye.z-b.z)**2<74**2)cloneBed(b)
+   if(!b.mesh&&(eye.x-b.x)**2+(eye.z-b.z)**2<94**2)cloneBed(b)
   }
  }
  function diveLife(p,t,under,eye,photo=false){
@@ -257,13 +258,13 @@ export function depths({Shape,beam,coast,floor,tint,T,award,reduced=()=>false}){
   if(patches.length<6&&(p.y<-.12||under&&(photo||!schools.length)))plant()
   for(const batch of patches)for(const b of batch){
    const range=(eye.x-b.x)**2+(eye.z-b.z)**2
-   const show=under&&range<74**2
+   const show=under&&range<87**2
    if(show&&!b.mesh)cloneBed(b)
    if(!b.mesh)continue
    b.mesh.visible=show&&(range>2.9||eye.y>b.y+6)
    // Keep the same seeded stems and crowns, thinning only the small details.
-   if(range>32**2)b.mesh.geometry=b.silhouette
-   else if(range<29**2)b.mesh.geometry=b.model.geometry
+   if(range>40**2)b.mesh.geometry=b.silhouette
+   else if(range<37**2)b.mesh.geometry=b.model.geometry
   }
   for(const {name,x,z,gates,touch,building} of lights){
    building.visible=under&&hypot(eye.x-x,eye.z-z)<86
@@ -313,7 +314,7 @@ export function depths({Shape,beam,coast,floor,tint,T,award,reduced=()=>false}){
    m.scale.y=1+.15*sin(3*t+Z)
   }
   // Clone only the mesh handles. All schools share the animated fish buffer.
-  if(under&&schools.length===6&&eye.x< -14&&eye.z>12){
+  if(under&&schools.length===6&&eye.x< -3&&eye.z>0){
    for(const [x,z,y,size] of approach){
     school()
     const m=schools.at(-1)
@@ -332,7 +333,7 @@ export function depths({Shape,beam,coast,floor,tint,T,award,reduced=()=>false}){
     const [,x,z]=i===4?["Cove",-3,2]:gardens[i%3]
     m.position.set(x+3.3*sin(a),(i===4?-2.1:-4.9)+(i===4?.67:1.64)*sin(a*.7),z+5*cos(a))
    }
-   m.visible=under&&eye.distanceToSquared(m.position)<(route?31:74)**2
+   m.visible=under&&eye.distanceToSquared(m.position)<(route?56:82)**2
   })
   const visible=outerFish||schools.find(m=>m.visible)
   if(visible&&swamAt!==t){

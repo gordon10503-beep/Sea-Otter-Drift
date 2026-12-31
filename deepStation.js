@@ -257,9 +257,9 @@ export function deepStation(kit){
  let active,woke
  function tick(time,powered,p){
   const d=(p.x-X)**2+(p.z-Z)**2
-  root.visible=d<74**2
+  root.visible=d<94**2
   if(!root.visible)return
-  fine.visible=d+(p.y-Y)**2<26**2
+  fine.visible=d+(p.y-Y)**2<45**2
   if(powered!==active){
    woke=active===false?time:-Infinity
    active=lit.visible=powered

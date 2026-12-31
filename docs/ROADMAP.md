@@ -31,6 +31,7 @@
 | 4.0.5 Outer kelp beds | Implemented, device review pending | Explore the shelf, find unmarked machines, ride faster currents and pinch the map |
 | 4.1 Living Tides | Implemented, device review pending | Ride the Chime Pools flood and ebb, watch the shelves change and Call to three shore crabs |
 | 4.2 Pacific City | Implemented, device review pending | Cross two canals, collect a crane delivery and ring the submerged fare bell |
+| 4.2.1 Further underwater views | Implemented, device review pending | Follow the Starfall current to see machinery and rings earlier |
 
 ## Candidate regional activities
 

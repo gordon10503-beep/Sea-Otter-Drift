@@ -1,6 +1,6 @@
-import {deepStation} from './deepStation.js?v=331'
+import {deepStation} from './deepStation.js?v=421'
 import {littleSub} from './littleSub.js?v=331'
-import {starGrotto} from './starGrotto.js?v=331'
+import {starGrotto} from './starGrotto.js?v=421'
 
 const {sin,cos,PI}=Math
 const range2=(p,e)=>(p.x-e.x)**2+(p.z-e.z)**2+(p.y-e.maxY)**2
@@ -132,15 +132,15 @@ export function createAbyss({makeKit,book,sound,notice}){
    // Stage the expensive hulls on approach. On a direct arrival (including
    // a restored camera) register every solid before resolving movement.
    if(!q.root){
-    if(d>76**2||created&&d>38**2)continue
+    if(d>96**2||created&&d>38**2)continue
     const kit=makeKit()
     q.root=kit.scene
     q.model=q.build(kit)
     kit.coast.revision++
     created=true
    }
-   if(q.root.visible||d<80**2)q.model.tick(time,q.id&&book.has(q.id),p)
-   q.root.visible=d<80**2
+   if(q.root.visible||d<98**2)q.model.tick(time,q.id&&book.has(q.id),p)
+   q.root.visible=d<98**2
   }
  }
  function prompt(p){

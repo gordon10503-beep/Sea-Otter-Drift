@@ -137,7 +137,7 @@ export function starCurrent(kit,sound,notice,reduced){
  }
  function draw(eye,t,under){
   if(!markers.length){
-   if(!under||eye.x> -14||eye.z<7)return
+   if(!under||!currentGates.some(g=>(eye.x-g.x)**2+(eye.z-g.z)**2<70**2))return
    const ring=eddy(kit)
    currentGates.forEach((g,i)=>{
     const a=currentGates[i-1]||g,b=currentGates[i+1]||g
@@ -151,13 +151,13 @@ export function starCurrent(kit,sound,notice,reduced){
   }
   markers.forEach((m,i)=>{
    const d=eye.distanceToSquared(m.position)
-   m.visible=under&&d>2.5&&d<32**2
+   m.visible=under&&d>2.5&&d<58**2
    if(!m.visible)return
    m.rotation.z=i+(reduced()?0:t*.77)
    m.scale.setScalar(1+(reduced()?0:Math.max(0,(flashes[i]||0)-t)))
   })
   wrecks.forEach(([x,z],j)=>{
-   const visible=under&&(eye.x-x)**2+(eye.z-z)**2<33**2
+   const visible=under&&(eye.x-x)**2+(eye.z-z)**2<65**2
    if(!sites[j]&&visible){
     const site=sites[j]=salvage(kit,j)
     show(site.body)

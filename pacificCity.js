@@ -281,7 +281,7 @@ export function pacificCity({makeKit,notice,sound,give}){
   }
   root.visible=d<106
   boat(t,d<63)
-  tram.car.visible=d<48
+  tram.car.visible=d<74
   if(!root.visible)return
   for(const q of quays){
    const range=hypot(p.x-q.x,p.z-q.z)

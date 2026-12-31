@@ -114,7 +114,7 @@ test('outer docks break under touch and keyboard holds, rebuild safely and leave
  assert.notEqual(frames.afloat.sha256,frames.rebuilt.sha256)
  assert.ok(JSON.parse(saves['otter-field-notes']).found.includes('stowaways'))
  assert.deepEqual(JSON.parse(saves['otter-harbour-hardware-v1']).hits,
-  {drydock:0,cedarJib:0,bridgeFender:6,stationGauge:0})
+  {drydock:0,cedarJib:0,bridgeFender:6,stationGauge:0,cityFender:0,cityDavit:0})
  assert.equal(saves['otter-cove-salvage-v1'],undefined)
 })
 
