@@ -171,3 +171,7 @@ coastlines.js builds each shore once within 80 m and displays it within 72 m of 
 ## Shelf performance · 4.5.1
 
 shelfLife.js caches seeded habitat data in 13 m cells. A 9 by 9 search retains one extra cell on each side, at most 121 entries. The 50 m range still gates sampling. Keep distance thinning and fish selection outside the cache. The floor is static. Invalidate samples if future terrain deformation changes it. Fixed inner beds bake their local transform once. Surface preparation rescans each batch after 4 m within a 7 m preload margin.
+
+## Harbour weather · 4.5.2
+
+climate.js keeps the existing precipitation limits. Rain uses four vertices per streak, with a soft transparent WebGL shader and a tapered software silhouette. Two cloud layers share one lazy 512 × 128 canvas with its own seed. WebGL varies fog with height and position. Reduced motion stops the new cloud and fog drift. The simulation clock controls rain travel independently of the camera.

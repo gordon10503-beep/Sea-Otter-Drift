@@ -66,3 +66,30 @@ test('snow has six tips, keeps rain streaks separate and disappears underwater',
  draw(cam,2,air,false,true)
  assert.ok(!rain.visible&&!snow.visible)
 })
+
+test('showers taper, lean further in storms and freeze with the photo clock',()=>{
+ const scene=new Group(),draw=showers(geometryKit(scene).Shape)
+ const cam=new PerspectiveCamera(),air=climate()
+ const [rain]=scene.children,p=rain.geometry.attributes.position
+ function streak(mode){
+  air.choose(mode)
+  air.tick(3,0,0)
+  draw(cam,5,air,false,false)
+  let i=0
+  while(i<p.count&&p.getX(i)===p.getX(i+1))i+=4
+  assert.ok(i<p.count)
+  const width=p.getX(i+1)-p.getX(i),tail=p.getX(i+2)-p.getX(i+3)
+  assert.ok(tail>0&&tail<width*.4)
+  return (p.getX(i)+p.getX(i+1)-p.getX(i+2)-p.getX(i+3))/(2*(p.getY(i+2)-p.getY(i)))
+ }
+ const light=streak('Rain')
+ assert.ok(light>0&&streak('Storm')>light*3)
+ const frozen=p.array.slice()
+ draw(cam,5,air,false,false)
+ assert.deepEqual(p.array,frozen)
+ air.choose('Fog')
+ air.tick(3,0,0)
+ draw(cam,8,air,false,false)
+ assert.equal(air.fog,1)
+ assert.ok(!rain.visible)
+})

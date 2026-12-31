@@ -257,3 +257,7 @@ Added Star Garden’s rolling net, sea stars and responsive anemones, plus Puffi
 ## Shelf performance · 4.5.1
 
 Reduced repeat sampling on the outer shelf and skipped redundant inner bed transforms and surface scans. In local headless Chrome, five 201-position laps at radius 155 m and depth 10 m gave median diveLife CPU times of 69.0 ms before and 37.7 ms after per lap. Repeat laps used 7,242 floor calls instead of 117,560. This benchmark excludes rendering. Compared Star Garden portrait and Puffin Rock landscape before and after. Physical Android performance remains unmeasured.
+
+## Harbour weather · 4.5.2
+
+Replaced opaque rain strips with varied tapered drops, stronger eastward storm slant and soft WebGL edges. Added two layers of overcast and low coastal fog. Snow, weather selection, dash rules and saves are unchanged. Reviewed Blue Channel and Ferry Cove in local Chrome phone layouts. Physical Android testing pending.

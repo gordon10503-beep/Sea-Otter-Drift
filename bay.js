@@ -16,7 +16,7 @@ import {trenchDepth} from './trench.js?v=330'
 import {opening} from './arrival.js?v=97'
 import {frontier,winterNote,inWinterBay} from './frontier.js?v=402'
 import {weatherHud} from './weatherHud.js?v=321'
-import {climate,showers} from './climate.js?v=404'
+import {climate,showers,overcast} from './climate.js?v=452'
 import {nagiShore,villageNotes} from './nagi.js?v=106'
 import {photoMode,portraitMotion} from './photo.js?v=400'
 import {listeningBuoy,stationNotes} from './drift.js?v=99'
@@ -30,7 +30,7 @@ import {collapseResponse} from './collapse.js?v=404'
 import {createCameraRig} from './cameraRig.js?v=400'
 import {createFrameLoop} from './frameLoop.js?v=83'
 import {geometryKit} from './geometry.js?v=332'
-import {createMaterials} from './materials.js?v=404'
+import {createMaterials} from './materials.js?v=452'
 import {buildLanding} from './landing.js?v=83'
 import {createRenderer} from './renderer.js?v=421'
 import {movementRules as speeds,companionRules,patrolRules,rewards} from './tuning.js?v=82'
@@ -2844,9 +2844,10 @@ const dust=specks.mesh()
 let clouds=Array.from({length:42},()=>[rand()*tau,rand()*.29,rand()*.23+.05,Array.from({length:18},()=>[rand()-.5,rand()*.12,rand()*.21+.04])])
 let precipitation
 function atmosphere(){
+ uniforms.fogBank.value=air.fog
  uniforms.front.value.set(air.mist,air.shade)
  uniforms.gust.value=reduceMotion?.matches?0:.014+.054*air.wind
- if(air.rain+air.snow>0)precipitation??=showers(Shape)
+ if(air.rain+air.snow>0)precipitation??=showers(Shape,gl?T:null)
  precipitation?.(cam,time,air,reduceMotion?.matches,under)
 }
 function weather(orbitAngle=orbit){
@@ -2892,6 +2893,7 @@ function weather(orbitAngle=orbit){
   sc.fillRect(0,0,W,H)
   sc.fillStyle='rgba(33,55,83,'+air.shade+')'
   sc.fillRect(0,0,W,H)
+  overcast(sc,W,H,horizon,f,orbitAngle,reduceMotion?.matches?0:time,air)
  }
 }
 // Reuse a pool of small, camera-facing bubble rims and highlights.

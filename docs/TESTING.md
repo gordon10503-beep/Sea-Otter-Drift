@@ -186,3 +186,7 @@ At (123, 69), dive to 14 m and roll up the net. Swim north through the frame and
 ## Shelf performance · 4.5.1
 
 tests/depths.mjs checks short backtracking, long travel, eviction and deterministic regrowth. For profiling, call diveLife at 201 evenly spaced points around a circle of radius 155 m at y = -10, including the repeated start. Use the same point for eye and swimmer. Count floor calls independently of frame rate. Also dash, reverse and dive on device.
+
+## Harbour weather · 4.5.2
+
+At Blue Channel switch Rain → Storm → Fog → Snow. Check the streak angle against rooftops, fog near the waterline and the six-point flakes. Try reduced motion, frozen Camera and a dive. The software fallback uses solid tapered drops and distance fog.

@@ -39,6 +39,7 @@
 | 4.4.2 Map controls | Implemented, phone review pending | Local, whole bay and tracked route views |
 | 4.5 Living Coastlines | Implemented, phone review pending | Star Garden and Puffin Rock cleanups, animal responses and portraits |
 | 4.5.1 Shelf performance | Implemented, phone review pending | Bounded local terrain cache and less work for fixed beds |
+| 4.5.2 Harbour weather | Implemented, phone review pending | Tapered rain, windblown storms and coastal fog |
 
 ## Candidate regional activities
 
