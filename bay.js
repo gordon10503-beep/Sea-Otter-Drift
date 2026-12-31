@@ -1,7 +1,8 @@
 import {starCurrent,ringSpeed} from './starCurrent.js?v=406'
 import {outerWaters,offshoreNotes} from './outerWaters.js?v=332'
 import {homecoming,covePages} from './homecoming.js?v=400'
-import {swell,shelter} from './tides.js?v=400'
+import {swell,shelter,drift,poolBed,tideLevel,channel} from './tides.js?v=410'
+import {chimePools} from './chimePools.js?v=410'
 import {createAbyss,deepNotes,lostGear} from './abyss.js?v=404'
 import {harbourDamage} from './harbourDamage.js?v=331'
 import {yardNote} from './drydock.js?v=323'
@@ -36,7 +37,7 @@ import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './dept
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=102'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT,HOME_RADIUS} from './world.js?v=323'
-import {makeChart} from './chart.js?v=406'
+import {makeChart} from './chart.js?v=410'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=323'
 import * as sound from './sound.js?v=106'
 import * as T from './three.js'
@@ -110,7 +111,7 @@ function floor(x,z){
  const fall=-1-y
  const offshore=clamp((hypot(x,z)-12)/52)
  const depth=y-fall*fall/(fall+1.6)*(1.14+.63*offshore+.13*sin(x*.081+z*.067))
- return trenchDepth(x,z,depth)
+ return poolBed(x,z,trenchDepth(x,z,depth))
 }
 const foliage=gl?material(false,false,true):null
 if(foliage)foliage.defines.BOUGHS=1
@@ -954,7 +955,7 @@ function summon(){
  }
  sound.call(false)
  if(replies)groupCount()
- if(!sequence&&!tram.aboard&&!riding&&!patrol.heat&&(abyss.call(pos)||cove.call(pos)||current.call(pos,time)))return
+ if(!sequence&&!tram.aboard&&!riding&&!patrol.heat&&(abyss.call(pos)||cove.call(pos)||pools.call(pos,time)||current.call(pos,time)))return
  if(!sequence&&!tram.aboard&&!riding&&!patrol.heat&&offshore.call(pos)){
   $('roam').hidden=false
   return
@@ -2333,7 +2334,7 @@ function opportunities(bed){
  const shoreAction=!action&&!sequence&&!riding&&!patrol.heat&&!tram.aboard&&(abyss.prompt(pos)||cove.prompt(pos)||offshore.prompt(pos))
  if(shoreAction)action='shore'
  const fitting=!riding&&!tram.aboard&&!sequence&&!gear.missing&&docks.inReach(pos)
- const invitation=!riding&&!tram.aboard&&!patrol.heat&&(cove.hint(pos)||current.hint(pos,time)||abyss.hint(pos)||offshore.hint(pos))
+ const invitation=!riding&&!tram.aboard&&!patrol.heat&&(cove.hint(pos)||pools.hint(pos,time,floating)||current.hint(pos,time)||abyss.hint(pos)||offshore.hint(pos))
  $('do').hidden=!action
  $('cuddle').hidden=!!cuddle||action!=='paws'||!pair?.o.pup||pair.touch===null
  if(action==='paws')setP('do',cuddle?'Set down':pair?'Let go':'Hold paws')
@@ -2412,6 +2413,7 @@ function showBurst(){
 }
 // Schools swerve around the swimmers as individual fish, even when the
 // centre of the whole school is some distance away.
+const pools=chimePools({Shape,beam,coast,tint,wave,floor,sound,notice,reduced:()=>reduceMotion?.matches})
 const current=starCurrent({Shape,T,beam,floor},sound,notice,()=>reduceMotion?.matches)
 const diveLife=makeDepths({Shape,beam,coast,floor,tint,T,reduced:()=>!!reduceMotion?.matches,award(name,n,j,final){
  const course=courses.find(c=>c.name===name)
@@ -2561,6 +2563,7 @@ function update(dt,pose=true){
  air.tick(dt,pos.x,pos.z)
  refreshSky()
  shelf.stream(pos)
+ pools.tick(pos,time)
  const wasPlaying=offshore.playing
  offshore.tick(dt,time,pos,pose,yaw)
  cove.tick(time,pos,yaw)
@@ -2660,6 +2663,7 @@ function update(dt,pose=true){
  if(vel.y<0)vel.y=max(vel.y,-max(0,pos.y-floor(pos.x,pos.z)-.54)*6)
  const priorX=pos.x,priorY=pos.y,priorZ=pos.z
  pos.addScaledVector(vel,dt)
+ if(floating&&!sequence&&!tram.aboard&&!riding)drift(pos,time,dt)
  if(outer.repel(pos,vel,time)){
   sound.tap('tire',2);notice('BZZZT! Dive below 5 m.',1.6)
   surf.impulse(pos,V(0,2,0),time,true)
@@ -2763,8 +2767,9 @@ function update(dt,pose=true){
  }))
  if(pose)pursuitHUD()
  // Only culling uses hysteresis. Lens travel and shading stay continuous.
- const wetness=immersion(cam.position.y)
- if(under?cam.position.y>.045:cam.position.y<-.045)under=!under
+ const lensHeight=cam.position.y-tideLevel(cam.position.x,cam.position.z,time)
+ const wetness=immersion(lensHeight)
+ if(under?lensHeight>.045:lensHeight<-.045)under=!under
  uniforms.wet.value=wetness;uniforms.clock.value=time
  $('light').style.opacity=wetness*clamp(.74-.04*cam.position.y)
  if(under)$('light').style.setProperty('--sun',(42+sin(orbit+.4)*33+sin(time*.5)*4)+'%')
@@ -2808,7 +2813,7 @@ function update(dt,pose=true){
  const garden=pos.y< -2&&gardens.find(([,x,z])=>near(x,z)<12)
  if(garden)zone=[0,0,0,garden[0]]
  if(bed&&!riding&&!tram.aboard)setP('location',forest.label(bed,time))
- else $('location').textContent=near(0,151)<21?'Resting Cove':near(-118,116)<28?'Starfall Deep':zone?zone[3]:near(officeX,officeZ)<3.85?'Ticket Office':near(0,deck)<7||byDeck(pos.x,pos.z)?'Ferry Pier':near(16,1)<11?'Kelp Forest':near(-4.15,-29)<17?'Beacon Isle':near(-19,28)<19?'Pebble Beach':pos.z>19&&hypot(pos.x,pos.z)<110?'Blue Channel':near(-7,-13)<26?'Ferry Cove':'Open Water'
+ else $('location').textContent=pools.near(pos)?channel.name:near(0,151)<21?'Resting Cove':near(-118,116)<28?'Starfall Deep':zone?zone[3]:near(officeX,officeZ)<3.85?'Ticket Office':near(0,deck)<7||byDeck(pos.x,pos.z)?'Ferry Pier':near(16,1)<11?'Kelp Forest':near(-4.15,-29)<17?'Beacon Isle':near(-19,28)<19?'Pebble Beach':pos.z>19&&hypot(pos.x,pos.z)<110?'Blue Channel':near(-7,-13)<26?'Ferry Cove':'Open Water'
 }
 // A sparse field of suspended plankton reveals depth as the camera moves.
 const specks=new Shape()
@@ -2996,8 +3001,10 @@ const studio=photoMode({$,settings:prefs,cam,pos,floor,canvas,sky,clear:clearCon
  paint(angle,focus){
   const prior=under,wet=uniforms.wet.value,sight=uniforms.sight.value.clone()
   uniforms.sight.value.set(0,0)
-  under=cam.position.y<0
-  uniforms.wet.value=immersion(cam.position.y)
+  const height=cam.position.y-tideLevel(cam.position.x,cam.position.z,time)
+  under=height<0
+  uniforms.wet.value=immersion(height)
+  pools.tick(cam.position,time)
   dust.visible=under
   try{
    // The free camera can dive while the otter stays on the surface.

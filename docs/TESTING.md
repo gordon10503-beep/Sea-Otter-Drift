@@ -154,3 +154,7 @@ Tap the Starfall current label in Trails. At 4.5 m swim southwest from the first
 ## Outer kelp beds · 4.0.5
 
 Compare both sides of the shelf at 10–16 m depth. Leave, return and check holdfast positions. Surface and dive with the free camera. Check ring speed, turning out of the current and calling at the unmarked machines. On the map pinch off-centre, pan after lifting one finger and release without tracking. Zoom back out, then try the buttons and tap a place. Check the overview, crowded ferry landing and Trails layer in both orientations.
+
+## 4.1 · Living Tides
+
+Track Chime Pools on Places. Enter at the bell on a flood or the north opening on an ebb. Float down the middle and swim across the current to exit. Dive beside the gauge, rise and test the two western side openings. Check at least one tide change with sound on, photograph the opening anemones and Call beside a crab. Try the camera under the low shelves and verify that the surrounding ocean stays level. Run `node --test tests/chimePools.mjs tests/tides.mjs`.

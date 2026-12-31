@@ -143,3 +143,7 @@ Three new islands are appended to the shelf array. The hut, mother and pup build
 `homecoming.js` links existing journal actions to three deterministic gardens and their wildlife. Either the local trap release or the corresponding quiet activity starts the recovery clock. A saved action, including one waiting for collection, restores the full garden. Rebuilding equipment leaves those actions and memories intact. The separate `otter-resting-cove-v1` decoration slot stores only a version and bounded choice index. Cycling decorations cannot overwrite a future or unreadable slot.
 
 The wildlife viewfinder captures the subject and offset on entry. The optional portrait button supplies a second orbit centre. Adjust restores the sliders without changing framing. Reset returns to the player. Flight stays within 32 m of the swimmer. Closing restores the original camera. The photo shutter still copies only sky and scene.
+
+## 4.1 · Living Tides
+
+The western inlet uses tideLevel, poolBed and drift in tides.js. Keep the shared wave and camera immersion on the local waterline. The reversing current only moves a floating otter close to the centre. chimePools.js builds static surfaces once on approach and hides small details at distance. The chart uses the shared channel position. Tide phase follows simulation time and creates no save data.

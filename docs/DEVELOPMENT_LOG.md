@@ -215,3 +215,9 @@ Twenty focused tests passed. Local Chrome with simulated phone sizes traversed t
 Local seeds place swaying kelp, seagrass and sponge patches around the expanded shelf. Reusable meshes and up to four nearby schools share geometry. Removed the indicator dots, flashing lights and amber ring tips for the three machines. Their Call responses remain. Both kinds of ring now use a 16.8 m/s boost. The Starfall trip took about six seconds in local Chrome.
 
 Map names use short leaders to their actual coordinates. The overview prioritises outer destinations, with dense labels revealed on zoom. Pinch zoom centres on the gesture and continues as a one-finger pan. The HUD uses the closest overlapping zone. Compared WebGL views at four outer sites, the listening dish and both ring directions. Simulated Chrome touch covered portrait and short landscape. Physical phone performance remains unverified.
+
+## 4.1 · Living Tides
+
+Three linked basalt pools occupy the western shelf at (−143, −33). The local tide turns every 36 seconds, rings the tide bell and animates the anemones. Float rides the channel. Swimming, diving and the two side exits leave it. Three shore crabs answer Call with a staggered claw wave. Added a Places pin and kept the old map IDs, ferry and submarine routes.
+
+23 focused tests passed including both directions at 30, 60 and 120 Hz, clearances and tide boundaries. The first shelter test caught an overly wide transition near Gull Village. Narrowed it and reran the checks. Compared the open water before and after in local Chrome WebGL. Checked the map, float ride, crab response and both tide levels with simulated 320 × 568 and 568 × 320 screens. Physical Android and live Render checks pending.
