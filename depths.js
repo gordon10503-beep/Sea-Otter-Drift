@@ -1,4 +1,4 @@
-import {shelfLife} from './shelfLife.js?v=440'
+import {shelfLife} from './shelfLife.js?v=450'
 import {slots,readSave,writeSave} from './saves.js?v=82'
 // Otter Drift · Lantern Gardens. Distances in metres. All three currents
 // work in either direction and can be entered at any of their four lights.

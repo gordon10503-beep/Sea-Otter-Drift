@@ -85,6 +85,7 @@ export function shelfLife(kit,makeSchool,schoolSize){
     const a=x+along*cos(bearing)-across*sin(bearing),b=z+along*sin(bearing)+across*cos(bearing)
     const h=floor(a,b),id=(k===1||k===4||h> -5?8:0)+Math.floor(rnd()*4)+(k===2&&h<=-5?4:0)
     const scale=.67+.86*rnd(),angle=bearing+rnd()*1.6,phase=rnd()*6.28
+    if(hypot(a-123,b-69)<5||hypot(a+113,b+80)<4)continue
     if(a>107&&a<121&&b< -74&&b> -101)continue
     if(h> -2.6||h< -23||d>39&&k>1||d>28&&k>3)continue
     const model=templates[id]??=tuft(kit,id)

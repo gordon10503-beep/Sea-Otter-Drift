@@ -74,3 +74,7 @@ A freight container rests off Pacific City. Inside, the wheels for a streetcar o
 ## Echoes Below · 4.4
 
 Before opening the storm drains, the service crew rang a bell to warn swimmers at the canal mouth. The boat now lies just beyond the outlet. Mussels cover the frame, and shore crabs have found their way into the old pump.
+
+## Living Coastlines · 4.5
+
+South of Driftwood Yard a discarded fishing net hangs across a bed of sea stars. Near Breakwater Station a loose line trails from a red buoy. Both places show what people left behind and what a sea otter can put right.

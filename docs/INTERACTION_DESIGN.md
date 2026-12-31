@@ -101,3 +101,7 @@ Use 海獺 for the player, all map companions and pups. Use 北美水獺（河�
 ## Map controls · 4.4.2
 
 Opening the minimap centres the swimmer at local scale regardless of depth. Opening the destination frames both endpoints. Switching layers preserves the view. Find me retains close zoom at the edge of the world. Whole bay restores the overview. Reviewed the western edge to Old Drain route in portrait and short landscape.
+
+## Living Coastlines · 4.5
+
+Approach the net underwater or the buoy on the surface. Use the shared shore action to clear each once. Wave again after the anemones reopen. Camera offers a nearby animal portrait at the right depth and leaves framing under manual control.

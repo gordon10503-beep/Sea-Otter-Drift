@@ -249,3 +249,7 @@ Corrected the map, companion messages, Jo’s dialogue, photo captions and wood 
 ## Map controls · 4.4.2
 
 Opening the minimap centres the swimmer at local scale regardless of depth. Opening the destination frames both endpoints. Switching layers preserves the view. Find me retains close zoom at the edge of the world. Whole bay restores the overview. Reviewed the western edge to Old Drain route in portrait and short landscape.
+
+## 4.5 · Living Coastlines
+
+Added Star Garden’s rolling net, sea stars and responsive anemones, plus Puffin Rock’s tangled buoy and repeating fishing dives. Both sites use Places, the existing action prompt and optional Camera portraits. Cleanup persists independently of journal resets. Added Traditional Chinese prompts. All 191 automated tests passed. Local Chrome touch simulation covered both phone orientations, portraits and reload. Physical phone review pending.

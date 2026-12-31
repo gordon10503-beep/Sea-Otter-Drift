@@ -178,3 +178,7 @@ Track Old Drain on Places. Try both entrances at 15 m, rise through the middle a
 ## Two kinds of otter · 4.4.1
 
 Choose 繁體中文, visit Jo at Cedar Inlet and check that the sea otter player and both North American river otters are named correctly. Switch photos twice. Compare the long tapering tail and the shorter tail. Check the 海獺 tab, follower count, map legend and camera in both orientations.
+
+## Living Coastlines · 4.5
+
+At (123, 69), dive to 14 m and roll up the net. Swim north through the frame and wave at the anemones. At (-113, -80), clear the surface buoy and follow a full 22-second dive. Check both portrait buttons and reload. The clearances persist and the wave remains available.

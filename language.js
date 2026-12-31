@@ -42,6 +42,12 @@ export const stories={
  homecoming:["終於有了回音","漂流計劃・新錄音。三下小水聲。小海獺的叫聲蓋過了我的聲音。然後，深處傳來兩下輕敲。舊表格上，「最後目擊」旁邊還有位置寫下「今天」。","三盞燈都亮起後，回到 Resting Cove 的海帶圈裏呼喚。"]
 }
 const words=new Map(Object.entries({
+ 'Puffin':'海鸚','Sea star':'海星','Roll up net':'捲起漁網','Untangle buoy':'解開浮標繩','Wave at anemones':'向海葵揮手',
+ 'They tuck in their tentacles, then open again.':'海葵縮起觸手，又慢慢張開了。',
+ 'The old fishing net rolls away. Look behind it!':'舊漁網捲起來了，快看後面！',
+ 'The line is clear. Dive with the puffin!':'繩子解開了，跟海鸚一起潛水吧！',
+ 'Star Garden · Dive to 14 m':'海星花園・下潛十四米',
+ 'Swim to the red buoy at the surface':'游到水面的紅色浮標旁',
  "Turn red valve":"轉動紅色閥門",
  "Ring ship bell":"敲船鐘",
  "The grate lifts. Three little crabs slip out.":"鐵閘升起，三隻小螃蟹溜了出來。",

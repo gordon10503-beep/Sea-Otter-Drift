@@ -163,3 +163,7 @@ language.js stores en or zh-Hant in otter-language-v1. Use stable page IDs for s
 ## Echoes Below · 4.4
 
 echoes.js builds a fixed site on approach using shoreKit. Only the tunnel, pump casing and wreck structure register static surfaces. Camera and swim views sample the same simulation time. The valve uses a session timestamp and the bell has a separate three-second cooldown. Keep nearby shelf plants and fish out of this route without changing the local random draws. The map destination is appended after Whale Sound.
+
+## Living Coastlines · 4.5
+
+coastlines.js builds each shore once within 80 m and displays it within 72 m of the swimmer or photo camera. The simulation clock drives the poses. otter-coastlines-v1 stores completed site IDs independently of journal progress. Future versions are left untouched. Append chart destinations to preserve earlier place IDs.

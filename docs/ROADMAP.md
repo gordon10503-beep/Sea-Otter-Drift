@@ -37,6 +37,7 @@
 | 4.4 Echoes Below | Implemented, Android review pending | Swim through Old Drain, free three crabs and ring the service boat bell. Expanded Traditional Chinese dialogue and photo controls. |
 | 4.4.1 Two kinds of otter | Implemented, Android review pending | Correct Traditional Chinese species names, clarify comparison photos and reduce camera button size |
 | 4.4.2 Map controls | Implemented, phone review pending | Local, whole bay and tracked route views |
+| 4.5 Living Coastlines | Implemented, phone review pending | Star Garden and Puffin Rock cleanups, animal responses and portraits |
 
 ## Candidate regional activities
 

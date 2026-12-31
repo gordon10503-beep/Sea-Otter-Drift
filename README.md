@@ -1,10 +1,21 @@
-# Sea Otter Drift 4.4.2 🦦
+# Sea Otter Drift 4.5 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Living Coastlines · 4.5
+
+Open **Places** and zoom in to track either shore. Tap the nearby action or press **F**.
+
+- **Star Garden**, south of Driftwood Yard. Dive to 14 m and roll up the net. Swim through the frame to wave at the anemones. Look for sea stars on the rocks.
+- **Puffin Rock**, south of Breakwater Station. Untangle the red buoy at the surface and dive alongside the puffin. Watch what it brings back.
+
+Open Camera nearby for a **Sea star** or **Puffin** portrait. Each cleanup is saved separately from the journal. You can return for more dives and waves.
+
+在地圖的「地點」放大查看。到 Star Garden（海星花園）下潛約十四米，捲起漁網，再向海葵揮手。到 Puffin Rock（海鸚岩）解開水面的浮標繩，跟海鸚一起潛水。
 
 ## Map controls · 4.4.2
 
@@ -345,7 +356,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 4.4.1 suite includes 189 automated tests. The startup check catches outdated preload links and repeated downloads of the same module under different version numbers. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 4.5 suite includes 191 automated tests. The startup check catches outdated preload links and repeated downloads of the same module under different version numbers. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 
