@@ -155,3 +155,7 @@ pacificCity.js builds the four quays on approach. Distance gates trim, the launc
 ## Giants of the Pacific · 4.3
 
 giants.js uses a closed 88 s circuit, elapsed simulation time for the fin and tail poses and a separate 22 s breathing cycle. Both bodies deform reusable position buffers. The free camera samples poses silently. Three local seabed sites use independent timers and the existing shore interaction. They have no solid collision walls or persistent flags. sound.js routes calls, breaths and hardware through the existing Web Audio filter and mute.
+
+## English and Traditional Chinese · 4.3.1
+
+language.js stores en or zh-Hant in otter-language-v1. Use stable page IDs for story, title and goal translations. Keep place names consistent with the map. Render paired help paragraphs via the document language. Preserve option values and action IDs. A text-node observer handles changing journal and panel content in Chinese. Minimap scale is session-only and independent of the full chart and camera.

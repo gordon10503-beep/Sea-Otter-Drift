@@ -166,3 +166,7 @@ Run node --test tests/pacificCity.mjs for canal clearance, the moving hull, deli
 ## Giants of the Pacific · 4.3
 
 Swim west from Whale Fall to Whale Sound. In portrait, look for two plumes, dive to 5 m, Call and follow the calf. Test Camera with motion paused. Check mute during the reply. In short landscape, approach the cargo door (100, -90), capstan (125, 82) and hydrophone (-120, -68) from the south at 12–15 m. Tap once, leave and come back after ten seconds. Check the prompts disappear on leaving and do not displace mounted actions.
+
+## English and Traditional Chinese · 4.3.1
+
+Switch from Missions, open a collected story, switch back and check that the page and collection count stay put. Reopen in Traditional Chinese and reload. Check the weather option still selects the right mode. Pinch the live minimap while moving, release both fingers, then tap it once. Wheel over a landmark on the full map. Test on Android in portrait and short landscape.

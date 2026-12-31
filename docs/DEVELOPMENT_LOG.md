@@ -233,3 +233,7 @@ Extended ring visibility from 32 to 58 m and wrecks from 33 to 65 m. Extended su
 ## Giants of the Pacific · 4.3
 
 Added a swimming pair with surfacing breaths, a Call response, three repeatable seabed interactions and original procedural sound effects. Checked the adult and calf in Chrome, tapped all three prompts and checked mute with simulated phone input. Tightened the short landscape location label so the hydrophone notice clears it. Physical phone audio and frame pacing remain open.
+
+## English and Traditional Chinese · 4.3.1
+
+Added a language switch to Missions, the journal spread and map Settings. Translated the 38 journal stories and leads, opening captions, 25 help paragraphs and core controls. Shortened English help and explained the difference between camera and map zoom. Added independent live minimap pinch and wheel zoom, plus wheel zoom around the pointer on the full map. Chrome phone emulation covered a two-finger pinch, tap to open, journal language switching and reload.

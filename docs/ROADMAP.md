@@ -33,6 +33,7 @@
 | 4.2 Pacific City | Implemented, device review pending | Cross two canals, collect a crane delivery and ring the submerged fare bell |
 | 4.2.1 Further underwater views | Implemented, device review pending | Follow the Starfall current to see machinery and rings earlier |
 | 4.3 Giants of the Pacific | Implemented, device review pending | Swim west through Whale Fall to Whale Sound |
+| 4.3.1 English and 繁體中文 | Reading and core controls implemented | Finish remaining dialogue, live notices and photo labels after device review |
 
 ## Candidate regional activities
 

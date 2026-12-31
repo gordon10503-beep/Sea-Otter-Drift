@@ -134,8 +134,45 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  const ring=()=>'<circle cx="68" cy="68" r="66" stroke="#d5ffff" stroke-opacity=".64" stroke-width="1.1" fill="none"/><path d="M63 3H73L68 8Z" fill="white"/><text x="68" y="19" font-size="12" text-anchor="middle" fill="white" stroke="'+ink+'" stroke-width="2.7" paint-order="stroke">N</text>'
  const icons=Object.keys(art).map(k=>'<g id="sprite-'+k+'">'+badge(k)+'</g>').join('')
  const world='<circle r="'+LIMIT+'" fill="#166579" stroke="#83c6c9" stroke-dasharray="1.1 1" stroke-width=".55"/>'+coast
- radar.innerHTML='<svg viewBox="0 0 136 136" aria-hidden="true"><defs>'+icons+'</defs><g id="closeLand">'+world+'</g><circle cx="68" cy="68" r="'+(callRadius*3.98)+'" fill="none" stroke="#aaf8d19e" stroke-width=".8" stroke-dasharray="2 4"/><g id="nearby"></g>'+ring()+'</svg>'
+ radar.innerHTML='<svg viewBox="0 0 136 136" aria-hidden="true"><defs>'+icons+'</defs><g id="closeLand">'+world+'</g><circle id="callCircle" cx="68" cy="68" r="'+(callRadius*3.98)+'" fill="none" stroke="#aaf8d19e" stroke-width=".8" stroke-dasharray="2 4"/><g id="nearby"></g>'+ring()+'</svg>'
  $('keyGrid').innerHTML=Object.entries(art).filter(([k])=>k!=='goal').map(([k,[title]])=>'<span><svg viewBox="-12 -12 24 24" aria-hidden="true">'+badge(k)+'</svg>'+title+'</span>').join('')
+ // Zoom the live radar independently of the orbit camera. A pinch or
+ // cancelled drag must never fall through to the button's map action.
+ let radarScale=3.98,spread=0,startScale=0,blockTap=false
+ const touches=new Map()
+ function gap(){
+  const [a,b]=touches.values()
+  return max(1,hypot(a.x-b.x,a.y-b.y))
+ }
+ function resizeRadar(s){
+  radarScale=clamp(s,1.5,6)
+  $('callCircle').setAttribute('r',fmt(callRadius*radarScale))
+  last=-10
+ }
+ radar.onpointerdown=e=>{
+  if(e.button!==0||touches.size>=2)return
+  if(!touches.size)blockTap=false
+  touches.set(e.pointerId,{x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY})
+  radar.setPointerCapture(e.pointerId)
+  if(touches.size===2){blockTap=true;spread=gap();startScale=radarScale}
+ }
+ radar.onpointermove=e=>{
+  const p=touches.get(e.pointerId)
+  if(!p)return
+  p.x=e.clientX;p.y=e.clientY
+  if(hypot(p.x-p.ox,p.y-p.oy)>7)blockTap=true
+  if(touches.size===2)resizeRadar(startScale*gap()/spread)
+ }
+ radar.onpointerup=radar.onpointercancel=radar.onlostpointercapture=e=>{
+  if(touches.delete(e.pointerId)&&e.type!=='pointerup')blockTap=true
+ }
+ radar.addEventListener?.('click',e=>{
+  if(blockTap&&e.detail){e.preventDefault();e.stopImmediatePropagation()}
+ },true)
+ radar.onwheel=e=>{
+  e.preventDefault()
+  resizeRadar(radarScale*Math.exp(-clamp(e.deltaY,-120,120)*.002))
+ }
  // Keep live positions separate from the paused, zoomable chart.
  function marker(id){
   const o=mobile[id]
@@ -233,11 +270,11 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
    }
    label()
   }
-  const s=3.98
+  const s=radarScale
   $('closeLand').setAttribute('transform','translate('+fmt(68-pos.x*s)+' '+fmt(68-pos.z*s)+') scale('+s+')')
   const boxes=[[68,68,11,11],[68,10,6,8]]
   let marks='',leaders=''
-  if(pos.y<-.6)for(const g of gates)if(range(g)<14)marks+=dot(68+(g.x-pos.x)*s,68+(g.z-pos.z)*s,4,g.lit?'#59ffdc':'#ffd453')
+  if(pos.y<-.6)for(const g of gates)if(range(g)*s<56)marks+=dot(68+(g.x-pos.x)*s,68+(g.z-pos.z)*s,4,g.lit?'#59ffdc':'#ffd453')
   const items=targets(true,chase)
   if(track)items.unshift(track)
   // Reserve the boat's true bearing before placing other symbols. Ordinary
@@ -249,7 +286,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
    if(count>=3&&o.kind==='board'&&o!==track)continue
    const pin=o===track,kind=pin&&o.kind==='place'?'goal':o.kind
    const d=range(o),r=pin?10:kind==='patrol'||kind==='backup'||kind==='captain'||kind==='diver'?10:kind==='board'||kind==='bell'?8.6:7.65
-   if(d>13.6&&!pin&&kind!=='patrol'&&kind!=='backup'&&kind!=='captain'&&kind!=='diver'&&kind!=='stone')continue
+   if(d*s>54.13&&!pin&&kind!=='patrol'&&kind!=='backup'&&kind!=='captain'&&kind!=='diver'&&kind!=='stone')continue
    const k=min(s,(64-r)/max(.001,d)),x=68+(o.x-pos.x)*k,y=68+(o.z-pos.z)*k
    let slot
    if(kind==='patrol'){
@@ -261,7 +298,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
    if(!slot)continue
    const [a,b]=slot
    if(abs(x-a)+abs(y-b)>4)leaders+=line(x,y,a,b,'#f1fcfa',1.24)
-   if(d>15){
+   if(d*s>59.7){
     const ang=Math.atan2(o.x-pos.x,pos.z-o.z)*180/PI
     leaders+='<path d="M64 6 68 1 72 6Z" transform="rotate('+ang+' 68 68)" fill="'+art[kind][1]+'"/>'
    }
@@ -275,11 +312,11 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  }
  const fitScale=181/LIMIT,nearScale=181/60
  const scale=()=>step<1?fitScale*(nearScale/fitScale)**step:nearScale*2**(step-1)
- function aim(x,y,d){
-  const next=clamp(pinch.scale*d/pinch.d,fitScale,nearScale*4)
+ function aim(x,y,d,origin=pinch){
+  const next=clamp(origin.scale*d/origin.d,fitScale,nearScale*4)
   step=next===fitScale?0:next<nearScale?Math.log(next/fitScale)/Math.log(nearScale/fitScale):1+Math.log2(next/nearScale)
-  centerX=pinch.x-x/next
-  centerZ=pinch.z-y/next
+  centerX=origin.x-x/next
+  centerZ=origin.z-y/next
   redraw()
  }
  function bounds(){
@@ -423,6 +460,13 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  }
  function beginDrag(p,moved){
   drag={...p,cx:centerX,cz:centerZ,scroll:dialog.scrollTop,moved}
+ }
+ map.onwheel=e=>{
+  if(fingers.size)return
+  e.preventDefault()
+  const b=map.getBoundingClientRect()
+  const x=(e.clientX-b.left)*400/b.width-200,y=(e.clientY-b.top)*400/b.height-200
+  aim(x,y,Math.exp(-clamp(e.deltaY,-120,120)*.002),{scale:scale(),d:1,x:centerX+x/scale(),z:centerZ+y/scale()})
  }
  map.onpointerdown=e=>{
   if(e.button!==0||fingers.size>=2)return

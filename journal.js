@@ -162,7 +162,7 @@ export function journalView($){
   if($('recordCount'))$('recordCount').textContent=$('fieldCount').textContent
   const groups=[...new Set(entries.map(e=>e.kind))]
   const cards=leads(entries,earned).map(({name,next,target,progress,total,guide})=>
-   '<article>'+photo(next.id)+'<div><small>'+name+' · '+progress+'/'+total+'</small><strong>'+next.title+'</strong><p>'+(guide?.goal||next.goal||directions[next.id])+'</p>'+button(target)+'</div></article>'
+   '<article>'+photo(next.id)+'<div><small>'+name+' · '+progress+'/'+total+'</small><strong>'+next.title+'</strong><p data-lead="'+(guide?'':next.id)+'">'+(guide?.goal||next.goal||directions[next.id])+'</p>'+button(target)+'</div></article>'
   ).join('')
   const records=groups.map(kind=>{
    const all=entries.filter(e=>e.kind===kind),seen=all.filter(e=>found.has(e.id))

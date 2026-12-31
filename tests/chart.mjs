@@ -82,5 +82,19 @@ test('quiet radar, timed directional replies, independent chart layers and track
  assert.ok($('destination').hidden)
  $('mapMinus').onclick()
  assert.equal(svg['data-zoom'],'0')
+ // The live radar has its own scale and cannot select a destination.
+ const mini=$('chart')
+ mini.setPointerCapture=()=>{}
+ mini.onpointerdown(event(1,40));mini.onpointerdown(event(2,80))
+ mini.onpointermove(event(2,120))
+ assert.equal(Number($('callCircle').r),60)
+ mini.onpointercancel({...event(1,40),type:'pointercancel'})
+ mini.onpointerup({...event(2,120),type:'pointerup'})
+ mini.onwheel({deltaY:120,preventDefault(){}})
+ assert.ok(Number($('callCircle').r)<60)
+ assert.equal(svg['data-zoom'],'0')
+ svg.onwheel({clientX:200,clientY:200,deltaY:-100,preventDefault(){}})
+ assert.ok(Number(svg['data-zoom'])>0)
+ assert.ok($('destination').hidden)
  delete globalThis.document
 })

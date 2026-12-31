@@ -85,3 +85,7 @@ By the west piling the regular action changes the garland. In the kelp ring Floa
 ## Giants of the Pacific · 4.3
 
 Call near the western pair gives the calf a short wave and a vocal reply. Leave the group free to swim past. Keep the underwater machinery repeatable, within the existing shore action and without map markers or automatic journal entries.
+
+## English and Traditional Chinese · 4.3.1
+
+Use short, familiar English and Traditional Chinese in the journal and help. Explain unfamiliar equipment through what it does. Leave place names readable against the map. Let players switch language without closing a spread. Pinch or scroll directly over either map. A drag or pinch on the live minimap must never also open the map.

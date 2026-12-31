@@ -1,3 +1,4 @@
+import {language,translate} from './language.js?v=431'
 import {giants} from './giants.js?v=430'
 import {starCurrent,ringSpeed} from './starCurrent.js?v=421'
 import {outerWaters,offshoreNotes} from './outerWaters.js?v=332'
@@ -21,7 +22,7 @@ import {finds,surveyObjects} from './finds.js?v=88'
 import {nursery,observations} from './nursery.js?v=95'
 import {recordPickup,restoreForage,resetBeds} from './forage.js?v=89'
 import {sites as landmarks} from './fieldNotes.js?v=92'
-import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=400'
+import {openJournal,journalView,loadPictures,showPage} from './journal.js?v=431'
 import {bindDepth,keyboardControls} from './controls.js?v=84'
 import {collapseResponse} from './collapse.js?v=404'
 import {createCameraRig} from './cameraRig.js?v=400'
@@ -39,7 +40,7 @@ import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './dept
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=102'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT,HOME_RADIUS} from './world.js?v=323'
-import {makeChart} from './chart.js?v=430'
+import {makeChart} from './chart.js?v=431'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=323'
 import * as sound from './sound.js?v=430'
 import * as T from './three.js'
@@ -915,7 +916,7 @@ function dashIndicator(){
  if(lastMode!==mode){
   lastMode=mode
   $('fast').setAttribute('data-mode',mode==='Wait'?'locked':mode==='Dash!'?'burst':sprinting?'fast':'ready')
-  setP('rate',mode)
+  $('rate').textContent=mode
  }
  if(age<dashCooldown+.05)$('fast').style.setProperty('--charge',clamp(age/dashCooldown)+'turn')
 }
@@ -1433,7 +1434,7 @@ function saveGear(){
  $('fast').disabled=$('knock').disabled=gear.missing
 }
 let hornPaid=false,nextHorn=0,lastWash=0,action='',nearby=null,showUntil=0,sequence=null,guide=true
-const setP=(id,str)=>{if($(id).textContent!==str)$(id).textContent=str}
+const setP=(id,str)=>{if(id!=='location'&&id!=='mapTitle')str=translate(str);if($(id).textContent!==str)$(id).textContent=str}
 function score(n=0){
  stats.points+=n
  setP('tally',stats.points+' collection pts   ·   '+stats.shells+' shells   ·   '+stats.cracked+' cracked   ·   '+stats.hulls+' ferry taps')
@@ -2654,9 +2655,9 @@ function update(dt,pose=true){
  pitch=mix(pitch,oldView[1],1-exp(-dt*5))
  showPose=min(0,showPose+dt*.8)
  }
- let txt=pos.y<-.1?'Rise':floating?'Swim':'Float'
+ let txt=translate(pos.y<-.1?'Rise':floating?'Swim':'Float')
  if($('up').lastChild.nodeValue!==txt)$('up').lastChild.nodeValue=txt
- $('up').setAttribute('data-key',txt==='Rise'?'E':'Space')
+ $('up').setAttribute('data-key',pos.y<-.1?'E':'Space')
  const pace=riding?(sprinting?speeds.boardSprint:speeds.board):(sprinting?speeds.sprint:speeds.swim)*(1+swimBonus*.01)
  // Only steer into the current during active travel. Never drift off a prompt.
  const flow=!sequence&&!tram.aboard&&!floating?air.wind*clamp(1+pos.y/3)*min(1,hypot(input.x,input.z)):0
@@ -2807,8 +2808,8 @@ function update(dt,pose=true){
  }
  const edge=pos.z< -102&&pos.y>-.12&&!sequence&&!gear.missing&&ice.target(pos)
  const dockTarget=sequence?.fitting
- $('depth').textContent=dockTarget?'Knock · '+dockTarget.count+' / '+dockTarget.site.hits:
-  edge?(edge.floe.thick?'Thick · Knock ×2':edge.floe.split?'Knock again':'Thin · Dash'):pos.y>-.12?(air.name==='Clear'?'Surface':air.storm>.65?"Storm · Dash east":air.name):(-pos.y).toFixed(1)+' m deep'
+ setP('depth',dockTarget?'Knock · '+dockTarget.count+' / '+dockTarget.site.hits:
+  edge?(edge.floe.thick?'Thick · Knock ×2':edge.floe.split?'Knock again':'Thin · Dash'):pos.y>-.12?(air.name==='Clear'?'Surface':air.storm>.65?"Storm · Dash east":air.name):(-pos.y).toFixed(1)+' m deep')
  hearts()
  let near=(a,b)=>hypot(pos.x-a,pos.z-b)
  let zone=near(-15,-90)<13?[-15,-90,13,'Nagi Village']:pos.x>4&&pos.x<44&&pos.z< -25&&pos.z> -65?[24,-48,22,"North Quay"]:null
@@ -3129,6 +3130,7 @@ const animate=createFrameLoop({
   else{scene.updateMatrixWorld();software()}
  }
 })
+language(catalogue)
 requestAnimationFrame(ms=>{
  if(intro.firstRun()&&!reduceMotion?.matches&&!new URLSearchParams(location.search).has('scene')&&!dialog.open&&!studio.open)intro.play()
  animate(ms)

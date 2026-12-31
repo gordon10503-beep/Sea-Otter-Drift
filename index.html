@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='28'%3E%F0%9F%A6%A6%3C/text%3E%3C/svg%3E">
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=430">
+<link rel="modulepreload" href="./bay.js?v=431">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=400">
 <link rel="modulepreload" href="./islands.js?v=400">
@@ -590,6 +590,13 @@ dialog[data-view=weather]{width:min(92vw,362px);padding:18px 17px 15px}
  #weatherPanel button{height:56px;gap:3px;font-size:13px}
  #weatherPanel p{margin-top:8px}
 }
+html[lang=en] [data-guide]>[lang=zh-Hant],html[lang=zh-Hant] [data-guide]>[lang=en]{display:none}
+#cameraPanel [data-language]{grid-column:1/-1;color:#ffdb92}
+#fieldNav button{padding:0 6px;min-width:0}
+#fieldNav [data-language]{flex:0 0 76px;color:#ffdf96}
+#spread [data-language]{align-self:flex-start;margin:0;min-height:36px}
+html[lang=zh-Hant] :is(#noteText,#fieldPages p,[data-guide]){line-height:1.6;letter-spacing:.02em}
+#chart{touch-action:none}
 </style>
 <section id="arrival" hidden aria-label="The first return">
 <div id="arrivalFade"></div><b id="arrivalTitle" hidden>Sea Otter Drift</b>
@@ -602,12 +609,12 @@ dialog[data-view=weather]{width:min(92vw,362px);padding:18px 17px 15px}
 <canvas id="sky"></canvas><canvas id="world"></canvas><div id="light"></div>
 <div id="pop" aria-hidden="true"></div>
 <header><button id="weather" aria-label="Weather" aria-haspopup="dialog" aria-controls="weatherPanel"><span id="skyIcon"></span><small id="weatherAuto" hidden>A</small></button><div><div id="location">Ferry Cove</div><div id="depth">Surface</div></div></header>
-<nav><button id="chart" aria-label="Bay map"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg></button></nav>
+<nav><button id="chart" aria-label="Open map. Pinch or scroll here to zoom the minimap." title="Open map · Pinch or scroll to zoom here"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg></button></nav>
 <div id="patrolRow"><button id="watch" title="Look at patrol" hidden><svg id="bearing" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 21 21 12 16 3 21Z"/></svg><i></i><i></i><i></i><span id="watchText"></span></button><button id="sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path id="quiet" d="m16 9 6 6m0-6-6 6"/></svg></button></div><div id="stockRow"><button id="score" title="Naughtiness and shell gifts · Open collection"><svg viewBox="0 0 24 24"><path d="M8 20 2 11Q0 7 5 7Q4 3 9 4Q12 0 15 4Q20 3 19 7Q24 7 22 11L16 20Z"/><path d="m5 7 5 11M9 4l2 14M15 4l-2 14m6-11-5 11M7 21h10"/></svg><span><small>Naughtiness</small><b id="pts">0</b></span><span id="giftStock"><small>Shell gifts</small><b id="giftCount" aria-live="polite">0/3</b></span></button></div>
 
 
 <button id="signal" hidden aria-label="Face the pursuer"></button>
-<div id="zoom"><button id="farther" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="focus" aria-label="Compass, reset camera" title="Reset camera"><div id="dial"><b>N</b><i></i></div></button><button id="closer" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
+<div id="zoom"><button id="farther" aria-label="Zoom camera out" title="Zoom camera out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="focus" aria-label="Compass, reset camera" title="Reset camera"><div id="dial"><b>N</b><i></i></div></button><button id="closer" aria-label="Zoom camera in" title="Zoom camera in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
 
 <button id="plead" aria-label="Plead for forgiveness" hidden><svg viewBox="0 0 24 24"><path d="M12 21C8 17 2 13 2 8A5 5 0 0 1 12 7A5 5 0 0 1 22 8C22 13 16 17 12 21Z"/></svg><span id="pardonText">Plead</span></button>
 <div id="love" hidden aria-hidden="true"><b>♥</b> <b>♥</b> <b>♥</b></div>
@@ -633,6 +640,7 @@ dialog[data-view=weather]{width:min(92vw,362px);padding:18px 17px 15px}
 <small id="noteKind"></small>
 <h2 id="noteTitle"></h2>
 <p id="noteText"></p>
+<button type="button" data-language>繁體中文</button>
 
 </section>
 <section class="plate">
@@ -665,6 +673,7 @@ dialog[data-view=weather]{width:min(92vw,362px);padding:18px 17px 15px}
 <div id="resetStatus" role="status"></div>
 <details id="cameraOptions"><summary>Settings</summary>
 <div id="cameraPanel">
+<button type="button" data-language>繁體中文</button>
 <label>Look sensitivity <span id="lookValue"></span><input id="look" type="range" min="20" max="120" step="1"></label>
 <label>Pinch &amp; scroll <span id="pinchValue"></span><input id="pinch" type="range" min="20" max="120" step="1"></label>
 <label>Swipe right to look left<input type="checkbox" id="invertX"></label>
@@ -678,7 +687,7 @@ dialog[data-view=weather]{width:min(92vw,362px);padding:18px 17px 15px}
 <button id="returnStart" title="Stuck? Return to Ferry Cove with your progress intact">Return to start</button>
 </div></details>
 <details id="fieldBook" data-page="leads"><summary>Field journal <span id="fieldCount"></span></summary>
-<p>2.6 · Hana’s album. Track Hana to the old drying racks west of Lantern Gate.</p><div id="fieldNav"><button id="leads" aria-pressed="true">Explore</button><button id="records" aria-pressed="false">Journal <span id="recordCount"></span></button></div><div id="fieldPages"></div></details>
+<p>2.6 · Hana’s album. Track Hana to the old drying racks west of Lantern Gate.</p><div id="fieldNav"><button id="leads" aria-pressed="true">Explore</button><button id="records" aria-pressed="false">Journal <span id="recordCount"></span></button><button type="button" data-language>繁體中文</button></div><div id="fieldPages"></div></details>
 <div id="pages">
 <section id="atlas">
 <button id="nagiMap">Nagi Village · Local map</button>
@@ -700,35 +709,35 @@ dialog[data-view=weather]{width:min(92vw,362px);padding:18px 17px 15px}
 <button id="radio">Prank call the patrol · +5</button>
 <details open><summary>Mischief list</summary><ul id="jobs"></ul></details>
 <details><summary>Map &amp; navigation</summary>
-<p>Pinch to zoom and drag to pan. The map faces north. Your blue arrow points in the camera direction. Tap a name or icon to track it. Follow the yellow ring on the small map. A flag marks a place.</p>
-<p>Choose <b>Otters</b> to track a family or <b>Forage</b> to find shells and urchins. Zoom in with + and drag to explore. <b>Call</b> (C) invites otters within 10 m. They swim over and join when they reach you. Roam also cancels incoming calls. For eight seconds, mint arrows point toward other groups beyond the dotted circle. <b>Roam</b> (R) releases your group.</p>
-<p>Each companion adds 2% swim speed, up to 10%. Friends within 8 m slow chasing boats and divers by 3% each, up to 12%. Each new friend has a 15% chance to bring a shell on the first invitation.</p>
-<p>Swim east from the pier to the Fish Market. The red footbridge leads to the Rescue Station. Approach people at the surface for their action button, or press F. Splash the angler, salute a rescuer or pose for a photo.</p></details>
+<p data-guide><span lang="en">Tap the minimap to open the full map. Pinch either map or use the mouse wheel to zoom. Drag the full map to move it. North is up. The blue arrow shows where you’re looking. Tap a name or icon to follow it, then swim towards the yellow ring.</span><span lang="zh-Hant">小地圖上方是北，藍箭頭指向鏡頭方向。點一下打開大地圖，雙指捏合可縮小，張開可放大。拖動畫面，點名字或圖示追蹤。跟着小地圖的黃圈走。</span></p>
+<p data-guide><span lang="en">Choose <b>Otters</b> to track a family or <b>Forage</b> to find shells and urchins. Zoom in with + and drag to explore. <b>Call</b> (C) invites otters within 10 m. They swim over and join when they reach you. Roam also cancels incoming calls. For eight seconds, mint arrows point toward other groups beyond the dotted circle. <b>Roam</b> (R) releases your group.</span><span lang="zh-Hant">選「水獺」找同伴，選「覓食」找貝殼和海膽。呼喚（C）可邀請十米內的水獺。按「自由活動」（R）讓牠們離隊。</span></p>
+<p data-guide><span lang="en">Each companion adds 2% swim speed, up to 10%. Friends within 8 m slow chasing boats and divers by 3% each, up to 12%. Each new friend has a 15% chance to bring a shell on the first invitation.</span><span lang="zh-Hant">每位同伴令你游快 2%，最多 10%。八米內每位同伴讓追兵慢 3%，最多 12%。首次邀請時，牠有 15% 機會帶來貝殼。</span></p>
+<p data-guide><span lang="en">Swim east from the pier to the Fish Market. The red footbridge leads to the Rescue Station. Approach people at the surface for their action button, or press F. Splash the angler, salute a rescuer or pose for a photo.</span><span lang="zh-Hant">從碼頭往東到魚市場，過紅橋就是救援站。浮到人旁邊按互動鍵（F），可以潑水、敬禮或合照。</span></p></details>
 <details><summary>Patrol &amp; forgiveness</summary>
-<p>The launch patrols Ferry Cove. A prank call, borrowing the powerboard or a naughty knock starts a chase. At 1,000 Naughtiness a second launch sails from Blue Channel to cut across your path. At 2,500 the faster black-and-red captain’s launch cuts across your escape route. When the boats surround you, Boxed appears and the capture timer runs 40% faster. Dash sideways, dive or plead to break the trap. A successful plea or shell gift clears all boats. The boat speeds up across long distances and slows as it approaches. Tap the distance or the coloured marker to face your pursuer.</p>
-<p>Each nearby patrol boat sends a diver down from its keel. A shell given to either diver clears the chase. Stay hidden in kelp, put a reef between you or dash out of range until the countdown ends.</p>
-<p>To charm the captain, surface in clear view within 10 m and tap <b>Plead ♡</b>. Underwater, collect orange shells to store up to three gifts. Within 5 m of a diver, use <b>Bribe</b> or P to offer one for forgiveness.</p>
-<p>If caught, you keep your points but lose your stone. Dash and Knock stay locked until you dive to the turquoise marker and test a replacement. Your chances rise from 33.3% to 66.7%, then 100%.</p>
-<p>West of Whale Fall, listen underwater at Whale Sound. Try Call beside the calf. Look for lost equipment on the seabed south of Pacific City, Driftwood Yard and Breakwater Station.</p>
-<p>In Pacific City, follow the canal under the red bridge to the yellow crane. Lower its basket, then swim close for a shell gift.</p>
-<p>At Chime Pools, Float between the rocks to ride the tide. Swim to leave the current. Try Call beside a crab.</p>
-<p>Track Starfall current on Trails. Swim through the blue rings at 4.5 m. Keep swimming to ride, steer aside to leave. Look among the rocks for lost machines and Call beside them.</p>
-<p>New in 2.0 · Dive south of Ferry Cove into Lantern Arcade. Swim through four gold rings for 100 collection points and a shell gift. Find two more trails at Fan Coral Grove and Moonfish Steps on the Trails map. Tap a ring to track its depth. Each ring gives a dash even after completion. Wave to blue divers with F for a shell if you have room. Clear all three trails for a bonus. Tap the submarine on Trails to track it even while dormant. Once online, follow the marker and swim up to its deck. Press F to board or hop off.</p>
-<p>Hold Knock or K to keep swinging without lowering the stone. Look for waterline cracks on the Pilot Tug, Bait Shed, Signal Tower, Ice Works, Bath House and the seawall below West Fish Shop and Market Hall. Try the west support of the red Canal Bridge or the east support of the teal North Bridge. Zoom in on Places to find them. Up to two followers can paddle over and help, one on each side.</p>
-<p>Swim under North Quay at 3–6 m depth between the glowing pillars. Visit the operator for a fast spin or the snack stall for a shell. The Harbour Wheel needs 30 knocks on each of its two seaward supports. The Pier Clock takes 30 on one.</p>
-<p>Try the west foot of Sun Arch, the eastern red post at Lantern Strait or the south face of either short turbine at Windward Point. Watch for sparks after it falls. Dive below 4 m to clear the electric sphere. The tall blue-banded turbine stays on.</p>
-<p>At Driftwood Yard, look for the cracked post beside the waterwheel. Follow the little boat after the shed falls. Try the hoist and bridge fender at Cedar Inlet or the tide gauge at Breakwater Station. Swim clear to rebuild the outer docks.</p>
-<p>Knock on the ferry, ticket office or market seawall to leave a mark. Another hit in the same spot deepens it.</p></details>
+<p data-guide><span lang="en">Prank calls, stealing a board and damaging buildings can start a chase. Tap the patrol distance to face the boat. A second boat joins at 1,000 Naughtiness. At 2,500 the captain joins too. If they surround you, the capture timer speeds up by 40%. Dash sideways, dive or plead.</span><span lang="zh-Hant">惡作劇、搶滑板或破壞東西會引來巡邏艇。頑皮值達 1,000 時多一艘，達 2,500 時船長也會來。被包圍後，捉你的速度快 40%。向側面衝刺、下潛或求情。點追兵距離可轉身看牠。</span></p>
+<p data-guide><span lang="en">Each nearby patrol boat sends a diver after you. Hide behind a reef, slip into kelp or swim out of reach until the timer runs out. Give one diver a shell to end the whole chase.</span><span lang="zh-Hant">附近每艘巡邏艇都會派潛水員。送一枚貝殼給其中一人就能結束追捕。也可以躲進海帶林、繞過岩石或衝出追捕範圍，等倒數結束。</span></p>
+<p data-guide><span lang="en">To charm the captain, surface in clear view within 10 m and tap <b>Plead ♡</b>. Underwater, collect orange shells to store up to three gifts. Within 5 m of a diver, use <b>Bribe</b> or P to offer one for forgiveness.</span><span lang="zh-Hant">在船長看得到的十米內浮上水面，按「求情」。或在潛水員五米內按 P 送貝殼。游過橙色貝殼便可收集，最多帶三枚。</span></p>
+<p data-guide><span lang="en">If caught, you keep your points but lose your stone. Dash and Knock stay locked until you dive to the turquoise marker and test a replacement. Your chances rise from 33.3% to 66.7%, then 100%.</span><span lang="zh-Hant">被捉後會失去石頭，分數保留。跟着藍綠色標記下潛，試用新石頭。成功率由三分之一升到三分之二，第三次一定成功。找到後便可再衝刺和敲擊。</span></p>
+<p data-guide><span lang="en">West of Whale Fall, listen underwater at Whale Sound. Try Call beside the calf. Look for lost equipment on the seabed south of Pacific City, Driftwood Yard and Breakwater Station.</span><span lang="zh-Hant">游過 Whale Fall 往西到 Whale Sound，潛水聽鯨魚的聲音。試試呼喚小鯨魚。太平洋城、漂流木船廠和防波堤站南面的海床都有舊設備。</span></p>
+<p data-guide><span lang="en">In Pacific City, follow the canal under the red bridge to the yellow crane. Lower its basket, then swim close for a shell gift.</span><span lang="zh-Hant">在 Pacific City 游過紅橋，找到黃色吊臂。放下吊籃，再游近取貝殼。</span></p>
+<p data-guide><span lang="en">At Chime Pools, Float between the rocks to ride the tide. Swim to leave the current. Try Call beside a crab.</span><span lang="zh-Hant">到 Chime Pools 的石縫間仰浮，順着潮水漂。游動就能離開。試試呼喚螃蟹。</span></p>
+<p data-guide><span lang="en">Track Starfall current on Trails. Swim through the blue rings at 4.5 m. Keep swimming to ride, steer aside to leave. Look among the rocks for lost machines and Call beside them.</span><span lang="zh-Hant">在「路線」追蹤 Starfall 洋流。下潛 4.5 米穿過藍色光圈，繼續向前游便可加速。轉向就能離開。在岩石間找舊機器，試試呼喚。</span></p>
+<p data-guide><span lang="en">Dive south of Ferry Cove. Swim through four gold rings for 100 points and a shell. Open Trails for two more routes. Tap a ring to check its depth. Rings always give you a boost. Finish all three routes for a bonus. Press F near a blue diver for a shell if you have room. Track the submarine on Trails. When it wakes, swim to the deck and press F to get on or off.</span><span lang="zh-Hant">從 Ferry Cove 往南潛入水下拱廊。穿過四個金環可得 100 分和貝殼。在「路線」點光環看深度，重遊也能加速。向藍衣潛水員揮手（F）可獲貝殼。完成三條路線有獎勵。追蹤潛艇，啟動後靠近甲板按 F 上落。</span></p>
+<p data-guide><span lang="en">Hold Knock or K to keep swinging without lowering the stone. Look for waterline cracks on the Pilot Tug, Bait Shed, Signal Tower, Ice Works, Bath House and the seawall below West Fish Shop and Market Hall. Try the west support of the red Canal Bridge or the east support of the teal North Bridge. Zoom in on Places to find them. Up to two followers can paddle over and help, one on each side.</span><span lang="zh-Hant">按住敲擊（K）可連敲。找拖船、餌料屋、訊號塔、製冰廠、浴場和市場海堤水面附近的裂痕。試敲紅橋西端或綠橋東端的支柱。最多兩位同伴可以幫忙。</span></p>
+<p data-guide><span lang="en">Swim under North Quay at 3–6 m depth between the glowing pillars. Visit the operator for a fast spin or the snack stall for a shell. The Harbour Wheel needs 30 knocks on each of its two seaward supports. The Pier Clock takes 30 on one.</span><span lang="zh-Hant">下潛三至六米，穿過 North Quay 下的發光柱子。找職員加速轉動摩天輪，或向小食攤取貝殼。敲摩天輪向海的兩根支柱各三十下，鐘樓只要敲一根。</span></p>
+<p data-guide><span lang="en">Try the west foot of Sun Arch, the eastern red post at Lantern Strait or the south face of either small wind turbine at Windward Point. Watch for sparks after it falls. Dive below 4 m to avoid the electric field. The tall blue-banded turbine stays on.</span><span lang="zh-Hant">試敲 Sun Arch 西端、Lantern Strait 東面的紅柱，或 Windward Point 小風車的南面。倒下時小心火花，下潛超過四米避開電流。藍帶高風車會繼續運轉。</span></p>
+<p data-guide><span lang="en">At Driftwood Yard, look for the cracked post beside the waterwheel. Follow the little boat after the shed falls. Try the lifting crane and bridge bumper at Cedar Inlet or the water level marker at Breakwater Station. Swim clear to rebuild the outer docks.</span><span lang="zh-Hant">在 Driftwood Yard 找水車旁裂開的柱。棚屋倒下後跟着小船。還可敲 Cedar Inlet 的吊架和橋邊防撞木，或 Breakwater Station 的水位尺。游開才可重建。</span></p>
+<p data-guide><span lang="en">Knock on the ferry, ticket office or market seawall to leave a mark. Another hit in the same spot deepens it.</span><span lang="zh-Hant">敲渡輪、售票處或市場海堤會留下痕跡。再敲同一位置，痕跡會更深。</span></p></details>
 <details><summary>Sounds &amp; foraging</summary>
-<p><b id="knockCount"></b>Knock to hear local sounds. In open water, face a nearby otter and tap Knock for a friendly boop. Three boops start a chorus. Once all five bells have rung, ring any one again to see Haj jump. The patrol lets it slide.</p>
+<p data-guide><b id="knockCount"></b><span lang="en">Knock to hear local sounds. In open water, face a nearby otter and tap Knock for a friendly boop. Three boops start a chorus. Once all five bells have rung, ring any one again to see Haj jump. The patrol lets it slide.</span><span lang="zh-Hant">敲不同東西，聽聽各種聲音。面向旁邊的水獺輕敲三下，大家會一起叫。敲過五個鐘後再敲一次，就能看見小鯊魚躍出水面。</span></p>
 <div id="sounds"></div>
-<p>Swim over an orange shell for 15 collection points. Gather a purple urchin for 10 and crack it at the surface for 40. Collection points are separate from Naughtiness.</p></details>
+<p data-guide><span lang="en">Swim over an orange shell for 15 collection points. Gather a purple urchin for 10 and crack it at the surface for 40. Collection points are separate from Naughtiness.</span><span lang="zh-Hant">橙色貝殼加 15 分。撿紫海膽加 10 分，浮上水面敲開再加 40 分。收藏分和頑皮值分開計算。</span></p></details>
 <details><summary>Controls</summary>
-<p>At the surface, tap Float beside a friend, then Hold paws. Once a pup takes your paw, tap Cuddle (H) to let it rest on your tummy. Tap Set down (F) to stay afloat. Move or tap Let go to separate. In Camera, raise Blur for a portrait. Slide Focus all the way left to follow your otter.</p>
-<p>Weather changes automatically. Choose Weather in map Settings to hold a season for photos. In storms, dash east at the surface to ride the swell. Dive 3 m to escape the current.</p>
-<p>Open Settings at the top of the map to adjust sensitivity, smoothing, automatic turns, group zoom and dash effects. At 100% the camera uses the original sensitivity. Zoom manually to keep your own framing. Tap the compass beneath the map to restore auto zoom. At the surface, look around freely. Hold Dive or Q to enter underwater steering. Rise to the surface to return to level swimming. Slide between the two to reverse direction. At the surface, tap Float to raft up with your companions. Tap <b>Dash</b> or press <b>Shift</b> for a burst of speed. Keep steering to swim at twice your usual speed. Let go to slow down. Dash again when the white ring clears.</p>
-<p>Drag to orbit. Pinch, scroll or use + and − to zoom. There are eight powerboards. Surfers can chase along a dock or jump in from a raft. Approach a surfer from the side and use the action prompt to distract them. Take their board within eight seconds to slip away unseen. Swim up to a board to ride it. Jump off or dive to leave it behind.</p>
-<p>Hold W or push forward and drag to steer. Look down to dive or up to rise. Switch off vertical steering in Settings for level swimming. Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</p></details>
+<p data-guide><span lang="en">At the surface, tap Float beside a friend, then Hold paws. Once a pup takes your paw, tap Cuddle (H) to let it rest on your tummy. Tap Set down (F) to stay afloat. Move or tap Let go to separate. In Camera, raise Blur for a portrait. Slide Focus all the way left to follow your otter.</span><span lang="zh-Hant">在同伴旁仰浮，再按「牽手」。牽着幼獺時按「抱抱」（H）讓牠躺在肚子上。按 F 放下，游動或鬆手便會分開。拍照時可調高背景模糊，把對焦拉到最左即可跟隨自己。</span></p>
+<p data-guide><span lang="en">Weather changes automatically. Choose Weather in map Settings to hold a season for photos. In storms, dash east at the surface to ride the swell. Dive 3 m to escape the current.</span><span lang="zh-Hant">天氣會自動轉變。按天氣圖示可固定天氣拍照。暴風雨時在水面往東衝刺，借浪加速。下潛三米可避開水流。</span></p>
+<p data-guide><span lang="en">Adjust the camera in Settings. Tap the compass to restore automatic zoom. Hold Dive (Q) to steer underwater. Slide to Rise (E) to head up. Float beside friends to rest together. Press Dash (Shift) and keep swimming for double speed. Let go to slow down. Dash again when the white ring clears.</span><span lang="zh-Hant">地圖上方的設定可調鏡頭靈敏度、平滑度、轉向和縮放。手動縮放後，點指南針恢復自動取景。按住下潛（Q）進入水中，回到水面就會水平游動。按衝刺（Shift）後持續向前可加倍速度。白圈消失後可再衝刺。</span></p>
+<p data-guide><span lang="en">Drag to orbit. Pinch, scroll or use + and − to zoom. There are eight powerboards. Surfers can chase along a dock or jump in from a raft. Approach a surfer from the side and use the action prompt to distract them. Take their board within eight seconds to slip away unseen. Swim up to a board to ride it. Jump off or dive to leave it behind.</span><span lang="zh-Hant">拖曳轉動鏡頭，雙指、滾輪或加減鍵縮放。從側面靠近滑板手，分散他的注意力，八秒內拿走滑板就不會被發現。靠近滑板可騎上去，跳下或潛水便能離開。</span></p>
+<p data-guide><span lang="en">Hold W or push forward and drag to steer. Look down to dive or up to rise. Switch off vertical steering in Settings for level swimming. Use WASD to swim, Q/E for depth, Space to float, C to call, R to release, F to interact, K to knock and P to plead or offer a shell.</span><span lang="zh-Hant">用 WASD 游泳，拖曳轉向。向上看會上浮，向下看會下潛。設定可關閉垂直轉向。Q／E 控制深度，空白鍵仰浮，C 呼喚，R 解散，F 互動，K 敲擊，P 求情或送貝殼。</span></p></details>
 <button id="rebuildDocks" hidden>Rebuild docks &amp; traps</button>
 <button id="salvage" hidden>Rebuild wrecks next visit</button>
 <button id="repair" hidden>Repair the harbour and ferry</button></section></div></dialog>
@@ -748,5 +757,5 @@ dialog[data-view=weather]{width:min(92vw,362px);padding:18px 17px 15px}
 <label class="depthControl">Focus<input id="focusPlane" aria-label="Focus distance, left for automatic" type="range" min="0" max="100" value="0"><span id="focusLabel">Auto</span></label>
 <button id="reframe">Reset view</button><button id="shutter">Save PNG</button></footer>
 </dialog>
-<script type=module src="./bay.js?v=430"></script>
+<script type=module src="./bay.js?v=431"></script>
 </html>
