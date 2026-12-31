@@ -221,3 +221,7 @@ Map names use short leaders to their actual coordinates. The overview prioritise
 Three linked basalt pools occupy the western shelf at (−143, −33). The local tide turns every 36 seconds, rings the tide bell and animates the anemones. Float rides the channel. Swimming, diving and the two side exits leave it. Three shore crabs answer Call with a staggered claw wave. Added a Places pin and kept the old map IDs, ferry and submarine routes.
 
 23 focused tests passed including both directions at 30, 60 and 120 Hz, clearances and tide boundaries. The first shelter test caught an overly wide transition near Gull Village. Narrowed it and reran the checks. Compared the open water before and after in local Chrome WebGL. Checked the map, float ride, crab response and both tide levels with simulated 320 × 568 and 568 × 320 screens. Physical Android and live Render checks pending.
+
+## Pacific City · 4.2
+
+Opened four quays in existing northeast waters with two red bridges and a moving pilot boat. Added a crane delivery, two repairable fittings and a sunken streetcar beneath the clock market. Reviewed the approach, shell pickup and fare bell in local Chrome with emulated phone viewports. All 29 focused tests passed. Render and physical Android review remain pending.

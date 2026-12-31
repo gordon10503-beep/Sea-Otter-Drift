@@ -1,3 +1,4 @@
+import {cityPin} from './pacificCity.js?v=420'
 import {channel} from './tides.js?v=410'
 import {currentGates} from './starCurrent.js?v=406'
 import {gardens,courses} from './depths.js?v=406'
@@ -34,7 +35,7 @@ const symbol=(k,x,y,r=11,angle=0)=>'<g transform="translate('+fmt(x)+' '+fmt(y)+
 const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
 const stroke=(d,c,w)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'
 const line=(x,z,u,v,c,w)=>stroke('M'+fmt(x)+' '+fmt(z)+'L'+fmt(u)+' '+fmt(v),c,w)
-const outposts=[...shores,['Starfall Deep',-119,106],['Resting Cove',0,151],[channel.name,channel.x,channel.z]]
+const outposts=[...shores,['Starfall Deep',-119,106],['Resting Cove',0,151],[channel.name,channel.x,channel.z],cityPin]
 const places=[
  ['North Quay',22,-59],
  ['Beacon Isle',-4,-21],['Ferry Pier',-6,-5],
@@ -57,6 +58,11 @@ function coastline(){
  let content='<path d="M-5 -96h10M-6 -95v-2M6 -95v-2" stroke="#ff8e64" stroke-width="1.4"/><path d="M-99 0h10" stroke="#e4dcbc" stroke-dasharray="1 .6" stroke-width="2.5"/>'
  content+='<g fill="#16294d" fill-opacity=".49" stroke="#66a9be" stroke-width=".45"><ellipse cx="-118" cy="116" rx="26" ry="24"/><ellipse cx="-118" cy="116" rx="17" ry="16"/></g>'
  content+=dot(-119,106,1.7,'#ffbb47')+dot(-109,114,1,'#6cf5fd')+dot(-126,114,1,'#c4a7fe')
+ for(const x of [89,111])for(const z of [-132,-110]){
+  content+='<rect x="'+(x-7)+'" y="'+(z-7)+'" width="14" height="14" fill="#c3aea5"/><rect x="'+(x-5)+'" y="'+(z-4)+'" width="10" height="8" fill="#965037"/>'
+ }
+ for(const z of [-110,-135])content+=line(94,z,106,z,'#c55637',1.8)
+ content+=line(94,-128,102,-128,'#ffcd60',1.6)
  for(const z of [-43,-33,-23]){
   content+='<ellipse cx="-143" cy="'+z+'" rx="5" ry="5.7" fill="#4aa3a4" stroke="#966957" stroke-width="1.1"/>'
  }

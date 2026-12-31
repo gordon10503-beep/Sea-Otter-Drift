@@ -147,3 +147,7 @@ The wildlife viewfinder captures the subject and offset on entry. The optional p
 ## 4.1 · Living Tides
 
 The western inlet uses tideLevel, poolBed and drift in tides.js. Keep the shared wave and camera immersion on the local waterline. The reversing current only moves a floating otter close to the centre. chimePools.js builds static surfaces once on approach and hides small details at distance. The chart uses the shared channel position. Tide phase follows simulation time and creates no save data.
+
+## Pacific City · 4.2
+
+pacificCity.js builds the four quays on approach. Distance gates trim, the launch and the submerged car separately. The launch follows a timed loop with a moving hull contact. The crane and fare bell use the shore prompt and independent session timers. Shell gifts use the existing cap and save path. City fittings supply stable IDs and reuse harbour damage designs. The city pin follows existing destinations in chart.js.

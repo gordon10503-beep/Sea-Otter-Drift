@@ -214,7 +214,7 @@ export function buildFitting(kit,site){
   pieces.push({mesh,batch:at(shape),x,y,z,...motion})
   return mesh
  }
- const build={cedarJib,bridgeFender,stationGauge}[site.id]
+ const build={cedarJib,bridgeFender,stationGauge}[site.design||site.id]
  const animate=build(kit,anchor,part)
  anchor.mesh(root)
  at(anchor)

@@ -62,3 +62,7 @@ The last team left a listening channel open at Starfall Deep. The yellow survey 
 At Resting Cove the lowest lights hang barely a paw above the water. Whoever built the last watch hut expected a small visitor. First one, then two, then three little lights come back. The empty helmet has a tenant, a spotted seal watches from the inlet and a skate passes over the deep fans.
 
 An otter and her pup answer from the sheltered water. The last Project Drift entry is a live gathering. There is no ceremony. An old form has room for today’s date, and the question of the last sighting finally has a different answer.
+
+## Pacific City · 4.2
+
+Fish Market used to be the last stop on the line. Beneath the new quays, a strip of track still holds a single car. Its bell still rings.

@@ -2,7 +2,7 @@ import {V} from './math.js?v=83'
 import {readSave,readText,writeSave} from './saves.js?v=82'
 import {buildYard,shedSite,yardNote,doryLanding} from './drydock.js?v=323'
 import {buildPot} from './salvagePots.js?v=331'
-import {buildFitting,fixtureSites} from './fittings.js?v=321'
+import {buildFitting,fixtureSites} from './fittings.js?v=420'
 
 const key='otter-harbour-hardware-v1'
 const dist2=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2
@@ -17,12 +17,12 @@ function inside(site,p){
  return dist2(site,p)<3.5**2
 }
 
-export function harbourDamage({makeKit,button,onHit,onFinish,pots=[]}){
+export function harbourDamage({makeKit,button,onHit,onFinish,pots=[],extra=[]}){
  const saved=readSave(key)
  const valid=saved?.version===1&&saved.hits&&typeof saved.hits==='object'&&!Array.isArray(saved.hits)
  // Leave an unreadable or newer slot untouched, even after a local knock.
  const writable=valid||readText(key)==null
- const parts=[shedSite,...fixtureSites,...pots].map(site=>{
+ const parts=[shedSite,...fixtureSites,...extra,...pots].map(site=>{
   const n=valid?saved.hits[site.id]:0
   const count=Number.isSafeInteger(n)&&n>=0&&n<=site.hits?n:0
   return {site,point:V(site.x,site.y,site.z),count,lastHit:-Infinity}

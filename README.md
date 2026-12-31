@@ -1,10 +1,18 @@
-# Sea Otter Drift 4.1 🦦
+# Sea Otter Drift 4.2 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Pacific City · 4.2
+
+Zoom in on the northeast corner of the map with Places on. Swim north under the red bridge and watch for the pilot boat crossing the canal. Dive beneath its hull or wait for a gap.
+
+- Swim under the yellow crane. Tap **Lower basket** or press **F**, wait three seconds, then move close and use **Take shell**. Leave room for a gift in your paws.
+- Dive about 14 m under the clock market on the southwest quay. Follow the rails to the old streetcar and ring its fare bell.
+- Try **Knock** on the market fender and mail davit along the southern waterfront.
 
 ## Living Tides · 4.1
 
@@ -301,7 +309,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 4.1 suite includes 177 automated tests. The startup check catches outdated preload links and repeated downloads of the same module under different version numbers. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 4.2 suite includes 180 automated tests. The startup check catches outdated preload links and repeated downloads of the same module under different version numbers. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

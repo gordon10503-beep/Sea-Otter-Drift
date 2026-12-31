@@ -2,9 +2,10 @@ import {starCurrent,ringSpeed} from './starCurrent.js?v=406'
 import {outerWaters,offshoreNotes} from './outerWaters.js?v=332'
 import {homecoming,covePages} from './homecoming.js?v=400'
 import {swell,shelter,drift,poolBed,tideLevel,channel} from './tides.js?v=410'
+import {pacificCity,cityFittings,cityPin} from './pacificCity.js?v=420'
 import {chimePools} from './chimePools.js?v=410'
 import {createAbyss,deepNotes,lostGear} from './abyss.js?v=404'
-import {harbourDamage} from './harbourDamage.js?v=331'
+import {harbourDamage} from './harbourDamage.js?v=420'
 import {yardNote} from './drydock.js?v=323'
 import {outerShelf} from './shelf.js?v=400'
 import {trenchDepth} from './trench.js?v=330'
@@ -37,7 +38,7 @@ import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './dept
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=102'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT,HOME_RADIUS} from './world.js?v=323'
-import {makeChart} from './chart.js?v=410'
+import {makeChart} from './chart.js?v=420'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=323'
 import * as sound from './sound.js?v=106'
 import * as T from './three.js'
@@ -1338,7 +1339,11 @@ const offshore=outerWaters({book:fieldBook,notice,sound,makeKit(){
 }})
 const cove=homecoming({makeKit:shoreKit,book:fieldBook,notice,sound,pages:returning,residents:coveFamily})
 const abyss=createAbyss({makeKit:shoreKit,book:fieldBook,notice,sound})
-const docks=harbourDamage({pots,makeKit:shoreKit,button:$('rebuildDocks'),onHit:dockHit,onFinish:dockBreak})
+const waterfrontCity=pacificCity({makeKit:shoreKit,notice,sound,give(){
+ if(gear.gifts>=rewards.maxGifts)return false
+ gear.gifts++;saveGear();return true
+}})
+const docks=harbourDamage({pots,extra:cityFittings,makeKit:shoreKit,button:$('rebuildDocks'),onHit:dockHit,onFinish:dockBreak})
 let lastIceSound=-1
 const ice=frontier({Shape,reduced:()=>!!reduceMotion?.matches,onWake(point,direction){
  if(point.distanceToSquared(pos)>14*14)return
@@ -1956,7 +1961,7 @@ function perform(){
   return
  }
  if(action==='shore'){
-  if(!riding&&!tram.aboard&&!patrol.heat&&!abyss.perform(pos)&&!cove.perform(pos))offshore.perform(pos)
+  if(!riding&&!tram.aboard&&!patrol.heat&&!abyss.perform(pos)&&!cove.perform(pos)&&!waterfrontCity.perform(pos))offshore.perform(pos)
   return
  }
  if(action==='buoy'){
@@ -2331,10 +2336,10 @@ function opportunities(bed){
  pawFriend=(!cuddle||pair)&&!action&&!sequence&&floating&&roll===1&&!stats.holding&&!patrol.heat&&!riding&&!tram.aboard&&pos.y>=-.1?
   pair?.o??nearestPawFriend():null
  if(pawFriend)action='paws'
- const shoreAction=!action&&!sequence&&!riding&&!patrol.heat&&!tram.aboard&&(abyss.prompt(pos)||cove.prompt(pos)||offshore.prompt(pos))
+ const shoreAction=!action&&!sequence&&!riding&&!patrol.heat&&!tram.aboard&&(abyss.prompt(pos)||cove.prompt(pos)||waterfrontCity.prompt(pos)||offshore.prompt(pos))
  if(shoreAction)action='shore'
  const fitting=!riding&&!tram.aboard&&!sequence&&!gear.missing&&docks.inReach(pos)
- const invitation=!riding&&!tram.aboard&&!patrol.heat&&(cove.hint(pos)||pools.hint(pos,time,floating)||current.hint(pos,time)||abyss.hint(pos)||offshore.hint(pos))
+ const invitation=!riding&&!tram.aboard&&!patrol.heat&&(cove.hint(pos)||waterfrontCity.hint(pos)||pools.hint(pos,time,floating)||current.hint(pos,time)||abyss.hint(pos)||offshore.hint(pos))
  $('do').hidden=!action
  $('cuddle').hidden=!!cuddle||action!=='paws'||!pair?.o.pup||pair.touch===null
  if(action==='paws')setP('do',cuddle?'Set down':pair?'Let go':'Hold paws')
@@ -2564,6 +2569,7 @@ function update(dt,pose=true){
  refreshSky()
  shelf.stream(pos)
  pools.tick(pos,time)
+ waterfrontCity.tick(pos,time)
  const wasPlaying=offshore.playing
  offshore.tick(dt,time,pos,pose,yaw)
  cove.tick(time,pos,yaw)
@@ -2813,7 +2819,7 @@ function update(dt,pose=true){
  const garden=pos.y< -2&&gardens.find(([,x,z])=>near(x,z)<12)
  if(garden)zone=[0,0,0,garden[0]]
  if(bed&&!riding&&!tram.aboard)setP('location',forest.label(bed,time))
- else $('location').textContent=pools.near(pos)?channel.name:near(0,151)<21?'Resting Cove':near(-118,116)<28?'Starfall Deep':zone?zone[3]:near(officeX,officeZ)<3.85?'Ticket Office':near(0,deck)<7||byDeck(pos.x,pos.z)?'Ferry Pier':near(16,1)<11?'Kelp Forest':near(-4.15,-29)<17?'Beacon Isle':near(-19,28)<19?'Pebble Beach':pos.z>19&&hypot(pos.x,pos.z)<110?'Blue Channel':near(-7,-13)<26?'Ferry Cove':'Open Water'
+ else $('location').textContent=waterfrontCity.near(pos)?cityPin[0]:pools.near(pos)?channel.name:near(0,151)<21?'Resting Cove':near(-118,116)<28?'Starfall Deep':zone?zone[3]:near(officeX,officeZ)<3.85?'Ticket Office':near(0,deck)<7||byDeck(pos.x,pos.z)?'Ferry Pier':near(16,1)<11?'Kelp Forest':near(-4.15,-29)<17?'Beacon Isle':near(-19,28)<19?'Pebble Beach':pos.z>19&&hypot(pos.x,pos.z)<110?'Blue Channel':near(-7,-13)<26?'Ferry Cove':'Open Water'
 }
 // A sparse field of suspended plankton reveals depth as the camera moves.
 const specks=new Shape()
@@ -3005,6 +3011,7 @@ const studio=photoMode({$,settings:prefs,cam,pos,floor,canvas,sky,clear:clearCon
   under=height<0
   uniforms.wet.value=immersion(height)
   pools.tick(cam.position,time)
+  waterfrontCity.tick(cam.position,time)
   dust.visible=under
   try{
    // The free camera can dive while the otter stays on the surface.

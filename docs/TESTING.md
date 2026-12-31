@@ -158,3 +158,7 @@ Compare both sides of the shelf at 10–16 m depth. Leave, return and check hold
 ## 4.1 · Living Tides
 
 Track Chime Pools on Places. Enter at the bell on a flood or the north opening on an ebb. Float down the middle and swim across the current to exit. Dive beside the gauge, rise and test the two western side openings. Check at least one tide change with sound on, photograph the opening anemones and Call beside a crab. Try the camera under the low shelves and verify that the surrounding ocean stays level. Run `node --test tests/chimePools.mjs tests/tides.mjs`.
+
+## Pacific City · 4.2
+
+Run node --test tests/pacificCity.mjs for canal clearance, the moving hull, delivery timing, fare bell and fitting repair. On a phone, approach from the south with Places on. Lower the basket in portrait and collect once. Dive under the southwest market in landscape and ring the bell. Check camera clearance under the launch, then swim away and return to check detail transitions.
