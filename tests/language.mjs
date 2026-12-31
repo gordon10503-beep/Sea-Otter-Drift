@@ -27,3 +27,22 @@ test('English is the default, language reads only its own slot and keeps numeric
   assert.equal(t('Starfall Deep'),'Starfall Deep')
  }finally{delete globalThis.localStorage}
 })
+
+test('sea otter companions and the two North American river otters keep distinct labels',async()=>{
+ globalThis.localStorage={getItem:()=> 'zh-Hant'}
+ try{
+  const {translate:t}=await import('../language.js?species')
+  assert.equal(t('Otters'),'海獺')
+  assert.equal(t('No otters within 10 m.'),'10 米內沒有海獺')
+  assert.equal(t('2 otters swimming over'),'2 隻海獺正游過來')
+  assert.match(t('Following sea otter pup'),/^小海獺/)
+  assert.match(t('Within 8 m · 2 otters including you'),/2 隻海獺/)
+  assert.match(stories.riverFriends[1],/你是海獺.*里德和皮普是北美水獺/)
+  assert.match(stories.cedarSign[1],/一隻海獺和一隻北美水獺/)
+  assert.equal(t('Switch to sea otter'),'切換至海獺')
+  assert.equal(t('Switch to river otter'),'切換至北美水獺')
+  for(const file of ['language.js','index.html']){
+   assert.doesNotMatch(readFileSync(new URL('../'+file,import.meta.url),'utf8'),/(?<!北美)水獺/)
+  }
+ }finally{delete globalThis.localStorage}
+})

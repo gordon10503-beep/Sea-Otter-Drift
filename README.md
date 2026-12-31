@@ -1,10 +1,16 @@
-# Sea Otter Drift 4.4 🦦
+# Sea Otter Drift 4.4.1 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Two kinds of otter · 4.4.1
+
+At Cedar Inlet, talk to Jo and collect **Which otter?**. Switch between the two photos to compare tails. The Otters map shows sea otter companions. Reed and Pip play their own leaf game. The camera icon beneath Missions opens Photo mode.
+
+你和可以加入隊伍的同伴都是**海獺**。在 Cedar Inlet 找喬，收錄日誌《看尾巴認一認》。里德和皮普是**北美水獺（河獺）**。試試切換照片，看兩種動物的尾巴有甚麼不同。
 
 ## Echoes Below · 4.4
 
@@ -335,7 +341,7 @@ STRICT_FRAMES=1 node --test tests/*.mjs
 node tests/support/playback.mjs /tmp/drift-review
 ```
 
-The 4.4 suite includes 188 automated tests. The startup check catches outdated preload links and repeated downloads of the same module under different version numbers. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
+The 4.4.1 suite includes 189 automated tests. The startup check catches outdated preload links and repeated downloads of the same module under different version numbers. Strict mode checks nine software-rendered frames against reviewed pixel hashes. The last command exports images and a JSON report for review. Check touch controls on physical phones and WebGL rendering on a real GPU separately.
 
 To export the new field trip, run `node tests/support/playback.mjs /tmp/drift-field field`. See the [test guide](docs/TESTING.md) for how to interpret the output.
 

@@ -6,8 +6,7 @@ The game runs as browser ES modules with a bundled copy of Three.js r170. No bun
 
 ## Try an idea without publishing it
 
-Run `node tools/studio.mjs` and open [Local preview](http://127.0.0.1:4173/). Expand the panel, pick a scene, adjust a value and press **Restart with settings**. The address stores tgit add .
-he starting scene and trial settings. Save it alongside feedback. Changing a value restarts the scene so even values read once at startup take effect.
+Run `node tools/studio.mjs` and open [Local preview](http://127.0.0.1:4173/). Expand the panel, pick a scene, adjust a value and press **Restart with settings**. The address stores the starting scene and trial settings. Save it alongside feedback. Changing a value restarts the scene so even values read once at startup take effect.
 
 | Starting point | Useful for |
 | --- | --- |

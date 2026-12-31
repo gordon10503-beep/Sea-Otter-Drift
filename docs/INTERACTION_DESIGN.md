@@ -93,3 +93,7 @@ Use short, familiar English and Traditional Chinese in the journal and help. Exp
 ## Echoes Below · 4.4
 
 Keep the passage open even when the pump grate is shut. Only the crabs pass through it. The valve and bell use the shore action, leaving the stone, camera and free swimming available. The rescue persists during that visit to the game and can be replayed by reloading.
+
+## Two kinds of otter · 4.4.1
+
+Use 海獺 for the player, all map companions and pups. Use 北美水獺（河獺） on first introduction for Reed and Pip and 北美水獺 thereafter. Name both species explicitly when they share a scene. A comparison caption identifies the animal on screen. The switch button names the next animal. Keep the icon-only camera centered beneath Missions with an accessible label.

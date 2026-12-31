@@ -241,3 +241,7 @@ Added a language switch to Missions, the journal spread and map Settings. Transl
 ## Echoes Below · 4.4
 
 Added Old Drain and a sunken service boat south of Pacific City with a two-part swim route, a valve rescue and a swinging bell. Added Traditional Chinese for waterfront dialogue, wildlife encounters, photo controls and additional chase and exploration prompts. Local Chrome review used emulated phone sizes. The first preview caught an already-open grate. The regression test now checks that time alone cannot move the crabs.
+
+## Two kinds of otter · 4.4.1
+
+Corrected the map, companion messages, Jo’s dialogue, photo captions and wood carving. The map companion layer only covers sea otters. The two river otters have their own leaf game. The camera now uses a round icon. Added a torii to the Nagi shortcut and revised the board, Chime Pools and Starfall map symbols. Verified both comparison photos and the camera button in emulated Chrome.

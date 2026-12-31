@@ -174,3 +174,7 @@ Switch from Missions, open a collected story, switch back and check that the pag
 ## Echoes Below · 4.4
 
 Track Old Drain on Places. Try both entrances at 15 m, rise through the middle and orbit the camera by the ladder. Check the valve before and after a touch or F, leave and return, then reload. At 12 m swim through the stern towards the bell. Confirm it cannot ring from above the cabin. Check both languages in short landscape and portrait.
+
+## Two kinds of otter · 4.4.1
+
+Choose 繁體中文, visit Jo at Cedar Inlet and check that the sea otter player and both North American river otters are named correctly. Switch photos twice. Compare the long tapering tail and the shorter tail. Check the 海獺 tab, follower count, map legend and camera in both orientations.

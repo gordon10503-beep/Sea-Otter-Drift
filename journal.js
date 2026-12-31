@@ -203,7 +203,7 @@ export function showPage($,dialog,entry,number,counts,fresh){
    const key=sea?'seaProfile':'riverProfile'
    $('noteImage').style.backgroundImage='var(--photo-'+key+',var(--photo-riverFriends))'
    $('noteCaption').textContent=sea?'Sea otter · Short, flat tail. Often rests belly up.':'North American river otter · Long tapered tail. Swims belly down.'
-   species.textContent=sea?'See river otter':'See sea otter'
+   species.textContent=sea?'Switch to river otter':'Switch to sea otter'
    species.onclick=()=>view(!sea)
   }
   view(false)

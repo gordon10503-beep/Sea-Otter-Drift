@@ -1,3 +1,4 @@
+import {translate} from './language.js?v=441'
 import {drainPin} from './echoes.js?v=440'
 import {soundPin} from './giants.js?v=430'
 import {cityPin} from './pacificCity.js?v=421'
@@ -20,7 +21,7 @@ const art={
  patrol:['Patrol','#e74044',paper,'<path d="M-7-1H7L4 4H-4Z M-4-2V-5H-1V-7H2V-5H4V-2Z"/><path d="M-6 6Q-3 4 0 6Q3 4 6 6" fill="none" stroke="white" stroke-width="1.3"/>'],
  diver:['Diver','#ffb74a',ink,'<path d="M-7 -4H5V1Q3 5 0 2L-1 1-2 2Q-6 5-7 1ZM7-6V3Q6 7 0 7V5Q5 5 5 3V-6Z"/><path d="M-5-2H-2V0H-5ZM0-2H3V0H0Z" fill="#ffb74a"/>'],
  tram:['Submarine','#49d9d3',ink,'<rect x="-7" y="-2" width="14" height="7" rx="3.5"/><path d="M-2-1V-4H0V-7H4V-5H2V-1Z"/><path d="M-4 1.5H4" stroke="#ffdf70" stroke-width="2" stroke-linecap="round" stroke-dasharray=".2 3.7"/>'],
- board:['Powerboard','#ff7b38',ink,'<path d="M-1 7Q-7-3 0-8Q7-3 1 7Z" transform="rotate(38)" stroke="#fff5dc" stroke-width="1.15"/><path d="M-2 1 3-4-1 2Z" fill="white"/>'],
+ board:['Powerboard','#ff7b38',ink,'<g transform="rotate(37)"><path d="M0-8Q5-5 3 6L0 7-3 6Q-5-5 0-8Z" fill="#fff6d9"/><path d="M0-6V5M-3 0H3M-3 3H3" fill="none" stroke="#0d465e" stroke-width="1.5"/></g>'],
  follow:['Following','#ffe269',ink,paw],
  local:['Roaming','#76eabe',ink,paw],
  bell:['Bell buoy','#ffd050',ink,'<path d="M-6 3Q-4 1-4-2A4 4 0 0 1 -1-6V-7H1V-6A4 4 0 0 1 4-2Q4 1 6 3V4H-6ZM-2 5H2A2 2 0 0 1-2 5"/>'],
@@ -58,7 +59,7 @@ const places=[
 ].map(([name,x,z],i)=>({name,x,z,id:'place'+i,kind:'place',local:i>=13&&i<29}))
 function coastline(){
  let content='<path d="M-5 -96h10M-6 -95v-2M6 -95v-2" stroke="#ff8e64" stroke-width="1.4"/><path d="M-99 0h10" stroke="#e4dcbc" stroke-dasharray="1 .6" stroke-width="2.5"/>'
- content+='<g fill="#16294d" fill-opacity=".49" stroke="#66a9be" stroke-width=".45"><ellipse cx="-118" cy="116" rx="26" ry="24"/><ellipse cx="-118" cy="116" rx="17" ry="16"/></g>'
+ content+='<g fill="#16294d" fill-opacity=".49" stroke="#66a9be" stroke-width=".45"><path d="M-144 115Q-141 96-121 92T-94 104L-93 121Q-103 135-116 140L-136 133Z"/><path d="M-135 117Q-128 95-113 101T-102 121L-116 132-130 128Z"/><path d="M-125 124l5-2 2-6 2 6 5 2-5 1-2 6-2-6Z" fill="#c3ecff"/></g>'
  content+=dot(-119,106,1.7,'#ffbb47')+dot(-109,114,1,'#6cf5fd')+dot(-126,114,1,'#c4a7fe')
  for(const x of [89,111])for(const z of [-132,-110]){
   content+='<rect x="'+(x-7)+'" y="'+(z-7)+'" width="14" height="14" fill="#c3aea5"/><rect x="'+(x-5)+'" y="'+(z-4)+'" width="10" height="8" fill="#965037"/>'
@@ -66,7 +67,7 @@ function coastline(){
  for(const z of [-110,-135])content+=line(94,z,106,z,'#c55637',1.8)
  content+=line(94,-128,102,-128,'#ffcd60',1.6)
  for(const z of [-43,-33,-23]){
-  content+='<ellipse cx="-143" cy="'+z+'" rx="5" ry="5.7" fill="#4aa3a4" stroke="#966957" stroke-width="1.1"/>'
+  content+='<g transform="translate(-143 '+z+') rotate('+z+')"><path d="M-5 2Q-8-3-2-5L3-4Q7-1 4 3L0 5Z" fill="#3e9ca3" stroke="#e0c591" stroke-width="1.2"/><path d="M-3 0q1-2 3 0t3 0" fill="none" stroke="#d8faff"/></g>'
  }
  for(const [x,z] of [[89,-8],[97,1],[86,9]])content+=dot(x,z,1.19,'#dff9fd')
  for(const isle of isles){
@@ -196,7 +197,8 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   crew.forEach((o,i)=>{
    o.incoming=!!family[i].invite
    o.kind=family[i].following||o.incoming?'follow':'local'
-   o.name=(o.incoming?'Swimming over':o.kind==='follow'?'Following':'Roaming')+(family[i].pup?' pup':' otter')
+   const status=o.incoming?'Swimming over':o.kind==='follow'?'Following':'Roaming'
+   o.name=translate(status+(family[i].pup?' sea otter pup':' sea otter'))
    o.x=o.body.x;o.z=o.body.z
   })
  }
@@ -251,7 +253,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  $('pinIcon').innerHTML=badge('goal')
  const guide=$('destination'),sheet=$('route'),clear=$('unpin')
  function label(){
-  const name=track?track.name+(track.y<0?' · '+(-track.y).toFixed(1)+' m deep':'')+' · '+round(range(track))+' m':'Tap a name or symbol to track it.'
+  const name=track?track.name+(track.y<0?' · '+(-track.y).toFixed(1)+' m deep':'')+' · '+round(range(track))+' m':translate('Tap a name or symbol to track it.')
   if(sheet.textContent!==name)sheet.textContent=name
   const short=track&&currentGates.includes(track)?'Ring '+(currentGates.indexOf(track)+1)+' · 4.5m ↓ · '+round(range(track))+'m':name
   if(track&&guide.textContent!==short)guide.textContent=short
@@ -423,7 +425,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   map.innerHTML=base+stroke(grid,'#dafbff23',.8)+links+labels+pins+'<path fill="#fa745d" d="M24 12 31 33 24 29 17 33Z" stroke="#fff" stroke-width="1.4"/><text x="24" y="49" font-size="14" fill="white">N</text>'
   map.setAttribute('data-zoom',String(step))
   $('mapPlus').disabled=step===3;$('mapMinus').disabled=step===0
-  $('mapHome').textContent=step?'Recenter':'Find me'
+  $('mapHome').textContent=translate(step?'Recenter':'Find me')
   $('trails').setAttribute('aria-pressed',String(mode==='trails'))
   $('places').setAttribute('aria-pressed',String(mode==='places'))
   $('otters').setAttribute('aria-pressed',String(mode==='otters'))

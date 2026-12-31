@@ -23,9 +23,9 @@ export const stories={
  hana:["阿花的空架子","「爸爸教我數海帶葉之間的小鼻子。有一年冬天，我每一頁都寫了零。後來海膽把灣裏的海帶吃光了。每到春天，我還是會把曬架拿出來。」","到燈籠鳥居西面的木碼頭找阿花（Hana）。"],
  nagi:["第一條絲帶","一小片海帶接住了陽光。阿花把第一條綠絲帶繫在舊曬架上。岸邊還有好多根空竹竿。","到阿花的碼頭東面潛水，撿起發光的海膽，在水面敲開。"],
  winter:["冰上的小窗","阿花的冬日筆記：「爸爸每天早上都在冰面畫一個圈。圈裏有兩個鼻子，後來只剩一個。再後來，我讓那個圈空了好多年。」今天，一隻濕漉漉的小爪把鉛筆畫抹花了。","下雪時到鳥居外破冰。衝刺可撞破薄冰，厚冰要敲兩下。"],
- riverFriends:["海獺還是河獺？","喬說：「看到里德那條又長又尖的尾巴嗎？牠是北美河獺，游泳時肚子朝下，也會到海裏玩。你的尾巴短而扁。看你翻身仰着吃東西，我就知道你是海獺了。」","越過 Windward Point 往東，到 Cedar Inlet 的木碼頭找喬（Jo）。"],
- leafRun:["三片葉子","皮普帶了一片葉子回碼頭。里德帶了兩片。你帶了一塊石頭。這一回，大家都不知道該拿它怎麼辦。","在喬西面的河獺旁呼喚。跟牠們游出去，再沿金色葉子回家。"],
- cedarSign:["水簾背後","有人在舊雪松木板上刻了兩隻水獺。一隻在肚子上舉着石頭，另一隻拖着長尾巴游過。兩個鼻子都被摸得滑溜溜的。","逆流游過有屋頂的橋。瀑布後面藏着甚麼？"],
+ riverFriends:["看尾巴認一認","喬說：「你是海獺，尾巴短而扁，常仰着吃東西。里德和皮普是北美水獺（河獺），尾巴長而漸尖。牠們也會到海裏玩！」","越過 Windward Point 往東，到 Cedar Inlet 的木碼頭找喬（Jo）。"],
+ leafRun:["三片葉子","皮普帶了一片葉子回碼頭。里德帶了兩片。你帶了一塊石頭。這一回，大家都不知道該拿它怎麼辦。","在喬西面的兩隻北美水獺旁呼喚。跟里德和皮普游出去，再沿金色葉子回家。"],
+ cedarSign:["水簾背後","舊雪松木板上刻着一隻海獺和一隻北美水獺。海獺仰着身子，肚子上舉着石頭。北美水獺拖着長尾巴游過。兩個鼻子都被摸得滑溜溜的。","逆流游過有屋頂的橋。瀑布後面藏着甚麼？"],
  starter:["琥珀色的守候","燈箱裏的紙條寫着：「給最後一艘船留一盞燈。」燈泡還亮得起來。窗台上的兩個搪瓷杯，盛着整個冬天的雨。","到海灣西北的 Breakwater Station，拉一下東端的橙色拉環。"],
  hydrophone:["網裏的聲音","漂流計劃・野外紀錄第十七頁。「屋頂又響了一整夜的腳步聲。今天我們把收音器放進水裏，最先聽到的，竟是石頭輕敲梯子的聲音。」","在西面的梯子旁下潛四米。破網下是有條紋的收音設備。"],
  stowaways:["兩位小乘客","兩隻木雕海獺擠在船頭。有人一次又一次替牠們補畫鬍鬚。座位下有一行小孩的字：「一隻送給最後見到的海獺，一隻送給下一隻。」","到 Ferry Cove 東南面，游到吊起的小船下。若船已下水，就到船廠西南面找。"],
@@ -61,12 +61,12 @@ const words=new Map(Object.entries({
  "Octopus":"章魚",
  "Talk to Jo":"跟喬聊天",
  "Read carving":"看木雕",
- "Jo · “A long, pointed tail? That’s a river otter. Yours is short and flat.”":"喬：「尾巴又長又尖？那是河獺。你的尾巴短而扁。」",
- "Jo · “River otters swim in salt water too. Watch how Reed stays belly down.”":"喬：「河獺也會到海裏游泳。看，里德的肚子一直朝下。」",
+ "Jo · “A long, pointed tail? That’s a river otter. Yours is short and flat.”":"喬：「你是海獺，尾巴短而扁。里德和皮普是北美水獺（河獺），尾巴長，末端漸尖。」",
+ "Jo · “River otters swim in salt water too. Watch how Reed stays belly down.”":"喬：「北美水獺也會游到海裏。看，里德游泳時肚子朝下。」",
  "Jo · “Sea otters often float on their backs to eat. You even have a table on your tummy.”":"喬：「海獺常常仰着吃東西。你的肚子就是一張小餐桌。」",
  "Jo · “Silver bib? Reed. Cinnamon coat? Pip. Try calling them by the leaves.”":"喬：「胸前銀白的是里德，肉桂色的是皮普。到葉子旁呼喚牠們吧。」",
- "Reed and Pip stay for a photo.":"里德和皮普停下來等你拍照。",
- "Call to play with Reed & Pip":"呼喚里德和皮普一起玩",
+ "Reed and Pip stay for a photo.":"兩隻北美水獺停下來等你拍照。",
+ "Call to play with Reed & Pip":"呼喚北美水獺里德和皮普",
  "Talk to Ren":"跟阿蓮（Ren）聊天",
  "Talk to Hana":"跟阿花聊天",
  "Ren · “See the young fish hiding in those blades?”":"阿蓮（Ren）：「看見小魚躲在葉片之間嗎？」",
@@ -164,7 +164,7 @@ const words=new Map(Object.entries({
  "Face the pursuer":"轉向追兵",
  "Discoveries reset. Swim back to a site to start again.":"探索紀錄已清除。回到原地就能再次探索。",
  "Riding the swell!  +24%":"順浪衝刺！+24%",
- "Everyone nearby is already following.":"附近的水獺都已經跟着你了。",
+ "Everyone nearby is already following.":"附近的海獺都已經跟着你了。",
  "Try floating together in open water.":"到開闊水面一起仰浮吧。",
  "Stone equipped":"已拿着石頭",
  "No stone":"沒有石頭",
@@ -220,12 +220,15 @@ const words=new Map(Object.entries({
  'Gather bed urchin   +10':'撿海膽 +10','Gather urchin   +10':'撿海膽 +10','Crack & eat   +40':'敲開吃掉 +40',
  'Surface':'水面','Storm · Dash east':'風暴・向東衝刺','Thick · Knock ×2':'厚冰・敲兩下','Thin · Dash':'薄冰・衝刺','Knock again':'再敲一下',
  'Hold Dive to find the urchin just below you':'按住下潛，找找身下的海膽',
- 'Places':'地點','Otters':'水獺','Forage':'覓食','Trails':'路線','Find me':'我的位置','Nagi Village · Local map':'凪村地圖',
+ 'Call nearby otters for a swim boost.':'呼喚附近的海獺，結伴游得更快。','Following':'跟隨中','Roaming':'自由活動',
+ 'You':'你','Captain':'船長','Backup':'支援艇','Submarine':'潛艇','Powerboard':'動力滑板','Bell buoy':'鐘形浮標','Shell':'貝殼','Urchin':'海膽','Stone':'石頭',
+ 'Puddle pup':'水窪小海獺','Pier prankster':'碼頭搗蛋鬼','Board bandit':'滑板大盜','Cove outlaw':'海灣大盜','Most wanted':'頭號通緝犯','Bay legend':'海灣傳奇','Public otter no. 1':'頭號頑皮海獺','Next':'下一級','Top rank':'最高級','Three launches on duty.':'三艘巡邏艇出動了。',
+ 'Places':'地點','Otters':'海獺','Forage':'覓食','Trails':'路線','Find me':'定位','Recenter':'置中','Tap a name or symbol to track it.':'點地名或圖示開始追蹤。','Nagi Village · Local map':'凪村地圖',
  'Wildlife':'野生動物','History':'歷史','Nature':'自然','Finds':'拾遺','Field journal':'海獺日誌','Explore':'探索','Journal':'日誌','New discovery':'新發現','Read':'閱讀','Track ↗':'追蹤 ↗','Collect':'收錄',
  'Follow a lead to add notes here.':'沿着線索探索，把發現收進日誌。','All trails explored. Collect any remaining pages above or revisit your journal.':'全部路線都探索過了。看看上面還有沒有未收錄的日誌吧。',
  'New notes are available this session only.':'新紀錄只能保留至本次遊戲結束。',
  'Lost fishing gear':'遺失的漁具','The lost crossing':'消失的渡船線','Project Drift':'漂流計劃','A forest returns':'海帶林回來了','Along the shore':'沿岸漫遊','Project Drift · Fieldwork':'漂流計劃・實地調查',
- 'Sea otter · Short, flat tail. Often rests belly up.':'海獺・尾巴短而扁，休息時常常肚子朝上。','North American river otter · Long tapered tail. Swims belly down.':'北美河獺・尾巴又長又尖，游泳時肚子朝下。','See river otter':'看河獺','See sea otter':'看海獺',
+ 'Sea otter · Short, flat tail. Often rests belly up.':'海獺・尾巴短而扁，休息時常常肚子朝上。','North American river otter · Long tapered tail. Swims belly down.':'北美水獺（河獺）・長尾漸尖，常俯身游泳。','Switch to river otter':'切換至北美水獺','Switch to sea otter':'切換至海獺',
  'See the old reef':'看以前的礁石','See the return':'看復甦後的景色','Back to the seal':'看海豹','See Hana’s old photo':'看阿花的舊照片','Back to the landing':'回到碼頭','Hana’s childhood · Two full racks and three otters':'阿花小時候・兩個曬滿海帶的架子和三隻海獺','The return · Kelp on the eastern rack':'歸來・東面的架上有海帶了','The silence · Both racks empty':'大沉寂・兩個空架子',
  '▶ Archive · 1987':'▶ 舊錄音・1987','▶ Recent · 2026':'▶ 新錄音・2026','A local sighting. Swim 10 m away and return to count again.':'附近的觀察紀錄。游開十米再回來，就能重新點算。',
  'Mischief list':'惡作劇清單','Map & navigation':'地圖與導航','Patrol & forgiveness':'如何擺脫追捕','Sounds & foraging':'聲音與覓食','Controls':'操作方法','Rebuild docks & traps':'重建碼頭與漁籠','Rebuild wrecks next visit':'下次重建殘骸','Repair the harbour and ferry':'修復港口與渡輪',
@@ -242,15 +245,25 @@ export function translate(value){
  if(!zh||typeof value!=='string')return value
  if(words.has(value))return words.get(value)
  if(/^\d+(\.\d+)? m deep$/.test(value))return '水深 '+value.slice(0,-7)+' 米'
+ const companion=value.match(/^(Swimming over|Following|Roaming) sea otter( pup)?$/)
+ if(companion)return (companion[2]?'小海獺':'海獺')+'・'+(companion[1]==='Swimming over'?'游過來了':translate(companion[1]))
+ const patrol=value.match(/^(Second|Third) patrol at ([\d,]+)/)
+ if(patrol)return '頑皮值達 '+patrol[2]+' 時派出第'+(patrol[1]==='Second'?'二':'三')+'艘巡邏艇'
+ const score=value.match(/^(\d+) (collection pts|shells|cracked|ferry taps)$/)
+ if(score)return score[1]+' '+({'collection pts':'收藏分',shells:'枚貝殼',cracked:'隻海膽','ferry taps':'次敲船'})[score[2]]
+ const group=value.match(/^(\d+) friends?$/)
+ if(group)return group[1]+' 隻海獺同伴'
+ const seen=value.match(/^Within 8 m · (\d+) otters? including you(?: · Previously (\d+))?$/)
+ if(seen)return '八米內有 '+seen[1]+' 隻海獺（包括你）'+(seen[2]?'，上次 '+seen[2]+' 隻':'')
  if(value.includes(' · '))return value.split(' · ').map(v=>translate(v.trim())).join(' · ')
  const quote=value.match(/^“([^”]+)”(.*)$/)
  if(quote)return '「'+translate(quote[1])+'」'+translate(quote[2].trim())
  const reward=value.match(/^(.*?)\s*\+(\d+)( collection)?$/)
  if(reward)return translate(reward[1])+' +'+reward[2]+(reward[3]?' 收藏分':'')
  const count=value.match(/^([\d,]+) (?:otters? swimming over|Naughtiness)$/)
- if(count)return count[1]+(value.endsWith('Naughtiness')?' 頑皮值':' 隻水獺正游過來')
+ if(count)return count[1]+(value.endsWith('Naughtiness')?' 頑皮值':' 隻海獺正游過來')
  const far=value.match(/^No otters within (\d+) m\.$/)
- if(far)return far[1]+' 米內沒有水獺'
+ if(far)return far[1]+' 米內沒有海獺'
  const shells=value.match(/^(\d+\/\d+) shell gifts$/)
  if(shells)return '貝殼 '+shells[1]
  return value
@@ -286,13 +299,16 @@ export function language(entries){
   }
  }
  const controls=document.querySelectorAll('[data-language]')
- const dynamic=document.querySelectorAll('#fieldPages,#spread,#weatherPanel,#studio,#jobs,#arrivalText,#watchText,#mapTitle,#rate,#roam')
+ const dynamic=document.querySelectorAll('#fieldPages,#spread,#weatherPanel,#studio,#jobs,#arrivalText,#watchText,#mapTitle,#rate,#roam,#crewStatus')
  const observer=new MutationObserver(records=>{
   for(const r of records)for(const child of r.addedNodes)render(child.nodeType===3?r.target:child)
  })
  function refresh(){
   observer.disconnect()
   document.documentElement.lang=zh?'zh-Hant':'en'
+  const camera=document.getElementById('camera')
+  camera.title=zh?'拍照模式':'Photo mode'
+  camera.setAttribute('aria-label',camera.title)
   for(const b of controls){
    b.textContent=zh?'English':'繁體中文'
    b.lang=zh?'en':'zh-Hant'
