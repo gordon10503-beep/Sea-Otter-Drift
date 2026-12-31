@@ -57,26 +57,19 @@ function tuft({Shape,tint},id){
 export function shelfLife(kit,makeSchool,schoolSize){
  const {floor,reduced}=kit,templates=[],beds=[],fish=[]
  let lastX=Infinity,lastZ=Infinity,used=0,groups=0,active=false
- function place(eye){
-  lastX=eye.x;lastZ=eye.z;used=groups=0
-  const candidates=[]
-  const spacing=13
-  const cx=Math.floor(eye.x/spacing),cz=Math.floor(eye.z/spacing)
-  for(let i=cx-4;i<=cx+4;i++)for(let j=cz-4;j<=cz+4;j++){
-   const rnd=random(Math.imul(i,73856093)^Math.imul(j,19349663)^23459)
-   const x=(i+.08+.84*rnd())*spacing,z=(j+.08+.84*rnd())*spacing
-   const d=hypot(eye.x-x,eye.z-z)
-   if(d>50||hypot(x,z)<105||hypot(x,z)>LIMIT+4)continue
-   // Keep authored structures and the deep basalt basin clear.
-   if(hypot(x+118,z-116)<25||hypot(x,z-151)<12)continue
+ // Cache terrain samples only. Mesh ownership stays with the reusable pools.
+ const spacing=13,cells=new Map()
+ function sample(cell,rnd){
+   const {x,z}=cell
+   cell.plants=[]
    const y=floor(x,z)
    if(y< -10){
     let top=y
     for(let k=0;k<8;k++)top=Math.max(top,floor(x+5*cos(k*.7854),z+5*sin(k*.7854)))
     if(top< -7){
      // Consume the same local draws even when the swim path crosses Old Drain.
-     const spot={x,z,d,y:Math.max(top+3.4,y*(rnd()<.42?.33:.78)),phase:rnd()*6.28}
-     if(!(x>103&&x<126&&z< -70&&z> -105))candidates.push(spot)
+     const spot={x,z,y:Math.max(top+3.4,y*(rnd()<.42?.33:.78)),phase:rnd()*6.28}
+     if(!(x>103&&x<126&&z< -70&&z> -105))cell.spot=spot
     }
    }
    const bearing=1.18*sin(x*.05+z*.033)+.48*rnd()
@@ -87,7 +80,38 @@ export function shelfLife(kit,makeSchool,schoolSize){
     const scale=.67+.86*rnd(),angle=bearing+rnd()*1.6,phase=rnd()*6.28
     if(hypot(a-123,b-69)<5||hypot(a+113,b+80)<4)continue
     if(a>107&&a<121&&b< -74&&b> -101)continue
-    if(h> -2.6||h< -23||d>39&&k>1||d>28&&k>3)continue
+    if(h> -2.6||h< -23)continue
+    cell.plants.push({a,b,h,id,scale,angle,phase,k})
+   }
+ }
+ function place(eye){
+  lastX=eye.x;lastZ=eye.z;used=groups=0
+  const candidates=[]
+  const cx=Math.floor(eye.x/spacing),cz=Math.floor(eye.z/spacing)
+  // A one-cell margin around the 9x9 search prevents churn at boundaries.
+  for(const [key,cell] of cells){
+   if(Math.abs(cx-cell.i)>5||Math.abs(cz-cell.j)>5)cells.delete(key)
+  }
+  for(let i=cx-4;i<=cx+4;i++)for(let j=cz-4;j<=cz+4;j++){
+   const key=i+','+j
+   let cell=cells.get(key)
+   if(!cell){
+    const rnd=random(Math.imul(i,73856093)^Math.imul(j,19349663)^23459)
+    const x=(i+.08+.84*rnd())*spacing,z=(j+.08+.84*rnd())*spacing
+    if(hypot(x,z)<105||hypot(x,z)>LIMIT+4)continue
+    if(hypot(x+118,z-116)<25||hypot(x,z-151)<12)continue
+    cell={i,j,x,z,rnd}
+    cells.set(key,cell)
+   }
+   const d=hypot(eye.x-cell.x,eye.z-cell.z)
+   if(d>50)continue
+   if(!cell.plants){
+    sample(cell,cell.rnd)
+    cell.rnd=null
+   }
+   if(cell.spot)candidates.push({...cell.spot,d})
+   for(const {a,b,h,id,scale,angle,phase,k} of cell.plants){
+    if(d>39&&k>1||d>28&&k>3)continue
     const model=templates[id]??=tuft(kit,id)
     model.visible=false
     let m=beds[used]

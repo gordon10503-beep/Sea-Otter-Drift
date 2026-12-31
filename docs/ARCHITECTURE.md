@@ -167,3 +167,7 @@ echoes.js builds a fixed site on approach using shoreKit. Only the tunnel, pump 
 ## Living Coastlines · 4.5
 
 coastlines.js builds each shore once within 80 m and displays it within 72 m of the swimmer or photo camera. The simulation clock drives the poses. otter-coastlines-v1 stores completed site IDs independently of journal progress. Future versions are left untouched. Append chart destinations to preserve earlier place IDs.
+
+## Shelf performance · 4.5.1
+
+shelfLife.js caches seeded habitat data in 13 m cells. A 9 by 9 search retains one extra cell on each side, at most 121 entries. The 50 m range still gates sampling. Keep distance thinning and fish selection outside the cache. The floor is static. Invalidate samples if future terrain deformation changes it. Fixed inner beds bake their local transform once. Surface preparation rescans each batch after 4 m within a 7 m preload margin.

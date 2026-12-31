@@ -182,3 +182,7 @@ Choose 繁體中文, visit Jo at Cedar Inlet and check that the sea otter player
 ## Living Coastlines · 4.5
 
 At (123, 69), dive to 14 m and roll up the net. Swim north through the frame and wave at the anemones. At (-113, -80), clear the surface buoy and follow a full 22-second dive. Check both portrait buttons and reload. The clearances persist and the wave remains available.
+
+## Shelf performance · 4.5.1
+
+tests/depths.mjs checks short backtracking, long travel, eviction and deterministic regrowth. For profiling, call diveLife at 201 evenly spaced points around a circle of radius 155 m at y = -10, including the repeated start. Use the same point for eye and swimmer. Count floor calls independently of frame rate. Also dash, reverse and dive on device.

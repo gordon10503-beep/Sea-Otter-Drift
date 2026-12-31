@@ -1,4 +1,4 @@
-import {shelfLife} from './shelfLife.js?v=450'
+import {shelfLife} from './shelfLife.js?v=451'
 import {slots,readSave,writeSave} from './saves.js?v=82'
 // Otter Drift · Lantern Gardens. Distances in metres. All three currents
 // work in either direction and can be entered at any of their four lights.
@@ -234,15 +234,24 @@ export function depths({Shape,beam,coast,floor,tint,T,award,reduced=()=>false}){
   m.position.set(b.x,b.y-.22,b.z)
   m.rotation.y=b.j*1.6
   m.scale.setScalar(.58+.28*(1+sin(b.j*9)))
+  // The fixed bed only swaps geometry as the camera moves.
+  m.updateMatrix()
+  m.matrixAutoUpdate=false
   b.model.parent.add(m)
  }
  let ready=false,wasUnder=false,next=0
+ const prepared=[]
  // Run once per presented surface frame. At most one planting pattern
  // and its nearby hidden clones, then revisit one batch as we travel.
  function prepare(p,eye){
   if(p.y<-.12||eye.y<0)return
-  const batch=patches.length<6?plant():patches[next++%6]
+  const index=patches.length<6?patches.length:next++%6
+  const batch=patches[index]??plant()
   if(patches.length===6)outerLife.prepare(eye)
+  // Each batch has its own 7 m preload margin beyond the visible beds.
+  const last=prepared[index]
+  if(last&&(eye.x-last.x)**2+(eye.z-last.z)**2<4**2)return
+  prepared[index]={x:eye.x,z:eye.z}
   for(const b of batch){
    if(!b.mesh&&(eye.x-b.x)**2+(eye.z-b.z)**2<94**2)cloneBed(b)
   }

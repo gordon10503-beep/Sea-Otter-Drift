@@ -38,6 +38,7 @@
 | 4.4.1 Two kinds of otter | Implemented, Android review pending | Correct Traditional Chinese species names, clarify comparison photos and reduce camera button size |
 | 4.4.2 Map controls | Implemented, phone review pending | Local, whole bay and tracked route views |
 | 4.5 Living Coastlines | Implemented, phone review pending | Star Garden and Puffin Rock cleanups, animal responses and portraits |
+| 4.5.1 Shelf performance | Implemented, phone review pending | Bounded local terrain cache and less work for fixed beds |
 
 ## Candidate regional activities
 

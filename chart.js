@@ -5,7 +5,7 @@ import {soundPin} from './giants.js?v=430'
 import {cityPin} from './pacificCity.js?v=421'
 import {channel} from './tides.js?v=410'
 import {currentGates} from './starCurrent.js?v=421'
-import {gardens,courses} from './depths.js?v=450'
+import {gardens,courses} from './depths.js?v=451'
 import {LIMIT,passages,outposts as shores} from './world.js?v=323'
 // Both maps use north-up world coordinates. The symbols keep a constant screen
 // size at every scale, including when a tracked object is beyond the radar rim.

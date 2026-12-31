@@ -33,9 +33,9 @@ test('bent trails have reversible boosts, clear approaches and sufficient spacin
  }
 })
 
-function reef(){
+function reef(floor=()=>-14){
  const scene=new T.Group(),awards=[],contacts=[]
- const dive=depths({...geometryKit(scene),T,floor:()=>-14,
+ const dive=depths({...geometryKit(scene),T,floor,
   coast:{add(g,kind){contacts.push(kind)}},award:(...args)=>awards.push(args)})
  const schools=()=>scene.children.filter(m=>!m.frustumCulled)
  return {scene,dive,awards,contacts,schools}
@@ -134,4 +134,30 @@ test('outer shelf plants and fish return in place and reuse their meshes after t
  dive(p,9,false,p)
  assert.equal(plants().length+fish().length,0)
  assert.equal(contacts.length,3)
+})
+
+test('shelf terrain samples survive short swims and expire after distant travel',()=>{
+ let calls=0
+ const {dive,scene}=reef(()=>{calls++;return -14})
+ const eye=new T.Vector3(145,-8,30)
+ for(let i=0;i<6;i++)dive(eye,i,true,eye)
+ const plants=()=>scene.children.filter(m=>m.visible&&m.userData.phase!=null).map(m=>m.position.toArray())
+ const initial=plants()
+ assert.ok(initial.length>0)
+ calls=0
+ eye.x+=5
+ dive(eye,7,true,eye)
+ const short=calls
+ calls=0
+ eye.x-=5
+ dive(eye,8,true,eye)
+ assert.equal(calls,0)
+ assert.deepEqual(plants(),initial)
+ eye.x=-145
+ dive(eye,9,true,eye)
+ calls=0
+ eye.x=145
+ dive(eye,10,true,eye)
+ assert.ok(calls>short*3)
+ assert.deepEqual(plants(),initial)
 })

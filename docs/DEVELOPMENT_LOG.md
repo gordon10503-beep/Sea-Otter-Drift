@@ -253,3 +253,7 @@ Opening the minimap centres the swimmer at local scale regardless of depth. Open
 ## 4.5 · Living Coastlines
 
 Added Star Garden’s rolling net, sea stars and responsive anemones, plus Puffin Rock’s tangled buoy and repeating fishing dives. Both sites use Places, the existing action prompt and optional Camera portraits. Cleanup persists independently of journal resets. Added Traditional Chinese prompts. All 191 automated tests passed. Local Chrome touch simulation covered both phone orientations, portraits and reload. Physical phone review pending.
+
+## Shelf performance · 4.5.1
+
+Reduced repeat sampling on the outer shelf and skipped redundant inner bed transforms and surface scans. In local headless Chrome, five 201-position laps at radius 155 m and depth 10 m gave median diveLife CPU times of 69.0 ms before and 37.7 ms after per lap. Repeat laps used 7,242 floor calls instead of 117,560. This benchmark excludes rendering. Compared Star Garden portrait and Puffin Rock landscape before and after. Physical Android performance remains unmeasured.
