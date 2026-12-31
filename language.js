@@ -223,7 +223,7 @@ const words=new Map(Object.entries({
  'Call nearby otters for a swim boost.':'呼喚附近的海獺，結伴游得更快。','Following':'跟隨中','Roaming':'自由活動',
  'You':'你','Captain':'船長','Backup':'支援艇','Submarine':'潛艇','Powerboard':'動力滑板','Bell buoy':'鐘形浮標','Shell':'貝殼','Urchin':'海膽','Stone':'石頭',
  'Puddle pup':'水窪小海獺','Pier prankster':'碼頭搗蛋鬼','Board bandit':'滑板大盜','Cove outlaw':'海灣大盜','Most wanted':'頭號通緝犯','Bay legend':'海灣傳奇','Public otter no. 1':'頭號頑皮海獺','Next':'下一級','Top rank':'最高級','Three launches on duty.':'三艘巡邏艇出動了。',
- 'Places':'地點','Otters':'海獺','Forage':'覓食','Trails':'路線','Find me':'定位','Recenter':'置中','Tap a name or symbol to track it.':'點地名或圖示開始追蹤。','Nagi Village · Local map':'凪村地圖',
+ 'Places':'地點','Otters':'海獺','Forage':'覓食','Trails':'路線','Whole bay':'全圖','Route':'路線總覽','Find me':'定位','Recenter':'置中','Tap a name or symbol to track it.':'點地名或圖示開始追蹤。','Nagi Village · Local map':'凪村地圖',
  'Wildlife':'野生動物','History':'歷史','Nature':'自然','Finds':'拾遺','Field journal':'海獺日誌','Explore':'探索','Journal':'日誌','New discovery':'新發現','Read':'閱讀','Track ↗':'追蹤 ↗','Collect':'收錄',
  'Follow a lead to add notes here.':'沿着線索探索，把發現收進日誌。','All trails explored. Collect any remaining pages above or revisit your journal.':'全部路線都探索過了。看看上面還有沒有未收錄的日誌吧。',
  'New notes are available this session only.':'新紀錄只能保留至本次遊戲結束。',

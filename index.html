@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Otter Drift · Ferry Cove</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='28'%3E%F0%9F%A6%A6%3C/text%3E%3C/svg%3E">
 <link rel="modulepreload" href="./three.js">
-<link rel="modulepreload" href="./bay.js?v=441">
+<link rel="modulepreload" href="./bay.js?v=442">
 <link rel="modulepreload" href="./otter.js?v=15">
 <link rel="modulepreload" href="./coast.js?v=400">
 <link rel="modulepreload" href="./islands.js?v=400">
@@ -605,6 +605,27 @@ html[lang=zh-Hant] :is(#noteText,#fieldPages p,[data-guide]){line-height:1.6;let
 @media(max-height:420px){#camera{width:40px;height:40px;right:calc(5% + 142.5px);top:calc(var(--top) + 38px)}}
 #nagiMap{display:flex;gap:7px;align-items:center;border-radius:11px}
 #nagiMap svg{height:20px;width:20px;stroke:#ffda89;stroke-width:2;fill:none;stroke-linecap:round}
+#mapTools{flex-direction:column;align-items:stretch;gap:4px}
+#mapTools :is(#layers,#mapScale){margin:0;flex:0 0 auto}
+#mapTools button{flex:1;padding:0 3px;white-space:nowrap;font-size:clamp(11px,3vw,13px);height:36px}
+#mapTools :is(#mapMinus,#mapPlus){flex:0 0 34px;font-size:21px}
+#mapTools #mapAll{flex:1.24}
+#route{text-wrap:balance}
+@media(orientation:landscape) and (max-height:360px){#routeBar{font-size:12px}}
+#mapTools #mapHome{font-size:clamp(11px,3vw,13px)}
+#mapTools #mapAll[aria-pressed=true]{background:#24576c;color:#ffdf97}
+#nagiMap{margin:8px auto}
+@media(orientation:landscape) and (max-height:500px){
+ dialog[data-view=map]{width:96vw;padding:10px 13px}
+ dialog[data-view=map] #fieldBook{margin:3px 0;padding:3px 0}
+ dialog[data-view=map] #pages{display:block;margin-top:6px}
+ #atlas{display:grid;grid-template-columns:min(43vw,62dvh) 1fr;gap:4px 12px}
+ #baymap{grid-area:1/1/4/2;margin:0}
+ #mapTools{grid-area:1/2;margin:0}
+ #routeBar{grid-area:2/2}
+ #nagiMap{grid-area:3/2;margin:0 auto}
+ #keyGrid{grid-column:1/-1}
+}
 </style>
 <section id="arrival" hidden aria-label="The first return">
 <div id="arrivalFade"></div><b id="arrivalTitle" hidden>Sea Otter Drift</b>
@@ -698,13 +719,13 @@ html[lang=zh-Hant] :is(#noteText,#fieldPages p,[data-guide]){line-height:1.6;let
 <p>2.6 · Hana’s album. Track Hana to the old drying racks west of Lantern Gate.</p><div id="fieldNav"><button id="leads" aria-pressed="true">Explore</button><button id="records" aria-pressed="false">Journal <span id="recordCount"></span></button><button type="button" data-language>繁體中文</button></div><div id="fieldPages"></div></details>
 <div id="pages">
 <section id="atlas">
-<button id="nagiMap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4q10 3 20 0M4 9h16M7 6 6 20m11-14 1 14M12 6v3M2 20q3-2 6 0t6 0t7 0"/></svg>Nagi Village · Local map</button>
 <div id="mapTools">
 <div id="layers"><button id="places" aria-pressed="true">Places</button><button id="otters" aria-pressed="false">Otters</button><button id="food" aria-pressed="false">Forage</button><button id="trails">Trails</button></div>
-<div id="mapScale"><button id="mapMinus" aria-label="Zoom out on map">−</button><button id="mapHome">Find me</button><button id="mapPlus" aria-label="Zoom in on map">+</button></div>
+<div id="mapScale"><button id="mapMinus" aria-label="Zoom out on map">−</button><button id="mapHome">Find me</button><button id="mapAll" aria-pressed="false">Whole bay</button><button id="mapRoute" disabled>Route</button><button id="mapPlus" aria-label="Zoom in on map">+</button></div>
 </div>
 <svg id="baymap" viewBox="0 0 400 400" role="group" aria-label="Interactive north-up map of the bay" data-zoom="0"></svg>
 <div id="routeBar"><svg id="pinIcon" viewBox="-12 -12 24 24" aria-hidden="true"></svg><span id="route"></span><button id="unpin" hidden>Clear</button></div>
+<button id="nagiMap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4q10 3 20 0M4 9h16M7 6 6 20m11-14 1 14M12 6v3M2 20q3-2 6 0t6 0t7 0"/></svg>Nagi Village · Local map</button>
 <div id="keyGrid" aria-label="Map key"></div>
 </section>
 <section id="journal">
@@ -717,7 +738,7 @@ html[lang=zh-Hant] :is(#noteText,#fieldPages p,[data-guide]){line-height:1.6;let
 <button id="radio">Prank call the patrol · +5</button>
 <details open><summary>Mischief list</summary><ul id="jobs"></ul></details>
 <details><summary>Map &amp; navigation</summary>
-<p data-guide><span lang="en">Tap the minimap to open the full map. Pinch either map or use the mouse wheel to zoom. Drag the full map to move it. North is up. The blue arrow shows where you’re looking. Tap a name or icon to follow it, then swim towards the yellow ring.</span><span lang="zh-Hant">小地圖上方是北，藍箭頭指向鏡頭方向。點一下打開大地圖，雙指捏合可縮小，張開可放大。拖動畫面，點名字或圖示追蹤。跟着小地圖的黃圈走。</span></p>
+<p data-guide><span lang="en">Tap the minimap to see where you are. Whole bay shows every island. Route shows you and your destination together. Pinch either map or use the mouse wheel to zoom. Drag the full map to move it. North is up. The blue arrow shows where you’re looking. Tap a name or icon to follow it, then swim towards the yellow ring.</span><span lang="zh-Hant">小地圖上方是北，藍箭頭指向鏡頭方向。點小地圖查看自己附近。「全圖」顯示所有島嶼，「路線總覽」同時顯示你和目的地。雙指捏合可縮小，張開可放大。拖動畫面，點名字或圖示追蹤。跟着小地圖的黃圈走。</span></p>
 <p data-guide><span lang="en">Choose <b>Otters</b> to track sea otters or <b>Forage</b> to find shells and urchins. Zoom in with + and drag to explore. <b>Call</b> (C) invites sea otters within 10 m. They swim over and join when they reach you. Roam also cancels incoming calls. For eight seconds, mint arrows point toward other groups beyond the dotted circle. <b>Roam</b> (R) releases your group.</span><span lang="zh-Hant">選「海獺」找海獺同伴，選「覓食」找貝殼和海膽。呼喚（C）可邀請十米內的海獺。按「解散」（R）讓牠們離隊。在 Cedar Inlet 呼喚北美水獺里德和皮普，可跟牠們玩追葉子遊戲。</span></p>
 <p data-guide><span lang="en">Each companion adds 2% swim speed, up to 10%. Friends within 8 m slow chasing boats and divers by 3% each, up to 12%. Each new friend has a 15% chance to bring a shell on the first invitation.</span><span lang="zh-Hant">每位同伴令你游快 2%，最多 10%。八米內每位同伴讓追兵慢 3%，最多 12%。首次邀請時，牠有 15% 機會帶來貝殼。</span></p>
 <p data-guide><span lang="en">Swim east from the pier to the Fish Market. The red footbridge leads to the Rescue Station. Approach people at the surface for their action button, or press F. Splash the angler, salute a rescuer or pose for a photo.</span><span lang="zh-Hant">從碼頭往東到魚市場，過紅橋就是救援站。浮到人旁邊按互動鍵（F），可以潑水、敬禮或合照。</span></p></details>
@@ -765,5 +786,5 @@ html[lang=zh-Hant] :is(#noteText,#fieldPages p,[data-guide]){line-height:1.6;let
 <label class="depthControl">Focus<input id="focusPlane" aria-label="Focus distance, left for automatic" type="range" min="0" max="100" value="0"><span id="focusLabel">Auto</span></label>
 <button id="reframe">Reset view</button><button id="shutter">Save PNG</button></footer>
 </dialog>
-<script type=module src="./bay.js?v=441"></script>
+<script type=module src="./bay.js?v=442"></script>
 </html>

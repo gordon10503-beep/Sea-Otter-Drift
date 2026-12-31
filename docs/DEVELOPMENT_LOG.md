@@ -245,3 +245,7 @@ Added Old Drain and a sunken service boat south of Pacific City with a two-part 
 ## Two kinds of otter · 4.4.1
 
 Corrected the map, companion messages, Jo’s dialogue, photo captions and wood carving. The map companion layer only covers sea otters. The two river otters have their own leaf game. The camera now uses a round icon. Added a torii to the Nagi shortcut and revised the board, Chime Pools and Starfall map symbols. Verified both comparison photos and the camera button in emulated Chrome.
+
+## Map controls · 4.4.2
+
+Opening the minimap centres the swimmer at local scale regardless of depth. Opening the destination frames both endpoints. Switching layers preserves the view. Find me retains close zoom at the edge of the world. Whole bay restores the overview. Reviewed the western edge to Old Drain route in portrait and short landscape.

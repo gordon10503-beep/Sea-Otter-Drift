@@ -1,4 +1,4 @@
-import {translate} from './language.js?v=441'
+import {translate} from './language.js?v=442'
 import {drainPin} from './echoes.js?v=440'
 import {soundPin} from './giants.js?v=430'
 import {cityPin} from './pacificCity.js?v=421'
@@ -317,13 +317,16 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  const scale=()=>step<1?fitScale*(nearScale/fitScale)**step:nearScale*2**(step-1)
  function aim(x,y,d,origin=pinch){
   const next=clamp(origin.scale*d/origin.d,fitScale,nearScale*4)
-  step=next===fitScale?0:next<nearScale?Math.log(next/fitScale)/Math.log(nearScale/fitScale):1+Math.log2(next/nearScale)
+  step=stepAt(next)
   centerX=origin.x-x/next
   centerZ=origin.z-y/next
   redraw()
  }
+ function stepAt(s){
+  return s===fitScale?0:s<nearScale?Math.log(s/fitScale)/Math.log(nearScale/fitScale):1+Math.log2(s/nearScale)
+ }
  function bounds(){
-  const lim=max(0,LIMIT+6-200/scale())
+  const lim=step?LIMIT:0
   centerX=clamp(centerX,-lim,lim);centerZ=clamp(centerZ,-lim,lim)
  }
  const dx=x=>200+(x-centerX)*scale(),dy=z=>200+(z-centerZ)*scale()
@@ -338,7 +341,12 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   if(inside(px,py))boxes.push([px,py,12,12])
   const targetsHere=mode==='trails'?[]:targets(false)
   if(mobile.tram.active)targetsHere.unshift(mobile.tram)
-  if(track?.id==="fieldPin")targetsHere.unshift(track)
+  if(track?.id==='fieldPin')targetsHere.unshift(track)
+  // Keep a selected point identifiable even while comparing another layer.
+  if(track&&!targetsHere.includes(track)&&!(mode==='places'&&places.includes(track))&&
+     !(mode==='trails'&&gates.includes(track))){
+   targetsHere.unshift({...track,kind:'goal',pinned:true})
+  }
   const mark=o=>{
    const x=dx(o.x),y=dy(o.z)
    if(!inside(x,y))return
@@ -348,7 +356,7 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
    const [a,b]=slot
    if(abs(a-x)+abs(b-y)>5)links+=line(x,y,a,b,'#a1d4d4',1.24)+dot(x,y,1.8,art[o.kind][1])
    boxes.push([a,b,r,r])
-   const halo=track===o?dot(a,b,r+2.6,'#ffec5c'):''
+   const halo=track===o||o.pinned?dot(a,b,r+2.6,'#ffec5c'):''
    pins+=group(o.id,halo+dot(a,b,r+2,'transparent')+symbol(o.kind,a,b,r))
   }
   for(const o of targetsHere)if(o.kind!=='bell'&&!o.item)mark(o)
@@ -420,12 +428,16 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
    labels+=group(o.id,'<rect x="'+(u-w)+'" y="'+(v-11)+'" width="'+(w*2)+'" height="22" rx="8" fill="'+(active?'#ffda77':'#082f43')+'" fill-opacity=".94"/><text x="'+u+'" y="'+(v+4.6)+'" font-size="'+(step>=.8?13.7:12)+'" fill="'+(active?ink:paper)+'">'+o.name+'</text>')
   }
   for(const o of targetsHere)if(o.kind==='bell'||o.item)mark(o)
+  if(track&&mode==='trails'&&gates.includes(track)){
+   pins+='<circle cx="'+dx(track.x)+'" cy="'+dy(track.z)+'" r="11" fill="none" stroke="#ffdf62" stroke-width="2"/>'
+  }
   if(track)links+='<path d="M'+px+' '+py+'L'+dx(track.x)+' '+dy(track.z)+'" stroke="#fff5ae" stroke-width="1.8" stroke-dasharray="4 4"/>'
   if(inside(px,py))pins+=symbol('you',px,py,12.35,view)
   map.innerHTML=base+stroke(grid,'#dafbff23',.8)+links+labels+pins+'<path fill="#fa745d" d="M24 12 31 33 24 29 17 33Z" stroke="#fff" stroke-width="1.4"/><text x="24" y="49" font-size="14" fill="white">N</text>'
   map.setAttribute('data-zoom',String(step))
   $('mapPlus').disabled=step===3;$('mapMinus').disabled=step===0
-  $('mapHome').textContent=translate(step?'Recenter':'Find me')
+  $('mapRoute').disabled=!track
+  $('mapAll').setAttribute('aria-pressed',String(!step))
   $('trails').setAttribute('aria-pressed',String(mode==='trails'))
   $('places').setAttribute('aria-pressed',String(mode==='places'))
   $('otters').setAttribute('aria-pressed',String(mode==='otters'))
@@ -433,20 +445,28 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
   label()
  }
  function home(){
+  step=max(1,step)
   centerX=pos.x;centerZ=pos.z;redraw()
+ }
+ function showRoute(){
+  if(!track)return home()
+  mode=gates.includes(track)||track===mobile.tram?'trails':crew.includes(track)?'otters':track.item?'food':'places'
+  const span=max(abs(track.x-pos.x),abs(track.z-pos.z),1)
+  step=stepAt(clamp(306/span,fitScale,nearScale*2))
+  centerX=(track.x+pos.x)/2;centerZ=(track.z+pos.z)/2
+  redraw()
  }
  function zoom(by){
   step=clamp((by>0?Math.floor(step):Math.ceil(step))+by,0,3)
-  if(step===1&&by===1){
-   centerX=track?.x??pos.x;centerZ=track?.z??pos.z
-  }
   redraw()
  }
  $('nagiMap').onclick=()=>{mode='places';step=3;centerX=-12;centerZ=-91;redraw()}
  $('mapPlus').onclick=()=>zoom(1)
  $('mapMinus').onclick=()=>zoom(-1)
- $('mapHome').onclick=()=>{if(!step)step=1;home()}
- for(const id of ['places','otters','food','trails'])$(id).onclick=()=>{mode=id;if(id==='trails'){step=1;centerX=3;centerZ=13}redraw()}
+ $('mapHome').onclick=home
+ $('mapAll').onclick=()=>{step=0;redraw()}
+ $('mapRoute').onclick=showRoute
+ for(const id of ['places','otters','food','trails'])$(id).onclick=()=>{mode=id;redraw()}
  function choose(el){
   const key=el.closest('[data-key]')?.getAttribute('data-key')
   if(!key)return
@@ -507,16 +527,13 @@ export function makeChart({$,pos,picks,family,notice,callRadius,moorings}){
  }
  map.onpointerup=map.onpointercancel=map.onlostpointercapture=endPointer
  map.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(e.target)}}
- function open(){
+ function open(route=false){
   dialog.scrollTop=0
-  step=0
-  if(pos.y<-.7&&hypot(pos.x,pos.z)<110){
-   mode='trails'
-   if(track?.id!=='fieldPin'){step=1;centerX=3;centerZ=13}
-  }else if(mode==='trails')mode='places'
   fingers.clear();drag=pinch=null
   animals()
-  redraw()
+  if(route&&track)return showRoute()
+  step=1
+  home()
  }
  // Only a deliberately selected field goal gets a marker.
  function pinField(name,{x,y=0,z},follow){

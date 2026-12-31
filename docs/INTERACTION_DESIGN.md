@@ -97,3 +97,7 @@ Keep the passage open even when the pump grate is shut. Only the crabs pass thro
 ## Two kinds of otter · 4.4.1
 
 Use 海獺 for the player, all map companions and pups. Use 北美水獺（河獺） on first introduction for Reed and Pip and 北美水獺 thereafter. Name both species explicitly when they share a scene. A comparison caption identifies the animal on screen. The switch button names the next animal. Keep the icon-only camera centered beneath Missions with an accessible label.
+
+## Map controls · 4.4.2
+
+Opening the minimap centres the swimmer at local scale regardless of depth. Opening the destination frames both endpoints. Switching layers preserves the view. Find me retains close zoom at the edge of the world. Whole bay restores the overview. Reviewed the western edge to Old Drain route in portrait and short landscape.

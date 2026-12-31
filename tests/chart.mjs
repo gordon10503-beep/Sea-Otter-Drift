@@ -50,6 +50,11 @@ test('quiet radar, timed directional replies, independent chart layers and track
  chart.pinField("Brass token",{x:-3,y:-5,z:-99})
  chart.update(12,0)
  chart.open()
+ assert.equal($('food')['aria-pressed'],'true')
+ assert.equal($('baymap')['data-zoom'],'1')
+ $('mapRoute').onclick()
+ assert.match(map(),/fieldPin/)
+ chart.open(true)
  assert.match(map(),/fieldPin/)
  assert.match($("destination").textContent,/Brass token · 5.0 m deep/)
  let dory={x:132,z:57}
@@ -71,6 +76,20 @@ test('quiet radar, timed directional replies, independent chart layers and track
  svg.getBoundingClientRect=()=>({width:400,height:400,left:0,top:0})
  pos.y=0
  chart.open()
+ pos.x=-188
+ chart.open()
+ const centred=()=>assert.match(map(),/translate\(200 200\) rotate\([^)]*\) scale\(1.1/)
+ centred()
+ $('mapPlus').onclick()
+ centred()
+ $('trails').onclick()
+ centred()
+ $('mapHome').onclick()
+ centred()
+ assert.equal(svg['data-zoom'],'2')
+ assert.equal($('mapRoute').disabled,true)
+ pos.x=0
+ $('mapAll').onclick()
  const event=(pointerId,clientX)=>({pointerId,clientX,clientY:200,button:0,
   target:{closest:()=>({getAttribute:()=> 'place0'})}})
  svg.onpointerdown(event(1,140));svg.onpointerdown(event(2,220))

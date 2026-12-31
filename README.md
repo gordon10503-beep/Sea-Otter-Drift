@@ -1,10 +1,14 @@
-# Sea Otter Drift 4.4.1 🦦
+# Sea Otter Drift 4.4.2 🦦
 
 **Explore. Dive. Be naughty.**
 
 A 3D browser game about a small sea otter with a stone, two paws and a talent for getting out of trouble. Explore Ferry Cove, dive through the kelp, find the pups or borrow a powerboard and see how long it takes the harbour patrol to notice.
 
 **[Play Sea Otter Drift](https://sea-otter-drift.onrender.com/)** · [Controls](#controls) · [Developer studio](#developer-studio)
+
+## Map controls · 4.4.2
+
+Tap the minimap to see your surroundings. **Find me** centres your otter, **Whole bay** shows the archipelago and **Route** frames you and your destination together. Tapping the destination on the HUD opens Route directly. Switch layers without moving the map.
 
 ## Two kinds of otter · 4.4.1
 

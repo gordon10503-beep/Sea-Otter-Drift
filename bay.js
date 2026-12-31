@@ -1,4 +1,4 @@
-import {language,translate} from './language.js?v=441'
+import {language,translate} from './language.js?v=442'
 import {echoes} from './echoes.js?v=440'
 import {giants} from './giants.js?v=430'
 import {starCurrent,ringSpeed} from './starCurrent.js?v=421'
@@ -41,7 +41,7 @@ import {depths as makeDepths,gardens,courses,gateExit,laneDistance} from './dept
 import {preferences,defaults,gestures,signalPoint,swimVector,immersion} from './camera.js?v=102'
 import {station,groupFrame,callRadius,invite,approachSpeed,reached} from './formation.js?v=82'
 import {LIMIT,HOME_RADIUS} from './world.js?v=323'
-import {makeChart} from './chart.js?v=441'
+import {makeChart} from './chart.js?v=442'
 import {restore,inspect,spend,findBed,odds,welcome,perks,prize} from './recovery.js?v=323'
 import * as sound from './sound.js?v=430'
 import * as T from './three.js'
@@ -701,7 +701,7 @@ for(const id of ['leads','records'])$(id).onclick=()=>fieldPage(id)
 $('fieldBook').ontoggle=()=>{
  if($('fieldBook').open)loadPictures($('fieldPages'))
 }
-function openPanel(missions){
+function openPanel(missions,route=false){
  if(dialog.open||sequence)return
  clearControls()
  debugPanel(false)
@@ -714,7 +714,10 @@ function openPanel(missions){
  fieldPage(missions&&fieldBook.complete()?'records':'leads')
  setP('radio',patrol.heat?'Face the pursuer':'Prank call the patrol · +5')
  dialog.showModal()
- if(!missions)atlas.open()
+ if(!missions){
+  $('cameraOptions').open=false
+  atlas.open(route)
+ }
  dialog.scrollTop=0
  hint()
 }
@@ -753,7 +756,7 @@ $('missions').onclick=()=>openPanel(true)
 $('chart').onclick=()=>openPanel(false)
 $('close').onclick=()=>dialog.close()
 $('score').onclick=$('chart').onclick
-$('destination').onclick=$('chart').onclick
+$('destination').onclick=()=>openPanel(false,true)
 const keyboard=keyboardControls({
  getKeys:()=>keys,isRevealing:()=>reveal||intro.active(),isPaused:()=>dialog.open||studio.open,endReveal,hint,
  actions:{j:()=>openPanel(true),c:summon,r:releaseFamily,p:plead,f:perform,h:cuddlePup,k:knockAnywhere,Shift:boost,' ':rest}
